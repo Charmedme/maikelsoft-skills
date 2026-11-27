@@ -186,8 +186,16 @@ def command_env():
     return env
 
 
+# Set by the stop handler. After a stop, execute() starts no new command: the worker threads go on while the
+# handler waits, and each runner that ends frees a slot for the next job.
+STOPPING = threading.Event()
+
+
 def execute(cmd, log_file, stdout_file=None):
-    """Run one command from the repository root. Output goes to log_file; stdout to stdout_file when given."""
+    """Run one command from the repository root. Output goes to log_file; stdout to stdout_file when given.
+    After a stop signal, start nothing and give exit 143."""
+    if STOPPING.is_set():
+        return 128 + signal.SIGTERM
     log_file.parent.mkdir(parents=True, exist_ok=True)
     with open(log_file, "a", encoding="utf-8") as err:
         err.write(f"\n$ {' '.join(map(str, cmd))}\n")
@@ -448,12 +456,13 @@ def report(m, names):
 
 def _stop_group(signum, frame):
     """Signal handler of the driver: pass the signal to the runner processes (each one stops its own claude
-    runs, see runwatch), wait for them, and exit. Without it the runners go on starting runs."""
-    signal.signal(signum, signal.SIG_IGN)
-    try:
-        os.killpg(os.getpgrp(), signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+    runs, see runwatch), wait for them, and exit. Without it the runners go on starting runs. STOPPING keeps
+    the worker threads from starting a new runner; the second killpg stops a runner that started just before
+    the flag was set."""
+    STOPPING.set()
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, signal.SIG_IGN)
+    _kill_group()
     deadline = time.time() + 30
     while time.time() < deadline:
         try:
@@ -461,7 +470,15 @@ def _stop_group(signum, frame):
                 time.sleep(0.5)
         except ChildProcessError:
             break
+    _kill_group()
     os._exit(128 + signum)
+
+
+def _kill_group():
+    try:
+        os.killpg(os.getpgrp(), signal.SIGTERM)
+    except ProcessLookupError:
+        pass
 
 
 def own_process_group():

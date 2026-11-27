@@ -262,5 +262,43 @@ class StopOnSignal(unittest.TestCase):
                     os.kill(pid, 0)
 
 
+class DriverStop(unittest.TestCase):
+    """A stopped measure driver starts no new runner while it waits for the runners that it stopped."""
+
+    def test_sigterm_to_the_driver_starts_no_new_runner(self):
+        import signal
+        import subprocess
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            pids = pathlib.Path(tmp, "pids")
+            driver = pathlib.Path(tmp, "driver.py")
+            driver.write_text(textwrap.dedent(f'''\
+                import sys, threading, pathlib
+                sys.path.insert(0, {str(ROOT / "evals")!r})
+                import measure
+                measure.own_process_group()
+                cmd = ["sh", "-c", "echo $$ >> " + {str(pids)!r} + "; exec sleep 300"]
+                def worker():
+                    for _ in range(5):
+                        measure.execute(cmd, pathlib.Path({tmp!r}, "log.txt"))
+                ts = [threading.Thread(target=worker) for _ in range(2)]
+                [t.start() for t in ts]; [t.join() for t in ts]
+                '''), encoding="utf-8")
+            proc = subprocess.Popen([sys.executable, str(driver)])
+            for _ in range(50):
+                if pids.is_file() and len(pids.read_text().split()) == 2:
+                    break
+                time.sleep(0.2)
+            self.assertEqual(len(pids.read_text().split()), 2)
+            proc.send_signal(signal.SIGTERM)
+            proc.wait(40)
+            time.sleep(0.5)
+            started = [int(p) for p in pids.read_text().split()]
+            self.assertEqual(len(started), 2, "the driver started a runner after the stop")
+            for pid in started:
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
