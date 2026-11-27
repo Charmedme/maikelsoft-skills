@@ -3,7 +3,8 @@
 
 Layout: <runs>/<eval name>/<variant>/<run number>/<output file>
 Usage:  python3 evals/dev-build/score.py <runs> [evals-agent.json]
-Writes <runs>/scores.json. The 'judge' assertions need a grader agent (grader.md).
+Writes <runs>/scores.json, or <runs>/scores-agent.json for evals-agent.json, so that both sets can
+share a runs folder. run.py grades the 'judge' assertions (<run>/grade.json).
 """
 import hashlib
 import shutil
@@ -22,7 +23,9 @@ import agentcheck  # noqa: E402
 
 
 def score(ev, run_dir):
-    out = run_dir / ev["output"]
+    # The output can be a glob pattern (skills/*/SKILL.md): take the first match.
+    found = sorted(run_dir.glob(ev["output"]))
+    out = found[0] if found else run_dir / ev["output"]
     results = []
     for a in ev["assertions"]:
         if "check" not in a:
@@ -90,7 +93,8 @@ def main():
                 res = score(ev, run_dir)
                 all_scores[f"{name}/{variant_dir.name}/{run_dir.name}"] = res
                 print(f"{name}/{variant_dir.name}/{run_dir.name}: " + " ".join(f"{r['id']}={'Y' if r['pass'] else 'N'}" for r in res))
-    (runs / "scores.json").write_text(json.dumps(all_scores, indent=2))
+    name = "scores.json" if evals_file == "evals.json" else f"scores-{pathlib.Path(evals_file).stem.split('-', 1)[-1]}.json"
+    (runs / name).write_text(json.dumps(all_scores, indent=2))
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 """Runs for batch 2 of the ux-design evals: the prototype (suite A) and the review (suite B).
 
     python3 evals/ux-design/run2.py <runs> --suite prototype|review [--variant ...] [--runs-per-variant 3]
-                                    [--parallel 3] [--budget 12] [--app defects|clean] [--model haiku]
+                                    [--parallel 3] [--budget 12] [--app defects|clean] [--model haiku] [--effort high]
 
 Each run gets a fresh copy of the fixture with the approved design in docs/work/<slug>/.
 Suite review also gets a copy of the built app in app/, and the runner starts the app on a free port
@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from run import claude_cmd, harness, start  # noqa: E402
+from run import EFFORTS, claude_cmd, harness, start  # noqa: E402
 
 EV = json.loads((HERE / "evals2.json").read_text(encoding="utf-8"))
 
@@ -80,7 +80,7 @@ def run_one(job, args):
     (run_dir / "prompt.md").write_text(prompt, encoding="utf-8")
     plugins = [plugin] if plugin else []
     model = args.model or v["model"]
-    cmd = claude_cmd(model, args.budget, plugin_dirs=plugins, add_dirs=plugins)
+    cmd = claude_cmd(model, args.budget, plugin_dirs=plugins, add_dirs=plugins, effort=getattr(args, "effort", None))
     try:
         # A retry after an infrastructure failure starts on a new copy; the app server keeps its port.
         meta = start(cmd, repo, run_dir, prompt, model, args.timeout / 60, plugin_dirs=plugins,
@@ -103,6 +103,7 @@ def main():
     p.add_argument("--budget", type=float, default=12)
     p.add_argument("--timeout", type=int, default=3600)
     p.add_argument("--model", help="model for each variant, in place of the model in evals2.json (for a smoke run)")
+    p.add_argument("--effort", choices=EFFORTS, help="reasoning effort of each variant (default: the model default)")
     p.add_argument("--prev-root", help="checkout of the previous version, for a variant with root prev")
     p.add_argument("--app", default="defects", choices=["defects", "clean", "hard", "a11y"])
     args = p.parse_args()

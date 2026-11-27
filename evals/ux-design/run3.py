@@ -2,7 +2,7 @@
 """Runs for batch 3 of the ux-design evals: ux-setup (suite setup) and brand-rules (suite brand).
 
     python3 evals/ux-design/run3.py <runs> --suite setup|brand [--variant baseline skill] [--runs-per-variant 2]
-                                    [--parallel 4] [--model sonnet] [--plugin <ux-design folder>]
+                                    [--parallel 4] [--model sonnet] [--effort high] [--plugin <ux-design folder>]
 
 Each run gets a fresh copy of the fixture of the case in repo/. The baseline gets the common prompt.
 The skill variant also gets the skill prompt, with the path of the plugin, and the plugin with
@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import RUN_TOOLS, claude_cmd, harness, start  # noqa: E402
+from run import EFFORTS, RUN_TOOLS, claude_cmd, harness, start  # noqa: E402
 
 SUITES = {
     "setup": {"cases": ["setup-a", "setup-b", "setup-c"], "prompt": "setup-common.md", "skill": "setup-skill.md"},
@@ -71,7 +71,8 @@ def run_one(job, args):
         (run_dir / "mcp.json").write_text(json.dumps(cfg), encoding="utf-8")
         extra = ["--mcp-config", str(run_dir / "mcp.json")]
         allowed = ("mcp__figma__*",) + RUN_TOOLS
-    cmd = claude_cmd(args.model, args.budget, allowed=allowed, plugin_dirs=plugins, add_dirs=plugins, extra=extra)
+    cmd = claude_cmd(args.model, args.budget, allowed=allowed, plugin_dirs=plugins, add_dirs=plugins, extra=extra,
+                     effort=getattr(args, "effort", None))
     meta = start(cmd, repo, run_dir, prompt, args.model, args.timeout / 60, plugin_dirs=plugins,
                  reset=lambda: fresh_repo(repo, case))
     meta.update(case=case, variant=variant)
@@ -87,6 +88,7 @@ def main():
     p.add_argument("--runs-per-variant", type=int, default=2)
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--model", default="sonnet")
+    p.add_argument("--effort", choices=EFFORTS, help="reasoning effort of the runs (default: the model default)")
     p.add_argument("--plugin", default=str(HERE.parents[1] / "plugins" / "ux-design"))
     p.add_argument("--budget", type=float, default=5)
     p.add_argument("--timeout", type=int, default=2400)

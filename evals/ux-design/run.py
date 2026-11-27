@@ -3,7 +3,7 @@
 
     python3 evals/ux-design/run.py <runs> --plugin <plugin folder> [--case <name> ...]
                                    [--variant baseline skill] [--runs-per-variant 3]
-                                   [--parallel 3] [--budget 12] [--model opus] [--tag <label>]
+                                   [--parallel 3] [--budget 12] [--model opus] [--effort high] [--tag <label>]
 
 Each run gets a fresh copy of the fixture in <runs>/<case>/<variant>/<n>/repo, with the story in
 docs/work/<slug>/story.md. The output (stream-json) goes to transcript.jsonl, the final message to
@@ -43,6 +43,8 @@ KEEP = {"CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST", "CLAUDE_CODE_PROXY_RESOLVES_HOST
 RUN_TOOLS = ("Read", "Write", "Edit", "Glob", "Grep", "Bash(python3:*)", "Bash(ls:*)")
 READ_TOOLS = ("Read", "Glob", "Grep")
 JUDGE_BLOCK = ("Write", "Edit", "Bash", "WebFetch", "WebSearch")
+# The --effort values of claude. Only the runs under test get one; a judge keeps the model default.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def child_env():
@@ -56,13 +58,15 @@ def child_env():
 
 
 def claude_cmd(model, budget, mode="acceptEdits", allowed=RUN_TOOLS, disallowed=("WebFetch", "WebSearch"),
-               plugin_dirs=(), add_dirs=(), allow_tools=(), extra=()):
+               plugin_dirs=(), add_dirs=(), allow_tools=(), extra=(), effort=None):
     """harness.command with the permission mode and the allowed tools of the ux-design runs.
 
     The harness gives --permission-mode bypassPermissions. The ux-design runs had no permission bypass,
     so this puts `mode` in its place and adds --allowedTools (a harness need, see the report of the move).
+    `effort` is the --effort of a run under test (None: the model default).
     """
-    cmd = harness.command(model, budget, disallowed=disallowed, plugin_dirs=plugin_dirs, allow_tools=allow_tools)
+    cmd = harness.command(model, budget, disallowed=disallowed, plugin_dirs=plugin_dirs, allow_tools=allow_tools,
+                          effort=effort)
     cmd[cmd.index("bypassPermissions")] = mode
     if allowed:
         cmd += ["--allowedTools", *allowed]
@@ -162,7 +166,7 @@ def run_one(job, args):
     # No permission bypass: edits only inside the run folder (acceptEdits), and only the tools
     # that the task needs. python3 runs the checkers and Playwright renders.
     plugins = [plugin] if variant.startswith("skill") else []
-    cmd = claude_cmd(args.model, args.budget, plugin_dirs=plugins, add_dirs=plugins)
+    cmd = claude_cmd(args.model, args.budget, plugin_dirs=plugins, add_dirs=plugins, effort=getattr(args, "effort", None))
     meta = start(cmd, repo, run_dir, prompt, args.model, args.timeout / 60, plugin_dirs=plugins,
                  reset=lambda: prepare(run_dir, case, fixture))
     meta.update(case=case["name"], variant=variant, tag=args.tag)
@@ -181,6 +185,7 @@ def main():
     p.add_argument("--parallel", type=int, default=3)
     p.add_argument("--budget", type=float, default=12)
     p.add_argument("--model", default="opus")
+    p.add_argument("--effort", choices=EFFORTS, help="reasoning effort of the runs (default: the model default)")
     p.add_argument("--timeout", type=int, default=3600)
     p.add_argument("--tag", default="")
     args = p.parse_args()

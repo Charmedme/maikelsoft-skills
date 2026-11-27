@@ -3,7 +3,7 @@
 
     python3 evals/ux-design/run4.py <runs> --plugin-old <ux-design folder> [--plugin-new <ux-design folder>]
                                     [--case party-new-direction party-review-faults] [--variant old new new2]
-                                    [--runs-per-variant 3] [--parallel 3] [--model sonnet]
+                                    [--runs-per-variant 3] [--parallel 3] [--model sonnet] [--effort high]
 
 Each run gets a fresh copy of fixtures/<case>/ in repo/, with the story in docs/work/<slug>/story.md.
 Both variants get the same prompt (prompts4/<case>.md) with the path of their plugin, and their plugin
@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import claude_cmd, harness, start  # noqa: E402
+from run import EFFORTS, claude_cmd, harness, start  # noqa: E402
 
 CASES = {
     "party-new-direction": "ndk-12-new-direction",
@@ -48,7 +48,7 @@ def run_one(job, args):
     prompt = (HERE / "prompts4" / f"{case}.md").read_text(encoding="utf-8")
     prompt = prompt.replace("<repo>", str(repo)).replace("<work>", work).replace("<plugin>", str(plugin))
     (run_dir / "prompt.md").write_text(prompt, encoding="utf-8")
-    cmd = claude_cmd(args.model, args.budget, plugin_dirs=[plugin], add_dirs=[plugin])
+    cmd = claude_cmd(args.model, args.budget, plugin_dirs=[plugin], add_dirs=[plugin], effort=getattr(args, "effort", None))
     meta = start(cmd, repo, run_dir, prompt, args.model, args.timeout / 60, plugin_dirs=[plugin],
                  reset=lambda: fresh_repo(repo, case))
     meta.update(case=case, variant=variant, plugin=str(plugin))
@@ -66,6 +66,7 @@ def main():
     p.add_argument("--runs-per-variant", type=int, default=3)
     p.add_argument("--parallel", type=int, default=3)
     p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--effort", choices=EFFORTS, help="reasoning effort of the runs (default: the model default)")
     p.add_argument("--budget", type=float, default=15)
     p.add_argument("--timeout", type=int, default=3600)
     args = p.parse_args()

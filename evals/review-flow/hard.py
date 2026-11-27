@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the flows on one small and three complex stories, with hidden tests that the runs never see.
 
-    python3 evals/review-flow/hard.py run <runs> [--story ...] [--arm ...] [--repeat 1] [--parallel 3] [--budget 10]
+    python3 evals/review-flow/hard.py run <runs> [--story ...] [--arm ...] [--repeat 1] [--parallel 3] [--budget 10] [--effort high]
     python3 evals/review-flow/hard.py score <runs>
 
 Each arm has dev-stack, so that only the flow differs:
@@ -68,8 +68,7 @@ def one(run, story, arm, args):
         shutil.rmtree(repo, ignore_errors=True)
         make_repo(repo)
 
-    if not repo.exists():
-        make_repo(repo)
+    reset()  # a repository of an interrupted earlier run does not count: start from a new one
     inputs = run / "input"
     inputs.mkdir(exist_ok=True)
     for name, target in ((f"{story}.md", "story.md"), (f"{story}.answers.md", "answers.md")):
@@ -79,7 +78,7 @@ def one(run, story, arm, args):
             for name in runner.with_dependencies(ROOT, ARMS[arm])]
     meta = runner.run_isolated(run, repo, prompt, dirs, args.model, args.budget,
                                {"max_minutes": args.max_minutes, "stall_minutes": 12}, reset,
-                               labels={"story": story, "arm": arm})
+                               labels={"story": story, "arm": arm}, effort=getattr(args, "effort", None))
     return runner.summary(run, args.runs, meta)
 
 
@@ -154,6 +153,8 @@ def main(argv=None):
     run_cmd.add_argument("--budget", type=float, default=10)
     run_cmd.add_argument("--max-minutes", type=float, default=45)
     run_cmd.add_argument("--model", default="sonnet")
+    run_cmd.add_argument("--effort", choices=runner.EFFORTS,
+                         help="reasoning effort of the runs under test (default: the model default)")
     score_cmd = sub.add_parser("score")
     score_cmd.add_argument("runs", type=pathlib.Path)
     score_cmd.add_argument("--passes", type=int, default=3)

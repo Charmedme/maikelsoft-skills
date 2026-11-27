@@ -2,7 +2,7 @@
 """Make the run folders of the dev-team evals and start one headless claude run in each.
 
     python3 evals/dev-team/run.py <runs> [--eval get-order ...] [--arm team baseline] [--runs-per-arm 3]
-                                  [--parallel 3] [--budget 15] [--model opus]
+                                  [--parallel 3] [--budget 15] [--model opus] [--effort high]
 
 Each run gets <runs>/<eval>/<arm>/<n>/repo (a git repository with the orders-api fixture on main)
 and writes stream.jsonl, stderr.log, final.md, and meta.json next to it. Each run goes through the shared
@@ -11,7 +11,9 @@ servers, or home CLAUDE.md; the init event is checked; and an infrastructure fai
 from a new repository. The run folder must be outside the home folder. The Docker cleanup runs once after
 the batch (--no-docker-cleanup skips it, for a machine where other runs use Docker).
 The arm team loads dev-flow, dev-team, and dev-stack,
-and reads the ticket of the story (field "ticket" of evals.json) in place of the story. A run folder that has a stream.jsonl is skipped.
+and reads the ticket of the story (field "ticket" of evals.json) in place of the story. A run folder that has a final.md is
+skipped. A run folder without one (an interrupted run, or a plugin that did not load) starts again from a new repository.
+--effort sets the reasoning effort of the runs (default: the model default); meta.json records it.
 Then score with: python3 evals/dev-team/score.py <runs>
 
 Needs claude, git, the dotnet CLI, and Docker.
@@ -41,6 +43,8 @@ if os.environ.get("DEV_FLOW20_ROOT"):
     PLUGINS["flow20"] = [str(_old / "dev-flow"), str(_old / "dev-team"), "dev-stack"]
 # The flows of the arms start the agents and skills of their plugins. Only the plugins of the arm load.
 ALLOW_TOOLS = ("Agent", "Skill")
+# The --effort values of claude. Without --effort, a run gets the default effort of the model.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 # Variables that a parent plugin session sets. harness.child_env drops the variables of a parent session.
 PLUGIN_VARS = ["CLAUDE_PLUGIN_DATA", "CLAUDE_PLUGIN_ROOT", "DELIVERY_ROLE"]
 
@@ -91,15 +95,15 @@ def start(run, ev, arm, cfg, args):
         profile.unlink(missing_ok=True)
         make()
 
-    if not repo.exists():
-        make()
+    reset()  # a repository or profile of an interrupted earlier run does not count
     # A headless run ends when the main agent ends its turn, and that stops an agent in the background.
     # Each run has its own profile, so that runs at the same time do not share earlier answers.
     env = harness.child_env({"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3", "DEV_TEAM_PROFILE": str(profile)})
     for name in PLUGIN_VARS:
         env.pop(name, None)
     dirs = plugin_dirs(arm)
-    cmd = harness.command(args.model, args.budget, plugin_dirs=dirs, allow_tools=ALLOW_TOOLS)
+    cmd = harness.command(args.model, args.budget, plugin_dirs=dirs, allow_tools=ALLOW_TOOLS,
+                          effort=getattr(args, "effort", None))
     meta = harness.run_claude(cmd, repo, run, prompt_for(ev, arm, cfg),
                               {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes},
                               plugin_dirs=dirs, env=env, model=args.model, reset=reset,
@@ -131,6 +135,8 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--budget", type=float, default=15)
     parser.add_argument("--model", default="opus")
+    parser.add_argument("--effort", choices=EFFORTS,
+                        help="reasoning effort of the runs under test (default: the model default)")
     parser.add_argument("--max-minutes", type=float, default=25, help="stop a run after this wall time")
     parser.add_argument("--stall-minutes", type=float, default=6, help="stop a run without output for this time")
     parser.add_argument("--no-docker-cleanup", action="store_true",
@@ -150,7 +156,7 @@ def main(argv=None):
         for arm in args.arm:
             for n in range(1, args.runs_per_arm + 1):
                 run = args.runs / ev["name"] / arm / str(n)
-                if (run / "stream.jsonl").exists():
+                if (run / "final.md").exists():
                     continue
                 run.mkdir(parents=True, exist_ok=True)
                 jobs.append((run, ev, arm))

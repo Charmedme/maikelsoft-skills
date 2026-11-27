@@ -3,7 +3,7 @@
 
     python3 evals/delivery/suite.py setup                       # clone the pinned fixtures into .cache
     python3 evals/delivery/suite.py verify [story ...]          # base fails, reference passes
-    python3 evals/delivery/suite.py run <runs> --arm baseline [--story ...] [--repeat 1]
+    python3 evals/delivery/suite.py run <runs> --arm baseline [--story ...] [--repeat 1] [--effort high]
     python3 evals/delivery/suite.py score <runs>
 
 A story folder holds story.md and answers.md (what the run sees), meta.json, base.patch (optional,
@@ -334,8 +334,7 @@ def one(run, story, arm, args):
         prepare_inputs(run, story, arm)
         shutil.rmtree(run / "heldback", ignore_errors=True)
 
-    if not repo.exists():
-        make_workspace(story, repo)
+    reset()  # a repository or held-back tests of an interrupted earlier run do not count: start from new ones
     inputs = prepare_inputs(run, story, arm)
     prompt = PROMPTS[arm].format(story=inputs / "story.md", answers=inputs / "answers.md") + SUFFIX
     dirs = [runner.pinned_copy(ROOT / "plugins" / name, args.runs / "_plugins" / name, args.model) for name in ARMS[arm]]
@@ -343,7 +342,7 @@ def one(run, story, arm, args):
     meta = runner.run_isolated(run, repo, prompt, dirs, args.model, args.budget,
                                {"max_minutes": args.max_minutes, "stall_minutes": 12}, reset,
                                extra_env={"DEV_FLOW_HELDBACK": str(run / "heldback")},
-                               labels={"story": story, "arm": arm})
+                               labels={"story": story, "arm": arm}, effort=getattr(args, "effort", None))
     return runner.summary(run, args.runs, meta)
 
 
@@ -415,6 +414,8 @@ def main(argv=None):
     run_cmd.add_argument("--budget", type=float, default=10)
     run_cmd.add_argument("--max-minutes", type=float, default=45)
     run_cmd.add_argument("--model", default="sonnet")
+    run_cmd.add_argument("--effort", choices=runner.EFFORTS,
+                         help="reasoning effort of the runs under test (default: the model default)")
     score_cmd = sub.add_parser("score")
     score_cmd.add_argument("runs", type=pathlib.Path)
     score_cmd.add_argument("--passes", type=int, default=2)

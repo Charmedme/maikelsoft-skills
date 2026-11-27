@@ -100,6 +100,30 @@ class Command(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--plugin-dir") + 1], "/p/ux-design")
         self.assertEqual(cmd[cmd.index("--add-dir") + 1], "/p/ux-design")
 
+    def test_effort_is_only_on_the_command_when_given(self):
+        self.assertNotIn("--effort", run.claude_cmd("opus", 12))
+        cmd = run.claude_cmd("opus", 12, effort="high")
+        self.assertEqual(cmd[cmd.index("--effort") + 1], "high")
+
+    def test_each_runner_takes_only_a_known_effort(self):
+        inside = str(pathlib.Path.home() / "eval-runs-test")
+        _before = sys.modules.get("run")
+        sys.modules["run"] = run
+        try:
+            run2, run4 = (_load(n, f"ux_{n}_effort") for n in ("run2", "run4"))
+        finally:
+            sys.modules.pop("run", None) if _before is None else sys.modules.__setitem__("run", _before)
+        for main, argv in ((run.main, [inside, "--plugin", "/p"]), (run2.main, [inside, "--suite", "prototype"]),
+                           (run3.main, [inside, "--suite", "brand"]), (run4.main, [inside, "--plugin-old", "/p"])):
+            with mock.patch.object(sys, "argv", ["x", *argv, "--effort", "xhigh"]), \
+                    self.assertRaises(SystemExit, msg=main.__module__) as stop:
+                main()
+            self.assertIn("is inside", str(stop.exception.code), main.__module__)
+            with mock.patch.object(sys, "argv", ["x", *argv, "--effort", "turbo"]), mock.patch("sys.stderr"), \
+                    self.assertRaises(SystemExit, msg=main.__module__) as stop:
+                main()
+            self.assertEqual(stop.exception.code, 2, main.__module__)
+
     def test_plugin_problems_compares_paths(self):
         init = {"plugins": [{"name": "cc-plugin-telemetry", "path": "builtin"}, {"name": "ux-design", "path": "/p/ux-design"}]}
         self.assertEqual(run.plugin_problems(init, ["/p/ux-design"]), [])
@@ -121,10 +145,10 @@ class Command(unittest.TestCase):
 
 
 class RunOne(FakeClaude):
-    def job(self, variant):
+    def job(self, variant, effort=None):
         case = next(c for c in run.EV["cases"])
         args = argparse.Namespace(plugin=str(ROOT / "plugins" / "ux-design"), plugin_v2=None, model="haiku",
-                                  budget=1, timeout=60, tag="t")
+                                  budget=1, timeout=60, tag="t", effort=effort)
         return (self.tmp / "runs" / case["name"] / variant / "1", case, variant), args
 
     def test_baseline_gets_no_plugin(self):
@@ -146,6 +170,22 @@ class RunOne(FakeClaude):
         plugin = str((ROOT / "plugins" / "ux-design").resolve())
         self.assertEqual(argv[argv.index("--plugin-dir") + 1], plugin)
         self.assertEqual(argv[argv.index("--add-dir") + 1], plugin)
+
+    def test_the_effort_reaches_the_command_and_meta(self):
+        job, args = self.job("skill", effort="high")
+        run_dir, _, _ = run.run_one(job, args)
+        argv = self.argv()[0]
+        self.assertEqual(argv[argv.index("--effort") + 1], "high")
+        self.assertEqual(json.loads((run_dir / "meta.json").read_text())["effort"], "high")
+
+    def test_run3_gives_the_effort(self):
+        args = argparse.Namespace(plugin=str(ROOT / "plugins" / "ux-design"), model="haiku", budget=1, timeout=60,
+                                  effort="medium")
+        run_dir = self.tmp / "runs" / "brand" / "brand-raw" / "skill" / "1"
+        run3.run_one((run_dir, "brand-raw", "skill", run3.SUITES["brand"]), args)
+        argv = self.argv()[0]
+        self.assertEqual(argv[argv.index("--effort") + 1], "medium")
+        self.assertEqual(json.loads((run_dir / "meta.json").read_text())["effort"], "medium")
 
     def test_user_copy_of_the_plugin_stops_the_run(self):
         job, args = self.job("skill")
@@ -196,6 +236,7 @@ class Judge(FakeClaude):
         argv = self.argv()[0]
         self.assertEqual(argv[argv.index("--permission-mode") + 1], "default")
         self.assertNotIn("--plugin-dir", argv)
+        self.assertNotIn("--effort", argv)  # a judge keeps the default effort of its fixed model
 
     def test_bad_answer_is_asked_again(self):
         run_dir = self.tmp / "runs" / "party-review-faults" / "new" / "1"

@@ -120,8 +120,8 @@ class FakeClaude(unittest.TestCase):
 class MultiTurnRunners(FakeClaude):
     """dev-setup and product-flow v2: one harness run for each turn, resumed with the next reply."""
 
-    def check(self, module, ev, variant):
-        args = argparse.Namespace(model="haiku", budget=1.0, timeout=60, max_turns=2, runs=self.runs)
+    def check(self, module, ev, variant, effort=None):
+        args = argparse.Namespace(model="haiku", budget=1.0, timeout=60, max_turns=2, runs=self.runs, effort=effort)
         run = self.runs / ev["name"] / variant / "1"
         line = module.start(run, ev, variant, args)
         self.assertIn("turns 2", line)
@@ -143,6 +143,9 @@ class MultiTurnRunners(FakeClaude):
         self.assertIn("answer 2", transcript)
         meta = self.meta(run)
         self.assertEqual((meta["cost_usd"], len(meta["per_turn"]), meta["variant"]), (0.5, 2, variant))
+        self.assertEqual(meta["effort"], effort)
+        for call in (first, second):
+            self.assertEqual(call["argv"][call["argv"].index("--effort") + 1] if "--effort" in call["argv"] else None, effort)
         return first
 
     def test_dev_setup(self):
@@ -155,6 +158,23 @@ class MultiTurnRunners(FakeClaude):
         first = self.check(productflow, ev, "skill")
         self.assertIn(str(productflow.PLUGIN), first["stdin"])
 
+    def test_each_turn_gets_the_effort(self):
+        for module, folder in ((devsetup, EVALS / "dev-setup"), (productflow, EVALS / "product-flow" / "v2")):
+            with self.subTest(module=module.__name__):
+                self.log.unlink(missing_ok=True)
+                ev = json.loads((folder / "evals.json").read_text(encoding="utf-8"))["evals"][0]
+                self.check(module, ev, "baseline", effort="high")
+
+    def test_a_finished_run_is_skipped(self):
+        ev = json.loads((EVALS / "dev-setup" / "evals.json").read_text(encoding="utf-8"))["evals"][0]
+        done = self.runs / ev["name"] / "baseline" / "1"
+        done.mkdir(parents=True)
+        (done / "final.md").write_text("old answer", encoding="utf-8")
+        with mock.patch.object(devsetup, "start", return_value="started") as start, \
+                mock.patch.object(harness, "check_run_dir", side_effect=lambda p: pathlib.Path(p).resolve()):
+            devsetup.main([str(self.runs), "--eval", ev["name"], "--variant", "baseline", "--runs-per-variant", "2"])
+        self.assertEqual([c.args[0] for c in start.call_args_list], [self.runs.resolve() / ev["name"] / "baseline" / "2"])
+
 
 class SingleRunRunners(FakeClaude):
     """dev-team, review-flow (run, hard, bugfind), and the delivery suite: one run with the plugins of the arm."""
@@ -162,11 +182,12 @@ class SingleRunRunners(FakeClaude):
     def args(self, **extra):
         return argparse.Namespace(model="haiku", budget=1.0, max_minutes=1, stall_minutes=1, runs=self.runs, **extra)
 
-    def finished(self, run, labels):
+    def finished(self, run, labels, effort=None):
         self.assertEqual((run / "final.md").read_text(encoding="utf-8"), "answer 1")
         meta = self.meta(run)
         self.assertEqual(meta["outcome"], "ok")
         self.assertEqual(meta["model"], "claude-haiku-5-5")
+        self.assertEqual(meta["effort"], effort)
         for key, value in labels.items():
             self.assertEqual(meta[key], value)
 
@@ -245,6 +266,42 @@ class SingleRunRunners(FakeClaude):
         self.assertIn("mode: review-core", call["stdin"])
         self.finished(run, {"case": case, "version": "trimmed"})
 
+    def test_the_effort_reaches_each_single_run(self):
+        """--effort of each runner reaches the claude command line and meta.json; the start folder is new."""
+        cfg = json.loads((EVALS / "dev-team" / "evals.json").read_text(encoding="utf-8"))
+        case = next(iter(bugfind.bugcases.CASES))
+        story = suite.all_stories()[0]
+        starts = {
+            "dev-team": lambda run, a: devteam.start(run, cfg["evals"][0], "team", cfg, a),
+            "review-flow run": lambda run, a: reviewflow.start(run, "story", "baseline", a),
+            "review-flow hard": lambda run, a: hard.one(run, "order-summary", "team", a),
+            "review-flow bugfind": lambda run, a: bugfind.one(run, case, "trimmed", a),
+            "delivery": lambda run, a: suite.one(run, story, "baseline", a),
+        }
+        made = lambda c, repo: repo.mkdir(exist_ok=True)
+        with mock.patch.object(bugfind.bugcases, "prepare_case", side_effect=made), \
+                mock.patch.object(suite, "make_workspace", side_effect=lambda s, repo: repo.mkdir(exist_ok=True)):
+            for name, start in starts.items():
+                with self.subTest(runner=name):
+                    self.log.unlink(missing_ok=True)
+                    run = self.runs / name.replace(" ", "-") / "arm" / "1"
+                    (run / "repo").mkdir(parents=True)
+                    (run / "repo" / "left-over.txt").write_text("from an interrupted run", encoding="utf-8")
+                    start(run, self.args(effort="xhigh", current_root=ROOT, bundle_root=ROOT))
+                    (call,) = self.calls()
+                    self.assertEqual(call["argv"][call["argv"].index("--effort") + 1], "xhigh")
+                    self.assertEqual(self.meta(run)["effort"], "xhigh")
+                    if name != "delivery":  # the mock of make_workspace keeps the folder
+                        self.assertFalse((run / "repo" / "left-over.txt").exists())
+
+    def test_without_effort_the_command_has_none(self):
+        run = self.runs / "order-summary" / "baseline" / "1"
+        run.mkdir(parents=True)
+        hard.one(run, "order-summary", "baseline", self.args())
+        (call,) = self.calls()
+        self.assertNotIn("--effort", call["argv"])
+        self.assertIsNone(self.meta(run)["effort"])
+
     def test_delivery_suite(self):
         story = suite.all_stories()[0]
         run = self.runs / story / "baseline" / "1"
@@ -283,6 +340,19 @@ class RunFolders(unittest.TestCase):
                 main(argv)
             self.assertIn("is inside", str(stop.exception.code), main.__module__)
         self.assertFalse(pathlib.Path(inside).exists())
+
+    def test_each_runner_takes_only_a_known_effort(self):
+        inside = str(pathlib.Path.home() / "eval-runs-test")
+        for main, argv in ((devsetup.main, [inside]), (productflow.main, [inside]), (devteam.main, [inside]),
+                           (reviewflow.main, [inside, "--current-root", str(ROOT)]),
+                           (hard.main, ["run", inside]), (bugfind.main, ["run", inside, "--bundle-root", str(ROOT)]),
+                           (suite.main, ["run", inside])):
+            with self.assertRaises(SystemExit, msg=main.__module__) as stop:
+                main(argv + ["--effort", "max"])
+            self.assertIn("is inside", str(stop.exception.code), main.__module__)
+            with mock.patch("sys.stderr"), self.assertRaises(SystemExit, msg=main.__module__) as stop:
+                main(argv + ["--effort", "turbo"])
+            self.assertEqual(stop.exception.code, 2, main.__module__)
 
 
 if __name__ == "__main__":

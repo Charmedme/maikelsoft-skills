@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bug-finding test of the core review: 6 cases, 2 versions, 2 runs for each pair, one blind grader.
 
-    python3 evals/review-flow/bugfind.py run <runs> --bundle-root <worktree with the held rules> [--parallel 2]
+    python3 evals/review-flow/bugfind.py run <runs> --bundle-root <worktree with the held rules> [--parallel 2] [--effort high]
     python3 evals/review-flow/bugfind.py collect <runs> <out>
 
 The version "trimmed" is this worktree. The version "bundle" is a worktree of the commit with Origin, the nit cap,
@@ -44,15 +44,14 @@ def one(run, case, version, args):
         shutil.rmtree(repo, ignore_errors=True)
         bugcases.prepare_case(case, repo)
 
-    if not repo.exists():
-        bugcases.prepare_case(case, repo)
+    reset()  # a repository of an interrupted earlier run does not count: start from a new one
     root = ROOT if version == "trimmed" else args.bundle_root
     plugins = args.runs / "_plugins" / version
     dirs = [runner.pinned_copy(pathlib.Path(root) / "plugins" / name, plugins / name, args.model)
             for name in runner.with_dependencies(root, ["dev-team", "dev-stack"])]
     meta = runner.run_isolated(run, repo, PROMPT.format(slug=bugcases.SLUG), dirs, args.model, args.budget,
                                {"max_minutes": 25, "stall_minutes": 10}, reset,
-                               labels={"case": case, "version": version})
+                               labels={"case": case, "version": version}, effort=getattr(args, "effort", None))
     return runner.summary(run, args.runs, meta)
 
 
@@ -101,6 +100,8 @@ def main(argv=None):
     run_cmd.add_argument("--repeat", type=int, default=2)
     run_cmd.add_argument("--budget", type=float, default=4)
     run_cmd.add_argument("--model", default="sonnet")
+    run_cmd.add_argument("--effort", choices=runner.EFFORTS,
+                         help="reasoning effort of the runs under test (default: the model default)")
     run_cmd.add_argument("--case", nargs="*", help="only these cases (default: all)")
     run_cmd.add_argument("--version", nargs="*", choices=["trimmed", "bundle"], default=["trimmed", "bundle"])
     col = sub.add_parser("collect")

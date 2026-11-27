@@ -3,7 +3,7 @@
 
     python3 evals/review-flow/run.py <runs> --current-root <worktree of the old commit>
                                      [--scenario story review comments cap] [--arm baseline current new]
-                                     [--parallel 2] [--budget 8] [--model sonnet]
+                                     [--parallel 2] [--budget 8] [--model sonnet] [--effort high]
 
 Each run gets <runs>/<scenario>/<arm>/repo and writes stream.jsonl and final.md next to it. A run folder
 that has a final.md is skipped. The arms:
@@ -45,6 +45,8 @@ REAL_PROFILE = pathlib.Path.home() / ".claude" / "dev-team" / "profile.md"
 EMPTY_PROFILE = "# Dev-team profile\n\n| ID | Answer | Date |\n|----|--------|------|\n"
 # The flows of the arms start the agents and skills of their plugins. Only the plugins of the arm load.
 ALLOW_TOOLS = ("Agent", "Skill")
+# The --effort values of claude. Without --effort, a run gets the default effort of the model.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def fingerprint(path):
@@ -125,10 +127,11 @@ def plugin_problems(stream, dirs):
     return [f"not loaded: {', '.join(missing)}"] + errors if missing else []
 
 
-def run_isolated(run, repo, prompt, dirs, model, budget, limits, reset, extra_env=None, labels=None):
+def run_isolated(run, repo, prompt, dirs, model, budget, limits, reset, extra_env=None, labels=None, effort=None):
     """One isolated run through evals/harness.py with the plugins in dirs and its own empty profile.
 
-    reset puts the repository back to its start state before a retry. Writes final.md and meta.json, with
+    reset puts the repository back to its start state before a retry. effort is the --effort of the run (None:
+    the model default). Writes final.md and meta.json, with
     labels (for example the scenario and the arm) added to meta.json.
     Raises ProfileChanged when the run wrote to the profile of the user, and SystemExit (without final.md,
     so that the next batch starts the run again) when a plugin of the variant did not load.
@@ -144,7 +147,7 @@ def run_isolated(run, repo, prompt, dirs, model, budget, limits, reset, extra_en
 
     env = environment({"DEV_TEAM_PROFILE": str(profile), **(extra_env or {})})
     before = fingerprint(REAL_PROFILE)
-    cmd = harness.command(model, budget, plugin_dirs=dirs, allow_tools=ALLOW_TOOLS)
+    cmd = harness.command(model, budget, plugin_dirs=dirs, allow_tools=ALLOW_TOOLS, effort=effort)
     meta = harness.run_claude(cmd, repo, run, prompt, limits, plugin_dirs=dirs, env=env, model=model, reset=fresh,
                               log=lambda *a: print(*a, flush=True))
     meta.update(labels or {})
@@ -171,12 +174,11 @@ def start(run, scenario, arm, args):
         shutil.rmtree(repo, ignore_errors=True)
         scenarios.prepare_scenario(scenario, repo)
 
-    if not repo.exists():
-        scenarios.prepare_scenario(scenario, repo)
+    reset()  # a repository of an interrupted earlier run does not count: start from a new one
     prompt = scenarios.prompt_for(scenario, arm, run.resolve() / "input")
     meta = run_isolated(run, repo, prompt, pinned_dirs(arm, args), args.model, args.budget,
                         {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes}, reset,
-                        labels={"scenario": scenario, "arm": arm})
+                        labels={"scenario": scenario, "arm": arm}, effort=getattr(args, "effort", None))
     return summary(run, args.runs, meta)
 
 
@@ -189,6 +191,8 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=2)
     parser.add_argument("--budget", type=float, default=8)
     parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--effort", choices=EFFORTS,
+                        help="reasoning effort of the runs under test (default: the model default)")
     parser.add_argument("--max-minutes", type=float, default=40)
     parser.add_argument("--stall-minutes", type=float, default=10)
     args = parser.parse_args(argv)
