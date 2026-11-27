@@ -16,6 +16,7 @@ import os
 import pathlib
 import signal
 import subprocess
+import threading
 import time
 
 DEFAULTS = {"max_minutes": 25, "stall_minutes": 6, "max_repeats": 4, "max_errors": 8, "poll_seconds": 10}
@@ -107,6 +108,41 @@ def _stop_group(proc):
         pass
 
 
+# The runs that are still going in this process. A signal that stops the runner also stops them: each run
+# has a process group of its own, so without this a stopped runner leaves its claude runs going on.
+_LIVE = set()
+_LIVE_LOCK = threading.Lock()
+
+
+def _stop_live(signum, frame):
+    """Signal handler: end the process group of each live run (SIGTERM, then SIGKILL after 10 s), then exit."""
+    with _LIVE_LOCK:
+        procs = list(_LIVE)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for proc in procs:
+            try:
+                os.killpg(proc.pid, sig)
+            except (ProcessLookupError, PermissionError):
+                pass
+        deadline = time.time() + 10
+        while sig == signal.SIGTERM and time.time() < deadline and any(p.poll() is None for p in procs):
+            time.sleep(0.5)
+    os._exit(128 + signum)
+
+
+def install_stop_handler():
+    """Stop the live runs when this process gets SIGTERM, SIGINT, or SIGHUP. Only in the main thread, and
+    only for a signal that has no handler of its own yet."""
+    if threading.current_thread() is not threading.main_thread():
+        return
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        if signal.getsignal(sig) in (signal.SIG_DFL, signal.default_int_handler):
+            signal.signal(sig, _stop_live)
+
+
+install_stop_handler()
+
+
 def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None):
     """Start cmd with stdout to run_dir/stream.jsonl. Return the exit code, or the stop reason.
 
@@ -123,6 +159,8 @@ def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None)
         # test hosts). Without it they keep running, hold ports and CPU, and slow down the next runs.
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=out, stderr=err, start_new_session=True,
                                 stdin=subprocess.PIPE if stdin_text is not None else None)
+        with _LIVE_LOCK:
+            _LIVE.add(proc)
         if stdin_text is not None:
             proc.stdin.write(stdin_text.encode("utf-8"))
             proc.stdin.close()
@@ -147,6 +185,8 @@ def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None)
         reader.poll()
         # Children that outlive a normal end of claude (a test host that did not stop) go too.
         _stop_group(proc)
+        with _LIVE_LOCK:
+            _LIVE.discard(proc)
     minutes = round((time.time() - start) / 60, 1)
     if reason:
         (run_dir / "stop.json").write_text(json.dumps({"reason": reason, "minutes": minutes, "tool_calls": reader.tools}),

@@ -36,7 +36,7 @@ The stack-split scenarios test the skills of dev-stack, frontend-stack, and test
 5. Run `python3 evals/measure.py report all`. The reports go to `docs/work/measure/<date>/<plugin>.md`.
 6. Compare the reports of the two dates for each case and combination.
 
-On 2026-11-27, a separate driver started the dev-stack runs. The dev-stack set of the manifest has the same commands. To let `measure.py` start the dev-stack set `main`, remove `skip_run` from that set in the manifest.
+On 2026-11-27, a separate driver started the first dev-stack runs. After a stop, `measure.py` starts the dev-stack set `main` like each other set. It skips the runs that have a `final.md`.
 
 ## What can differ between two dates
 

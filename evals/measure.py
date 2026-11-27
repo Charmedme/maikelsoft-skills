@@ -17,7 +17,7 @@ with --parallel job_slots; that command takes job_slots slots. A score or grade 
 its set gives it. The commands of "prepare" run once for each set and combination before its runners. The runners go through evals/harness.py, so each claude start is isolated and recorded. A run
 folder with a final.md is done: the runner skips it, so a second run command resumes the measure run. When
 each run of a set and combination has a final.md, run scores and grades that set and combination. A set
-with "skip_run" (for example dev-stack main, which a separate driver runs) is only a source for the report.
+with "skip_run" (a set that another driver runs) is only a source for the report.
 With --dry-run, run lists each run that it would start, with the count for each plugin and combination and
 an estimate of the cost (see estimate()). It starts nothing.
 
@@ -34,9 +34,11 @@ import os
 import pathlib
 import re
 import statistics
+import signal
 import subprocess
 import sys
 import threading
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -444,6 +446,32 @@ def report(m, names):
     return 0
 
 
+def _stop_group(signum, frame):
+    """Signal handler of the driver: pass the signal to the runner processes (each one stops its own claude
+    runs, see runwatch), wait for them, and exit. Without it the runners go on starting runs."""
+    signal.signal(signum, signal.SIG_IGN)
+    try:
+        os.killpg(os.getpgrp(), signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        try:
+            if os.waitpid(-1, os.WNOHANG) == (0, 0):
+                time.sleep(0.5)
+        except ChildProcessError:
+            break
+    os._exit(128 + signum)
+
+
+def own_process_group():
+    """Make the driver the leader of a process group of its own, so that a stop reaches only its runners."""
+    if os.getpgrp() != os.getpid():
+        os.setpgid(0, 0)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, _stop_group)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--manifest", type=pathlib.Path, default=MANIFEST)
@@ -466,6 +494,7 @@ def main(argv=None):
         return report(m, names)
     if args.command == "run" and args.dry_run:
         return dry_run(m, names, args)
+    own_process_group()
     return run_all(m, names, args)
 
 

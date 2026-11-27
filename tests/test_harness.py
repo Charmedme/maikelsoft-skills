@@ -224,5 +224,43 @@ class FakeClaudeRuns(unittest.TestCase):
         self.assertNotIn("final", json.loads((run_dir / "meta.json").read_text()))
 
 
+
+class StopOnSignal(unittest.TestCase):
+    """A stopped runner stops its runs too (each run has a process group of its own)."""
+
+    def test_sigterm_to_the_runner_ends_the_live_runs(self):
+        import signal
+        import subprocess
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = pathlib.Path(tmp, "runner.py")
+            runner.write_text(textwrap.dedent(f'''\
+                import sys, threading, pathlib
+                sys.path.insert(0, {str(ROOT / "evals")!r})
+                import runwatch
+                def one(n):
+                    d = pathlib.Path({tmp!r}, str(n)); d.mkdir()
+                    runwatch.run_watched(["sh", "-c", "echo $$ > pid; exec sleep 300"], d, None, d,
+                                         {{"poll_seconds": 1}}, log=lambda *a: None)
+                ts = [threading.Thread(target=one, args=(n,)) for n in (1, 2)]
+                [t.start() for t in ts]; [t.join() for t in ts]
+                '''), encoding="utf-8")
+            proc = subprocess.Popen([sys.executable, str(runner)])
+            pids = []
+            for _ in range(50):
+                files = [pathlib.Path(tmp, str(n), "pid") for n in (1, 2)]
+                if all(f.is_file() and f.read_text().strip() for f in files):
+                    pids = [int(f.read_text()) for f in files]
+                    break
+                time.sleep(0.2)
+            self.assertEqual(len(pids), 2)
+            proc.send_signal(signal.SIGTERM)
+            proc.wait(30)
+            time.sleep(0.5)
+            for pid in pids:
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
