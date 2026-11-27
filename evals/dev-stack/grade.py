@@ -13,7 +13,6 @@ Needs claude and git.
 import argparse
 import concurrent.futures
 import json
-import os
 import pathlib
 import random
 import re
@@ -23,8 +22,9 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import PARENT_VARS  # noqa: E402
-import cases
+sys.path.insert(0, str(HERE.parent))
+import harness  # noqa: E402
+import cases  # noqa: E402
 
 IGNORE = shutil.ignore_patterns("bin", "obj", "TestResults", "node_modules")
 
@@ -47,12 +47,11 @@ def grade(job, args):
         copy.mkdir(parents=True)
         shutil.copy(run / "final.md", copy / "final.md")
         shutil.copytree(run / "repo", copy / "repo", ignore=IGNORE, symlinks=True)
-    env = {k: v for k, v in os.environ.items() if k not in PARENT_VARS}
-    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-    cmd = ["claude", "-p", grader_prompt(ev, copy), "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--disallowedTools", "Agent", "Skill", "Monitor", "--output-format", "json"]
+    # The grader is isolated like a run: no user settings, plugins, MCP servers or home CLAUDE.md.
+    cmd = harness.command(args.model, args.budget, output="json")
     with open(copy / "grader.json", "w") as out, open(copy / "grader.err", "w") as err:
-        subprocess.run(cmd, cwd=copy, env=env, stdout=out, stderr=err, timeout=args.timeout)
+        subprocess.run(cmd, input=grader_prompt(ev, copy), cwd=copy, env=harness.child_env(), stdout=out,
+                       stderr=err, text=True, timeout=args.timeout)
     result = copy / "grade.json"
     if result.is_file():
         try:
@@ -72,7 +71,9 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=6)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--budget", type=float, default=5)
     args = parser.parse_args(argv)
+    args.graded = harness.check_run_dir(args.graded)
     evals = cases.load()
     args.graded.mkdir(parents=True, exist_ok=True)
     map_file = args.graded / "map.json"
