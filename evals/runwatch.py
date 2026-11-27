@@ -12,7 +12,9 @@ The stop reason goes to `<run>/stop.json`, so the scorer can report it. A run th
 """
 import hashlib
 import json
+import os
 import pathlib
+import signal
 import subprocess
 import time
 
@@ -73,6 +75,38 @@ class _Reader:
         return max(self.repeats.values(), default=0)
 
 
+def _stop_group(proc):
+    """End the process group of proc: SIGTERM, then SIGKILL for what is left after 30 seconds."""
+    try:
+        pgid = os.getpgid(proc.pid)
+    except ProcessLookupError:
+        pgid = None
+    if pgid is None:
+        if proc.poll() is None:
+            proc.kill()
+        return
+    for sig, wait in ((signal.SIGTERM, 30), (signal.SIGKILL, 0)):
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            break
+        deadline = time.time() + wait
+        while time.time() < deadline:
+            proc.poll()  # reap claude itself: a zombie keeps the group alive
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(1)
+        else:
+            continue
+        break
+    try:
+        proc.wait(10)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None):
     """Start cmd with stdout to run_dir/stream.jsonl. Return the exit code, or the stop reason.
 
@@ -85,7 +119,9 @@ def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None)
     stream = run_dir / "stream.jsonl"
     start = last_output = time.time()
     with open(stream, "w") as out, open(run_dir / "stderr.log", "w") as err:
-        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=out, stderr=err,
+        # A process group of its own: a stop must also end the children of the run (dotnet test, npm,
+        # test hosts). Without it they keep running, hold ports and CPU, and slow down the next runs.
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=out, stderr=err, start_new_session=True,
                                 stdin=subprocess.PIPE if stdin_text is not None else None)
         if stdin_text is not None:
             proc.stdin.write(stdin_text.encode("utf-8"))
@@ -106,13 +142,11 @@ def run_watched(cmd, cwd, env, run_dir, limits=None, log=print, stdin_text=None)
             elif reader.streak >= lim["max_errors"]:
                 reason = f"{reader.streak} tool errors in a row"
             if reason:
-                proc.terminate()
-                try:
-                    proc.wait(30)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
+                _stop_group(proc)
                 break
         reader.poll()
+        # Children that outlive a normal end of claude (a test host that did not stop) go too.
+        _stop_group(proc)
     minutes = round((time.time() - start) / 60, 1)
     if reason:
         (run_dir / "stop.json").write_text(json.dumps({"reason": reason, "minutes": minutes, "tool_calls": reader.tools}),
