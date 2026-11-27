@@ -22,7 +22,6 @@ import concurrent.futures
 import json
 import pathlib
 import random
-import re
 import shutil
 import sys
 
@@ -85,10 +84,21 @@ def request_text(ev, evals_file):
 
 
 def json_answer(text):
-    m = re.search(r"\{.*\}", text or "", re.S)
-    if not m:
+    """The last JSON object of the answer: a grader that corrects itself gives a second object."""
+    text, decoder, last = text or "", json.JSONDecoder(), None
+    start = text.find("{")
+    while start != -1:
+        try:
+            data, end = decoder.raw_decode(text, start)
+        except ValueError:
+            start = text.find("{", start + 1)
+            continue
+        if isinstance(data, dict):
+            last = data
+        start = text.find("{", end)
+    if last is None:
         raise ValueError("no JSON object in the answer")
-    return json.loads(m.group(0))
+    return last
 
 
 def blind_copy(run, copy):

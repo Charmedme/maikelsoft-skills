@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run, score, grade, and report the full measure run of each plugin from one manifest (evals/measure.json).
 
-    python3 evals/measure.py run <plugin|all> [--slots 6] [--dry-run] [--combo sonnet-medium ...]
-    python3 evals/measure.py score <plugin|all> [--slots 6]    # score and grade now, also an incomplete set
-    python3 evals/measure.py report <plugin|all>                # write docs/work/measure/<date>/<plugin>.md
+    python3 evals/measure.py run <plugin ...|all> [--slots 6] [--dry-run] [--combo sonnet-medium ...]
+    python3 evals/measure.py score <plugin ...|all> [--slots 6]    # score and grade now, also an incomplete set
+    python3 evals/measure.py report <plugin ...|all>                # write docs/work/measure/<date>/<plugin>.md
     python3 evals/measure.py check                              # the case lists of the manifest against the evals
 
 The manifest names the date, the models, the efforts, the runs per variant, the grader model, and for each
@@ -11,11 +11,13 @@ plugin its eval sets. A set has the runner command, the score and grade commands
 without the plugin), and the full case list. The combinations are each model with each effort.
 
 run starts one runner command for each set, combination, case, and variant, with --parallel 1, so that
---slots limits the claude runs of the whole measure run. A score or grade command takes the slots that its
-set gives it. The runners go through evals/harness.py, so each claude start is isolated and recorded. A run
+--slots limits the claude runs of the whole measure run. A set without a case flag or a variant flag (stack-split,
+codefix, and the trigger sets, whose runners share a plan file) gets one command for all its cases or variants,
+with --parallel job_slots; that command takes job_slots slots. A score or grade command takes the slots that
+its set gives it. The commands of "prepare" run once for each set and combination before its runners. The runners go through evals/harness.py, so each claude start is isolated and recorded. A run
 folder with a final.md is done: the runner skips it, so a second run command resumes the measure run. When
-each run of a set and combination has a final.md, run scores and grades that set and combination. A plugin
-with "skip_run" (for example dev-stack, which a separate driver runs) is only a source for the report.
+each run of a set and combination has a final.md, run scores and grades that set and combination. A set
+with "skip_run" (for example dev-stack main, which a separate driver runs) is only a source for the report.
 With --dry-run, run lists each run that it would start, with the count for each plugin and combination and
 an estimate of the cost (see estimate()). It starts nothing.
 
@@ -40,6 +42,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import harness  # noqa: E402
+import measure_cases  # noqa: E402
 import measure_report  # noqa: E402
 
 MANIFEST = HERE / "measure.json"
@@ -56,10 +59,22 @@ def log(*parts, root=None):
 
 
 def load_manifest(path=MANIFEST):
+    """The manifest, with the set_defaults of a plugin in each of its sets. In a set with set_file, each
+    {set_file} becomes that file. A trigger set without labels gets the labels of its queries."""
     m = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     for key in ("date", "root", "models", "efforts", "runs_per_variant", "grader_model", "plugins"):
         if key not in m:
             raise SystemExit(f"{path}: the key {key} is missing")
+    for cfg in m["plugins"].values():
+        sets = []
+        for s in cfg.get("sets") or []:
+            s = {**(cfg.get("set_defaults") or {}), **s}
+            if s.get("set_file"):
+                s = json.loads(json.dumps(s).replace("{set_file}", s["set_file"]))
+            if (s.get("source") or {}).get("kind") == "triggers" and "labels" not in s:
+                s["labels"] = measure_cases.trigger_labels(s["source"]["path"])
+            sets.append(s)
+        cfg["sets"] = sets
     return m
 
 
@@ -76,10 +91,16 @@ def combos(m, only=None):
 
 
 def fill(template, values):
-    """The command of a template: each {key} replaced, and python3 replaced by this interpreter."""
+    """The command of a template: each {key} replaced, and python3 replaced by this interpreter. The part
+    {cases} becomes one part for each case of the set."""
     out = []
     for part in template:
+        if part == "{cases}":
+            out += [str(c) for c in values.get("cases") or []]
+            continue
         for key, value in values.items():
+            if key == "cases":
+                continue
             part = part.replace("{" + key + "}", str(value))
         out.append(sys.executable if part == "python3" else part)
     return out
@@ -93,34 +114,35 @@ def runs_dir(m, plugin, s, combo):
 def values(m, plugin, s, combo, model, effort):
     runs = runs_dir(m, plugin, s, combo)
     return {"runs": runs, "graded": f"{runs}-graded", "model": model, "effort": effort, "n": m["runs_per_variant"],
-            "grader_model": m["grader_model"], "root": m["root"], "repo": ROOT}
-
-
-def run_path(m, plugin, s, combo, case, variant, n):
-    return runs_dir(m, plugin, s, combo) / s.get("layout", "{case}/{variant}/{n}").format(case=case, variant=variant, n=n)
+            "grader_model": m["grader_model"], "root": m["root"], "repo": ROOT, "cases": s["cases"]}
 
 
 def jobs_of(m, plugin, s, combo, model, effort):
-    """The runner commands of one set and combination: one for each case and variant (or each variant, when the
-    runner has no case flag). Each job has the run folders that it makes and the ones still to do."""
+    """The runner commands of one set and combination: one for each case (with a case_flag) and each variant
+    (with a variant_flag), else one command for all of them. A job takes job_slots slots (default 1); its
+    runner command then has --parallel with the same number. Each job has its run folders and the ones to do."""
     out = []
+    runs = runs_dir(m, plugin, s, combo)
     groups = [[c] for c in s["cases"]] if s.get("case_flag") else [s["cases"]]
+    variant_groups = [[v] for v in s["variants"]] if s.get("variant_flag") else [s["variants"]]
     for cases in groups:
-        for variant in s["variants"]:
-            folders = [run_path(m, plugin, s, combo, c, variant, n) for c in cases
+        for variants in variant_groups:
+            folders = [measure_report.run_folder(s, runs, combo, c, v, n) for c in cases for v in variants
                        for n in range(1, m["runs_per_variant"] + 1)]
             cmd = fill(s["runner"], values(m, plugin, s, combo, model, effort))
             if s.get("case_flag"):
                 cmd += [s["case_flag"], cases[0]]
             if s.get("variant_flag"):
-                cmd += [s["variant_flag"], variant]
+                cmd += [s["variant_flag"], variants[0]]
             todo = [f for f in folders if not (f / "final.md").is_file()]
-            out.append({"cases": cases, "variant": variant, "cmd": cmd, "runs": folders, "todo": todo})
+            name = "-".join((cases[:1] if s.get("case_flag") else []) + (variants[:1] if s.get("variant_flag") else [])) or "all"
+            out.append({"name": name, "cmd": cmd, "runs": folders, "todo": todo, "slots": s.get("job_slots", 1)})
     return out
 
 
-def selected(m, name):
-    names = list(m["plugins"]) if name == "all" else [name]
+def selected(m, wanted):
+    """The plugin names of the command line: one or more names, or all."""
+    names = list(m["plugins"]) if "all" in wanted else list(dict.fromkeys(wanted))
     for n in names:
         if n not in m["plugins"]:
             raise SystemExit(f"no plugin {n} in the manifest (known: {', '.join(m['plugins'])})")
@@ -223,16 +245,21 @@ def pipeline(m, plugin, s, combo, model, effort, slots, setup_done):
     if jobs:
         setup_done(s)
         pin_plugins(s, runs, model)
+        # The commands that make the shared parts of the runs folder (for example the input clones of
+        # dev-docs) before parallel runners use them.
+        for cmd in s.get("prepare") or []:
+            code = execute(fill(cmd, values(m, plugin, s, combo, model, effort)), runs.parent / "logs" / f"{combo}-prepare.log")
+            log(f"{plugin}/{s['name']}/{combo} prepare exit {code}", root=m["root"])
 
     def one(job):
-        slots.acquire(1)
+        weight = slots.acquire(job["slots"])
         try:
-            name = "-".join(job["cases"][:1] + [job["variant"]]) if s.get("case_flag") else job["variant"]
+            name = job["name"]
             log(f"start {plugin}/{s['name']}/{combo} {name}: {len(job['todo'])} runs", root=m["root"])
             code = execute(job["cmd"], runs.parent / "logs" / f"{combo}-{name}.log")
             log(f"end {plugin}/{s['name']}/{combo} {name}: exit {code}", root=m["root"])
         finally:
-            slots.release(1)
+            slots.release(weight)
 
     if jobs:
         threads = [threading.Thread(target=one, args=(j,)) for j in jobs]
@@ -268,10 +295,13 @@ def run_all(m, names, args):
     threads = []
     for plugin in names:
         cfg = m["plugins"][plugin]
-        if cfg.get("skip_run") or not cfg.get("sets"):
-            log(f"{plugin}: not started here ({cfg.get('skip_run') or cfg.get('pending') or 'no sets'})", root=m["root"])
+        if not cfg.get("sets"):
+            log(f"{plugin}: not started here ({cfg.get('pending') or 'no sets'})", root=m["root"])
             continue
         for s in cfg["sets"]:
+            if s.get("skip_run"):
+                log(f"{plugin}/{s['name']}: not started here ({s['skip_run']})", root=m["root"])
+                continue
             for combo, model, effort in combos(m, args.combo):
                 target = score_and_grade if args.command == "score" else pipeline
                 extra = (slots, True) if args.command == "score" else (slots, setup_done)
@@ -289,7 +319,9 @@ def run_costs(folder):
     """The cost_usd of each finished run below folder: a meta.json next to a final.md, not of a turn or judge."""
     out = []
     for meta in pathlib.Path(folder).glob("**/meta.json"):
-        if "logs" in meta.parts or "-graded" in str(meta) or not (meta.parent / "final.md").is_file():
+        skip = {"logs", "_records", "_graded"}
+        if skip & set(meta.parts) or "-graded" in str(meta) or not (meta.parent / "final.md").is_file() \
+                or re.match(r"(turn|human|try|grader|judge)-", meta.parent.name):
             continue
         data = measure_report.load_json(meta, {})
         if isinstance(data.get("cost_usd"), (int, float)):
@@ -374,7 +406,7 @@ def dry_run(m, names, args):
             for combo, model, effort in combos(m, args.combo):
                 todo = [f for j in jobs_of(m, plugin, s, combo, model, effort) for f in j["todo"]]
                 expected = len(s["cases"]) * len(s["variants"]) * m["runs_per_variant"]
-                if cfg.get("skip_run"):
+                if s.get("skip_run"):
                     rows.append((plugin, s["name"], combo, 0, expected - len(todo), expected, None, "started elsewhere"))
                     continue
                 for folder in todo:
@@ -400,42 +432,6 @@ def dry_run(m, names, args):
     return 0
 
 
-def sources(s):
-    """The case names of the eval source of a set (field "source"), or None for a fixed list."""
-    src = s.get("source") or {"kind": "fixed"}
-    if src["kind"] == "evals":
-        data = json.loads((ROOT / src["path"]).read_text(encoding="utf-8"))
-        return [e["name"] for e in data[src.get("key", "evals")]]
-    if src["kind"] == "devstack":
-        spec = importlib.util.spec_from_file_location("devstack_cases_measure", ROOT / "evals" / "dev-stack" / "cases.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return [e["name"] for e in module.load_list()]
-    if src["kind"] == "stories":
-        return sorted(p.name for p in (ROOT / src["path"]).iterdir() if (p / "meta.json").is_file())
-    if src["kind"] == "glob":
-        return sorted(p.name[: -len(src["suffix"])] for p in ROOT.glob(src["path"]))
-    return None
-
-
-def check(m):
-    """Each set lists the full case list of its source, and names a variant without the plugin."""
-    problems = []
-    for plugin, cfg in m["plugins"].items():
-        for s in cfg.get("sets") or []:
-            where = f"{plugin}/{s['name']}"
-            if s.get("without") not in s.get("variants", []):
-                problems.append(f"{where}: the variant without the plugin ({s.get('without')}) is not in variants")
-            names = sources(s)
-            if names is not None and sorted(names) != sorted(s["cases"]):
-                problems.append(f"{where}: the cases differ from the source. Missing: "
-                                f"{sorted(set(names) - set(s['cases']))}. Not in the source: {sorted(set(s['cases']) - set(names))}")
-    for line in problems:
-        print(line)
-    print(f"{len(problems)} problems")
-    return 1 if problems else 0
-
-
 def report(m, names):
     commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "evals/measure.json"], cwd=ROOT,
                             capture_output=True, text=True).stdout.strip()
@@ -454,17 +450,17 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("run", "score"):
         cmd = sub.add_parser(name)
-        cmd.add_argument("plugin")
+        cmd.add_argument("plugin", nargs="+", help="one or more plugins of the manifest, or all")
         cmd.add_argument("--slots", type=int, help="the most claude runs at the same time (default: slots of the manifest)")
         cmd.add_argument("--combo", nargs="*", help="only these combinations, for example sonnet-medium")
         if name == "run":
             cmd.add_argument("--dry-run", action="store_true", help="list the runs and the cost; start nothing")
-    sub.add_parser("report").add_argument("plugin")
+    sub.add_parser("report").add_argument("plugin", nargs="+")
     sub.add_parser("check")
     args = parser.parse_args(argv)
     m = load_manifest(args.manifest)
     if args.command == "check":
-        return check(m)
+        return measure_cases.check(m)
     names = selected(m, args.plugin)
     if args.command == "report":
         return report(m, names)

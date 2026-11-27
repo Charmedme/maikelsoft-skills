@@ -315,6 +315,19 @@ def json_answer(text):
             continue
         if isinstance(data, dict):
             return data
+    # More than one object, for example a judge that corrects its first answer: the last object counts.
+    decoder, last, start = json.JSONDecoder(), None, text.find("{")
+    while start != -1:
+        try:
+            data, end = decoder.raw_decode(text, start)
+        except ValueError:
+            start = text.find("{", start + 1)
+            continue
+        if isinstance(data, dict):
+            last = data
+        start = text.find("{", end)
+    if last is not None:
+        return last
     raise ValueError("no JSON object in the answer")
 
 

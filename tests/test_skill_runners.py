@@ -156,6 +156,8 @@ class Isolation(FakeClaude):
     def test_json_answer_reads_a_fence_and_plain_text(self):
         self.assertEqual(skillrun.json_answer('x \u0060\u0060\u0060json\n{"a": 1}\n\u0060\u0060\u0060'), {"a": 1})
         self.assertEqual(skillrun.json_answer('ok {"b": [1]} done'), {"b": [1]})
+        corrected = '{"results": [{"id": "J1", "pass": true}]}\n\nCorrection: J1 fails.\n\n{"results": [{"id": "J1", "pass": false}]}'
+        self.assertEqual(skillrun.json_answer(corrected), {"results": [{"id": "J1", "pass": False}]})
         with self.assertRaises(ValueError):
             skillrun.json_answer("no json")
 

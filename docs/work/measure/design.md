@@ -21,7 +21,11 @@ Each claude start goes through `evals/harness.py`. The harness isolates the run,
 
 `evals/measure.py` starts one runner command for each set, combination, case, and variant. Each runner command gets `--parallel 1`. The option `--slots` sets the number of runs at the same time for the full run. The runner skips a run folder that has a `final.md`, so a second start continues the run. When each run of a set and combination has a `final.md`, `measure.py` scores and grades it.
 
-The sets of dev-team, dev-setup, and product-flow have judge assertions and no grader of their own. `evals/measure_grade.py` grades them with a blind copy of each run.
+The sets of dev-team, dev-setup, and product-flow have judge assertions and no grader of their own. `evals/measure_grade.py` grades them with a blind copy of each run. The runners of dev-docs, dev-build, and stack-split have their own blind grader (`evals/skillgrade.py` and the judge of `evals/stack-split/run.py`).
+
+The trigger sets have no variant without the plugin. For each query, the report gives the share of the runs that start the expected skill, or that start no wrong skill. A query that expects a skill from outside this repository does not count. The manifest lists each such query with the reason.
+
+The stack-split scenarios test the skills of dev-stack, frontend-stack, and test-stack. The report of each of these plugins has the scenarios of its own skills. The dev-flow set `evals/dev-flow/evals.json` is not in the run, because it tests dev-flow 1.x and 2.x. The review-flow set and the delivery suite measure dev-flow 3.2.0.
 
 ## How to start the run again at a later date
 
@@ -32,7 +36,7 @@ The sets of dev-team, dev-setup, and product-flow have judge assertions and no g
 5. Run `python3 evals/measure.py report all`. The reports go to `docs/work/measure/<date>/<plugin>.md`.
 6. Compare the reports of the two dates for each case and combination.
 
-On 2026-11-27, a separate driver started the dev-stack runs. The dev-stack set of the manifest has the same commands. To let `measure.py` start dev-stack, remove `skip_run` from the manifest.
+On 2026-11-27, a separate driver started the dev-stack runs. The dev-stack set of the manifest has the same commands. To let `measure.py` start the dev-stack set `main`, remove `skip_run` from that set in the manifest.
 
 ## What can differ between two dates
 

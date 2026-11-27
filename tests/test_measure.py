@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evals"))
 import harness  # noqa: E402
 import measure  # noqa: E402
+import measure_cases  # noqa: E402
 import measure_grade  # noqa: E402
 import measure_report  # noqa: E402
 import runwatch  # noqa: E402
@@ -90,6 +91,12 @@ class Driver(unittest.TestCase):
             code = measure.main(self.argv + list(args))
         return code, out.getvalue()
 
+    def test_the_command_line_takes_more_plugins(self):
+        self.assertEqual(measure.selected(self.m, ["later", "fake", "later"]), ["later", "fake"])
+        self.assertEqual(measure.selected(self.m, ["all"]), ["fake", "later"])
+        with self.assertRaises(SystemExit):
+            measure.selected(self.m, ["nothing"])
+
     def test_combinations_take_the_short_model_name(self):
         self.assertEqual([c[0] for c in measure.combos(self.m)], ["sonnet-medium", "opus-medium"])
         self.assertEqual(measure.combos(self.m, ["opus-medium"]), [("opus-medium", "claude-opus-5-5", "medium")])
@@ -103,6 +110,21 @@ class Driver(unittest.TestCase):
         self.assertEqual(cmd[-4:], ["--eval", "alpha", "--variant", "baseline"])
         self.assertIn("claude-opus-5-5", cmd)
         self.assertEqual(len(jobs[0]["todo"]), 2)
+
+    def test_one_job_without_flags_takes_its_slots_and_gets_the_cases(self):
+        s = dict(self.m["plugins"]["fake"]["sets"][0], job_slots=2, case_flag=None, variant_flag=None,
+                 runner=["python3", "x.py", "{runs}", "--scenario", "{cases}", "--parallel", "2"])
+        (job,) = measure.jobs_of(self.m, "fake", s, "sonnet-medium", "claude-sonnet-5-5", "medium")
+        self.assertEqual(job["cmd"][3:], ["--scenario", "alpha", "beta", "--parallel", "2"])
+        self.assertEqual((job["slots"], len(job["todo"])), (2, 8))
+
+    def test_set_defaults_and_set_file(self):
+        self.m["plugins"]["later"] = {"set_defaults": {"runner": ["python3", "t.py", "--set", "{set_file}"], "variants": ["plugin"],
+                                                       "without": None, "cases": []},
+                                      "sets": [{"name": "one", "set_file": "evals/x.json"}]}
+        (self.tmp / "measure.json").write_text(json.dumps(self.m), encoding="utf-8")
+        m = measure.load_manifest(self.tmp / "measure.json")
+        self.assertEqual(m["plugins"]["later"]["sets"][0]["runner"], ["python3", "t.py", "--set", "evals/x.json"])
 
     def test_dry_run_lists_each_run_and_starts_nothing(self):
         code, out = self.main("run", "all", "--dry-run")
@@ -145,8 +167,8 @@ class Driver(unittest.TestCase):
         self.assertFalse((self.tmp / "measure" / "fake" / "main" / "sonnet-medium" / ".measure-scored.json").exists())
         self.assertIn("no final.md, so no score", (self.tmp / "measure" / "measure.log").read_text())
 
-    def test_skip_run_plugins_are_not_started(self):
-        self.m["plugins"]["fake"]["skip_run"] = "a separate driver"
+    def test_skip_run_sets_are_not_started(self):
+        self.m["plugins"]["fake"]["sets"][0]["skip_run"] = "a separate driver"
         (self.tmp / "measure.json").write_text(json.dumps(self.m), encoding="utf-8")
         self.main("run", "all")
         self.assertFalse((self.tmp / "measure" / "fake" / "main").exists())
@@ -156,7 +178,7 @@ class Manifest(unittest.TestCase):
     def test_the_manifest_has_the_full_case_list_of_each_source(self):
         out = io.StringIO()
         with redirect_stdout(out):
-            code = measure.check(measure.load_manifest())
+            code = measure_cases.check(measure.load_manifest())
         self.assertEqual(code, 0, out.getvalue())
 
     def test_the_manifest_measures_two_models_at_two_efforts(self):
@@ -165,9 +187,24 @@ class Manifest(unittest.TestCase):
         self.assertEqual(m["runs_per_variant"], 5)
         for plugin, cfg in m["plugins"].items():
             for s in cfg["sets"]:
-                if not cfg.get("skip_run"):
+                if not s.get("skip_run"):
                     self.assertIn("{effort}", s["runner"], plugin)
-                    self.assertIn("1", [s["runner"][i + 1] for i, a in enumerate(s["runner"]) if a == "--parallel"], plugin)
+                    parallel = [s["runner"][i + 1] for i, a in enumerate(s["runner"]) if a == "--parallel"]
+                    self.assertEqual(parallel, [str(s.get("job_slots", 1))], f"{plugin}/{s['name']}")
+                    if s.get("job_slots", 1) == 1:
+                        self.assertTrue(s.get("case_flag") or s.get("variant_flag"), f"{plugin}/{s['name']}")
+
+    def test_dev_flow_is_excluded_and_the_triggers_have_no_baseline(self):
+        m = measure.load_manifest()
+        self.assertNotIn("dev-flow", m["plugins"])
+        self.assertTrue(any(k.startswith("dev-flow") for k in m["excluded"]))
+        trigger_sets = {s["name"]: s for s in m["plugins"]["triggers"]["sets"]}
+        self.assertIsNone(trigger_sets["dev-setup"]["without"])
+        self.assertIn("init", trigger_sets["dev-setup"]["not_counted"]["q06"])
+        self.assertEqual(trigger_sets["dev-setup"]["runner"][4], "evals/dev-setup/triggers.json")
+        self.assertEqual(trigger_sets["ux-design"]["labels"]["ux-states-skip-2"], "ux-states-skip-2")
+        self.assertEqual(trigger_sets["dev-setup"]["labels"]["q06"], "q06 expect init")
+        self.assertNotIn("not_counted", {k for k, v in trigger_sets["ux-design"].items() if v})
 
 
     def test_the_texts_of_the_manifest_pass_the_language_check(self):
@@ -261,6 +298,49 @@ class Adapters(unittest.TestCase):
                                        "faults_file": "evals/ux-design/faults.json"}, self.tmp, "c", "skill", 1, {})
         self.assertEqual(r["rate"], (2 + 8 + 1) / (3 + 8 + faults))
 
+    def test_dev_docs_and_dev_build_scores(self):
+        run = self.run_dir()
+        (run / "grade.json").write_text(json.dumps({"results": [{"id": "J1", "pass": False}]}))
+        (self.tmp / "scores.json").write_text(json.dumps({"c": {"skill": {"1": {"checks": [{"passed": True}] * 3}}}}))
+        self.assertEqual(self.result({"adapter": "docs", "judges": True})["rate"], 0.75)
+        (self.tmp / "scores-agent.json").write_text(json.dumps({"c/skill/1": [{"id": "C1", "pass": True}, {"id": "C2", "pass": False}]}))
+        self.assertEqual(self.result({"adapter": "keyed", "score_file": "scores-agent.json", "judges": True})["rate"], 1 / 3)
+
+    def hashed(self, case, variant):
+        run = measure_report.run_folder({"layout": "hash"}, self.tmp, "sonnet-high", case, variant, 1)
+        import hashlib
+        self.assertEqual(run.name, hashlib.sha1(f"{case}/{variant}/sonnet-1".encode()).hexdigest()[:10])
+        run.mkdir(parents=True)
+        (run / "final.md").write_text("x")
+        return run
+
+    def test_stack_split_checks_and_judge_grade(self):
+        self.hashed("S1", "new")
+        self.hashed("S2", "new")
+        scores = {"S1/new/sonnet-1": {"written": True, "must": {"a": True, "b": False}, "never": {"c": False}, "grade": 6},
+                  "S2/new/sonnet-1": {"written": False, "must": {}, "never": {}}}
+        (self.tmp / "scores.json").write_text(json.dumps(scores))
+        scen = self.tmp / "scen.json"
+        scen.write_text(json.dumps({"S2": {"must": {"a": "x"}, "never": {"b": "y", "c": "z"}}}))
+        s = {"adapter": "split", "layout": "hash", "judges": True, "scenarios_file": str(scen)}
+        r = measure_report.run_result(s, self.tmp, "S1", "new", 1, {}, "sonnet-high")
+        self.assertAlmostEqual(r["rate"], (2 + 0.6) / 4)
+        r = measure_report.run_result(s, self.tmp, "S2", "new", 1, {}, "sonnet-high")
+        self.assertEqual((r["rate"], r["ungraded"]), (0.0, True))
+
+    def test_codefix_and_trigger(self):
+        self.hashed("secure-coding-1", "skill")
+        rows = [{"run": "secure-coding-1/skill/sonnet-1", "correct": c} for c in (True, True, False, True)]
+        (self.tmp / "scores.json").write_text(json.dumps(rows))
+        r = measure_report.run_result({"adapter": "codefix", "layout": "hash"}, self.tmp, "secure-coding-1", "skill", 1, {}, "sonnet-high")
+        self.assertEqual(r["rate"], 0.75)
+        run = self.tmp / "runs" / "q01-r1"
+        run.mkdir(parents=True)
+        (run / "final.md").write_text("x")
+        (self.tmp / "triggers-result.json").write_text(json.dumps({"results": [{"id": "q01", "run": 1, "ok": False}]}))
+        r = measure_report.run_result({"adapter": "trigger", "layout": "runs/{case}-r{n}"}, self.tmp, "q01", "plugin", 1, {})
+        self.assertEqual(r["rate"], 0.0)
+
     def test_a_run_without_final_md_does_not_count(self):
         (self.tmp / "c" / "skill" / "1").mkdir(parents=True)
         self.assertIsNone(self.result({"adapter": "checks"}))
@@ -283,6 +363,14 @@ FAKE_CLAUDE = textwrap.dedent('''\
               {"type": "result", "is_error": False, "result": answer, "total_cost_usd": 0.1, "num_turns": 1, "duration_ms": 5}):
         print(json.dumps(d), flush=True)
     ''')
+
+
+class JsonAnswer(unittest.TestCase):
+    def test_the_last_object_of_a_corrected_answer_counts(self):
+        text = 'x {"results": [{"id": "A1", "pass": true}]}\n\nCorrection:\n\n{"results": [{"id": "A1", "pass": false}]}'
+        self.assertEqual(measure_grade.json_answer(text)["results"][0]["pass"], False)
+        with self.assertRaises(ValueError):
+            measure_grade.json_answer("no json {")
 
 
 class Grader(unittest.TestCase):

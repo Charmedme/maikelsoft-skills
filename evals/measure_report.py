@@ -12,6 +12,16 @@ that turns the result files of one run into assertions that pass or fail:
     ux-core    <run>/score.json of evals/ux-design/score.py
     ux-setup   <runs>/setup/scores.json of evals/ux-design/score3.py --suite setup
     ux-brand   <runs>/brand/scores.json of evals/ux-design/score3.py --suite brand
+    docs       <runs>/scores.json of evals/dev-docs/score.py ({case: {variant: {n: {"checks": [{"passed"}]}}}})
+    keyed      <runs>/<score_file> with "<case>/<variant>/<n>": [{"id", "pass"}] (evals/dev-build/score.py)
+    split      <runs>/scores.json of evals/stack-split/score.py: the must and never checks of the scenario, and
+               the judge grade (0 to 10) as one assertion with the value grade / 10
+    codefix    <runs>/scores.json of evals/security/codefix/score.py: one check for each challenge of the run
+    trigger    <runs>/triggers-result.json of evals/trigger.py: one check for each run of a query
+
+The run folder of a case, variant, and run number comes from the field "layout" of the set (default
+"{case}/{variant}/{n}"). The layout "hash" is the record folder r/<sha1 of "<case>/<variant>/<model>-<n>">
+of the stack-split and codefix runners, with <model> the short model name of the combination.
 
 The pass rate of a run is the passed assertions divided by all assertions of the run. The report gives,
 for each case and each model-effort combination, the mean and the spread over the runs, the cost, the
@@ -20,6 +30,7 @@ time, and the outcomes (meta.json), and the provenance of the runs (claude versi
 Standard library only. Python 3.9 or later.
 """
 import collections
+import hashlib
 import json
 import pathlib
 import re
@@ -48,6 +59,58 @@ def judges(run_dir):
 def _fraction(text):
     m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", str(text or ""))
     return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def run_id(case, variant, combo, n):
+    """The run id of the stack-split and codefix plans: <case>/<variant>/<short model>-<n>."""
+    return f"{case}/{variant}/{combo.split('-')[0]}-{n}"
+
+
+def run_folder(s, runs, combo, case, variant, n):
+    """The folder with final.md and meta.json of one run."""
+    layout = s.get("layout", "{case}/{variant}/{n}")
+    if layout == "hash":
+        return pathlib.Path(runs) / "r" / hashlib.sha1(run_id(case, variant, combo, n).encode()).hexdigest()[:10]
+    return pathlib.Path(runs) / layout.format(case=case, variant=variant, n=n)
+
+
+def _skill_checks(s, runs, case, variant, n, combo, cache):
+    """The (checks, judges) of the adapters of the skill runners (evals/skillrun.py), or None for another adapter."""
+    kind = s.get("adapter")
+    if kind == "docs":
+        data = cache.setdefault("docs", load_json(runs / "scores.json"))
+        if not isinstance(data, dict):
+            return None, None
+        run = ((data.get(case) or {}).get(variant) or {}).get(str(n)) or {}
+        return [bool(c.get("passed")) for c in run.get("checks") or []], None
+    if kind == "keyed":
+        data = cache.setdefault("keyed", load_json(runs / s.get("score_file", "scores.json")))
+        if not isinstance(data, dict):
+            return None, None
+        return [bool(r.get("pass")) for r in data.get(f"{case}/{variant}/{n}") or [] if isinstance(r, dict)], None
+    if kind == "split":
+        data = cache.setdefault("split", load_json(runs / "scores.json"))
+        entry = data.get(run_id(case, variant, combo, n)) if isinstance(data, dict) else None
+        if not isinstance(entry, dict):
+            return None, None
+        if entry.get("written"):
+            checks = list((entry.get("must") or {}).values()) + [not v for v in (entry.get("never") or {}).values()]
+        else:
+            sc = cache.setdefault("scenarios", load_json(ROOT / s["scenarios_file"], {})).get(case) or {}
+            checks = [False] * (len(sc.get("must") or {}) + len(sc.get("never") or {}))
+        grade = entry.get("grade")
+        return [bool(c) for c in checks], (None if grade is None else [float(grade) / 10])
+    if kind == "codefix":
+        rows = cache.setdefault("codefix", load_json(runs / "scores.json"))
+        if not isinstance(rows, list):
+            return None, None
+        rid = run_id(case, variant, combo, n)
+        return [bool(r.get("correct")) for r in rows if r.get("run") == rid] or None, None
+    if kind == "trigger":
+        data = cache.setdefault("trigger", load_json(runs / "triggers-result.json"))
+        found = [r for r in (data or {}).get("results") or [] if r.get("id") == case and r.get("run") == n]
+        return ([bool(found[0].get("ok"))] if found else None), None
+    return "other", None
 
 
 def _checks(s, runs, case, variant, n, run_dir, cache):
@@ -130,14 +193,17 @@ def minutes(meta):
     return meta["seconds"] / 60 if meta.get("seconds") else None
 
 
-def run_result(s, runs, case, variant, n, cache):
+def run_result(s, runs, case, variant, n, cache, combo=""):
     """The facts of one run: pass rate, cost, minutes, outcome, retries, and whether the grade is missing."""
-    run_dir = runs / s.get("layout", "{case}/{variant}/{n}").format(case=case, variant=variant, n=n)
+    run_dir = run_folder(s, runs, combo, case, variant, n)
     if not (run_dir / "final.md").is_file():
         return None
     meta = load_json(run_dir / "meta.json")
-    checks = _checks(s, runs, case, variant, n, run_dir, cache)
-    graded = judges(run_dir)
+    checks, graded = _skill_checks(s, runs, case, variant, n, combo, cache)
+    if checks == "other":
+        checks = _checks(s, runs, case, variant, n, run_dir, cache)
+    if graded is None:
+        graded = judges(run_dir)
     scored = (checks or []) + (graded or [])
     outcome, retries = outcome_facts(meta)
     return {"rate": sum(scored) / len(scored) if scored else None, "scored": checks is not None,
@@ -162,12 +228,13 @@ def summarize(results, expected):
             "ungraded": sum(1 for r in results if r["ungraded"])}
 
 
-def collect(s, runs, n_expected):
+def collect(s, runs, n_expected, combo=""):
     """{(case, variant): summary} and the list of meta dicts of one set and combination."""
     cache, table, metas = {}, {}, []
     for case in s["cases"]:
         for variant in s["variants"]:
-            results = [r for r in (run_result(s, runs, case, variant, n, cache) for n in range(1, n_expected + 1)) if r]
+            results = [r for r in (run_result(s, runs, case, variant, n, cache, combo)
+                                   for n in range(1, n_expected + 1)) if r]
             metas += [r["meta"] for r in results]
             table[(case, variant)] = summarize(results, n_expected)
     return table, metas
@@ -218,42 +285,71 @@ def number(x):
     return "-" if x is None else f"{x:.1f}"
 
 
+def grader_line(m, s):
+    if not s.get("judges"):
+        return "This set has no grader."
+    effort = s.get("grader_effort")
+    return (f"Grader: {m['grader_model']} at " + (f"the effort {effort}." if effort else "the default effort of the model."))
+
+
 def set_section(m, plugin, s, combos, runs_dir):
-    """The Markdown lines of one eval set, and the meta dicts of its runs."""
+    """The Markdown lines of one eval set, and the meta dicts of its runs.
+
+    A set without a variant without the plugin (field "without" is null, for example a trigger set) gives the
+    pass rate of each variant and no difference. A case in "not_counted" shows its reason and is not in the
+    totals."""
     n = m["runs_per_variant"]
-    with_variants = [v for v in s["variants"] if v != s["without"]]
-    lines = [f"## Set {s['name']}", "", s.get("metric", "The pass rate is the share of the assertions that pass."), ""]
+    base_variant = s.get("without")
+    with_variants = [v for v in s["variants"] if v != base_variant]
+    skipped = s.get("not_counted") or {}
+    label = lambda case: (s.get("labels") or {}).get(case, case)
+    lines = [f"## Set {s['name']}", "", s.get("metric", "The pass rate is the share of the assertions that pass."), "",
+             grader_line(m, s), ""]
     data, metas = {}, []
     for combo, _model, _effort in combos:
-        data[combo], found = collect(s, runs_dir(m, plugin, s, combo), n)
+        data[combo], found = collect(s, runs_dir(m, plugin, s, combo), n, combo)
         metas += found
-    lines += [f"The column {s['without']} is the variant without the plugin. "
-              "Each cell gives the mean pass rate, the standard deviation in points, and the number of runs.", ""]
-    head = ["Case", "Model and effort", s["without"]] + with_variants + [f"{v} minus {s['without']}" for v in with_variants]
+    if base_variant:
+        lines += [f"The column {base_variant} is the variant without the plugin. "
+                  "Each cell gives the mean pass rate, the standard deviation in points, and the number of runs.", ""]
+        head = (["Case", "Model and effort", base_variant] + with_variants
+                + [f"{v} minus {base_variant}" for v in with_variants])
+    else:
+        lines += ["This set has no variant without the plugin. Each cell gives the mean pass rate, "
+                  "the standard deviation in points, and the number of runs.", ""]
+        head = ["Case", "Model and effort"] + with_variants
     lines += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for case in s["cases"]:
         for combo, _model, _effort in combos:
             row = data[combo]
-            base = row[(case, s["without"])]
-            cells = [case, combo, rate_cell(base)] + [rate_cell(row[(case, v)]) for v in with_variants]
-            for v in with_variants:
-                other = row[(case, v)]
+            if case in skipped:
+                cells = [label(case), combo] + ["not counted"] * (len(head) - 2)
+                lines.append("| " + " | ".join(cells) + " |")
+                continue
+            cells = [label(case), combo] + [rate_cell(row[(case, v)]) for v in ([base_variant] if base_variant else []) + with_variants]
+            for v in with_variants if base_variant else []:
+                base, other = row[(case, base_variant)], row[(case, v)]
                 diff = None if base["mean"] is None or other["mean"] is None else other["mean"] - base["mean"]
                 cells.append("-" if diff is None else f"{100 * diff:+.0f} points")
             lines.append("| " + " | ".join(cells) + " |")
+    if skipped:
+        lines += ["", "Cases that the report does not count:", ""]
+        lines += [f"- {label(case)}: {reason}" for case, reason in skipped.items()]
     lines += ["", "Cost and time are the mean for one run. The time is the API time of the run.", "",
               "| Case | Model and effort | Variant | Min to max | Cost | Minutes | Outcomes |", "|---|---|---|---|---|---|---|"]
     for case in s["cases"]:
         for combo, _model, _effort in combos:
             for v in s["variants"]:
                 sm = data[combo][(case, v)]
-                span = "-" if sm["min"] is None else f"{pct(sm['min'])} to {pct(sm['max'])}"
-                lines.append(f"| {case} | {combo} | {v} | {span} | {money(sm['cost'])} | {number(sm['minutes'])} | {outcome_cell(sm)} |")
-    lines += ["", "Totals for each combination and variant:", "",
+                span = "-" if sm["min"] is None or case in skipped else f"{pct(sm['min'])} to {pct(sm['max'])}"
+                lines.append(f"| {label(case)} | {combo} | {v} | {span} | {money(sm['cost'])} | {number(sm['minutes'])} | "
+                             f"{outcome_cell(sm)} |")
+    lines += ["", "Totals for each combination and variant, without the cases that the report does not count:", "",
               "| Model and effort | Variant | Mean pass rate | Runs | Total cost | Outcomes |", "|---|---|---|---|---|---|"]
+    counted = [case for case in s["cases"] if case not in skipped]
     for combo, _model, _effort in combos:
         for v in s["variants"]:
-            sms = [data[combo][(case, v)] for case in s["cases"]]
+            sms = [data[combo][(case, v)] for case in counted]
             rates = [r for sm in sms for r in sm["rates"]]
             merged = summarize([], 0)
             merged["outcomes"] = dict(sum((collections.Counter(sm["outcomes"]) for sm in sms), collections.Counter()))
@@ -275,12 +371,13 @@ def write_report(m, plugin, combos, runs_dir, out_dir, manifest_commit=""):
         metas += found
     prov = provenance(metas)
     names = ", ".join(c for c, _, _ in combos)
+    folders = sorted({str(runs_dir(m, plugin, s, "<combination>")) for s in cfg["sets"]})
     head = [f"# Measure run {m['date']}: {plugin}", "",
             f"This file gives the results of the measure run of {m['date']} for {plugin}. "
             "The script evals/measure.py wrote it from the run folders. Do not edit it by hand.", "",
             f"- Combinations: {names}. Each variant has {runs_word(m['runs_per_variant'])} for each case.",
-            f"- Grader model: {m['grader_model']}. The grader runs at the default effort of its model.",
-            f"- Run folders: {runs_dir(m, plugin, cfg['sets'][0], '<combination>')}" if cfg["sets"] else "- Run folders: none",
+            f"- Grader model: {m['grader_model']}. Each set tells the effort of its grader.",
+            "- Run folders: " + (", ".join(folders) or "none"),
             "", "## Provenance", "",
             f"- Claude Code version: {', '.join(prov['claude'])}",
             f"- Commit of the repository: {', '.join(prov['commit'])}"
