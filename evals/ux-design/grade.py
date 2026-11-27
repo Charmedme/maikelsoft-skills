@@ -7,21 +7,20 @@ For each case and run number n, the grader compares baseline n with skill n. It 
 PRODUCT.md, DESIGN.md, and the decision log, and for each design "A" and "B": the screenshots of the
 mockups (visual grade) or ux-design.md (design grade). The order is random and each pair is graded
 two times with A and B swapped, so a position bias cancels. The names of the variants are hidden.
-Result: grades.json in <runs>.
+Result: grades.json in <runs>. Each grader call runs isolated through the shared harness (see run.py);
+its record goes to grading/<pair>.run/. <runs> must be outside the home folder.
 """
 import argparse
 import concurrent.futures as cf
 import json
 import random
-import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import ask, harness, json_answer  # noqa: E402
 
 EV = json.loads((HERE / "evals.json").read_text(encoding="utf-8"))
 SLUG = {c["name"]: c["slug"] for c in EV["cases"]}
@@ -69,7 +68,7 @@ def stage(dst, run, kind, slug):
             shutil.copy(md, dst / str(md.relative_to(work)).replace("/", "__"))
 
 
-def grade_pair(job, model):
+def grade_pair(job, model, budget=5):
     case, n, kind, swap, root, (vx, vy) = job
     tag = f"{case}-{n}-{kind}-{'swap' if swap else 'plain'}" + ("" if (vx, vy) == ("baseline", "skill") else f"-{vx}-vs-{vy}")
     out_file = root / "grading" / f"{tag}.json"
@@ -98,23 +97,12 @@ def grade_pair(job, model):
     crits = dict(CRITERIA[kind])
     crits.update(CASES[case].get("extra_criteria", {}).get(kind, {}))
     crit = "\n".join(f"- {k}: {v}" for k, v in crits.items())
-    cmd = ["claude", "-p", PROMPT.format(what=what, criteria=crit), "--model", model, "--permission-mode", "default",
-           "--allowedTools", "Read", "Glob", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill",
-           "--output-format", "json"]
-    r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=1200)
+    text, meta = ask(PROMPT.format(what=what, criteria=crit), work, root / "grading" / f"{tag}.run", model, budget,
+                     allowed=("Read", "Glob"))
     try:
-        # The CLI can print more than one line: take the last line that is a result.
-        text = ""
-        for line in r.stdout.strip().splitlines():
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(ev, dict) and "result" in ev:
-                text = ev.get("result") or ""
-        res = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-    except (json.JSONDecodeError, AttributeError):
-        res = {"_error": (r.stdout + r.stderr)[-500:]}
+        res = json_answer(text)
+    except ValueError:
+        res = {"_error": f"{meta['outcome']}: {text[-500:]}"}
     # Map A and B back to the variants.
     mapped = {}
     for crit_name, v in res.items():
@@ -135,9 +123,10 @@ def main():
     p.add_argument("--model", default="opus")
     p.add_argument("--parallel", type=int, default=3)
     p.add_argument("--pairs", default="baseline:skill", help="comma list of x:y variant pairs")
+    p.add_argument("--budget", type=float, default=5, help="budget in USD of one grader call")
     args = p.parse_args()
     pairs = [tuple(x.split(":")) for x in args.pairs.split(",")]
-    root = Path(args.runs).resolve()
+    root = harness.check_run_dir(args.runs)
     (root / "grading").mkdir(exist_ok=True)
     jobs = []
     for case_dir in sorted(d for d in root.iterdir() if d.name in SLUG):
@@ -152,7 +141,7 @@ def main():
     random.seed(7)
     random.shuffle(jobs)
     with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-        results = list(ex.map(lambda j: grade_pair(j, args.model), jobs))
+        results = list(ex.map(lambda j: grade_pair(j, args.model, args.budget), jobs))
     tally = {}
     for rec in results:
         for crit, v in rec["result"].items():

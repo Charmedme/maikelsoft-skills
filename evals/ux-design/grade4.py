@@ -5,20 +5,19 @@
 
 Run score4.py first (it makes the screenshots). The grader sees the context of the case and the
 output of one run, without the variant name. It writes grade.json in the run folder; a run that
-has one is skipped.
+has one is skipped. Each grader call runs isolated through the shared harness (see run.py); its
+record goes to grader-<try>/ in the run folder. <runs> must be outside the home folder.
 """
 import argparse
 import concurrent.futures as cf
 import json
-import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import ask, harness, json_answer  # noqa: E402
 
 SLUG = {"party-new-direction": "ndk-12-new-direction", "party-review-faults": "ndk-14-lobby-stand"}
 
@@ -100,30 +99,21 @@ def stage(run, case):
     return dst
 
 
-def grade(run, case, model):
+def grade(run, case, model, budget=5):
     target = run / "grade.json"
     if target.exists():
         return json.loads(target.read_text())
     work = stage(run, case)
     prompt = DIRECTION if case == "party-new-direction" else FAULTS
     res = {"_error": "no answer"}
-    for _ in range(2):
-        cmd = ["claude", "-p", prompt, "--model", model, "--permission-mode", "default",
-               "--allowedTools", "Read", "Glob", "Grep", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill",
-               "--output-format", "json"]
-        r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=1800)
-        text, cost = "", 0.0
+    for attempt in (1, 2):
+        text, meta = ask(prompt, work, run / f"grader-{attempt}", model, budget, minutes=30)
         try:
-            ev = json.loads(r.stdout)
-            text, cost = ev.get("result") or "", ev.get("total_cost_usd") or 0.0
-        except json.JSONDecodeError:
-            pass
-        try:
-            res = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-            res["_cost"] = cost
+            res = json_answer(text)
+            res["_cost"] = meta["cost_usd"]
             break
-        except (json.JSONDecodeError, AttributeError):
-            res = {"_error": (r.stdout + r.stderr)[-300:]}
+        except ValueError:
+            res = {"_error": f"{meta['outcome']}: {text[-300:]}"}
     target.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     return res
 
@@ -134,11 +124,12 @@ def main():
     p.add_argument("--model", default="claude-sonnet-5-5")
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--variant", nargs="*", default=["old", "new"])
+    p.add_argument("--budget", type=float, default=5, help="budget in USD of one grader call")
     args = p.parse_args()
-    root = Path(args.runs)
+    root = harness.check_run_dir(args.runs)
     jobs = [(m.parent, case) for case in SLUG for v in args.variant for m in sorted((root / case / v).glob("*/meta.json"))]
     with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-        for (run, case), res in zip(jobs, ex.map(lambda j: grade(j[0], j[1], args.model), jobs)):
+        for (run, case), res in zip(jobs, ex.map(lambda j: grade(j[0], j[1], args.model, args.budget), jobs)):
             print(case, run.parent.name, run.name, json.dumps(res, ensure_ascii=False)[:400], flush=True)
 
 
