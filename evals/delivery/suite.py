@@ -37,7 +37,7 @@ FIXTURES = json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))
 GIT = ["git", "-c", "user.name=Dev", "-c", "user.email=dev@example.com", "-c", "commit.gpgsign=false", "-C"]
 HURL_IMAGE = "ghcr.io/orange-opensource/hurl:latest"
 sys.path.insert(0, str(HERE.parent))
-import runwatch  # noqa: E402
+import harness  # noqa: E402
 
 
 def _load(name, path):
@@ -325,26 +325,26 @@ def prepare_inputs(run, story, arm):
 
 
 def one(run, story, arm, args):
+    """One isolated run through the shared harness (run_isolated in evals/review-flow/run.py): only the
+    plugins of the arm, no user settings, MCP servers or home CLAUDE.md, and a retry after an infra failure."""
     repo = run / "repo"
+
+    def reset():
+        make_workspace(story, repo)
+        prepare_inputs(run, story, arm)
+        shutil.rmtree(run / "heldback", ignore_errors=True)
+
     if not repo.exists():
         make_workspace(story, repo)
     inputs = prepare_inputs(run, story, arm)
-    env = runner.environment()
-    profile = run / "profile.md"
-    profile.write_text("# Dev-team profile\n\n| ID | Answer | Date |\n|----|--------|------|\n", encoding="utf-8")
-    env["DEV_TEAM_PROFILE"] = str(profile)
-    env["DEV_FLOW_HELDBACK"] = str(run / "heldback")  # the held-back tests of dev-flow:build stay in the run
-    before = runner.fingerprint(runner.REAL_PROFILE)
     prompt = PROMPTS[arm].format(story=inputs / "story.md", answers=inputs / "answers.md") + SUFFIX
-    cmd = ["claude", "-p", prompt, "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--setting-sources", "project,local", "--output-format", "stream-json", "--verbose", "--max-budget-usd", str(args.budget)]
-    for name in ARMS[arm]:
-        cmd += ["--plugin-dir", runner.pinned_copy(ROOT / "plugins" / name, args.runs / "_plugins" / name, args.model)]
-    code = runwatch.run_watched(cmd, repo, env, run, {"max_minutes": args.max_minutes, "stall_minutes": 12})
-    (run / "final.md").write_text(runner.final_message(run / "stream.jsonl"), encoding="utf-8")
-    if runner.fingerprint(runner.REAL_PROFILE) != before:
-        raise runner.ProfileChanged(f"{run} changed {runner.REAL_PROFILE}. Restore the file before the next run.")
-    return f"{run.relative_to(args.runs)} exit {code}"
+    dirs = [runner.pinned_copy(ROOT / "plugins" / name, args.runs / "_plugins" / name, args.model) for name in ARMS[arm]]
+    # The held-back tests of dev-flow:build stay in the run.
+    meta = runner.run_isolated(run, repo, prompt, dirs, args.model, args.budget,
+                               {"max_minutes": args.max_minutes, "stall_minutes": 12}, reset,
+                               extra_env={"DEV_FLOW_HELDBACK": str(run / "heldback")},
+                               labels={"story": story, "arm": arm})
+    return runner.summary(run, args.runs, meta)
 
 
 def stream_facts(stream):
@@ -432,7 +432,7 @@ def main(argv=None):
     elif args.command == "score":
         score(args.runs.resolve(), args.passes)
     else:
-        args.runs = args.runs.resolve()
+        args.runs = harness.check_run_dir(args.runs)
         jobs = []
         for story in args.story or all_stories():
             for arm in args.arm:

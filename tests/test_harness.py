@@ -93,6 +93,15 @@ class Isolation(unittest.TestCase):
         with mock.patch.object(harness, "user_plugins", return_value={"dev-stack"}):
             self.assertEqual(harness.isolation_problems(init, ["/x/plugins/dev-stack"]), [])
 
+    def test_a_plugin_of_the_variant_that_did_not_load_is_a_problem(self):
+        init = dict(INIT, plugins=[{"name": "dev-stack"}],
+                    plugin_errors=[{"plugin": "dev-team", "message": "Dependency dev-flow is not installed"}])
+        problems = harness.load_problems(init, ["/x/dev-team", "/x/dev-stack"])
+        self.assertEqual(len(problems), 2)
+        self.assertEqual(harness.load_problems(init, ["/x/dev-stack"]), [])
+        self.assertIn("dev-team", problems[0])
+        self.assertIn("dev-flow", problems[1])
+
 
 class CommandAndDirs(unittest.TestCase):
     def test_command_is_isolated(self):
@@ -105,6 +114,9 @@ class CommandAndDirs(unittest.TestCase):
         cmd = harness.command("haiku", 1, resume="abc")
         self.assertNotIn("--no-session-persistence", cmd)
         self.assertEqual(cmd[-2:], ["--resume", "abc"])
+
+    def test_keep_session_for_a_first_turn(self):
+        self.assertNotIn("--no-session-persistence", harness.command("haiku", 1, keep_session=True))
 
     def test_allow_tools(self):
         self.assertNotIn("Skill", harness.command("haiku", 1, allow_tools=("Skill",)))
@@ -119,6 +131,13 @@ class CommandAndDirs(unittest.TestCase):
             env = harness.child_env()
         self.assertNotIn("CLAUDECODE", env)
         self.assertEqual(env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"], "1")
+
+    def test_child_env_puts_the_user_dotnet_first(self):
+        dotnet = str(pathlib.Path.home() / ".dotnet")
+        with mock.patch.dict(os.environ, {"PATH": os.pathsep.join(["/usr/bin", dotnet]), "CLAUDE_PLUGIN_ROOT": "/p"}):
+            env = harness.child_env()
+        self.assertEqual(env["PATH"].split(os.pathsep), [dotnet, "/usr/bin"])
+        self.assertNotIn("CLAUDE_PLUGIN_ROOT", env)
 
 
 FAKE = textwrap.dedent('''\

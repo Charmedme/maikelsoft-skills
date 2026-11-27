@@ -43,7 +43,8 @@ PARENT_VARS = ["CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUD
                "CLAUDE_CODE_BG_TASKS_REPORT_RUNNING", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
                "CLAUDECODE", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_POST_TURN_MEMORY",
                "CLAUDE_CODE_POST_TURN_MEMORY_CONFIG", "CLAUDE_CODE_TEE_SDK_STDOUT", "CLAUDE_CODE_INCLUDE_PARTIAL_MESSAGES",
-               "CLAUDE_AFTER_LAST_COMPACT", "CLAUDE_CODE_ENTRYPOINT"]
+               "CLAUDE_AFTER_LAST_COMPACT", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA",
+               "DELIVERY_ROLE"]
 
 # Tools that no eval run gets: Agent and Skill would reach skills outside the variant, and Monitor or a
 # background task starts a new turn after the report (E35 of the dev-stack edit log).
@@ -77,22 +78,24 @@ def child_env(extra=None):
     env.update(CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1",
                GIT_AUTHOR_NAME="Eval", GIT_AUTHOR_EMAIL="eval@example.com",
                GIT_COMMITTER_NAME="Eval", GIT_COMMITTER_EMAIL="eval@example.com")
+    # ~/.dotnet first: the SDK there must win over an older system dotnet.
     dotnet = str(pathlib.Path.home() / ".dotnet")
-    if dotnet not in env.get("PATH", "").split(os.pathsep):
-        env["PATH"] = env.get("PATH", "") + os.pathsep + dotnet
+    rest = [p for p in env.get("PATH", "").split(os.pathsep) if p and p != dotnet]
+    env["PATH"] = os.pathsep.join([dotnet] + rest)
     env.update(extra or {})
     return env
 
 
 def command(model, budget, disallowed=(), plugin_dirs=(), output="stream-json", resume=None, effort=None,
-            allow_tools=()):
-    """The claude command line of one isolated run. `allow_tools` takes a tool out of the standard block."""
+            allow_tools=(), keep_session=False):
+    """The claude command line of one isolated run. `allow_tools` takes a tool out of the standard block.
+    `keep_session` keeps the session file of a first turn that a later turn resumes."""
     blocked = [t for t in dict.fromkeys(ALWAYS_DISALLOWED + tuple(disallowed)) if t not in allow_tools]
     cmd = ["claude", "-p", "--model", resolve_model(model), "--setting-sources", "project,local",
            "--strict-mcp-config", "--permission-mode", "bypassPermissions",
            "--output-format", output, "--verbose", "--max-budget-usd", str(budget)]
     # A run that a later turn resumes (a multi-turn eval) needs its session file.
-    if not resume:
+    if not resume and not keep_session:
         cmd.append("--no-session-persistence")
     if blocked:
         cmd += ["--disallowedTools", *blocked]
@@ -169,6 +172,19 @@ def isolation_problems(init, plugin_dirs=(), expected_model=None):
     return problems
 
 
+def load_problems(init, plugin_dirs=()):
+    """The plugins of the variant that did not load, with the plugin errors of the init event. A variant
+    without its plugin (for example after a missing dependency) would run as a baseline."""
+    if not init or not plugin_dirs:
+        return []
+    names = {p.get("name") if isinstance(p, dict) else p for p in init.get("plugins") or []}
+    missing = sorted({pathlib.Path(p).name for p in plugin_dirs} - names)
+    if not missing:
+        return []
+    errors = [f"{e.get('plugin')}: {e.get('message')}" for e in init.get("plugin_errors") or [] if isinstance(e, dict)]
+    return ["not loaded: " + ", ".join(missing)] + errors
+
+
 def classify(code, facts, run_dir):
     """The outcome of one attempt: 'ok', 'stopped', 'budget', 'refused', 'model_error', or 'infra'."""
     stderr = ""
@@ -225,7 +241,7 @@ def _set_aside(run_dir, attempt):
 
 
 def run_claude(cmd, cwd, run_dir, prompt, limits=None, retries=2, plugin_dirs=(), env=None, model=None,
-               backoff=(30, 120, 300), log=print, reset=None, stream_name="stream.jsonl"):
+               backoff=(30, 120, 300), log=print, reset=None, stream_name="stream.jsonl", effort=None):
     """Run one eval run with the isolation check and the infra retry. Return the meta dict.
 
     `reset` is a function without arguments that puts the working folder back to its start state before
@@ -244,6 +260,12 @@ def run_claude(cmd, cwd, run_dir, prompt, limits=None, retries=2, plugin_dirs=()
                          "problems": problems, "error": facts["error_text"][:200]})
         if outcome == "not_isolated":
             raise SystemExit(f"{run_dir}: the run is not isolated: {'; '.join(problems)}")
+        unloaded = load_problems(facts["init"], plugin_dirs)
+        if unloaded:
+            # meta.json without final.md: the result does not count, and the next batch starts the run again.
+            (run_dir / "meta.json").write_text(json.dumps({"outcome": "plugin_not_loaded", "plugin_problems": unloaded,
+                                                           "attempts": attempts, **provenance()}, indent=2), encoding="utf-8")
+            raise SystemExit(f"{run_dir}: a plugin of the variant did not load: {'; '.join(unloaded)}")
         if outcome != "infra" or attempt > retries:
             break
         log(f"RETRY {run_dir}: infrastructure failure ({facts['error_text'][:80] or code}), attempt {attempt + 1}")
@@ -254,7 +276,10 @@ def run_claude(cmd, cwd, run_dir, prompt, limits=None, retries=2, plugin_dirs=()
     if stream_name != "stream.jsonl":
         shutil.move(str(run_dir / "stream.jsonl"), str(run_dir / stream_name))
     init = facts["init"] or {}
-    meta = {"model_requested": resolve_model(model) if model else None, "model": init.get("model"),
+    # The init event does not show the effort, so the record keeps the requested one (None: model default).
+    if effort is None and "--effort" in cmd:
+        effort = cmd[cmd.index("--effort") + 1]
+    meta = {"model_requested": resolve_model(model) if model else None, "model": init.get("model"), "effort": effort,
             "outcome": outcome, "attempts": attempts, "cost_usd": round(facts["cost_usd"], 4),
             "turns": facts["turns"], "duration_ms": facts["duration_ms"], "session_id": facts["session_id"],
             "final": facts["final"], **provenance()}

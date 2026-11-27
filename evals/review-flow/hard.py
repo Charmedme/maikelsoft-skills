@@ -7,7 +7,7 @@
 Each arm has dev-stack, so that only the flow differs:
     baseline  no flow plugin
     flow      dev-flow alone
-    team      dev-team alone
+    team      dev-team (with dev-flow, which dev-team 1.1 needs to load)
     both      dev-flow and dev-team, with the neutral prompt of the baseline, so the run chooses the route
 
 The hidden tests are in hard/probes. E tests check the criteria of the story. H tests check docs/domain.md of the
@@ -28,7 +28,7 @@ ROOT = HERE.parents[1]
 HARD = HERE / "hard"
 FIXTURE = HERE / "fixtures" / "shop-api"
 sys.path.insert(0, str(HERE.parent))
-import runwatch  # noqa: E402
+import harness  # noqa: E402
 
 
 def _load(name, path):
@@ -61,28 +61,26 @@ def make_repo(repo):
 
 
 def one(run, story, arm, args):
+    """One isolated run through the shared harness (see run_isolated in run.py)."""
     repo = run / "repo"
+
+    def reset():
+        shutil.rmtree(repo, ignore_errors=True)
+        make_repo(repo)
+
     if not repo.exists():
         make_repo(repo)
     inputs = run / "input"
     inputs.mkdir(exist_ok=True)
     for name, target in ((f"{story}.md", "story.md"), (f"{story}.answers.md", "answers.md")):
         shutil.copy(HARD / "stories" / name, inputs / target)
-    env = runner.environment()
-    profile = run / "profile.md"
-    profile.write_text("# Dev-team profile\n\n| ID | Answer | Date |\n|----|--------|------|\n", encoding="utf-8")
-    env["DEV_TEAM_PROFILE"] = str(profile)
-    before = runner.fingerprint(runner.REAL_PROFILE)
     prompt = PROMPTS[arm].format(story=inputs / "story.md", answers=inputs / "answers.md") + SUFFIX
-    cmd = ["claude", "-p", prompt, "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--setting-sources", "project,local", "--output-format", "stream-json", "--verbose", "--max-budget-usd", str(args.budget)]
-    for name in ARMS[arm]:
-        cmd += ["--plugin-dir", runner.pinned_copy(ROOT / "plugins" / name, args.runs / "_plugins" / name, args.model)]
-    code = runwatch.run_watched(cmd, repo, env, run, {"max_minutes": args.max_minutes, "stall_minutes": 12})
-    (run / "final.md").write_text(runner.final_message(run / "stream.jsonl"), encoding="utf-8")
-    if runner.fingerprint(runner.REAL_PROFILE) != before:
-        raise runner.ProfileChanged(f"{run} changed {runner.REAL_PROFILE}. Restore the file before the next run.")
-    return f"{run.relative_to(args.runs)} exit {code}"
+    dirs = [runner.pinned_copy(ROOT / "plugins" / name, args.runs / "_plugins" / name, args.model)
+            for name in runner.with_dependencies(ROOT, ARMS[arm])]
+    meta = runner.run_isolated(run, repo, prompt, dirs, args.model, args.budget,
+                               {"max_minutes": args.max_minutes, "stall_minutes": 12}, reset,
+                               labels={"story": story, "arm": arm})
+    return runner.summary(run, args.runs, meta)
 
 
 def stream_facts(stream):
@@ -165,6 +163,7 @@ def main(argv=None):
         os.environ.setdefault("DOTNET_ROOT", str(pathlib.Path.home() / ".dotnet"))
         score(args.runs, args.passes)
         return 0
+    args.runs = harness.check_run_dir(args.runs)
     jobs = []
     for story in args.story:
         for arm in args.arm:

@@ -130,7 +130,7 @@ def start(run, ev, variant, args):
 
     if not repo.exists():
         prepare.make_repo(ev, repo)
-    meta = harness.run_claude(harness.command(args.model, args.budget), repo, run, prompt_for(ev, variant, repo),
+    meta = harness.run_claude(harness.command(args.model, args.budget, effort=args.effort), repo, run, prompt_for(ev, variant, repo),
                               {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes},
                               model=args.model, reset=reset, log=lambda *a: print(*a, flush=True))
     meta.update(eval=ev["name"], variant=variant)
@@ -148,6 +148,8 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--budget", type=float, default=10)
     parser.add_argument("--model", default="opus")
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                        help="reasoning effort of the runs (default: the model default, which meta.json cannot show)")
     parser.add_argument("--max-minutes", type=float, default=25, help="stop a run after this wall time")
     parser.add_argument("--stall-minutes", type=float, default=6, help="stop a run without output for this time")
     args = parser.parse_args(argv)
