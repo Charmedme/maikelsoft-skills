@@ -479,33 +479,8 @@ def main(argv=None):
         own_process_group()
         return run_all(m, names, args)
     if args.command == "pilot":
-        measure_plan.check_verify(m, names)
-        pm = measure_plan.pilot_manifest(m)
-        budget = args.budget or max(5.0, 2 * measure_plan.plan(ms, pm, names, args, verbose=False))
-        log(f"pilot: budget USD {budget:.2f}", root=m["root"])
-        own_process_group()
-        guard = measure_plan.BudgetGuard(ms, pm["root"], budget).start()
-        run_all(pm, names, args, command="run")
-        guard.done.set()
-        results = measure_plan.pilot_results(ms, pm, names)
-        for key, value in results.items():
-            print(f"pilot {key}: {value}")
-        print(f"pilot stamp: {measure_plan.write_pilot(m, results)}")
-        return 0 if results and all(v == "ok" for v in results.values()) else 1
-    if args.budget is None:
-        raise SystemExit("give --budget USD: the measure run stops when its new cost reaches it")
-    measure_plan.check_pilot(ms, m, names)
-    estimate = measure_plan.plan(ms, m, names, args, verbose=False)
-    if estimate > args.budget:
-        log(f"the estimate USD {estimate:.2f} is above the budget USD {args.budget:.2f}: "
-            "the run stops at the budget", root=m["root"])
-    own_process_group()
-    guard = measure_plan.BudgetGuard(ms, m["root"], args.budget).start()
-    try:
-        return run_all(m, names, args)
-    finally:
-        guard.done.set()
-
+        return measure_plan.pilot_command(ms, m, names, args)
+    return measure_plan.run_command(ms, m, names, args)
 
 if __name__ == "__main__":
     sys.exit(main())

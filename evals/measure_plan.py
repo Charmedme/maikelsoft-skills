@@ -345,3 +345,42 @@ def plan(ms, m, names, args, verbose=True):
     if fac[2]:
         print("cost factors: " + "; ".join(fac[2]))
     return total
+
+
+# Commands --------------------------------------------------------------------------------------------------
+
+def pilot_command(ms, m, names, args):
+    """Verify must have passed. Run the pilot under a budget (default: 2 times its estimate, at least USD 5),
+    then write the pilot stamp. Exit 0 only when each set passed."""
+    check_verify(m, names)
+    pm = pilot_manifest(m)
+    budget = args.budget or max(5.0, 2 * plan(ms, pm, names, args, verbose=False))
+    ms.log(f"pilot: budget USD {budget:.2f}", root=m["root"])
+    ms.own_process_group()
+    guard = BudgetGuard(ms, pm["root"], budget).start()
+    try:
+        ms.run_all(pm, names, args, command="run")
+    finally:
+        guard.done.set()
+    results = pilot_results(ms, pm, names)
+    for key, value in results.items():
+        print(f"pilot {key}: {value}")
+    print(f"pilot stamp: {write_pilot(m, results)}")
+    return 0 if results and all(v == "ok" for v in results.values()) else 1
+
+
+def run_command(ms, m, names, args):
+    """The runs of a profile: only with --budget and a passed pilot of this tree."""
+    if args.budget is None:
+        raise SystemExit("give --budget USD: the measure run stops when its new cost reaches it")
+    check_pilot(ms, m, names)
+    estimate = plan(ms, m, names, args, verbose=False)
+    if estimate > args.budget:
+        ms.log(f"the estimate USD {estimate:.2f} is above the budget USD {args.budget:.2f}: "
+               "the run stops at the budget", root=m["root"])
+    ms.own_process_group()
+    guard = BudgetGuard(ms, m["root"], args.budget).start()
+    try:
+        return ms.run_all(m, names, args)
+    finally:
+        guard.done.set()
