@@ -198,6 +198,18 @@ class Budget(unittest.TestCase):
         self.assertFalse(guard.check())
         ms.stop_self.assert_called_once()
 
+    def test_a_broken_docker_stops_the_run(self):
+        import threading
+        ms = mock.Mock(STOPPING=threading.Event())
+        guard = measure_plan.BudgetGuard(ms, self.tmp, 1.0, health_every=2, health=lambda: False)
+        self.assertTrue(guard.healthy())
+        self.assertFalse(guard.healthy())
+        self.assertTrue(ms.STOPPING.is_set())
+        ms.stop_self.assert_called_once()
+
+    def test_verify_checks_docker_first(self):
+        self.assertEqual(measure_plan.verify_steps(["dev-stack"])[0][1], measure_plan.DOCKER_CHECK)
+
     def test_the_budget_counts_only_new_cost(self):
         write_run(self.tmp / "old" / "1", 50.0)
         ms = mock.Mock()

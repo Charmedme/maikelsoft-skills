@@ -73,10 +73,24 @@ def tree_id():
     return h.hexdigest()[:16]
 
 
+# A container on the default bridge network: the integration tests of the fixtures (Testcontainers) need it.
+# On 2026-11-27 a kernel update without the modules of the running kernel broke it, and most runs that needed
+# Docker could not run their tests. The runs went on and their records looked normal.
+DOCKER_CHECK = ["docker", "run", "--rm", "alpine:3", "true"]
+
+
+def docker_ok():
+    try:
+        return subprocess.run(DOCKER_CHECK, capture_output=True, timeout=120).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def verify_steps(names, quick=False):
     """The commands of verify: (name, command). None of them starts a model."""
     py = sys.executable
-    steps = [("unit tests", [py, "-m", "unittest", "discover", "-s", "tests"]),
+    steps = [("docker bridge network", DOCKER_CHECK),
+             ("unit tests", [py, "-m", "unittest", "discover", "-s", "tests"]),
              ("sync check", [py, "scripts/sync_shared.py", "--check"]),
              ("manifest check", [py, "evals/measure.py", "check"])]
     for n in names:
@@ -190,12 +204,25 @@ def spent(folder):
 
 
 class BudgetGuard:
-    """Watches the new cost below root. At 90 % of the budget: start no new command. At 100 %: stop."""
+    """Watches the new cost below root. At 90 % of the budget: start no new command. At 100 %: stop.
+    Each health_every polls, it also checks Docker: a run without a working Docker tests nothing, so stop."""
 
-    def __init__(self, ms, root, budget, poll=15):
+    def __init__(self, ms, root, budget, poll=15, health_every=20, health=docker_ok):
         self.ms, self.root, self.budget, self.poll = ms, pathlib.Path(root), float(budget), poll
+        self.health_every, self.health, self.polls = health_every, health, 0
         self.start_cost = spent(self.root)
         self.done = threading.Event()
+
+    def healthy(self):
+        self.polls += 1
+        if self.health is None or self.polls % self.health_every:
+            return True
+        if self.health():
+            return True
+        self.ms.log("health: Docker cannot start a container, stop", root=self.root)
+        self.ms.STOPPING.set()
+        self.ms.stop_self()
+        return False
 
     def used(self):
         return spent(self.root) - self.start_cost
@@ -213,7 +240,7 @@ class BudgetGuard:
         return True
 
     def watch(self):
-        while not self.done.wait(self.poll) and self.check():
+        while not self.done.wait(self.poll) and self.check() and self.healthy():
             pass
 
     def start(self):
