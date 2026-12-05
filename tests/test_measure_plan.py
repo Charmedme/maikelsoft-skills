@@ -87,6 +87,8 @@ class Profiles(Base):
         self.assertEqual([j["name"] for j in measure.jobs_of(m, "fake", s, "sonnet-high", "claude-sonnet-5-5", "high")],
                          ["alpha-skill"])
         self.assertEqual(measure.variants_of(m, dict(s, fixed_variants=True)), ["baseline", "skill"])
+        m["plan"][0]["max_cases"] = 3
+        self.assertEqual(measure.cases_of(m, dict(s, cases=[f"c{i}" for i in range(10)]), "sonnet-high"), ["c0", "c4", "c8"])
 
     def test_the_baseline_profile_runs_only_the_variant_without_the_plugin(self):
         m = self.profile("baseline")

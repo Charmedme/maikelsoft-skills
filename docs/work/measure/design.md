@@ -1,56 +1,126 @@
 # Measure run: design
 
-This file tells what the measure run measures, how to start it again at a later date, and what can differ between two dates.
+This file tells how this repository measures its plugins with the least AI use. It also tells how to start a measure run, and what can differ between two dates.
 
-## What the run measures
+## Decision of 2026-12-05
 
-The run measures each plugin of this repository with and without the plugin. It uses the full case list of each eval set.
+The owner decided that a full measure run does not happen again. The full run of 2026-11-27 ran each case on Sonnet and Opus, at medium and high effort, 5 times, with and without the plugin. It cost USD 1,960 at API prices, and it used the weekly limit of the account. After the limit, it went on for 3 hours: 908 runs failed with the limit text and still got a `final.md`.
 
-- Models: `claude-sonnet-5-5` and `claude-opus-5-5`.
-- Effort: `medium` and `high`, with the `--effort` option of claude. A combination is one model at one effort, for example `sonnet-high`.
-- Runs: 5 runs for each case, variant, and combination.
-- Grader: `claude-sonnet-5-5` at the default effort of the model, for each combination.
+The records of that run show where the cost went:
 
-The manifest `evals/measure.json` holds these values. For each plugin, it holds the eval sets. A set has the runner command, the score and grade commands, the variants, and the case list. One variant of each set has no plugin. The manifest also lists the eval scripts that the run does not use, with the reason.
+| Part | Share of the cost |
+|---|---|
+| Opus (medium and high) | 64 % |
+| High effort | 51 % |
+| dev-team (a full team build in each run) | 39 % |
+| The variant without the plugin | about 50 % of the runs |
+| The blind grader | 0.4 % |
 
-The pass rate of a run is the share of its assertions that pass. The assertions are the checks of the scorer and the judge assertions of the grader. For each case and combination, the report gives the mean pass rate and the spread over the 5 runs, with and without the plugin. It also gives the cost, the time, and the outcome of each run (ok, stopped, budget, and the infra retries). The provenance comes from `meta.json` of each run: the claude version, the commit, and the model IDs.
+The cost comes from the agent runs, not from the grader. Thus the method runs fewer agent runs, and it uses the records again.
 
-## How the run works
+## The four layers
 
-Each claude start goes through `evals/harness.py`. The harness isolates the run, checks the init event, starts a run again after an infrastructure failure, and writes `meta.json`.
+### Layer 0: checks without AI, on each change
 
-`evals/measure.py` starts one runner command for each set, combination, case, and variant. Each runner command gets `--parallel 1`. The option `--slots` sets the number of runs at the same time for the full run. The runner skips a run folder that has a `final.md`, so a second start continues the run. When each run of a set and combination has a `final.md`, `measure.py` scores and grades it.
+`python3 evals/measure.py verify <plugin>` runs these checks:
 
-The sets of dev-team, dev-setup, and product-flow have judge assertions and no grader of their own. `evals/measure_grade.py` grades them with a blind copy of each run. The runners of dev-docs, dev-build, and stack-split have their own blind grader (`evals/skillgrade.py` and the judge of `evals/stack-split/run.py`).
+- the unit tests of `tests/`
+- the sync check of the shared files
+- the manifest check
+- `claude plugin validate --strict` for each plugin
+- the self test of the dev-stack scorer (`evals/dev-stack/selftest.py`)
 
-The trigger sets have no variant without the plugin. For each query, the report gives the share of the runs that start the expected skill, or that start no wrong skill. A query that expects a skill from outside this repository does not count. The manifest lists each such query with the reason.
+The self test applies a good fix and a bad fix to each trap fixture, and it checks that the scorer gives the expected result.
 
-The stack-split scenarios test the skills of dev-stack, frontend-stack, and test-stack. The report of each of these plugins has the scenarios of its own skills. The dev-flow set `evals/dev-flow/evals.json` is not in the run, because it tests dev-flow 1.x and 2.x. The review-flow set and the delivery suite measure dev-flow 3.2.0.
+### Layer 1: scoring without AI
 
-## How to start the run again at a later date
+`python3 evals/measure.py score all --no-ai` runs only the scorers that use no model. They build the code, run the tests and the probes, and compare the findings with the answer sheets of the planted defects. A score step with `"ai": true` in the manifest and each grade step do not run. Run this step again after a change to a scorer. It costs no tokens.
 
-1. Copy `evals/measure.json`. Set `date`, `root`, and `report_dir` to the new date. Keep the models, the efforts, and the number of runs.
-2. Run `python3 evals/measure.py check`. It compares the case list of each set with the eval files. Add a new case only when you want a new baseline.
-3. Run `python3 evals/measure.py run all --dry-run`. Read the number of runs and the cost estimate.
-4. Run `python3 evals/measure.py run all --slots 6`. Start the same command again after a stop.
-5. Run `python3 evals/measure.py report all`. The reports go to `docs/work/measure/<date>/<plugin>.md`.
-6. Compare the reports of the two dates for each case and combination.
+### Layer 2: a change to a skill
 
-On 2026-11-27, a separate driver started the first dev-stack runs. After a stop, `measure.py` starts the dev-stack set `main` like each other set. It skips the runs that have a `final.md`.
+Run the profile `change` with the cases of the changed skill (`--case`). It runs Sonnet at medium effort, 2 times, with the plugin only. The variant without the plugin comes from the records of 2026-11-27. A change to one dev-stack skill is about 4 runs and USD 1.
+
+### Layer 3: a plugin release
+
+Run the profile `release` for the plugin. It runs each case 3 times on Sonnet. It also runs 1 Opus run of at most 6 cases of each set, spread over the case list. All runs are at medium effort. When an Opus case fails and the Sonnet runs pass, run the profile `opus-recheck` for that case. It adds 2 Opus runs.
+
+High effort runs only in the profile `effort-sample`, and only when the records show that high effort changes the result.
+
+## Profiles
+
+The manifest `evals/measure.json` holds the profiles. The top level of the manifest describes the run of 2026-11-27. That run is the cost basis (`cost_basis_root`) and the source of the variants without the plugin.
+
+| Profile | Models and runs | Use |
+|---|---|---|
+| `change` | Sonnet medium, 2 runs | After a change to a skill, with `--case` |
+| `release` | Sonnet medium, 3 runs. Opus medium, 1 run of at most 6 cases of each set | Before a plugin release |
+| `opus-recheck` | Opus medium, to 3 runs | A case that failed only on Opus |
+| `effort-sample` | Sonnet high, 1 run of 2 cases of each set | Only when the records show an effect of the effort |
+| `baseline` | Sonnet medium, 3 runs. Opus medium, 1 run. Only the variant without the plugin | After a model change |
+
+The estimate of `plan` for the profile `release`, from the recorded costs on 2026-12-05:
+
+| Plugin | Runs | USD | Basis |
+|---|---|---|---|
+| dev-stack | 254 | 65 | records |
+| dev-team | 28 | 89 | records |
+| dev-setup | 12 | 4 | records |
+| product-flow | 35 | 20 | records |
+| ux-design | 40 | 29 | records |
+| delivery | 94 | 292 | guess |
+| review-flow | 48 | 113 | guess |
+| dev-docs | 72 | 43 | guess |
+| dev-build | 36 | 54 | guess |
+| test-stack | 28 | 19 | guess |
+| frontend-stack | 4 | 3 | guess |
+| security-codefix | 48 | 15 | guess |
+| triggers | 1404 | 80 | guess |
+
+A guess is the `cost_guess` of the manifest. These sets have no records, because the limit stopped them on 2026-11-28.
+
+## Safeguards
+
+- **Plan.** `measure.py plan <plugin> --profile <name> --root <folder>` shows each run and its cost before a start.
+- **Verify before the pilot.** `measure.py pilot` needs a passed `verify` of the same tree (the commit and the changes in `evals/`, `plugins/`, `shared/`, and `scripts/`).
+- **Pilot before the run.** The pilot runs the first case of each set 1 time on the first model of the profile, then scores and grades it. A set passes when each run has a `final.md` and the outcome ok, and the report gives a pass rate. `measure.py run` needs a passed pilot of the same tree for each set.
+- **Budget.** `measure.py run` needs `--budget` in USD. At 90 % of the budget, no new runs start. At 100 %, the measure run stops. The pilot has a budget of 2 times its estimate, at least USD 5.
+- **Usage limit.** When the account hits its usage limit, the runner stops with exit code 75, and `measure.py` stops the measure run. A run with the outcome `infra` or `limit` gets no `final.md`. The next start runs it again.
+
+## Procedure: measure a change to a skill
+
+1. To check the tree, run this command:
+
+   ```sh
+   python3 evals/measure.py verify dev-stack --profile change --root /var/tmp/maikelsoft-evals/<date>-change
+   ```
+
+2. To see the runs and the cost, run `plan` with the same options and `--case <case> ...`.
+3. To check the full chain, run `pilot` with the same options.
+4. To start the runs, run `run` with the same options, `--case <case> ...`, and `--budget <USD>`.
+5. To write the report, run `report` with the same options.
+
+## The run of 2026-11-27
+
+The run folder `/var/tmp/maikelsoft-evals/measure-2026-11-27` holds the records. It is the cost basis and the source of the variants without the plugin. The 908 records of the limit have `final.not-finished.md`, not `final.md`, so they do not count. The file `not-finished-renames.txt` in that folder lists them.
+
+## Open work
+
+- Select the cases of a change from the git diff. Now the person gives them with `--case`.
+- Start the Opus recheck automatically after a release run.
+- Read the variant without the plugin from the cost basis in the report.
+- Make smaller cases for dev-team, delivery, and review-flow: start from a recorded state and test one step of the flow.
+- Get records of the cost of the trigger sets, dev-docs, and dev-build with one pilot each.
 
 ## What can differ between two dates
 
 - The claude version. The report shows it.
-- The model behind a model ID. The manifest pins the IDs, but the service can change the model behind an ID.
-- The commit of the repository. The skills, the fixtures, and the scorers can change. The report shows the commit of each run.
-- Outside sources. A run can get new NuGet or npm packages and new Docker images. The delivery fixtures have fixed commits.
-- The load on the API. More infra retries or stopped runs can change the time and the cost.
-- The prices. The cost in `meta.json` uses the prices of that date.
-- The time. The time depends on `--slots` and on the other work of the machine.
+- The model behind a model ID. The manifest pins the IDs, but the service can change the model behind an ID. After a model change, run the profile `baseline`.
+- The commit of the repository. The report shows the commit of each run.
+- Outside sources: new NuGet or npm packages and new Docker images. The delivery fixtures have fixed commits.
+- The load on the API, and the prices. The cost in `meta.json` uses the prices of that date.
 
 ## Limits
 
-- The agent files of dev-team and ux-design set their own effort. The option `--effort` changes only the main session. dev-team also keeps the model of its agent files. review-flow and delivery copy the plugins with each agent on the model of the combination.
-- The ux-design scorers give numbers. The adapters of `evals/measure_report.py` turn the numbers into checks. The manifest gives the metric of each set.
+- The agent files of dev-team and ux-design set their own effort. The option `--effort` changes only the main session.
+- The ux-design scorers give numbers. The adapters of `evals/measure_report.py` turn the numbers into checks.
 - A run without a grade counts only its checks. The report shows the number of runs without a grade.
-- The cost estimate of `--dry-run` is rough. It uses earlier runs when they exist. Otherwise it uses the guess of the manifest.

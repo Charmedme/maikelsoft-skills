@@ -121,10 +121,11 @@ def variants_of(m, s):
 
 
 def cases_of(m, s, combo):
-    """The cases that run: the cases of --case when given, and at most max_cases of the plan entry."""
+    """The cases that run: the cases of --case when given, and at most max_cases of the plan entry, spread
+    over the case list (the first case, then each n-th case), so that a sample covers each skill of a set."""
     c = [x for x in s.get("cases") or [] if not m.get("only_cases") or x in m["only_cases"]]
     k = entry(m, combo).get("max_cases")
-    return c[:k] if k else c
+    return c[::-(-len(c) // k)][:k] if k and c else c
 
 
 def fill(template, values):
