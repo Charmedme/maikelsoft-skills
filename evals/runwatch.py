@@ -116,6 +116,11 @@ _LIVE_LOCK = threading.Lock()
 
 def _stop_live(signum, frame):
     """Signal handler: end the process group of each live run (SIGTERM, then SIGKILL after 10 s), then exit."""
+    stop_all(128 + signum)
+
+
+def stop_all(code):
+    """End the process group of each live run (SIGTERM, then SIGKILL after 10 s), then exit with code."""
     with _LIVE_LOCK:
         procs = list(_LIVE)
     for sig in (signal.SIGTERM, signal.SIGKILL):
@@ -127,7 +132,7 @@ def _stop_live(signum, frame):
         deadline = time.time() + 10
         while sig == signal.SIGTERM and time.time() < deadline and any(p.poll() is None for p in procs):
             time.sleep(0.5)
-    os._exit(128 + signum)
+    os._exit(code)
 
 
 def install_stop_handler():

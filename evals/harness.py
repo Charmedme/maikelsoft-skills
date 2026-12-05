@@ -53,6 +53,10 @@ ALWAYS_DISALLOWED = ("Agent", "Skill", "Monitor")
 # An API error text in a result or in stderr. Such a run did not get a fair chance: start it again.
 INFRA_PATTERN = re.compile(r"overloaded|\b5\d\d\b|rate.?limit|\b429\b|ECONNRESET|ETIMEDOUT|socket hang up|"
                            r"fetch failed|network error|Connection error|internal server error", re.I)
+# The usage limit of the account. Each next run fails the same way until the limit resets, so the runner
+# stops at once with LIMIT_EXIT, and measure.py stops the measure run when a command ends with it.
+LIMIT_PATTERN = re.compile(r"hit your (?:\w+ )?limit|usage limit|limit\b.{0,40}\bresets", re.I)
+LIMIT_EXIT = 75
 # A safeguard stop is a result, not a failure of the harness. It is reported and not started again.
 REFUSAL_PATTERN = re.compile(r"safeguards flagged|usage polic", re.I)
 
@@ -186,7 +190,7 @@ def load_problems(init, plugin_dirs=()):
 
 
 def classify(code, facts, run_dir):
-    """The outcome of one attempt: 'ok', 'stopped', 'budget', 'refused', 'model_error', or 'infra'."""
+    """The outcome of one attempt: 'ok', 'stopped', 'budget', 'refused', 'model_error', 'limit', or 'infra'."""
     stderr = ""
     try:
         stderr = (pathlib.Path(run_dir) / "stderr.log").read_text(encoding="utf-8", errors="ignore")[-4000:]
@@ -195,6 +199,8 @@ def classify(code, facts, run_dir):
     text = facts["error_text"] + "\n" + stderr
     if REFUSAL_PATTERN.search(text):
         return "refused"
+    if LIMIT_PATTERN.search(text):
+        return "limit"
     if facts["init"] is None:
         return "infra"
     if isinstance(code, str) and code.startswith("stopped"):
@@ -266,6 +272,12 @@ def run_claude(cmd, cwd, run_dir, prompt, limits=None, retries=2, plugin_dirs=()
             (run_dir / "meta.json").write_text(json.dumps({"outcome": "plugin_not_loaded", "plugin_problems": unloaded,
                                                            "attempts": attempts, **provenance()}, indent=2), encoding="utf-8")
             raise SystemExit(f"{run_dir}: a plugin of the variant did not load: {'; '.join(unloaded)}")
+        if outcome == "limit":
+            # meta.json without final.md: the run starts again after the limit resets.
+            (run_dir / "meta.json").write_text(json.dumps({"outcome": "limit", "attempts": attempts, **provenance()},
+                                                          indent=2), encoding="utf-8")
+            log(f"STOP {run_dir}: usage limit of the account ({facts['error_text'][:120]})")
+            runwatch.stop_all(LIMIT_EXIT)
         if outcome != "infra" or attempt > retries:
             break
         log(f"RETRY {run_dir}: infrastructure failure ({facts['error_text'][:80] or code}), attempt {attempt + 1}")
@@ -286,11 +298,18 @@ def run_claude(cmd, cwd, run_dir, prompt, limits=None, retries=2, plugin_dirs=()
     return meta
 
 
+# A run with one of these outcomes did not get a fair chance. It gets meta.json and no final.md, so it does not
+# count and the next start of the runner starts it again.
+NOT_FINISHED = ("infra", "limit")
+
+
 def write_run(run_dir, meta, final=None):
-    """Write final.md and meta.json of a finished run. A runner with more turns gives the joined answer."""
+    """Write final.md and meta.json of a finished run. A runner with more turns gives the joined answer.
+    A run with an outcome of NOT_FINISHED gets only meta.json."""
     run_dir = pathlib.Path(run_dir)
     text = meta.get("final", "") if final is None else final
-    (run_dir / "final.md").write_text(text, encoding="utf-8")
+    if meta.get("outcome") not in NOT_FINISHED:
+        (run_dir / "final.md").write_text(text, encoding="utf-8")
     (run_dir / "meta.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "final"}, indent=2),
                                        encoding="utf-8")
 

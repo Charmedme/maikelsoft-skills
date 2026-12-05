@@ -45,6 +45,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import harness  # noqa: E402
 import measure_cases  # noqa: E402
+import measure_plan  # noqa: E402
 import measure_report  # noqa: E402
 
 MANIFEST = HERE / "measure.json"
@@ -87,9 +88,43 @@ def short(model):
 
 
 def combos(m, only=None):
-    """[(name, model, effort)] for each model and effort, for example ('sonnet-medium', 'claude-sonnet-5-5', 'medium')."""
-    out = [(f"{short(model)}-{effort}", model, effort) for model in m["models"] for effort in m["efforts"]]
+    """[(name, model, effort)], for example ('sonnet-medium', 'claude-sonnet-5-5', 'medium'): the entries of
+    the plan of a profile, else each model with each effort of the manifest."""
+    if m.get("plan"):
+        out = [(f"{short(e['model'])}-{e['effort']}", e["model"], e["effort"]) for e in m["plan"]]
+    else:
+        out = [(f"{short(model)}-{effort}", model, effort) for model in m["models"] for effort in m["efforts"]]
     return [c for c in out if not only or c[0] in only]
+
+
+def entry(m, combo):
+    """The plan entry of a combination of a profile, or {}."""
+    return next((e for e in m.get("plan") or [] if f"{short(e['model'])}-{e['effort']}" == combo), {})
+
+
+def runs_of(m, combo):
+    return entry(m, combo).get("runs", m["runs_per_variant"])
+
+
+def variants_of(m, s):
+    """The variants that run. With reuse_without, the variant without the plugin comes from the cost basis and
+    does not run, except in a set whose runner always runs each variant (fixed_variants). With only_without,
+    only that variant runs."""
+    v = list(s.get("variants") or [])
+    w = s.get("without")
+    if w in v and not s.get("fixed_variants"):
+        if m.get("only_without"):
+            return [w]
+        if m.get("reuse_without") and len(v) > 1:
+            v.remove(w)
+    return v
+
+
+def cases_of(m, s, combo):
+    """The cases that run: the cases of --case when given, and at most max_cases of the plan entry."""
+    c = [x for x in s.get("cases") or [] if not m.get("only_cases") or x in m["only_cases"]]
+    k = entry(m, combo).get("max_cases")
+    return c[:k] if k else c
 
 
 def fill(template, values):
@@ -97,11 +132,11 @@ def fill(template, values):
     {cases} becomes one part for each case of the set."""
     out = []
     for part in template:
-        if part == "{cases}":
-            out += [str(c) for c in values.get("cases") or []]
+        if part in ("{cases}", "{variants}"):
+            out += [str(c) for c in values.get(part[1:-1]) or []]
             continue
         for key, value in values.items():
-            if key == "cases":
+            if key in ("cases", "variants"):
                 continue
             part = part.replace("{" + key + "}", str(value))
         out.append(sys.executable if part == "python3" else part)
@@ -115,8 +150,9 @@ def runs_dir(m, plugin, s, combo):
 
 def values(m, plugin, s, combo, model, effort):
     runs = runs_dir(m, plugin, s, combo)
-    return {"runs": runs, "graded": f"{runs}-graded", "model": model, "effort": effort, "n": m["runs_per_variant"],
-            "grader_model": m["grader_model"], "root": m["root"], "repo": ROOT, "cases": s["cases"]}
+    return {"runs": runs, "graded": f"{runs}-graded", "model": model, "effort": effort, "n": runs_of(m, combo),
+            "grader_model": m["grader_model"], "root": m["root"], "repo": ROOT, "cases": cases_of(m, s, combo),
+            "variants": variants_of(m, s)}
 
 
 def jobs_of(m, plugin, s, combo, model, effort):
@@ -125,12 +161,15 @@ def jobs_of(m, plugin, s, combo, model, effort):
     runner command then has --parallel with the same number. Each job has its run folders and the ones to do."""
     out = []
     runs = runs_dir(m, plugin, s, combo)
-    groups = [[c] for c in s["cases"]] if s.get("case_flag") else [s["cases"]]
-    variant_groups = [[v] for v in s["variants"]] if s.get("variant_flag") else [s["variants"]]
+    all_cases, all_variants = cases_of(m, s, combo), variants_of(m, s)
+    if not all_cases or not all_variants:
+        return out
+    groups = [[c] for c in all_cases] if s.get("case_flag") else [all_cases]
+    variant_groups = [[v] for v in all_variants] if s.get("variant_flag") else [all_variants]
     for cases in groups:
         for variants in variant_groups:
             folders = [measure_report.run_folder(s, runs, combo, c, v, n) for c in cases for v in variants
-                       for n in range(1, m["runs_per_variant"] + 1)]
+                       for n in range(1, runs_of(m, combo) + 1)]
             cmd = fill(s["runner"], values(m, plugin, s, combo, model, effort))
             if s.get("case_flag"):
                 cmd += [s["case_flag"], cases[0]]
@@ -202,10 +241,15 @@ def execute(cmd, log_file, stdout_file=None):
         err.flush()
         out = open(stdout_file, "w", encoding="utf-8") if stdout_file else err
         try:
-            return subprocess.run(cmd, cwd=ROOT, stdout=out, stderr=err, text=True, env=command_env()).returncode
+            code = subprocess.run(cmd, cwd=ROOT, stdout=out, stderr=err, text=True, env=command_env()).returncode
         finally:
             if stdout_file:
                 out.close()
+    if code == harness.LIMIT_EXIT and not STOPPING.is_set():
+        log(f"usage limit of the account: stop the measure run ({' '.join(map(str, cmd[:3]))})")
+        STOPPING.set()
+        stop_self()
+    return code
 
 
 def pin_plugins(s, runs, model):
@@ -225,11 +269,15 @@ def score_and_grade(m, plugin, s, combo, model, effort, slots, force=False):
     vals = values(m, plugin, s, combo, model, effort)
     runs = vals["runs"]
     finals = sum(1 for f in runs.glob("**/final.md") if "-graded" not in str(f))
-    stamp = runs / ".measure-scored.json"
+    no_ai = bool(m.get("no_ai"))
+    stamp = runs / (".measure-scored-noai.json" if no_ai else ".measure-scored.json")
     last = measure_report.load_json(stamp, {})
     logs = runs.parent / "logs"
     if force or last.get("finals") != finals:
         for step in s.get("score") or []:
+            if no_ai and step.get("ai"):
+                log(f"{plugin}/{s['name']}/{combo}: no-ai, so not: {' '.join(step['cmd'][:2])}", root=m["root"])
+                continue
             weight = slots.acquire(step.get("slots", 1), priority=0)
             try:
                 out = runs / step["stdout"] if step.get("stdout") else None
@@ -238,7 +286,7 @@ def score_and_grade(m, plugin, s, combo, model, effort, slots, force=False):
                 slots.release(weight)
             log(f"{plugin}/{s['name']}/{combo} score exit {code}", root=m["root"])
         stamp.write_text(json.dumps({"finals": finals, "at": datetime.datetime.now().isoformat()}), encoding="utf-8")
-    for step in s.get("grade") or []:
+    for step in [] if no_ai else s.get("grade") or []:
         weight = slots.acquire(step.get("slots", 1), priority=0)
         try:
             code = execute(fill(step["cmd"], vals), logs / f"{combo}-grade.log")
@@ -251,6 +299,8 @@ def pipeline(m, plugin, s, combo, model, effort, slots, setup_done):
     """The runs of one set and combination, then its score and grade when each run has a final.md."""
     runs = runs_dir(m, plugin, s, combo)
     runs.mkdir(parents=True, exist_ok=True)
+    if not jobs_of(m, plugin, s, combo, model, effort):
+        return
     jobs = [j for j in jobs_of(m, plugin, s, combo, model, effort) if j["todo"]]
     if jobs:
         setup_done(s)
@@ -285,9 +335,10 @@ def pipeline(m, plugin, s, combo, model, effort, slots, setup_done):
     score_and_grade(m, plugin, s, combo, model, effort, slots)
 
 
-def run_all(m, names, args):
+def run_all(m, names, args, command=None):
     pathlib.Path(m["root"]).mkdir(parents=True, exist_ok=True)
     harness.check_run_dir(m["root"])
+    command = command or args.command
     slots = Slots(args.slots or m.get("slots", 6))
     lock, done = threading.Lock(), set()
 
@@ -313,132 +364,17 @@ def run_all(m, names, args):
                 log(f"{plugin}/{s['name']}: not started here ({s['skip_run']})", root=m["root"])
                 continue
             for combo, model, effort in combos(m, args.combo):
-                target = score_and_grade if args.command == "score" else pipeline
-                extra = (slots, True) if args.command == "score" else (slots, setup_done)
+                if not jobs_of(m, plugin, s, combo, model, effort):
+                    continue
+                target = score_and_grade if command == "score" else pipeline
+                extra = (slots, True) if command == "score" else (slots, setup_done)
                 threads.append(threading.Thread(target=target, args=(m, plugin, s, combo, model, effort, *extra)))
-    log(f"{args.command} {' '.join(names)}: {len(threads)} set and combination pipelines, "
+    log(f"{command} {' '.join(names)}: {len(threads)} set and combination pipelines, "
         f"{slots.total} slots", root=m["root"])
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    return 0
-
-
-def run_costs(folder):
-    """The cost_usd of each finished run below folder: a meta.json next to a final.md, not of a turn or judge."""
-    out = []
-    for meta in pathlib.Path(folder).glob("**/meta.json"):
-        skip = {"logs", "_records", "_graded"}
-        if skip & set(meta.parts) or "-graded" in str(meta) or not (meta.parent / "final.md").is_file() \
-                or re.match(r"(turn|human|try|grader|judge)-", meta.parent.name):
-            continue
-        data = measure_report.load_json(meta, {})
-        if isinstance(data.get("cost_usd"), (int, float)):
-            out.append((data["cost_usd"], data.get("model") or "", data.get("effort")))
-    return out
-
-
-def factors(m):
-    """The cost factors of the models and efforts. The manifest gives a start value; the dev-stack runs of
-    this measure run replace it when they have 5 or more matched (case, variant) pairs."""
-    est = m.get("estimate") or {}
-    model_f = dict(est.get("model_factor") or {})
-    effort_f = dict(est.get("effort_factor") or {})
-    basis = []
-    ds = m["plugins"].get("dev-stack", {}).get("sets") or []
-    if ds:
-        def means(combo):
-            out = collections.defaultdict(list)
-            base = runs_dir(m, "dev-stack", ds[0], combo)
-            for meta in base.glob("*/*/*/meta.json"):
-                data = measure_report.load_json(meta, {})
-                if (meta.parent / "final.md").is_file() and isinstance(data.get("cost_usd"), (int, float)):
-                    out[meta.parent.parent.relative_to(base)].append(data["cost_usd"])
-            return {k: statistics.mean(v) for k, v in out.items()}
-
-        def ratio(a, b):
-            ma, mb = means(a), means(b)
-            pairs = [ma[k] / mb[k] for k in ma.keys() & mb.keys() if mb[k] > 0]
-            return (statistics.median(pairs), len(pairs)) if len(pairs) >= 5 else (None, len(pairs))
-
-        sonnet, opus = (next((x for x in m["models"] if short(x) == n), None) for n in ("sonnet", "opus"))
-        if sonnet and opus:
-            r, k = ratio("opus-medium", "sonnet-medium")
-            if r:
-                model_f[opus] = r * model_f.get(sonnet, 1.0)
-                basis.append(f"opus/sonnet {r:.2f} from {k} dev-stack pairs")
-        r, k = ratio("sonnet-high", "sonnet-medium")
-        if r:
-            effort_f["high"] = r * effort_f.get("medium", 1.0)
-            basis.append(f"high/medium {r:.2f} from {k} dev-stack pairs")
-    return model_f, effort_f, basis
-
-
-def estimate(m, plugin, s, model, effort, fac):
-    """(USD for one run, basis) of a set and combination. In this order: the finished runs of the same
-    combination; the finished runs of another combination, scaled; earlier runs (estimate_from), scaled;
-    the guess of the manifest (cost_guess, for claude-sonnet-5-5 at medium effort), scaled."""
-    model_f, effort_f, _ = fac
-
-    def scale(cost, from_model, from_effort):
-        k = model_f.get(model, 1.0) / model_f.get(from_model, model_f.get(model, 1.0))
-        return cost * k * effort_f.get(effort, 1.0) / effort_f.get(from_effort or "default", 1.0)
-
-    def capped(cost):
-        return min(cost, s["budget"]) if s.get("budget") else cost
-
-    for combo, other_model, other_effort in sorted(combos(m), key=lambda c: (c[1], c[2]) != (model, effort)):
-        found = run_costs(runs_dir(m, plugin, s, combo))
-        if found:
-            cost = statistics.mean(c for c, _, _ in found)
-            basis = f"{len(found)} runs of {combo}" + ("" if (other_model, other_effort) == (model, effort) else ", scaled")
-            return capped(scale(cost, other_model, other_effort)), basis
-    earlier = [x for pattern in s.get("estimate_from") or [] for x in run_costs(pattern)]
-    if earlier:
-        return capped(statistics.mean(scale(c, mo, ef) for c, mo, ef in earlier)), f"{len(earlier)} earlier runs, scaled"
-    guess = s.get("cost_guess")
-    if guess is None:
-        return None, "no basis"
-    sonnet = next((x for x in m["models"] if short(x) == "sonnet"), model)
-    return capped(scale(guess, sonnet, "medium")), "guess of the manifest, scaled"
-
-
-def dry_run(m, names, args):
-    fac = factors(m)
-    rows, total = [], 0.0
-    for plugin in names:
-        cfg = m["plugins"][plugin]
-        if not cfg.get("sets"):
-            print(f"{plugin}: pending ({cfg.get('pending', 'no sets')})")
-            continue
-        for s in cfg["sets"]:
-            for combo, model, effort in combos(m, args.combo):
-                todo = [f for j in jobs_of(m, plugin, s, combo, model, effort) for f in j["todo"]]
-                expected = len(s["cases"]) * len(s["variants"]) * m["runs_per_variant"]
-                if s.get("skip_run"):
-                    rows.append((plugin, s["name"], combo, 0, expected - len(todo), expected, None, "started elsewhere"))
-                    continue
-                for folder in todo:
-                    print(f"would start {plugin}/{s['name']}/{combo}: {folder}")
-                cost, basis = estimate(m, plugin, s, model, effort, fac)
-                if cost is not None:
-                    total += cost * len(todo)
-                rows.append((plugin, s["name"], combo, len(todo), expected - len(todo), expected,
-                             None if cost is None else cost * len(todo), basis))
-    print()
-    print(f"{'plugin':<14} {'set':<10} {'combination':<14} {'to start':>8} {'done':>6} {'all':>6} {'USD':>9}  basis")
-    per_plugin = collections.Counter()
-    for plugin, name, combo, todo, done, expected, cost, basis in rows:
-        per_plugin[plugin] += todo
-        print(f"{plugin:<14} {name:<10} {combo:<14} {todo:>8} {done:>6} {expected:>6} "
-              f"{'-' if cost is None else f'{cost:9.2f}':>9}  {basis}")
-    print()
-    for plugin, todo in per_plugin.items():
-        print(f"{plugin}: {todo} runs to start")
-    print(f"total: {sum(per_plugin.values())} runs to start, estimated USD {total:.2f} without graders")
-    if fac[2]:
-        print("cost factors: " + "; ".join(fac[2]))
     return 0
 
 
@@ -481,6 +417,11 @@ def _kill_group():
         pass
 
 
+def stop_self():
+    """Stop the measure run as a stop signal does (the budget guard calls it)."""
+    os.kill(os.getpid(), signal.SIGTERM)
+
+
 def own_process_group():
     """Make the driver the leader of a process group of its own, so that a stop reaches only its runners."""
     if os.getpgrp() != os.getpid():
@@ -493,26 +434,77 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--manifest", type=pathlib.Path, default=MANIFEST)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "score"):
+    for name in ("run", "score", "pilot", "plan", "verify", "report"):
         cmd = sub.add_parser(name)
         cmd.add_argument("plugin", nargs="+", help="one or more plugins of the manifest, or all")
-        cmd.add_argument("--slots", type=int, help="the most claude runs at the same time (default: slots of the manifest)")
-        cmd.add_argument("--combo", nargs="*", help="only these combinations, for example sonnet-medium")
+        cmd.add_argument("--profile", help="a profile of the manifest, for example change or release")
+        cmd.add_argument("--root", help="the folder of the runs of this profile run")
+        if name in ("run", "score", "pilot", "plan"):
+            cmd.add_argument("--combo", nargs="*", help="only these combinations, for example sonnet-medium")
+            cmd.add_argument("--case", nargs="*", help="only these cases")
+        if name in ("run", "score", "pilot"):
+            cmd.add_argument("--slots", type=int, help="the most claude runs at the same time (default: slots of the manifest)")
+        if name in ("run", "pilot"):
+            cmd.add_argument("--budget", type=float, help="USD: the run stops when its new cost reaches this")
         if name == "run":
-            cmd.add_argument("--dry-run", action="store_true", help="list the runs and the cost; start nothing")
-    sub.add_parser("report").add_argument("plugin", nargs="+")
+            cmd.add_argument("--dry-run", action="store_true", help="the same as plan")
+        if name == "plan":
+            cmd.add_argument("--quiet", action="store_true", help="only the table, not each run folder")
+        if name == "score":
+            cmd.add_argument("--no-ai", action="store_true", help="only the scorers without a model; no grader")
+        if name == "verify":
+            cmd.add_argument("--quick", action="store_true", help="without the dev-stack self test")
     sub.add_parser("check")
     args = parser.parse_args(argv)
     m = load_manifest(args.manifest)
     if args.command == "check":
         return measure_cases.check(m)
     names = selected(m, args.plugin)
+    ms = sys.modules[__name__]
+    if args.profile:
+        m = measure_plan.apply_profile(m, args.profile, args.root)
+    elif args.command in ("run", "pilot", "plan", "verify") and m.get("profiles"):
+        raise SystemExit("give --profile: one of " + ", ".join(k for k, v in m["profiles"].items() if isinstance(v, dict)))
+    if getattr(args, "case", None):
+        m["only_cases"] = args.case
     if args.command == "report":
         return report(m, names)
-    if args.command == "run" and args.dry_run:
-        return dry_run(m, names, args)
+    if args.command == "plan" or (args.command == "run" and args.dry_run):
+        measure_plan.plan(ms, m, names, args, verbose=not getattr(args, "quiet", False))
+        return 0
+    if args.command == "verify":
+        return measure_plan.verify(ms, m, names, args.quick)
+    if args.command == "score":
+        m["no_ai"] = args.no_ai
+        own_process_group()
+        return run_all(m, names, args)
+    if args.command == "pilot":
+        measure_plan.check_verify(m, names)
+        pm = measure_plan.pilot_manifest(m)
+        budget = args.budget or max(5.0, 2 * measure_plan.plan(ms, pm, names, args, verbose=False))
+        log(f"pilot: budget USD {budget:.2f}", root=m["root"])
+        own_process_group()
+        guard = measure_plan.BudgetGuard(ms, pm["root"], budget).start()
+        run_all(pm, names, args, command="run")
+        guard.done.set()
+        results = measure_plan.pilot_results(ms, pm, names)
+        for key, value in results.items():
+            print(f"pilot {key}: {value}")
+        print(f"pilot stamp: {measure_plan.write_pilot(m, results)}")
+        return 0 if results and all(v == "ok" for v in results.values()) else 1
+    if args.budget is None:
+        raise SystemExit("give --budget USD: the measure run stops when its new cost reaches it")
+    measure_plan.check_pilot(ms, m, names)
+    estimate = measure_plan.plan(ms, m, names, args, verbose=False)
+    if estimate > args.budget:
+        log(f"the estimate USD {estimate:.2f} is above the budget USD {args.budget:.2f}: "
+            "the run stops at the budget", root=m["root"])
     own_process_group()
-    return run_all(m, names, args)
+    guard = measure_plan.BudgetGuard(ms, m["root"], args.budget).start()
+    try:
+        return run_all(m, names, args)
+    finally:
+        guard.done.set()
 
 
 if __name__ == "__main__":

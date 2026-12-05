@@ -300,5 +300,38 @@ class DriverStop(unittest.TestCase):
                     os.kill(pid, 0)
 
 
+class UsageLimit(unittest.TestCase):
+    """A usage limit of the account stops the measure run; a run that did not get a fair chance does not count."""
+
+    def test_the_limit_text_is_its_own_outcome(self):
+        facts = {"error_text": "You've hit your weekly limit · resets Dec 4, 6pm (Europe/Amsterdam)", "init": {},
+                 "is_error": True, "api_error_status": None, "results": 1, "assistant_events": 0}
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(harness.classify(1, facts, tmp), "limit")
+            self.assertEqual(harness.classify(1, dict(facts, error_text="Overloaded"), tmp), "infra")
+
+    def test_an_infra_or_limit_run_gets_no_final_md(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for outcome in ("infra", "limit"):
+                run = pathlib.Path(tmp, outcome)
+                run.mkdir()
+                harness.write_run(run, {"outcome": outcome, "final": "x"})
+                self.assertFalse((run / "final.md").exists())
+                self.assertTrue((run / "meta.json").exists())
+            harness.write_run(pathlib.Path(tmp), {"outcome": "ok", "final": "x"})
+            self.assertTrue(pathlib.Path(tmp, "final.md").exists())
+
+    def test_the_measure_driver_stops_when_a_runner_ends_with_the_limit_exit(self):
+        import measure
+        self.addCleanup(measure.STOPPING.clear)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(measure, "stop_self") as stop:
+            code = measure.execute([sys.executable, "-c", f"raise SystemExit({harness.LIMIT_EXIT})"],
+                                   pathlib.Path(tmp, "log.txt"))
+            self.assertEqual(code, harness.LIMIT_EXIT)
+            self.assertTrue(measure.STOPPING.is_set())
+            stop.assert_called_once()
+            self.assertEqual(measure.execute([sys.executable, "-c", "pass"], pathlib.Path(tmp, "log.txt")), 143)
+
+
 if __name__ == "__main__":
     unittest.main()

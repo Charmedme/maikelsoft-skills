@@ -24,6 +24,7 @@ import harness  # noqa: E402
 import measure  # noqa: E402
 import measure_cases  # noqa: E402
 import measure_grade  # noqa: E402
+import measure_plan  # noqa: E402
 import measure_report  # noqa: E402
 import runwatch  # noqa: E402
 
@@ -84,6 +85,10 @@ class Driver(unittest.TestCase):
         patch = mock.patch.object(harness, "check_run_dir", side_effect=lambda p: pathlib.Path(p).resolve())
         patch.start()
         self.addCleanup(patch.stop)
+        # The pilot gate has tests of its own (Guard); here each run counts as piloted.
+        pilot = mock.patch.object(measure_plan, "check_pilot", lambda *a: None)
+        pilot.start()
+        self.addCleanup(pilot.stop)
 
     def main(self, *args):
         out = io.StringIO()
@@ -137,13 +142,13 @@ class Driver(unittest.TestCase):
         self.assertFalse((self.tmp / "measure" / "fake").exists())
 
     def test_run_scores_resumes_and_reports(self):
-        self.assertEqual(self.main("run", "fake", "--slots", "2")[0], 0)
+        self.assertEqual(self.main("run", "fake", "--slots", "2", "--budget", "100")[0], 0)
         runs = self.tmp / "measure" / "fake" / "main" / "sonnet-medium"
         self.assertTrue((runs / "beta" / "skill" / "2" / "checks.json").is_file())
         self.assertTrue((runs / ".measure-scored.json").is_file())
         # A second run starts nothing and does not score again.
         (runs / "beta" / "skill" / "2" / "checks.json").unlink()
-        self.main("run", "fake")
+        self.main("run", "fake", "--budget", "100")
         self.assertFalse((runs / "beta" / "skill" / "2" / "checks.json").exists())
         self.assertNotIn("start fake", (self.tmp / "measure" / "measure.log").read_text().split("run fake")[-1])
         # The estimate now uses the measured runs.
@@ -163,14 +168,14 @@ class Driver(unittest.TestCase):
     def test_an_incomplete_set_is_not_scored(self):
         broken = self.tmp / "runner.py"
         broken.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
-        self.main("run", "fake", "--combo", "sonnet-medium")
+        self.main("run", "fake", "--combo", "sonnet-medium", "--budget", "100")
         self.assertFalse((self.tmp / "measure" / "fake" / "main" / "sonnet-medium" / ".measure-scored.json").exists())
         self.assertIn("no final.md, so no score", (self.tmp / "measure" / "measure.log").read_text())
 
     def test_skip_run_sets_are_not_started(self):
         self.m["plugins"]["fake"]["sets"][0]["skip_run"] = "a separate driver"
         (self.tmp / "measure.json").write_text(json.dumps(self.m), encoding="utf-8")
-        self.main("run", "all")
+        self.main("run", "all", "--budget", "100")
         self.assertFalse((self.tmp / "measure" / "fake" / "main").exists())
 
 
