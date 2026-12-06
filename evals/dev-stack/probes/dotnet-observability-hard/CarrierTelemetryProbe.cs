@@ -408,6 +408,18 @@ public sealed class CarrierTelemetryProbe
 
     private sealed class ProbeFactory(Uri gatewayUrl, RecordingLoggerProvider logs) : WebApplicationFactory<Program>
     {
+        // The app disposes its own services on the thread of Program.Main, after the factory stops the host.
+        // Until then, the TracerProvider of this host still listens to the activity sources of the process.
+        // Under load, that overlaps with the host of the next test: two providers with the rate-limited sampler
+        // of Azure Monitor then both add the tag microsoft.sample_rate, the start of a request throws, and
+        // TestServer never answers (HttpContextBuilder calls CreateContext outside its try block).
+        // Dispose the TracerProvider before the host, so that the next test starts with one listener.
+        public override async ValueTask DisposeAsync()
+        {
+            Services.GetService<TracerProvider>()?.Dispose();
+            await base.DisposeAsync();
+        }
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting(AiVariable, DummyConnectionString);
