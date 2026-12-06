@@ -374,6 +374,15 @@ def run_tests(copy, results, extra=()):
     return code, out, parsed
 
 
+def run_suite(repo):
+    """dotnet test of the run (the check tests_pass), again when a test container did not start."""
+    for _ in range(TEST_START_ATTEMPTS):
+        code, out = run(["dotnet", "test"], repo, TIMEOUT_TEST)
+        if not container_start_failed(out, {}):
+            break
+    return code, out
+
+
 def probe_results(repo, probe):
     """Run the probe tests of probes/<probe> on a copy of the run. Cached for each repo and probe."""
     key = (str(repo), probe)
@@ -588,7 +597,7 @@ def score_run(ev, repo, variant=None, only=None):
             code, out = run(["dotnet", "build", "-warnaserror", "--no-incremental"], repo, TIMEOUT_BUILD)
             ok, got = code == 0, tail(out, r"Warning\(s\)|Error\(s\)|error", 3)
         elif kind == "tests_pass":
-            code, out = run(["dotnet", "test"], repo, TIMEOUT_TEST)
+            code, out = run_suite(repo)
             ok, got = code == 0, tail(out, r"total:|failed:|succeeded:|Test run summary|error", 4)
         elif kind == "tests_added_min":
             got = count_tests(repo) - count_tests(fixture_of(ev))

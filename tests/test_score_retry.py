@@ -44,5 +44,18 @@ class RunTestsRetryTests(unittest.TestCase):
         self.assertEqual(calls, 1)
 
 
+class RunSuiteRetryTests(unittest.TestCase):
+    def test_the_check_tests_pass_retries_a_start_crash(self):
+        calls = iter([(1, CRASH), (0, "Test run summary: Passed!")])
+        with mock.patch.object(score, "run", side_effect=lambda *a, **k: next(calls)) as run:
+            self.assertEqual(score.run_suite("repo"), (0, "Test run summary: Passed!"))
+        self.assertEqual(run.call_count, 2)
+
+    def test_the_check_tests_pass_keeps_a_real_failure(self):
+        with mock.patch.object(score, "run", return_value=(1, "failed: 2")) as run:
+            self.assertEqual(score.run_suite("repo")[0], 1)
+        self.assertEqual(run.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
