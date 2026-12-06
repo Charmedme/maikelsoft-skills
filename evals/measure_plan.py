@@ -86,6 +86,34 @@ def docker_ok():
         return False
 
 
+# The PDF cases of dev-stack (puppeteersharp) need the Chrome of the case. Without it, the probes fail for the
+# correct solution too, and the score of a run is too low (docs/work/dev-stack/hard-cases/results.md).
+CHROME_VERSION = "155.0.8059.79"
+CHROME = (pathlib.Path.home() / ".cache" / "maikelsoft-evals" / "chrome-headless-shell" / CHROME_VERSION
+          / "chrome-headless-shell-linux64" / "chrome-headless-shell")
+CHROME_URL = (f"https://storage.googleapis.com/chrome-for-testing-public/{CHROME_VERSION}"
+              "/linux64/chrome-headless-shell-linux64.zip")
+CHROME_WRAPPER = ROOT / "evals" / "dev-stack" / "probes" / "puppeteersharp-invoice" / "chrome-wrapper.sh"
+
+
+def chrome_env(environ=None):
+    """Set EVAL_CHROME and PUPPETEER_EXECUTABLE_PATH when they are not set and the pinned Chrome is in CHROME.
+    Each runner and scorer that measure.py starts gets them. Return the value of EVAL_CHROME, or None."""
+    environ = os.environ if environ is None else environ
+    if not environ.get("EVAL_CHROME") and CHROME.is_file():
+        environ["EVAL_CHROME"] = str(CHROME)
+    if environ.get("EVAL_CHROME"):
+        environ.setdefault("PUPPETEER_EXECUTABLE_PATH", str(CHROME_WRAPPER))
+    return environ.get("EVAL_CHROME")
+
+
+def chrome_check():
+    """The verify command that checks the Chrome of the PDF cases. It prints where to get it when it is missing."""
+    script = (f'"${{EVAL_CHROME:-none}}" --version 2>/dev/null | grep -q "{CHROME_VERSION}" || '
+              f'{{ echo "Chrome {CHROME_VERSION} missing: unzip {CHROME_URL} into {CHROME.parents[1]}, or set EVAL_CHROME"; exit 1; }}')
+    return ["sh", "-c", script]
+
+
 def verify_steps(names, quick=False):
     """The commands of verify: (name, command). None of them starts a model."""
     py = sys.executable
@@ -96,6 +124,8 @@ def verify_steps(names, quick=False):
     for n in names:
         if (ROOT / "plugins" / n / ".claude-plugin" / "plugin.json").is_file():
             steps.append((f"plugin validate {n}", ["claude", "plugin", "validate", "--strict", f"./plugins/{n}"]))
+    if "dev-stack" in names:
+        steps.append(("chrome of the PDF cases", chrome_check()))
     if "dev-stack" in names and not quick:
         steps.append(("dev-stack self test", [py, "evals/dev-stack/selftest.py"]))
     return steps

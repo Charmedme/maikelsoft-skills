@@ -435,6 +435,7 @@ def own_process_group():
 
 
 def main(argv=None):
+    measure_plan.chrome_env()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--manifest", type=pathlib.Path, default=MANIFEST)
     sub = parser.add_subparsers(dest="command", required=True)

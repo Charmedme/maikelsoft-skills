@@ -120,6 +120,29 @@ class Profiles(Base):
         self.assertEqual(job["cmd"][2:], ["--scenario", "beta", "--arm", "skill", "--n", "2"])
 
 
+class Chrome(Base):
+    def test_the_pinned_chrome_in_the_cache_sets_both_variables(self):
+        chrome = self.tmp / "chrome-headless-shell"
+        chrome.write_text("")
+        with mock.patch.object(measure_plan, "CHROME", chrome):
+            env = {}
+            self.assertEqual(measure_plan.chrome_env(env), str(chrome))
+            self.assertEqual(env["PUPPETEER_EXECUTABLE_PATH"], str(measure_plan.CHROME_WRAPPER))
+            env = {"EVAL_CHROME": "/own/chrome"}
+            measure_plan.chrome_env(env)
+            self.assertEqual(env["EVAL_CHROME"], "/own/chrome")
+        with mock.patch.object(measure_plan, "CHROME", self.tmp / "missing"):
+            env = {}
+            self.assertIsNone(measure_plan.chrome_env(env))
+            self.assertEqual(env, {})
+
+    def test_verify_checks_the_chrome_before_the_self_test(self):
+        names = [n for n, _ in measure_plan.verify_steps(["dev-stack"])]
+        self.assertLess(names.index("chrome of the PDF cases"), names.index("dev-stack self test"))
+        self.assertIn("chrome of the PDF cases", [n for n, _ in measure_plan.verify_steps(["dev-stack"], quick=True)])
+        self.assertNotIn("chrome of the PDF cases", [n for n, _ in measure_plan.verify_steps(["dev-team"])])
+
+
 class Plan(Base):
     def test_the_plan_uses_the_recorded_cost_of_the_cost_basis(self):
         basis = self.tmp / "basis" / "fake" / "main" / "sonnet-medium"

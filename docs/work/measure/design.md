@@ -102,6 +102,7 @@ A full build of a story costs much more than one step of the flow. Thus the prof
 - **Pilot before the run.** The pilot runs the first case of each set 1 time on the first model of the profile, then scores and grades it. A set passes when each run has a `final.md` and the outcome ok, and the report gives a pass rate. `measure.py run` needs a passed pilot of the same tree for each set.
 - **Budget.** `measure.py run` needs `--budget` in USD. At 90 % of the budget, no new runs start. At 100 %, the measure run stops. The pilot has a budget of 2 times its estimate, at least USD 5.
 - **Docker.** `verify` first starts a container on the bridge network. During a run, the guard does the same check each 5 minutes and stops the run when it fails. On 2026-11-27, a kernel update without the modules of the running kernel broke Docker. Most runs that needed Docker could not run their tests, but their records looked normal.
+- **Chrome of the PDF cases.** The dev-stack cases with PuppeteerSharp need chrome-headless-shell 155.0.8059.79. `measure.py` sets `EVAL_CHROME` and `PUPPETEER_EXECUTABLE_PATH` when this Chrome is in `~/.cache/maikelsoft-evals/chrome-headless-shell/155.0.8059.79/`. `verify` checks the Chrome. Without it, the probes fail for a correct solution too.
 - **Usage limit.** When the account hits its usage limit, the runner stops with exit code 75, and `measure.py` stops the measure run. A run with the outcome `infra` or `limit` gets no `final.md`. The next start runs it again.
 
 ## Procedure: measure a change to a skill
