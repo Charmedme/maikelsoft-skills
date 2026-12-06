@@ -90,6 +90,23 @@ class Profiles(Base):
         m["plan"][0]["max_cases"] = 3
         self.assertEqual(measure.cases_of(m, dict(s, cases=[f"c{i}" for i in range(10)]), "sonnet-high"), ["c0", "c4", "c8"])
 
+    def test_a_profile_with_sample_runs_only_the_sample_of_a_set(self):
+        m = self.profile("release")
+        s = dict(m["plugins"]["fake"]["sets"][0], sample=["beta"])
+        self.assertEqual(measure.cases_of(m, s, "sonnet-medium"), ["alpha", "beta"])
+        m["sample"] = True
+        self.assertEqual(measure.cases_of(m, s, "sonnet-medium"), ["beta"])
+        self.assertEqual(measure.cases_of(m, m["plugins"]["fake"]["sets"][0], "sonnet-medium"), ["alpha", "beta"])
+        m["only_cases"] = ["alpha"]
+        self.assertEqual(measure.cases_of(m, s, "sonnet-medium"), ["alpha"])
+
+    def test_the_manifest_check_finds_a_sample_case_that_the_set_does_not_have(self):
+        import measure_cases
+        m = {"plugins": {"fake": {"sets": [{"name": "main", "cases": ["alpha"], "sample": ["gamma"]}]}}}
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(measure_cases.check(m), 1)
+        self.assertIn("gamma", out.getvalue())
+
     def test_the_baseline_profile_runs_only_the_variant_without_the_plugin(self):
         m = self.profile("baseline")
         self.assertEqual(measure.variants_of(m, m["plugins"]["fake"]["sets"][0]), ["baseline"])

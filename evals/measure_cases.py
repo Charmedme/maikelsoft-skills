@@ -18,6 +18,7 @@ Standard library only. Python 3.9 or later.
 import importlib.util
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -79,6 +80,10 @@ def sources(s):
         return codefix_sets(src.get("set_size", 5))
     if kind == "triggers":
         return [q[0] for q in trigger_queries(src["path"])]
+    if kind == "module":
+        # A dict of a Python module, for example CASES of evals/review-flow/bugcases.py.
+        sys.path[:0] = [str((ROOT / p).resolve()) for p in src.get("paths", [])]
+        return list(getattr(_module(f"measure_src_{src['name'].lower()}", ROOT / src["path"]), src["name"]))
     return None
 
 
@@ -95,6 +100,9 @@ def check(m):
                 problems.append(f"{where}: the cases differ from the source. Missing: "
                                 f"{sorted(set(names) - set(s['cases']))}. Not in the source: "
                                 f"{sorted(set(s['cases']) - set(names))}")
+            if set(s.get("sample") or []) - set(s.get("cases") or []):
+                problems.append(f"{where}: the sample has cases that the set does not have: "
+                                f"{sorted(set(s['sample']) - set(s.get('cases') or []))}")
             if (s.get("source") or {}).get("kind") == "triggers":
                 expected = not_counted(s["source"]["path"])
                 if expected != (s.get("not_counted") or {}):

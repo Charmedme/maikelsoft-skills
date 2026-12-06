@@ -122,8 +122,11 @@ def variants_of(m, s):
 
 def cases_of(m, s, combo):
     """The cases that run: the cases of --case when given, and at most max_cases of the plan entry, spread
-    over the case list (the first case, then each n-th case), so that a sample covers each skill of a set."""
+    over the case list (the first case, then each n-th case), so that a sample covers each skill of a set.
+    A profile with sample runs only the cases of the field sample of a set that has one."""
     c = [x for x in s.get("cases") or [] if not m.get("only_cases") or x in m["only_cases"]]
+    if m.get("sample") and s.get("sample") and not m.get("only_cases"):
+        c = [x for x in c if x in s["sample"]]  # the sample of the set, unless --case gives the cases
     k = entry(m, combo).get("max_cases")
     return c[::-(-len(c) // k)][:k] if k and c else c
 

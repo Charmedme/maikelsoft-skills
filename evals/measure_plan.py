@@ -54,7 +54,7 @@ def apply_profile(m, name, root):
     p = profiles[name]
     out = copy.deepcopy(m)
     out.update(root=str(root), profile=name, plan=p["plan"], reuse_without=bool(p.get("reuse_without")),
-               only_without=bool(p.get("only_without")))
+               only_without=bool(p.get("only_without")), sample=bool(p.get("sample")))
     out["report_dir"] = f"docs/work/measure/{pathlib.Path(root).name}"
     return out
 

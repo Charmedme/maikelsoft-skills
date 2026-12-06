@@ -53,7 +53,7 @@ The manifest `evals/measure.json` holds the profiles. The top level of the manif
 | Profile | Models and runs | Use |
 |---|---|---|
 | `change` | Sonnet medium, 2 runs | After a change to a skill, with `--case` |
-| `release` | Sonnet medium, 3 runs. Opus medium, 1 run of at most 6 cases of each set | Before a plugin release |
+| `release` | Sonnet medium, 3 runs. Opus medium, 1 run of at most 6 cases of each set. A set with a sample runs only its sample | Before a plugin release |
 | `opus-recheck` | Opus medium, to 3 runs | A case that failed only on Opus |
 | `effort-sample` | Sonnet high, 1 run of 2 cases of each set | Only when the records show an effect of the effort |
 | `baseline` | Sonnet medium, 3 runs. Opus medium, 1 run. Only the variant without the plugin | After a model change |
@@ -63,12 +63,12 @@ The estimate of `plan` for the profile `release`, from the recorded costs on 202
 | Plugin | Runs | USD | Basis |
 |---|---|---|---|
 | dev-stack | 254 | 65 | records |
-| dev-team | 28 | 89 | records |
+| dev-team | 28 | 35 | records and guess |
 | dev-setup | 12 | 4 | records |
 | product-flow | 35 | 20 | records |
 | ux-design | 40 | 29 | records |
-| delivery | 94 | 292 | guess |
-| review-flow | 48 | 113 | guess |
+| delivery | 24 | 94 | guess |
+| review-flow | 12 | 28 | guess |
 | dev-docs | 72 | 43 | guess |
 | dev-build | 36 | 54 | guess |
 | test-stack | 28 | 19 | guess |
@@ -76,7 +76,24 @@ The estimate of `plan` for the profile `release`, from the recorded costs on 202
 | security-codefix | 48 | 15 | guess |
 | triggers | 1404 | 80 | guess |
 
-A guess is the `cost_guess` of the manifest. These sets have no records, because the limit stopped them on 2026-11-28.
+A guess is the `cost_guess` of the manifest. These sets have no records, because the limit stopped them on 2026-11-28, or because they are new.
+
+## Samples and step cases
+
+A full build of a story costs much more than one step of the flow. Thus the profile `release` runs few full builds, and step cases test the steps.
+
+- **Sample.** A set can have the field `sample`. The profile `release` runs only the cases of the sample. The option `--case` replaces the sample. `measure.py check` finds a sample case that the set does not have.
+
+  | Set | Sample | Why |
+  |---|---|---|
+  | dev-team `main` | `get-order` | One small full build of the team, as a smoke test |
+  | delivery `suite` | `dash-name-length`, `rw-comments`, `rw-scheduled-publish` | One easy, one medium, and one hard story |
+  | review-flow `hard` | `order-summary` | The shortest story |
+
+- **Step case.** The set dev-team `review-step` (`evals/dev-team/steps.py`) starts from a recorded state at step 6 of a light run. The senior agent does one core review of a prepared change. There are 6 changes: 5 with one planted bug that the tests of the branch do not find, and 1 correct change. A script scores each run with no model.
+
+  The script checks the review file, the status, the planted defect, and that the run changed no code. The status must be `CHANGES_REQUIRED` only for a bug. `steps.py check` tests the patterns on the key of each case.
+- **A new set has no records.** The variant without the plugin of `review-step` is not in the cost basis. Run the profile `baseline` for this set one time.
 
 ## Safeguards
 
@@ -109,7 +126,9 @@ The run folder `/var/tmp/maikelsoft-evals/measure-2026-11-27` holds the records.
 - Select the cases of a change from the git diff. Now the person gives them with `--case`.
 - Start the Opus recheck automatically after a release run.
 - Read the variant without the plugin from the cost basis in the report.
-- Make smaller cases for dev-team, delivery, and review-flow: start from a recorded state and test one step of the flow.
+- More step cases: the security review on a planted diff, and one work package built from a recorded state.
+- Give the review-flow scenarios `review`, `comments`, `cap`, and `recur` a score that needs no model.
+- Run the variant without the plugin again for the dev-team cases and the dev-stack cases that need Docker. On 2026-11-27, Docker did not work in 286 of 330 dev-team runs and in 264 dev-stack runs. Their records are not valid.
 - Get records of the cost of the trigger sets, dev-docs, and dev-build with one pilot each.
 
 ## What can differ between two dates
