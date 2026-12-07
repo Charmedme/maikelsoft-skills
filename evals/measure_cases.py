@@ -100,6 +100,8 @@ def check(m):
                 problems.append(f"{where}: the cases differ from the source. Missing: "
                                 f"{sorted(set(names) - set(s['cases']))}. Not in the source: "
                                 f"{sorted(set(s['cases']) - set(names))}")
+            if any(step["cmd"] == s.get("runner") and not step.get("ai") for step in s.get("score") or []):
+                problems.append(f"{where}: a score step is the runner, so it needs \"ai\": true")
             if set(s.get("sample") or []) - set(s.get("cases") or []):
                 problems.append(f"{where}: the sample has cases that the set does not have: "
                                 f"{sorted(set(s['sample']) - set(s.get('cases') or []))}")

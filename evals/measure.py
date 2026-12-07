@@ -226,12 +226,16 @@ def command_env():
     env = dict(os.environ, DOTNET_ROOT=dotnet)
     rest = [p for p in env.get("PATH", "").split(os.pathsep) if p and p not in (dotnet, dotnet + "/tools")]
     env["PATH"] = os.pathsep.join([dotnet, dotnet + "/tools"] + rest)
+    if BLOCK_CLAUDE.is_set():
+        env["PATH"] = os.pathsep.join([str(HERE / "no-ai-bin"), env["PATH"]])
     return env
 
 
 # Set by the stop handler. After a stop, execute() starts no new command: the worker threads go on while the
 # handler waits, and each runner that ends frees a slot for the next job.
 STOPPING = threading.Event()
+# Set by score --no-ai. A step that starts claude anyway (a runner that is not marked "ai") then fails.
+BLOCK_CLAUDE = threading.Event()
 
 
 def execute(cmd, log_file, stdout_file=None):
@@ -481,6 +485,8 @@ def main(argv=None):
         return measure_plan.verify(ms, m, names, args.quick)
     if args.command == "score":
         m["no_ai"] = args.no_ai
+        if args.no_ai:
+            BLOCK_CLAUDE.set()
         own_process_group()
         return run_all(m, names, args)
     if args.command == "pilot":

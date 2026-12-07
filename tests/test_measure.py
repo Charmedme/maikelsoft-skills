@@ -186,6 +186,28 @@ class Manifest(unittest.TestCase):
             code = measure_cases.check(measure.load_manifest())
         self.assertEqual(code, 0, out.getvalue())
 
+    def test_a_score_step_that_is_the_runner_needs_ai(self):
+        m = measure.load_manifest()
+        for s in m["plugins"]["triggers"]["sets"]:
+            for step in s["score"]:
+                step.pop("ai", None)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = measure_cases.check(m)
+        self.assertEqual(code, 1)
+        self.assertIn('triggers/dev-docs: a score step is the runner, so it needs "ai": true', out.getvalue())
+
+    def test_score_no_ai_blocks_the_claude_command(self):
+        measure.BLOCK_CLAUDE.set()
+        try:
+            env = measure.command_env()
+        finally:
+            measure.BLOCK_CLAUDE.clear()
+        done = subprocess.run(["claude", "--version"], env=env, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 3)
+        self.assertIn("blocked", done.stderr)
+        self.assertNotIn("no-ai-bin", measure.command_env()["PATH"])
+
     def test_the_manifest_measures_two_models_at_two_efforts(self):
         m = measure.load_manifest()
         self.assertEqual([c[0] for c in measure.combos(m)], ["sonnet-medium", "sonnet-high", "opus-medium", "opus-high"])
