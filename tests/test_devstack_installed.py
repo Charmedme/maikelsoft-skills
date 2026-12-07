@@ -261,6 +261,15 @@ class Grader(unittest.TestCase):
         (folder / "broken.json").write_text("not json", encoding="utf-8")
         self.assertIsNone(grade.grader_cost(folder / "broken.json"))
         self.assertIsNone(grade.grader_cost(folder / "missing.json"))
+        events = [{"type": "system"}, {"type": "result", "total_cost_usd": 0.14, "result": "ok"}]
+        (folder / "events.json").write_text(json.dumps(events), encoding="utf-8")
+        self.assertEqual(grade.grader_cost(folder / "events.json"), 0.14)
+
+    def test_the_grade_in_the_answer_of_the_grader(self):
+        text = 'Here:\n```json\n{"run": "x", "results": [{"id": "J1", "pass": true, "evidence": "a {b}"}]}\n```\nDone.'
+        self.assertEqual(grade.grade_in_text(text)["results"][0]["id"], "J1")
+        self.assertIsNone(grade.grade_in_text("no json {here}"))
+        self.assertIsNone(grade.grade_in_text(None))
 
 
 class Manifest(unittest.TestCase):
@@ -442,6 +451,23 @@ class MoreGrader(unittest.TestCase):
         self.assertEqual((graded / "G001" / "final.md").read_text(encoding="utf-8"), "I used [skill].")
         self.assertEqual(json.loads((graded / "G001" / "meta.json").read_text(encoding="utf-8"))["cost_usd"], 0.25)
         self.assertAlmostEqual(measure_plan.spent(graded.parent), 0.25)
+
+    def test_grade_takes_the_json_of_the_answer_when_grade_json_is_missing(self):
+        from unittest import mock
+        runs, graded = tmp(), tmp() / "graded"
+        run_dir = runs / "csharp-review" / "plugin" / "1"
+        (run_dir / "repo").mkdir(parents=True)
+        (run_dir / "final.md").write_text("done", encoding="utf-8")
+        answer = '```json\n{"results": [{"id": "J1", "pass": false}]}\n```'
+
+        def fake_run(cmd, input, cwd, env, stdout, stderr, text, timeout):
+            stdout.write(json.dumps([{"type": "result", "total_cost_usd": 0.1, "result": answer}]))
+
+        ev = next(e for e in cases.load_list() if e["name"] == "csharp-review")
+        args = argparse.Namespace(graded=graded, runs=runs, model="sonnet", budget=5, timeout=60)
+        with mock.patch.object(grade.subprocess, "run", fake_run):
+            self.assertTrue(grade.grade(("G001", run_dir, ev), args).endswith(" ok"))
+        self.assertFalse(json.loads((run_dir / "grade.json").read_text(encoding="utf-8"))["results"][0]["pass"])
 
 
 class MoreSummary(unittest.TestCase):

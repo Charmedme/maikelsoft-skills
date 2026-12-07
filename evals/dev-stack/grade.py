@@ -35,12 +35,42 @@ def blind(text):
     return SKILL_NAME.sub("[skill]", text)
 
 
-def grader_cost(path):
-    """The USD of a grader start (claude -p --output-format json), or None."""
+def grader_result(path):
+    """The result event of a grader start (claude -p --output-format json), or None.
+
+    The output is one result object, or (in newer CLI versions) a list of all events with the result last.
+    """
     try:
-        return float(json.loads(pathlib.Path(path).read_text(encoding="utf-8")).get("total_cost_usd"))
-    except (OSError, ValueError, TypeError, AttributeError):
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return None
+    if isinstance(data, list):
+        data = next((e for e in reversed(data) if isinstance(e, dict) and e.get("type") == "result"), None)
+    return data if isinstance(data, dict) else None
+
+
+def grader_cost(path):
+    """The USD of a grader start, or None."""
+    try:
+        return float((grader_result(path) or {}).get("total_cost_usd"))
+    except (TypeError, ValueError):
+        return None
+
+
+def grade_in_text(text):
+    """The last JSON object with a 'results' list in the answer of the grader, or None.
+
+    A grader sometimes gives the JSON only in its answer and does not write grade.json.
+    """
+    decoder, found = json.JSONDecoder(), None
+    for start in (i for i, ch in enumerate(text or "") if ch == "{"):
+        try:
+            data, _ = decoder.raw_decode(text, start)
+        except ValueError:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("results"), list):
+            found = data
+    return found
 
 
 def grader_prompt(ev, copy):
@@ -70,6 +100,10 @@ def grade(job, args):
     (copy / "meta.json").write_text(json.dumps({"outcome": "grader", "cost_usd": grader_cost(copy / "grader.json")}),
                                     encoding="utf-8")
     result = copy / "grade.json"
+    if not result.is_file():
+        data = grade_in_text((grader_result(copy / "grader.json") or {}).get("result"))
+        if data is not None:
+            result.write_text(json.dumps(data, indent=1), encoding="utf-8")
     if result.is_file():
         try:
             data = json.loads(result.read_text(encoding="utf-8"))
