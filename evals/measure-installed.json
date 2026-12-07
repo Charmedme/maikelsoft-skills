@@ -1,0 +1,175 @@
+{
+  "about": "The manifest of the eval set installed of dev-stack. The runner installs the stack plugins and gives no hint to use a skill, and the variant bare has no plugin. evals/measure.py reads this manifest with --manifest. See docs/work/measure/installed-plugin.md.",
+  "date": "2026-12-07",
+  "root": "/var/tmp/maikelsoft-evals/2026-12-07-installed",
+  "models": [
+    "claude-sonnet-5-5",
+    "claude-opus-5-5"
+  ],
+  "efforts": [
+    "medium",
+    "high"
+  ],
+  "runs_per_variant": 1,
+  "grader_model": "claude-sonnet-5-5",
+  "slots": 3,
+  "cost_basis_root": "/var/tmp/maikelsoft-evals/measure-2026-11-27",
+  "estimate": {
+    "about": "Start values of the cost factors (guesses). measure.py replaces opus and high with the ratios of the dev-stack runs of this measure run when they have 5 or more matched pairs. cost_guess of a set is USD for one run on claude-sonnet-5-5 at medium effort.",
+    "model_factor": {
+      "claude-haiku-5-5": 0.3,
+      "claude-sonnet-5-5": 1,
+      "claude-opus-5-5": 3
+    },
+    "effort_factor": {
+      "default": 1,
+      "low": 0.7,
+      "medium": 1,
+      "high": 1.4,
+      "xhigh": 1.8,
+      "max": 2.2
+    }
+  },
+  "profiles": {
+    "about": "The profile installed runs each case 1 time with each variant. Each plan entry names its 5 cases.",
+    "installed": {
+      "about": "20 cases: 5 for each model and effort.",
+      "plan": [
+        {
+          "model": "claude-sonnet-5-5",
+          "effort": "medium",
+          "runs": 1,
+          "cases": [
+            "csharp-pricing",
+            "efcore-shipments",
+            "redis-trap",
+            "postgresql-trap",
+            "secure-coding-review"
+          ]
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "effort": "high",
+          "runs": 1,
+          "cases": [
+            "aspnetcore-get-cancel",
+            "dotnet-testing-order-rules",
+            "mailkit-confirmation-trap",
+            "sqlserver-trap",
+            "efcore-review"
+          ]
+        },
+        {
+          "model": "claude-opus-5-5",
+          "effort": "medium",
+          "runs": 1,
+          "cases": [
+            "secure-coding-my-orders",
+            "rabbitmq-interop-trap",
+            "dotnet-observability-trap",
+            "aspnetcore-review",
+            "wolverine-review"
+          ]
+        },
+        {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "runs": 1,
+          "cases": [
+            "dotnet-analyzers-strict",
+            "elasticsearch-trap",
+            "fluentvalidation-trap",
+            "csharp-review",
+            "dotnet-testing-review"
+          ]
+        }
+      ]
+    }
+  },
+  "plugins": {
+    "dev-stack": {
+      "note": "Only the set installed. The set main and the stack-split sets are in evals/measure.json.",
+      "sets": [
+        {
+          "name": "installed",
+          "runs": "{root}/dev-stack/{combo}",
+          "runner": [
+            "python3",
+            "evals/dev-stack/run.py",
+            "{runs}",
+            "--model",
+            "{model}",
+            "--effort",
+            "{effort}",
+            "--runs-per-variant",
+            "{n}",
+            "--parallel",
+            "1",
+            "--max-minutes",
+            "40",
+            "--budget",
+            "5"
+          ],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": [
+            "bare",
+            "plugin"
+          ],
+          "without": "bare",
+          "score": [
+            {
+              "cmd": [
+                "python3",
+                "evals/dev-stack/score.py",
+                "{runs}"
+              ]
+            }
+          ],
+          "grade": [
+            {
+              "cmd": [
+                "python3",
+                "evals/dev-stack/grade.py",
+                "{runs}",
+                "{graded}",
+                "--model",
+                "{grader_model}",
+                "--parallel",
+                "3"
+              ],
+              "slots": 3
+            }
+          ],
+          "adapter": "checks",
+          "judges": true,
+          "budget": 5,
+          "cost_guess": 0.5,
+          "metric": "Each run counts the check assertions of evals/dev-stack/score.py (checks.json) and the judge assertions of the blind grader (grade.json). evals/dev-stack/installed.py adds the use of the skills.",
+          "cases": [
+            "csharp-pricing",
+            "efcore-shipments",
+            "redis-trap",
+            "postgresql-trap",
+            "secure-coding-review",
+            "aspnetcore-get-cancel",
+            "dotnet-testing-order-rules",
+            "mailkit-confirmation-trap",
+            "sqlserver-trap",
+            "efcore-review",
+            "secure-coding-my-orders",
+            "rabbitmq-interop-trap",
+            "dotnet-observability-trap",
+            "aspnetcore-review",
+            "wolverine-review",
+            "dotnet-analyzers-strict",
+            "elasticsearch-trap",
+            "fluentvalidation-trap",
+            "csharp-review",
+            "dotnet-testing-review"
+          ]
+        }
+      ]
+    }
+  }
+}

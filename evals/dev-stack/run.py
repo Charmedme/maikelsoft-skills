@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the run folders of the dev-stack evals and start one headless claude run in each.
 
-    python3 evals/dev-stack/run.py <runs> [--eval <name> ...] [--variant baseline skill]
+    python3 evals/dev-stack/run.py <runs> [--eval <name> ...] [--variant baseline skill | bare plugin]
                                    [--runs-per-variant 3] [--parallel 4] [--budget 10] [--model opus]
 
 Each run gets <runs>/<eval>/<variant>/<n>/repo (made by prepare.make_repo) and writes stream.jsonl,
@@ -9,6 +9,8 @@ stderr.log and final.md next to it. The prompt is the common part of runner.md, 
 for the variant 'skill'. A run folder that has a final.md is skipped.
 The runs cannot use the Agent and Skill tools: the account skills of the machine (for example a personal
 csharp or valkey-caching skill) must not reach either variant. The skill variant reads SKILL.md by path.
+The variants bare and plugin (the set installed, installed.py) have the Skill tool. The variant plugin
+installs copies of the stack plugins in <runs>/../_plugins, and neither prompt names a skill.
 The runs also cannot use Monitor or start background tasks: a task notification after the report starts a
 new turn, and its short answer replaced final.md once (E35).
 Then score with: python3 evals/dev-stack/score.py <runs>
@@ -31,7 +33,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import prepare  # noqa: E402
-import cases
+import cases  # noqa: E402
+import installed  # noqa: E402
+import skillrun  # noqa: E402
 
 # grade.py used this name. The list itself is in the shared harness.
 PARENT_VARS = harness.PARENT_VARS
@@ -80,6 +84,8 @@ def prompt_for(ev, variant, repo):
         lines.append(f"The skill is in `{skill}`. Read `{skill}/SKILL.md` and follow it.")
     if lines:
         text = text.replace("\nNobody can answer", "\n" + "\n".join(lines) + "\n\nNobody can answer", 1)
+    if variant in installed.VARIANTS:
+        text = installed.prompt(text)
     return text + SUFFIX
 
 
@@ -130,13 +136,34 @@ def start(run, ev, variant, args):
 
     if not repo.exists():
         prepare.make_repo(ev, repo)
-    meta = harness.run_claude(harness.command(args.model, args.budget, effort=args.effort), repo, run, prompt_for(ev, variant, repo),
-                              {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes},
+    cmd, dirs = command(variant, args)
+    meta = harness.run_claude(cmd, repo, run, prompt_for(ev, variant, repo),
+                              {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes}, plugin_dirs=dirs,
                               model=args.model, reset=reset, log=lambda *a: print(*a, flush=True))
     meta.update(eval=ev["name"], variant=variant)
+    if variant in installed.VARIANTS:
+        stream = run / "stream.jsonl"
+        problems = installed.isolation(harness.parse_stream(stream)["init"], variant, args.plugin_dirs,
+                                       installed.personal_skills())
+        meta.update(isolation=problems, skills_called=skillrun.skill_calls(stream))
+        if problems:
+            # meta.json without final.md: the run does not count, the pilot fails, and this runner stops.
+            meta["outcome"] = "not_isolated"
+            (run / "meta.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "final"}, indent=2),
+                                           encoding="utf-8")
+            raise SystemExit(f"{run}: the run is not isolated: {'; '.join(problems)}")
     harness.write_run(run, meta)
     clean(repo)
     return f"{run.relative_to(args.runs)} {meta['outcome']} ${meta['cost_usd']:.2f}"
+
+
+def command(variant, args):
+    """The claude command of a variant and the plugin folders that it installs."""
+    if variant not in installed.VARIANTS:
+        return harness.command(args.model, args.budget, effort=args.effort), ()
+    dirs = list(args.plugin_dirs) if variant == "plugin" else []
+    return harness.command(args.model, args.budget, effort=args.effort, disallowed=installed.BLOCKED,
+                           allow_tools=("Skill",), plugin_dirs=dirs), dirs
 
 
 def main(argv=None):
@@ -154,6 +181,7 @@ def main(argv=None):
     parser.add_argument("--stall-minutes", type=float, default=6, help="stop a run without output for this time")
     args = parser.parse_args(argv)
     args.runs = harness.check_run_dir(args.runs)
+    args.plugin_dirs = installed.copy_plugins(args.runs.parent / "_plugins") if "plugin" in args.variant else []
     evals = cases.load_list()
     jobs = []
     for ev in evals:

@@ -27,6 +27,20 @@ import harness  # noqa: E402
 import cases  # noqa: E402
 
 IGNORE = shutil.ignore_patterns("bin", "obj", "TestResults", "node_modules")
+# A run with the plugins installed can name the skills that it loaded. The copy for the grader hides them.
+SKILL_NAME = re.compile(r"[\w./-]*_plugins/[\w./-]+|\b(?:dev|test|frontend)-stack\b(?::[A-Za-z0-9-]+)?")
+
+
+def blind(text):
+    return SKILL_NAME.sub("[skill]", text)
+
+
+def grader_cost(path):
+    """The USD of a grader start (claude -p --output-format json), or None."""
+    try:
+        return float(json.loads(pathlib.Path(path).read_text(encoding="utf-8")).get("total_cost_usd"))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
 
 
 def grader_prompt(ev, copy):
@@ -45,13 +59,16 @@ def grade(job, args):
     copy = args.graded / gid
     if not copy.exists():
         copy.mkdir(parents=True)
-        shutil.copy(run / "final.md", copy / "final.md")
+        (copy / "final.md").write_text(blind((run / "final.md").read_text(encoding="utf-8")), encoding="utf-8")
         shutil.copytree(run / "repo", copy / "repo", ignore=IGNORE, symlinks=True)
     # The grader is isolated like a run: no user settings, plugins, MCP servers or home CLAUDE.md.
     cmd = harness.command(args.model, args.budget, output="json")
     with open(copy / "grader.json", "w") as out, open(copy / "grader.err", "w") as err:
         subprocess.run(cmd, input=grader_prompt(ev, copy), cwd=copy, env=harness.child_env(), stdout=out,
                        stderr=err, text=True, timeout=args.timeout)
+    # meta.json with the cost: the budget guard of measure.py counts the meta.json files below its root.
+    (copy / "meta.json").write_text(json.dumps({"outcome": "grader", "cost_usd": grader_cost(copy / "grader.json")}),
+                                    encoding="utf-8")
     result = copy / "grade.json"
     if result.is_file():
         try:

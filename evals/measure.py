@@ -127,6 +127,7 @@ def cases_of(m, s, combo):
     c = [x for x in s.get("cases") or [] if not m.get("only_cases") or x in m["only_cases"]]
     if m.get("sample") and s.get("sample") and not m.get("only_cases"):
         c = [x for x in c if x in s["sample"]]  # the sample of the set, unless --case gives the cases
+    c = [x for x in c if x in entry(m, combo).get("cases", c)]  # the cases of the plan entry, when it names them
     k = entry(m, combo).get("max_cases")
     return c[::-(-len(c) // k)][:k] if k and c else c
 
