@@ -288,7 +288,14 @@ class DevFlow(FakeClaude):
         self.assertIn("todo-due-dates.md", prompt)
 
 
+def has_tag(tag):
+    """A shallow CI checkout has no tags; the stack-split runner reads the old skills from a tag."""
+    return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", f"refs/tags/{tag}"],
+                          capture_output=True).returncode == 0
+
+
 class StackSplit(FakeClaude):
+    @unittest.skipUnless(has_tag("dev-stack-v1.3.0"), "the tag dev-stack-v1.3.0 is not in this checkout")
     def test_runs_judge_and_score(self):
         stacksplit.main([str(self.runs), "--scenario", "S1", "--runs-per-variant", "1", "--model", "claude-haiku-5-5",
                          "--effort", "high", "--parallel", "1"])
