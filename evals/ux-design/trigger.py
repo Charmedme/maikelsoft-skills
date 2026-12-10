@@ -6,34 +6,28 @@
 
 --triggers defaults to triggers.json in this folder. Other sets: evals/dev-docs/triggers.json
 (plugin dev-docs) and evals/dev-team/triggers.json (plugins dev-flow, dev-team, and dev-stack).
-Each query runs headless one time, with only these plugins loaded (--plugin-dir) and a clean
-environment. A query counts as a start of skill X when the run calls the Skill tool with X in its
-first turns. Result: triggers-result.json in <out folder>, and a table per skill.
+Each query runs headless one time, isolated through the shared harness (see run.py): only these
+plugins load (--plugin-dir), no user plugin (so no installed copy of the same plugin), no MCP server,
+and no CLAUDE.md of the home folder. <out folder> must be outside the home folder. A query counts as a
+start of skill X when the run calls the Skill tool with X in its first turns. The record of each query
+goes to <out folder>/runs/<skill>-<kind>-<n>/. Result: triggers-result.json in <out folder>, and a
+table per skill.
 """
 import argparse
 import concurrent.futures as cf
 import json
-import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import claude_cmd, harness, start  # noqa: E402
 
 
-def run_query(skill, kind, query, args, out):
-    work = out / "work"
-    work.mkdir(parents=True, exist_ok=True)
-    cmd = ["claude", "-p", query, "--model", args.model]
-    for plugin in args.plugin:
-        cmd += ["--plugin-dir", str(Path(plugin).resolve())]
-    cmd += ["--permission-mode", "default", "--allowedTools", "Skill", "Read", "Glob", "Grep",
-           "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "WebFetch", "WebSearch",
-           "--max-turns", "3", "--output-format", "stream-json", "--verbose", "--max-budget-usd", "1"]
-    r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=600)
+def skill_calls(stream):
+    """The skill names of the Skill tool calls in a stream-json file, in order."""
     called = []
-    for line in r.stdout.splitlines():
+    for line in Path(stream).read_text(encoding="utf-8", errors="replace").splitlines() if Path(stream).exists() else []:
         try:
             ev = json.loads(line)
         except json.JSONDecodeError:
@@ -41,9 +35,24 @@ def run_query(skill, kind, query, args, out):
         for block in (ev.get("message") or {}).get("content", []) if isinstance(ev.get("message"), dict) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Skill":
                 called.append(str(block.get("input", {}).get("skill", "")))
+    return called
+
+
+def run_query(skill, kind, query, args, out, n=1):
+    work = out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    plugins = [Path(p).resolve() for p in args.plugin]
+    cmd = claude_cmd(args.model, args.budget, mode="default", allowed=("Skill", "Read", "Glob", "Grep"),
+                     disallowed=("Write", "Edit", "Bash", "WebFetch", "WebSearch"), plugin_dirs=plugins,
+                     allow_tools=("Skill",), extra=["--max-turns", "3"])
+    run_dir = out / "runs" / f"{skill}-{kind}-{n}"
+    meta = start(cmd, work, run_dir, query, args.model, 10, plugin_dirs=plugins, stream_name="stream.jsonl")
+    called = skill_calls(run_dir / "stream.jsonl")
+    harness.write_run(run_dir, dict(meta, skill=skill, kind=kind, query=query, called=called))
     hit = any(c.split(":")[-1] == skill for c in called)
     ok = hit if kind == "start" else not hit
-    return {"skill": skill, "kind": kind, "query": query, "called": called, "ok": ok}
+    return {"skill": skill, "kind": kind, "query": query, "called": called, "ok": ok,
+            "outcome": meta["outcome"], "cost_usd": meta["cost_usd"]}
 
 
 def main():
@@ -54,15 +63,16 @@ def main():
     p.add_argument("--model", default="sonnet")
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--skill", nargs="*", help="test only these skills")
+    p.add_argument("--budget", type=float, default=1, help="budget in USD of one query")
     args = p.parse_args()
-    out = Path(args.out)
+    out = harness.check_run_dir(args.out)
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads(args.triggers.read_text(encoding="utf-8"))
     if args.skill:
         spec = {k: v for k, v in spec.items() if k in args.skill}
-    jobs = [(s, k, q) for s, kinds in spec.items() for k, qs in kinds.items() for q in qs]
+    jobs = [(s, k, q, i) for s, kinds in spec.items() for k, qs in kinds.items() for i, q in enumerate(qs, 1)]
     with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-        results = list(ex.map(lambda j: run_query(*j, args, out), jobs))
+        results = list(ex.map(lambda j: run_query(*j[:3], args, out, j[3]), jobs))
     (out / "triggers-result.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     print("| skill | starts (of 5) | quiet (of 5) |\n|---|---|---|")
     for s in spec:

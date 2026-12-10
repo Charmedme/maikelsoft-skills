@@ -62,7 +62,7 @@ The cases that end in `-trap` test facts that a model trained before mid-2026 of
 - A write case starts from the folder in its `fixture` field. `prepare.py` copies that folder to `main`.
 - Some checks add probe files from `probes/<name>/` to a copy of the run and run them. The run folder does not change.
 - Some cases need more than PostgreSQL. Pull these images before the runs: `postgres:18.6-alpine`, `mcr.microsoft.com/mssql/server:2025-CU9-ubuntu-24.04` (sqlserver), `valkey/valkey:9.1` (redis), `elasticsearch:9.5.5` (elasticsearch), `rabbitmq:4.3-management-alpine` (rabbitmq, wolverine), and `axllent/mailpit:v1.31.6` (mailkit).
-- A case with an `environment` field needs that setup for the run agent and for the scorer. Today only `puppeteersharp-trap` has one: set `EVAL_CHROME` to chrome-headless-shell 155.0.8059.79 and `PUPPETEER_EXECUTABLE_PATH` to `evals/dev-stack/probes/puppeteersharp-invoice/chrome-wrapper.sh`.
+- A case with an `environment` field needs that setup for the run agent and for the scorer. Today only `puppeteersharp-trap` has one: set `EVAL_CHROME` to chrome-headless-shell 155.0.8059.79 and `PUPPETEER_EXECUTABLE_PATH` to `evals/dev-stack/probes/puppeteersharp-invoice/chrome-wrapper.sh`. `evals/measure.py` sets both when the Chrome is in `~/.cache/maikelsoft-evals/chrome-headless-shell/155.0.8059.79/`, and its `verify` checks the Chrome.
 - Run `python3 evals/dev-stack/selftest.py` after you change a check or a fixture. It applies a wrong (`naive`) and a correct (`good`) solution to the fixture and compares each check result with `selftest/expected.json`. It needs Docker.
 
 ## After the runs

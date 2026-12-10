@@ -6,19 +6,19 @@
 For each run, a headless reader (read-only tools) answers the fixed questions of the case in
 evals.json from ux-design.md and the mockups. It writes extract.json. Then the script prints, per
 case and variant, the share of run pairs that give the same answer (the determinism score).
+Each reader call runs isolated through the shared harness (see run.py); its record goes to
+extract-<try>/ in the run folder. <runs> must be outside the home folder.
 """
 import argparse
 import concurrent.futures as cf
 import itertools
 import json
-import re
-import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import ask, harness, json_answer  # noqa: E402
 
 EV = json.loads((HERE / "evals.json").read_text(encoding="utf-8"))
 CASES = {c["name"]: c for c in EV["cases"]}
@@ -36,37 +36,26 @@ Questions (name: options):
 Reply with only one JSON object: {{"<name>": "<option>", ...}}. No other text."""
 
 
-def extract(run, model, tries=2):
+def extract(run, model, tries=2, budget=5):
     """Ask the fixed questions. Try again once when the reply is not valid JSON."""
-    for _ in range(tries):
-        run, ans = extract_once(run, model)
+    for attempt in range(1, tries + 1):
+        run, ans = extract_once(run, model, attempt, budget)
         if "_error" not in ans:
             break
     (run / "extract.json").write_text(json.dumps(ans, indent=2), encoding="utf-8")
     return run, ans
 
 
-def extract_once(run, model):
+def extract_once(run, model, attempt=1, budget=5):
     case = CASES[run.parts[-3]]
     work = f"docs/work/{case['slug']}"
     qs = "\n".join(f"- {k}: {' | '.join(v)}" for k, v in case["questions"].items())
-    cmd = ["claude", "-p", PROMPT.format(work=work, questions=qs), "--model", model, "--permission-mode", "default",
-           "--allowedTools", "Read", "Glob", "Grep", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill",
-           "--output-format", "json"]
-    r = subprocess.run(cmd, cwd=run / "repo", env=child_env(), capture_output=True, text=True, timeout=900)
+    text, meta = ask(PROMPT.format(work=work, questions=qs), run / "repo", run / f"extract-{attempt}", model, budget,
+                     minutes=15)
     try:
-        # The CLI can print more than one line: take the last line that is a result.
-        text = ""
-        for line in r.stdout.strip().splitlines():
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(ev, dict) and "result" in ev:
-                text = ev.get("result") or ""
-        ans = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-    except (json.JSONDecodeError, AttributeError):
-        ans = {"_error": (r.stdout + r.stderr)[-500:]}
+        ans = json_answer(text)
+    except ValueError:
+        ans = {"_error": f"{meta['outcome']}: {text[-500:]}"}
     return run, ans
 
 
@@ -90,11 +79,13 @@ def main():
     p.add_argument("--model", default="sonnet")
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--again", action="store_true", help="extract again when extract.json exists")
+    p.add_argument("--budget", type=float, default=5, help="budget in USD of one reader call")
     args = p.parse_args()
+    args.runs = harness.check_run_dir(args.runs)
     runs = [f.parent for f in sorted(Path(args.runs).glob("*/*/*/final.md"))]
     todo = [r for r in runs if args.again or not (r / "extract.json").exists()]
     with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-        for run, ans in ex.map(lambda r: extract(r, args.model), todo):
+        for run, ans in ex.map(lambda r: extract(r, args.model, budget=args.budget), todo):
             print(f"{run}: {ans}", flush=True)
     groups = {}
     for r in runs:

@@ -13,7 +13,6 @@ Needs claude and git.
 import argparse
 import concurrent.futures
 import json
-import os
 import pathlib
 import random
 import re
@@ -23,10 +22,55 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import PARENT_VARS  # noqa: E402
-import cases
+sys.path.insert(0, str(HERE.parent))
+import harness  # noqa: E402
+import cases  # noqa: E402
 
 IGNORE = shutil.ignore_patterns("bin", "obj", "TestResults", "node_modules")
+# A run with the plugins installed can name the skills that it loaded. The copy for the grader hides them.
+SKILL_NAME = re.compile(r"[\w./-]*_plugins/[\w./-]+|\b(?:dev|test|frontend)-stack\b(?::[A-Za-z0-9-]+)?")
+
+
+def blind(text):
+    return SKILL_NAME.sub("[skill]", text)
+
+
+def grader_result(path):
+    """The result event of a grader start (claude -p --output-format json), or None.
+
+    The output is one result object, or (in newer CLI versions) a list of all events with the result last.
+    """
+    try:
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if isinstance(data, list):
+        data = next((e for e in reversed(data) if isinstance(e, dict) and e.get("type") == "result"), None)
+    return data if isinstance(data, dict) else None
+
+
+def grader_cost(path):
+    """The USD of a grader start, or None."""
+    try:
+        return float((grader_result(path) or {}).get("total_cost_usd"))
+    except (TypeError, ValueError):
+        return None
+
+
+def grade_in_text(text):
+    """The last JSON object with a 'results' list in the answer of the grader, or None.
+
+    A grader sometimes gives the JSON only in its answer and does not write grade.json.
+    """
+    decoder, found = json.JSONDecoder(), None
+    for start in (i for i, ch in enumerate(text or "") if ch == "{"):
+        try:
+            data, _ = decoder.raw_decode(text, start)
+        except ValueError:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("results"), list):
+            found = data
+    return found
 
 
 def grader_prompt(ev, copy):
@@ -45,15 +89,21 @@ def grade(job, args):
     copy = args.graded / gid
     if not copy.exists():
         copy.mkdir(parents=True)
-        shutil.copy(run / "final.md", copy / "final.md")
+        (copy / "final.md").write_text(blind((run / "final.md").read_text(encoding="utf-8")), encoding="utf-8")
         shutil.copytree(run / "repo", copy / "repo", ignore=IGNORE, symlinks=True)
-    env = {k: v for k, v in os.environ.items() if k not in PARENT_VARS}
-    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-    cmd = ["claude", "-p", grader_prompt(ev, copy), "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--disallowedTools", "Agent", "Skill", "Monitor", "--output-format", "json"]
+    # The grader is isolated like a run: no user settings, plugins, MCP servers or home CLAUDE.md.
+    cmd = harness.command(args.model, args.budget, output="json")
     with open(copy / "grader.json", "w") as out, open(copy / "grader.err", "w") as err:
-        subprocess.run(cmd, cwd=copy, env=env, stdout=out, stderr=err, timeout=args.timeout)
+        subprocess.run(cmd, input=grader_prompt(ev, copy), cwd=copy, env=harness.child_env(), stdout=out,
+                       stderr=err, text=True, timeout=args.timeout)
+    # meta.json with the cost: the budget guard of measure.py counts the meta.json files below its root.
+    (copy / "meta.json").write_text(json.dumps({"outcome": "grader", "cost_usd": grader_cost(copy / "grader.json")}),
+                                    encoding="utf-8")
     result = copy / "grade.json"
+    if not result.is_file():
+        data = grade_in_text((grader_result(copy / "grader.json") or {}).get("result"))
+        if data is not None:
+            result.write_text(json.dumps(data, indent=1), encoding="utf-8")
     if result.is_file():
         try:
             data = json.loads(result.read_text(encoding="utf-8"))
@@ -72,7 +122,9 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=6)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--budget", type=float, default=5)
     args = parser.parse_args(argv)
+    args.graded = harness.check_run_dir(args.graded)
     evals = cases.load()
     args.graded.mkdir(parents=True, exist_ok=True)
     map_file = args.graded / "map.json"

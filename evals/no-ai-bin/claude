@@ -1,0 +1,4 @@
+#!/bin/sh
+# measure.py score --no-ai puts this folder first on PATH: no step may start a claude run.
+echo "measure.py score --no-ai: the claude command is blocked" >&2
+exit 3

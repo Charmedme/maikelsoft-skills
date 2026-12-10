@@ -70,7 +70,7 @@ def main():
                 bad += not match
                 got = json.dumps(r["got"], default=str)
                 rows.append((case, variant, r["id"], r["check"], "pass" if r["ok"] else "fail",
-                             "pass" if want[r["id"]] else "fail", "ok" if match else "MISMATCH", got[:110]))
+                             "pass" if want[r["id"]] else "fail", "ok" if match else "MISMATCH", got if not match else got[:110]))
                 print(" | ".join(rows[-1]), flush=True)
     print()
     print(f"{len(rows) - bad}/{len(rows)} checks gave the expected result.")

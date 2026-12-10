@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bug-finding test of the core review: 6 cases, 2 versions, 2 runs for each pair, one blind grader.
 
-    python3 evals/review-flow/bugfind.py run <runs> --bundle-root <worktree with the held rules> [--parallel 2]
+    python3 evals/review-flow/bugfind.py run <runs> --bundle-root <worktree with the held rules> [--parallel 2] [--effort high]
     python3 evals/review-flow/bugfind.py collect <runs> <out>
 
 The version "trimmed" is this worktree. The version "bundle" is a worktree of the commit with Origin, the nit cap,
@@ -15,6 +15,7 @@ import json
 import pathlib
 import random
 import re
+import shutil
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -23,7 +24,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "evals" / "dev-stack"))
 import bugcases  # noqa: E402
-import runwatch  # noqa: E402
+import harness  # noqa: E402
 
 # evals/dev-stack also has a module named run, so load this one by its path.
 _spec = importlib.util.spec_from_file_location("reviewflow_run", HERE / "run.py")
@@ -36,25 +37,22 @@ PROMPT = ("Start the agent dev-team:senior one time with this prompt: \"mode: re
 
 
 def one(run, case, version, args):
+    """One isolated review run through the shared harness (see run_isolated in run.py)."""
     repo = run / "repo"
-    if not repo.exists():
+
+    def reset():
+        shutil.rmtree(repo, ignore_errors=True)
         bugcases.prepare_case(case, repo)
+
+    reset()  # a repository of an interrupted earlier run does not count: start from a new one
     root = ROOT if version == "trimmed" else args.bundle_root
-    env = runner.environment()
-    profile = run / "profile.md"
-    profile.write_text("# Dev-team profile\n\n| ID | Answer | Date |\n|----|--------|------|\n", encoding="utf-8")
-    env["DEV_TEAM_PROFILE"] = str(profile)
-    before = runner.fingerprint(runner.REAL_PROFILE)
-    cmd = ["claude", "-p", PROMPT.format(slug=bugcases.SLUG), "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--setting-sources", "project,local", "--output-format", "stream-json", "--verbose", "--max-budget-usd", str(args.budget)]
     plugins = args.runs / "_plugins" / version
-    for name in ("dev-team", "dev-stack"):
-        cmd += ["--plugin-dir", runner.pinned_copy(pathlib.Path(root) / "plugins" / name, plugins / name, args.model)]
-    code = runwatch.run_watched(cmd, repo, env, run, {"max_minutes": 25, "stall_minutes": 10})
-    (run / "final.md").write_text(runner.final_message(run / "stream.jsonl"), encoding="utf-8")
-    if runner.fingerprint(runner.REAL_PROFILE) != before:
-        raise runner.ProfileChanged(f"{run} changed {runner.REAL_PROFILE}. Restore the file before the next run.")
-    return f"{run.relative_to(args.runs)} exit {code}"
+    dirs = [runner.pinned_copy(pathlib.Path(root) / "plugins" / name, plugins / name, args.model)
+            for name in runner.with_dependencies(root, ["dev-team", "dev-stack"])]
+    meta = runner.run_isolated(run, repo, PROMPT.format(slug=bugcases.SLUG), dirs, args.model, args.budget,
+                               {"max_minutes": 25, "stall_minutes": 10}, reset,
+                               labels={"case": case, "version": version}, effort=getattr(args, "effort", None))
+    return runner.summary(run, args.runs, meta)
 
 
 def strip_origin(text):
@@ -102,6 +100,10 @@ def main(argv=None):
     run_cmd.add_argument("--repeat", type=int, default=2)
     run_cmd.add_argument("--budget", type=float, default=4)
     run_cmd.add_argument("--model", default="sonnet")
+    run_cmd.add_argument("--effort", choices=runner.EFFORTS,
+                         help="reasoning effort of the runs under test (default: the model default)")
+    run_cmd.add_argument("--case", nargs="*", help="only these cases (default: all)")
+    run_cmd.add_argument("--version", nargs="*", choices=["trimmed", "bundle"], default=["trimmed", "bundle"])
     col = sub.add_parser("collect")
     col.add_argument("runs", type=pathlib.Path)
     col.add_argument("out", type=pathlib.Path)
@@ -109,10 +111,10 @@ def main(argv=None):
     if args.command == "collect":
         print(collect(args.runs.resolve(), args.out.resolve()), "reviews")
         return 0
-    args.runs = args.runs.resolve()
+    args.runs = harness.check_run_dir(args.runs)
     jobs = []
-    for case in bugcases.CASES:
-        for version in ("trimmed", "bundle"):
+    for case in args.case or bugcases.CASES:
+        for version in args.version:
             for number in range(1, args.repeat + 1):
                 run = args.runs / case / version / str(number)
                 if not (run / "final.md").exists():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the run folders of the dev-stack evals and start one headless claude run in each.
 
-    python3 evals/dev-stack/run.py <runs> [--eval <name> ...] [--variant baseline skill]
+    python3 evals/dev-stack/run.py <runs> [--eval <name> ...] [--variant baseline skill | bare plugin]
                                    [--runs-per-variant 3] [--parallel 4] [--budget 10] [--model opus]
 
 Each run gets <runs>/<eval>/<variant>/<n>/repo (made by prepare.make_repo) and writes stream.jsonl,
@@ -9,6 +9,8 @@ stderr.log and final.md next to it. The prompt is the common part of runner.md, 
 for the variant 'skill'. A run folder that has a final.md is skipped.
 The runs cannot use the Agent and Skill tools: the account skills of the machine (for example a personal
 csharp or valkey-caching skill) must not reach either variant. The skill variant reads SKILL.md by path.
+The variants bare and plugin (the set installed, installed.py) have the Skill tool. The variant plugin
+installs copies of the stack plugins in <runs>/../_plugins, and neither prompt names a skill.
 The runs also cannot use Monitor or start background tasks: a task notification after the report starts a
 new turn, and its short answer replaced final.md once (E35).
 Then score with: python3 evals/dev-stack/score.py <runs>
@@ -18,28 +20,25 @@ Needs claude, git, the dotnet CLI, and Docker.
 import argparse
 import concurrent.futures
 import json
-import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import runwatch  # noqa: E402
+import harness  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import prepare  # noqa: E402
-import cases
+import cases  # noqa: E402
+import installed  # noqa: E402
+import skillrun  # noqa: E402
 
-# Variables of a parent Claude Code session. A child run that inherits them shares the session id
-# of the parent and sends foreground agents to the background.
-PARENT_VARS = ["CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_AUTO_BACKGROUND_TASKS",
-               "CLAUDE_CODE_BG_TASKS_REPORT_RUNNING", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
-               "CLAUDECODE", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_POST_TURN_MEMORY",
-               "CLAUDE_CODE_POST_TURN_MEMORY_CONFIG", "CLAUDE_CODE_TEE_SDK_STDOUT", "CLAUDE_CODE_INCLUDE_PARTIAL_MESSAGES",
-               "CLAUDE_AFTER_LAST_COMPACT"]
+# grade.py used this name. The list itself is in the shared harness.
+PARENT_VARS = harness.PARENT_VARS
 KEEP_IMAGES = {"postgres", "mcr.microsoft.com/mssql/server", "valkey/valkey", "elasticsearch", "rabbitmq",
                "axllent/mailpit", "testcontainers/ryuk", "mcr.microsoft.com/dotnet/aspnet", "mcr.microsoft.com/dotnet/sdk"}
 SUFFIX = ("\n\nDo not call any tool whose name starts with mcp__Agent_Mesh. "
@@ -85,6 +84,8 @@ def prompt_for(ev, variant, repo):
         lines.append(f"The skill is in `{skill}`. Read `{skill}/SKILL.md` and follow it.")
     if lines:
         text = text.replace("\nNobody can answer", "\n" + "\n".join(lines) + "\n\nNobody can answer", 1)
+    if variant in installed.VARIANTS:
+        text = installed.prompt(text)
     return text + SUFFIX
 
 
@@ -116,36 +117,53 @@ def final_message(stream):
 
 
 def clean(repo):
-    """Free disk space after a run: the scorer builds again, and Docker keeps volumes of stopped containers."""
+    """Free disk space after a run: the scorer builds again. The Docker prune runs once after the batch
+    (harness.docker_cleanup): a prune during parallel runs can remove a volume that another run needs."""
     for name in ("bin", "obj", "TestResults"):
         for folder in list(repo.rglob(name)):
             if folder.is_dir() and "node_modules" not in folder.parts:
-                subprocess.run(["rm", "-rf", str(folder)])
-    subprocess.run(["docker", "volume", "prune", "-f"], capture_output=True)
-    # A run can build its own images (for example from a Dockerfile). Keep only the images of the cases.
-    out = subprocess.run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}"], capture_output=True, text=True).stdout
-    for image in out.split():
-        if image.split(":")[0] not in KEEP_IMAGES:
-            subprocess.run(["docker", "rmi", image], capture_output=True)
-    subprocess.run(["docker", "builder", "prune", "-af"], capture_output=True)
+                shutil.rmtree(folder, ignore_errors=True)
 
 
 def start(run, ev, variant, args):
+    """One isolated run through the shared harness (evals/harness.py): no user settings, plugins, MCP
+    servers or home CLAUDE.md reach the run, and an infrastructure failure starts the run again."""
     repo = run / "repo"
+
+    def reset():
+        shutil.rmtree(repo, ignore_errors=True)
+        prepare.make_repo(ev, repo)
+
     if not repo.exists():
         prepare.make_repo(ev, repo)
-    cmd = ["claude", "-p", "--model", args.model,
-           "--permission-mode", "bypassPermissions", "--disallowedTools", "Agent", "Skill", "Monitor",
-           "--output-format", "stream-json", "--verbose", "--max-budget-usd", str(args.budget)]
-    env = {k: v for k, v in os.environ.items() if k not in PARENT_VARS}
-    # No background tasks: a task notification after the report starts a new turn (see final_message).
-    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-    env["PATH"] = env.get("PATH", "") + os.pathsep + str(pathlib.Path.home() / ".dotnet")
-    code = runwatch.run_watched(cmd, repo, env, run, {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes},
-                                stdin_text=prompt_for(ev, variant, repo))
-    (run / "final.md").write_text(final_message(run / "stream.jsonl"), encoding="utf-8")
+    cmd, dirs = command(variant, args)
+    meta = harness.run_claude(cmd, repo, run, prompt_for(ev, variant, repo),
+                              {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes}, plugin_dirs=dirs,
+                              model=args.model, reset=reset, log=lambda *a: print(*a, flush=True))
+    meta.update(eval=ev["name"], variant=variant)
+    if variant in installed.VARIANTS:
+        stream = run / "stream.jsonl"
+        problems = installed.isolation(harness.parse_stream(stream)["init"], variant, args.plugin_dirs,
+                                       installed.personal_skills())
+        meta.update(isolation=problems, skills_called=skillrun.skill_calls(stream))
+        if problems:
+            # meta.json without final.md: the run does not count, the pilot fails, and this runner stops.
+            meta["outcome"] = "not_isolated"
+            (run / "meta.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "final"}, indent=2),
+                                           encoding="utf-8")
+            raise SystemExit(f"{run}: the run is not isolated: {'; '.join(problems)}")
+    harness.write_run(run, meta)
     clean(repo)
-    return f"{run.relative_to(args.runs)} exit {code}"
+    return f"{run.relative_to(args.runs)} {meta['outcome']} ${meta['cost_usd']:.2f}"
+
+
+def command(variant, args):
+    """The claude command of a variant and the plugin folders that it installs."""
+    if variant not in installed.VARIANTS:
+        return harness.command(args.model, args.budget, effort=args.effort), ()
+    dirs = list(args.plugin_dirs) if variant == "plugin" else []
+    return harness.command(args.model, args.budget, effort=args.effort, disallowed=installed.BLOCKED,
+                           allow_tools=("Skill",), plugin_dirs=dirs), dirs
 
 
 def main(argv=None):
@@ -157,9 +175,13 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--budget", type=float, default=10)
     parser.add_argument("--model", default="opus")
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"],
+                        help="reasoning effort of the runs (default: the model default, which meta.json cannot show)")
     parser.add_argument("--max-minutes", type=float, default=25, help="stop a run after this wall time")
     parser.add_argument("--stall-minutes", type=float, default=6, help="stop a run without output for this time")
     args = parser.parse_args(argv)
+    args.runs = harness.check_run_dir(args.runs)
+    args.plugin_dirs = installed.copy_plugins(args.runs.parent / "_plugins") if "plugin" in args.variant else []
     evals = cases.load_list()
     jobs = []
     for ev in evals:
@@ -175,6 +197,7 @@ def main(argv=None):
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
         for line in pool.map(lambda j: start(*j, args), jobs):
             print(line, flush=True)
+    harness.docker_cleanup(KEEP_IMAGES)
     return 0
 
 

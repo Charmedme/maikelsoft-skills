@@ -2,11 +2,18 @@
 """Make the run folders of the dev-team evals and start one headless claude run in each.
 
     python3 evals/dev-team/run.py <runs> [--eval get-order ...] [--arm team baseline] [--runs-per-arm 3]
-                                  [--parallel 3] [--budget 15] [--model opus]
+                                  [--parallel 3] [--budget 15] [--model opus] [--effort high]
 
 Each run gets <runs>/<eval>/<arm>/<n>/repo (a git repository with the orders-api fixture on main)
-and writes stream.jsonl and stderr.log next to it. The arm team loads dev-flow, dev-team, and dev-stack,
-and reads the ticket of the story (field "ticket" of evals.json) in place of the story. A run folder that has a stream.jsonl is skipped.
+and writes stream.jsonl, stderr.log, final.md, and meta.json next to it. Each run goes through the shared
+harness (evals/harness.py): only the plugins of the arm load (--plugin-dir), with no user settings, MCP
+servers, or home CLAUDE.md; the init event is checked; and an infrastructure failure starts the run again
+from a new repository. The run folder must be outside the home folder. The Docker cleanup runs once after
+the batch (--no-docker-cleanup skips it, for a machine where other runs use Docker).
+The arm team loads dev-flow, dev-team, and dev-stack,
+and reads the ticket of the story (field "ticket" of evals.json) in place of the story. A run folder that has a final.md is
+skipped. A run folder without one (an interrupted run, or a plugin that did not load) starts again from a new repository.
+--effort sets the reasoning effort of the runs (default: the model default); meta.json records it.
 Then score with: python3 evals/dev-team/score.py <runs>
 
 Needs claude, git, the dotnet CLI, and Docker.
@@ -16,11 +23,11 @@ import concurrent.futures
 import json
 import os
 import pathlib
-import subprocess
+import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import runwatch  # noqa: E402
+import harness  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -34,13 +41,12 @@ PLUGINS = {"team": ["dev-flow", "dev-team", "dev-stack"], "baseline": ["dev-stac
 if os.environ.get("DEV_FLOW20_ROOT"):
     _old = pathlib.Path(os.environ["DEV_FLOW20_ROOT"]) / "plugins"
     PLUGINS["flow20"] = [str(_old / "dev-flow"), str(_old / "dev-team"), "dev-stack"]
-# Variables of a parent Claude Code session. A child run that inherits them shares the session id
-# of the parent and sends foreground agents to the background. A real user session has none of them.
-PARENT_VARS = ["CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID", "CLAUDE_AUTO_BACKGROUND_TASKS",
-               "CLAUDE_CODE_BG_TASKS_REPORT_RUNNING", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
-               "CLAUDECODE", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_POST_TURN_MEMORY",
-               "CLAUDE_CODE_POST_TURN_MEMORY_CONFIG", "CLAUDE_CODE_TEE_SDK_STDOUT", "CLAUDE_CODE_INCLUDE_PARTIAL_MESSAGES",
-               "CLAUDE_AFTER_LAST_COMPACT"]
+# The flows of the arms start the agents and skills of their plugins. Only the plugins of the arm load.
+ALLOW_TOOLS = ("Agent", "Skill")
+# The --effort values of claude. Without --effort, a run gets the default effort of the model.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# Variables that a parent plugin session sets. harness.child_env drops the variables of a parent session.
+PLUGIN_VARS = ["CLAUDE_PLUGIN_DATA", "CLAUDE_PLUGIN_ROOT", "DELIVERY_ROLE"]
 
 
 TICKET_ARMS = ("team",)  # these arms get the ticket (the story with a Behaviour spec) in place of the story
@@ -64,30 +70,60 @@ def plugin_dirs(arm):
     return [p if os.path.isabs(p) else str(ROOT / "plugins" / p) for p in PLUGINS[arm]]
 
 
+def plugin_problems(stream, dirs):
+    """The plugins of the arm that did not load, from the init event (for example a missing dependency).
+    The isolation check of harness.run_claude does not look at this."""
+    init = harness.parse_stream(stream)["init"]
+    if not init:
+        return []
+    loaded = {p.get("name") for p in init.get("plugins") or [] if isinstance(p, dict)}
+    missing = [pathlib.Path(d).name for d in dirs if pathlib.Path(d).name not in loaded]
+    errors = [f"{e.get('plugin')}: {e.get('message')}" for e in init.get("plugin_errors") or [] if isinstance(e, dict)]
+    return [f"not loaded: {', '.join(missing)}"] + errors if missing else []
+
+
 def start(run, ev, arm, cfg, args):
+    """One isolated run through the shared harness. Writes stream.jsonl, final.md, and meta.json."""
     repo = run / "repo"
-    if not repo.exists():
+    profile = run.resolve() / "profile.md"
+
+    def make():
         prepare.make_repo({"kind": "write", "fixture": cfg["fixture"]}, repo)
-    prompt = prompt_for(ev, arm, cfg)
-    cmd = ["claude", "-p", prompt, "--model", args.model, "--permission-mode", "bypassPermissions",
-           "--output-format", "stream-json", "--verbose", "--max-budget-usd", str(args.budget)]
-    for folder in plugin_dirs(arm):
-        cmd += ["--plugin-dir", folder]
-    env = {k: v for k, v in os.environ.items() if k not in PARENT_VARS}
+
+    def reset():
+        shutil.rmtree(repo, ignore_errors=True)
+        profile.unlink(missing_ok=True)
+        make()
+
+    reset()  # a repository or profile of an interrupted earlier run does not count
     # A headless run ends when the main agent ends its turn, and that stops an agent in the background.
-    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
-    env["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] = "3"
     # Each run has its own profile, so that runs at the same time do not share earlier answers.
-    env["DEV_TEAM_PROFILE"] = str(run.resolve() / "profile.md")
-    env["PATH"] = env.get("PATH", "") + os.pathsep + str(pathlib.Path.home() / ".dotnet")
-    code = runwatch.run_watched(cmd, repo, env, run, {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes})
-    # Free disk space: the scorer builds again, and Docker keeps the volumes of stopped containers.
+    env = harness.child_env({"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3", "DEV_TEAM_PROFILE": str(profile)})
+    for name in PLUGIN_VARS:
+        env.pop(name, None)
+    dirs = plugin_dirs(arm)
+    cmd = harness.command(args.model, args.budget, plugin_dirs=dirs, allow_tools=ALLOW_TOOLS,
+                          effort=getattr(args, "effort", None))
+    meta = harness.run_claude(cmd, repo, run, prompt_for(ev, arm, cfg),
+                              {"max_minutes": args.max_minutes, "stall_minutes": args.stall_minutes},
+                              plugin_dirs=dirs, env=env, model=args.model, reset=reset,
+                              log=lambda *a: print(*a, flush=True))
+    meta.update(eval=ev["name"], arm=arm)
+    problems = plugin_problems(run / "stream.jsonl", dirs)
+    if problems:
+        # No final.md: the run is not valid, and the next batch starts it again.
+        meta["plugin_problems"] = problems
+        (run / "meta.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "final"}, indent=2),
+                                       encoding="utf-8")
+        raise SystemExit(f"{run}: a plugin of the arm did not load: {'; '.join(problems)}")
+    harness.write_run(run, meta)
+    # Free disk space: the scorer builds again. The Docker prune runs once after the batch (main):
+    # a prune during parallel runs can remove a volume that another run still needs.
     for name in ("bin", "obj", "TestResults"):
         for folder in list(repo.rglob(name)):
             if folder.is_dir():
-                subprocess.run(["rm", "-rf", str(folder)])
-    subprocess.run(["docker", "volume", "prune", "-f"], capture_output=True)
-    return f"{run.relative_to(args.runs)} exit {code}"
+                shutil.rmtree(folder, ignore_errors=True)
+    return f"{run.relative_to(args.runs)} {meta['outcome']} ${meta['cost_usd']:.2f}"
 
 
 def main(argv=None):
@@ -99,9 +135,14 @@ def main(argv=None):
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--budget", type=float, default=15)
     parser.add_argument("--model", default="opus")
+    parser.add_argument("--effort", choices=EFFORTS,
+                        help="reasoning effort of the runs under test (default: the model default)")
     parser.add_argument("--max-minutes", type=float, default=25, help="stop a run after this wall time")
     parser.add_argument("--stall-minutes", type=float, default=6, help="stop a run without output for this time")
+    parser.add_argument("--no-docker-cleanup", action="store_true",
+                        help="skip the Docker prune after the batch (other runs on this machine use Docker)")
     args = parser.parse_args(argv)
+    args.runs = harness.check_run_dir(args.runs)
     cfg = json.loads((HERE / "evals.json").read_text(encoding="utf-8"))
     jobs = []
     for ev in cfg["evals"]:
@@ -115,13 +156,15 @@ def main(argv=None):
         for arm in args.arm:
             for n in range(1, args.runs_per_arm + 1):
                 run = args.runs / ev["name"] / arm / str(n)
-                if (run / "stream.jsonl").exists():
+                if (run / "final.md").exists():
                     continue
                 run.mkdir(parents=True, exist_ok=True)
                 jobs.append((run, ev, arm))
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
         for line in pool.map(lambda j: start(*j, cfg, args), jobs):
             print(line, flush=True)
+    if not args.no_docker_cleanup:
+        harness.docker_cleanup()
     return 0
 
 

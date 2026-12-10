@@ -12,6 +12,9 @@ screen, and state (max 24). The screenshots go to <run>/shots2/ for the graders.
 review: a reader (read-only claude) maps the findings of <work>/ux-review.md to the planted
 defects in DEFECTS.md of the app fixture, and judges each other finding as valid or false. The
 clean app runs count the P0 and P1 findings (each is a false alarm).
+
+Each reader call runs isolated through the shared harness (see run.py); its record goes to
+judge-review-<try>/ or judge-handoff-<try>/ in the run folder. <runs> must be outside the home folder.
 """
 import argparse
 import concurrent.futures as cf
@@ -23,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import ask, harness, json_answer  # noqa: E402
 
 EV = json.loads((HERE / "evals2.json").read_text(encoding="utf-8"))
 REPO = HERE.parents[1]
@@ -113,7 +116,7 @@ Reply with only one JSON object:
 {"defects": {"D1": {"found": true, "finding": "...", "severity": "P1"}, ...}, "other": [{"finding": "...", "judgment": "valid|false"}], "verdict": "<the verdict of the review>"}"""
 
 
-def score_review(run, slug, model, defects_file):
+def score_review(run, slug, model, defects_file, budget=5):
     review = run / "repo" / "docs" / "work" / slug / "ux-review.md"
     out_file = run / "review-score.json"
     if out_file.exists():
@@ -127,24 +130,14 @@ def score_review(run, slug, model, defects_file):
     (work / "DEFECTS.md").write_text(Path(defects_file).read_text(encoding="utf-8"), encoding="utf-8")
     (work / "ux-review.md").write_text(review.read_text(encoding="utf-8"), encoding="utf-8")
     res = {"_error": "no answer"}
-    for _ in range(2):
-        cmd = ["claude", "-p", REVIEW_PROMPT, "--model", model, "--permission-mode", "default",
-               "--allowedTools", "Read", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill",
-               "--output-format", "json"]
-        r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=900)
-        text = ""
-        for line in r.stdout.strip().splitlines():
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(ev, dict) and "result" in ev:
-                text = ev.get("result") or ""
+    for attempt in (1, 2):
+        text, meta = ask(REVIEW_PROMPT, work, run / f"judge-review-{attempt}", model, budget, allowed=("Read",),
+                         minutes=15)
         try:
-            res = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            res = json_answer(text)
             break
-        except (json.JSONDecodeError, AttributeError):
-            res = {"_error": (r.stdout + r.stderr)[-300:]}
+        except ValueError:
+            res = {"_error": f"{meta['outcome']}: {text[-300:]}"}
     text = review.read_text(encoding="utf-8")
     rec = {"run": str(run), "result": res,
            "found": sum(1 for d in res.get("defects", {}).values() if isinstance(d, dict) and d.get("found")),
@@ -158,7 +151,7 @@ def score_review(run, slug, model, defects_file):
     return rec
 
 
-def score_handoff(run, slug):
+def score_handoff(run, slug, budget=5):
     """State coverage of examples.md: the share of the design states (not n/a) that have an example."""
     import importlib.util
     work = run / "repo" / "docs" / "work" / slug
@@ -189,7 +182,7 @@ def score_handoff(run, slug):
         pat = re.compile(rf"ux:\s*{re.escape(scr)}/{re.escape(st)}\b|\|\s*`?{re.escape(st)}`?\s*\|", re.I)
         if any(pat.search(r) for r in rows):
             covered.add((scr, st))
-    judged = judge_handoff(run, slug, "sonnet", need, design)
+    judged = judge_handoff(run, slug, "sonnet", need, design, budget)
     rec["judged_coverage"] = round(sum(1 for v in judged.values() if v is True) / len(need), 2) if need and judged else None
     rec.update({"errors": len(errors), "rules": rules, "examples": max(0, len(rows) - 1),
                 "ux_rows": sum(1 for r in rows if re.search(r"\bux:", r)),
@@ -205,7 +198,7 @@ For each state, answer true when at least one example row tests that state (any 
 Reply with only one JSON object: {"<screen>/<state>": true|false, ...}"""
 
 
-def judge_handoff(run, slug, model, need, design):
+def judge_handoff(run, slug, model, need, design, budget=5):
     out = run / "handoff-judge.json"
     if out.exists():
         return json.loads(out.read_text())
@@ -219,22 +212,13 @@ def judge_handoff(run, slug, model, need, design):
     (work / "states.txt").write_text("\n".join(f"{scr}/{st}: {rows.get(st, '')}" for scr, st in sorted(need)), encoding="utf-8")
     (work / "examples.md").write_text((run / "repo" / "docs" / "work" / slug / "examples.md").read_text(encoding="utf-8"), encoding="utf-8")
     res = {}
-    for _ in range(2):
-        cmd = ["claude", "-p", HANDOFF_PROMPT, "--model", model, "--permission-mode", "default",
-               "--allowedTools", "Read", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill", "--output-format", "json"]
-        r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=900)
-        text = ""
-        for line in r.stdout.strip().splitlines():
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(ev, dict) and "result" in ev:
-                text = ev.get("result") or ""
+    for attempt in (1, 2):
+        text, _ = ask(HANDOFF_PROMPT, work, run / f"judge-handoff-{attempt}", model, budget, allowed=("Read",),
+                      minutes=15)
         try:
-            res = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            res = json_answer(text)
             break
-        except (json.JSONDecodeError, AttributeError):
+        except ValueError:
             res = {}
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
@@ -246,13 +230,16 @@ def main():
     p.add_argument("--suite", required=True, choices=["prototype", "review", "handoff"])
     p.add_argument("--model", default="sonnet")
     p.add_argument("--parallel", type=int, default=4)
+    p.add_argument("--budget", type=float, default=5, help="budget in USD of one reader call")
     args = p.parse_args()
     suite = EV[args.suite]
     root = Path(args.runs) / args.suite
+    if args.suite != "prototype":  # only review and handoff start claude
+        root = harness.check_run_dir(root)
     runs = sorted(r.parent for r in root.glob("*/*/final.md")) + sorted(r.parent for r in root.glob("*/*/*/final.md"))
     if args.suite == "handoff":
         slugs = {c["name"]: c["slug"] for c in suite["cases"]}
-        recs = [score_handoff(r, slugs[r.parts[-3]]) for r in runs if r.parts[-3] in slugs]
+        recs = [score_handoff(r, slugs[r.parts[-3]], args.budget) for r in runs if r.parts[-3] in slugs]
     elif args.suite == "prototype":
         recs = [score_prototype(r, suite["slug"]) for r in runs]
     else:
@@ -260,7 +247,7 @@ def main():
             app = next((a for a in ("hard", "a11y") if r.parts[-2].endswith("-" + a)), "defects")
             return HERE / suite["app"][app] / "DEFECTS.md"
         with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-            recs = list(ex.map(lambda r: score_review(r, suite["slug"], args.model, defects_of(r)), runs))
+            recs = list(ex.map(lambda r: score_review(r, suite["slug"], args.model, defects_of(r), args.budget), runs))
     for rec in recs:
         rec["cost_usd"] = json.loads((Path(rec["run"]) / "meta.json").read_text()).get("cost_usd")
         short = {k: v for k, v in rec.items() if k not in ("protocheck_out", "result", "run")}

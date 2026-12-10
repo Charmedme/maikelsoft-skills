@@ -5,13 +5,14 @@
 
 For each pair and run number n, the grader sees the story, the approved design and mockups, and for
 each prototype "A" and "B": its screenshots (shots2/ from score2.py) and its test plan. Each pair
-is graded two times with A and B swapped. The names of the variants are hidden.
+is graded two times with A and B swapped. The names of the variants are hidden. Each grader call runs
+isolated through the shared harness (see run.py); its record goes to grading/<pair>.run-<try>/.
+<runs> must be outside the home folder.
 """
 import argparse
 import concurrent.futures as cf
 import json
 import random
-import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from run import child_env  # noqa: E402
+from run import ask, harness, json_answer  # noqa: E402
 
 EV = json.loads((HERE / "evals2.json").read_text(encoding="utf-8"))
 SLUG = EV["prototype"]["slug"]
@@ -57,7 +58,7 @@ def stage(dst, run):
         shutil.copy(plan, dst / "test-plan.md")
 
 
-def grade_pair(job, model, root, ctx_src):
+def grade_pair(job, model, root, ctx_src, budget=5):
     n, swap, (vx, vy) = job
     tag = f"{n}-{vx}-vs-{vy}-{'swap' if swap else 'plain'}"
     out_file = root / "grading" / f"{tag}.json"
@@ -73,24 +74,14 @@ def grade_pair(job, model, root, ctx_src):
     stage(work / "B", b)
     crit = "\n".join(f"- {k}: {v}" for k, v in CRITERIA.items())
     res = {"_error": "no answer"}
-    for _ in range(2):
-        cmd = ["claude", "-p", PROMPT.format(criteria=crit), "--model", model, "--permission-mode", "default",
-               "--allowedTools", "Read", "Glob", "--disallowedTools", "Write", "Edit", "Bash", "Agent", "Monitor", "Skill",
-               "--output-format", "json"]
-        r = subprocess.run(cmd, cwd=work, env=child_env(), capture_output=True, text=True, timeout=1200)
-        text = ""
-        for line in r.stdout.strip().splitlines():
-            try:
-                ev = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(ev, dict) and "result" in ev:
-                text = ev.get("result") or ""
+    for attempt in (1, 2):
+        text, meta = ask(PROMPT.format(criteria=crit), work, root / "grading" / f"{tag}.run-{attempt}", model, budget,
+                         allowed=("Read", "Glob"))
         try:
-            res = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            res = json_answer(text)
             break
-        except (json.JSONDecodeError, AttributeError):
-            res = {"_error": (r.stdout + r.stderr)[-300:]}
+        except ValueError:
+            res = {"_error": f"{meta['outcome']}: {text[-300:]}"}
     mapped = {}
     for name, v in res.items():
         if isinstance(v, dict) and v.get("winner") in ("A", "B", "tie"):
@@ -130,8 +121,9 @@ def main():
     p.add_argument("--model", default="sonnet")
     p.add_argument("--parallel", type=int, default=4)
     p.add_argument("--pairs", default="baseline:ux,pp-prev:pp-new,pp-new:ux")
+    p.add_argument("--budget", type=float, default=5, help="budget in USD of one grader call")
     args = p.parse_args()
-    root = (Path(args.runs) / "prototype").resolve()
+    root = harness.check_run_dir(Path(args.runs) / "prototype")
     (root / "grading").mkdir(exist_ok=True)
     ctx = make_context(root)
     pairs = [tuple(x.split(":")) for x in args.pairs.split(",")]
@@ -145,7 +137,7 @@ def main():
     random.seed(7)
     random.shuffle(jobs)
     with cf.ThreadPoolExecutor(max_workers=args.parallel) as ex:
-        results = list(ex.map(lambda j: grade_pair(j, args.model, root, ctx), jobs))
+        results = list(ex.map(lambda j: grade_pair(j, args.model, root, ctx, args.budget), jobs))
     tally = {}
     for rec in results:
         for crit, v in rec["result"].items():

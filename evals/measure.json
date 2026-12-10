@@ -1,0 +1,520 @@
+{
+  "about": "The manifest of the full measure run. evals/measure.py reads it. Each placeholder in a command ({runs}, {graded}, {model}, {effort}, {n}, {grader_model}) gets its value for one set and combination; the runs folder is <root>/<plugin>/<set>/<combination> unless the set gives 'runs'. The commands run from the repository root. See docs/work/measure/design.md.",
+  "date": "2026-11-27",
+  "root": "/var/tmp/maikelsoft-evals/measure-2026-11-27",
+  "report_dir": "docs/work/measure/2026-11-27",
+  "models": ["claude-sonnet-5-5", "claude-opus-5-5"],
+  "efforts": ["medium", "high"],
+  "runs_per_variant": 5,
+  "grader_model": "claude-sonnet-5-5",
+  "slots": 3,
+  "cost_basis_root": "/var/tmp/maikelsoft-evals/measure-2026-11-27",
+  "profiles": {
+    "about": "A profile sets the models, the efforts, and the runs of a measure run that measure.py starts. The top level of this manifest describes the measure run of 2026-11-27. That run is the cost basis and the source of the variants without the plugin. With reuse_without, the variant without the plugin does not run again. max_cases limits each set to its first cases. See docs/work/measure/design.md.",
+    "change": {"about": "After a change to a skill: Sonnet at medium effort, 2 runs of each case. Give the cases of the changed skill with --case.", "plan": [{"model": "claude-sonnet-5-5", "effort": "medium", "runs": 2}], "reuse_without": true},
+    "release": {"about": "Before a plugin release: 3 Sonnet runs of each case, and 1 Opus run of at most 6 cases of each set, spread over the case list. All at medium effort. A set with a sample runs only the cases of its sample, because a full build costs much more than a step case.", "plan": [{"model": "claude-sonnet-5-5", "effort": "medium", "runs": 3}, {"model": "claude-opus-5-5", "effort": "medium", "runs": 1, "max_cases": 6}], "reuse_without": true, "sample": true},
+    "opus-recheck": {"about": "After a release run: 2 more Opus runs of each case that failed on Opus and passed on Sonnet. Give these cases with --case and the root of the release run.", "plan": [{"model": "claude-opus-5-5", "effort": "medium", "runs": 3}], "reuse_without": true},
+    "effort-sample": {"about": "One run at high effort of the first 2 cases of each set. Use it only when the records show that high effort changes the result.", "plan": [{"model": "claude-sonnet-5-5", "effort": "high", "runs": 1, "max_cases": 2}], "reuse_without": true},
+    "baseline": {"about": "After a model change: only the variant without the plugin, 3 Sonnet runs and 1 Opus run. Its root becomes the new cost basis.", "plan": [{"model": "claude-sonnet-5-5", "effort": "medium", "runs": 3}, {"model": "claude-opus-5-5", "effort": "medium", "runs": 1}], "only_without": true}
+  },
+  "estimate": {
+    "about": "Start values of the cost factors (guesses). measure.py replaces opus and high with the ratios of the dev-stack runs of this measure run when they have 5 or more matched pairs. cost_guess of a set is USD for one run on claude-sonnet-5-5 at medium effort.",
+    "model_factor": {"claude-haiku-5-5": 0.3, "claude-sonnet-5-5": 1, "claude-opus-5-5": 3},
+    "effort_factor": {"default": 1, "low": 0.7, "medium": 1, "high": 1.4, "xhigh": 1.8, "max": 2.2}
+  },
+  "plugins": {
+    "dev-stack": {
+      "note": "measure.py starts the dev-stack set main like the other sets. On 2026-11-27, a separate driver did the first start. measure.py skips the runs of that start that have a final.md. The stack-split sets measure the new dev-stack skills of the stack split.",
+      "sets": [
+        {
+          "name": "main",
+          "runs": "{root}/dev-stack/{combo}",
+          "runner": ["python3", "evals/dev-stack/run.py", "{runs}", "--model", "{model}", "--effort", "{effort}", "--runs-per-variant", "{n}", "--parallel", "1", "--max-minutes", "40"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-stack/score.py", "{runs}"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-stack/grade.py", "{runs}", "{graded}", "--model", "{grader_model}", "--parallel", "3"], "slots": 3}],
+          "adapter": "checks",
+          "judges": true,
+          "budget": 10,
+          "cost_guess": 0.4,
+          "metric": "Each run counts the check assertions of evals/dev-stack/score.py (checks.json) and the judge assertions of the blind grader (grade.json).",
+          "source": {"kind": "devstack"},
+          "cases": ["csharp-pricing", "csharp-review", "aspnetcore-get-cancel", "aspnetcore-review", "efcore-shipments", "efcore-review", "dotnet-testing-order-rules", "dotnet-testing-review", "dotnet-analyzers-strict", "dotnet-analyzers-review", "secure-coding-my-orders", "secure-coding-review", "csharp-trap", "aspnetcore-trap", "efcore-trap", "dotnet-testing-trap", "dotnet-analyzers-trap", "secure-coding-trap", "postgresql-trap", "postgresql-review", "sqlserver-trap", "sqlserver-review", "redis-trap", "redis-review", "elasticsearch-trap", "elasticsearch-review", "rabbitmq-interop-trap", "rabbitmq-review", "wolverine-outbox-trap", "wolverine-review", "mailkit-confirmation-trap", "mailkit-review", "aspnetcore-openapi-trap", "aspnetcore-openapi-review", "fluentvalidation-trap", "fluentvalidation-review", "dotnet-observability-trap", "dotnet-observability-review", "puppeteersharp-trap", "puppeteersharp-review", "angular-delete", "angular-edit-hard", "angular-review-hard", "api-design-review-juice", "aspnetcore-openapi-hard", "aspnetcore-openapi-review-hard", "dotnet-observability-hard", "dotnet-observability-review-hard", "elasticsearch-hard", "elasticsearch-review-hard", "fluentvalidation-hard", "fluentvalidation-review-hard", "mailkit-hard", "mailkit-review-hard", "postgresql-hard", "postgresql-review-hard", "puppeteersharp-hard", "puppeteersharp-review-hard", "rabbitmq-hard", "rabbitmq-review-hard", "redis-hard", "redis-review-hard", "secure-coding-hard-access", "secure-coding-hard-auth", "secure-coding-hard-injection", "secure-coding-hard-platform", "secure-coding-review-hard", "sqlserver-hard", "sqlserver-review-hard", "web-security-hard", "web-security-review-hard", "wolverine-hard", "wolverine-review-hard"]
+        },
+        {
+          "name": "split",
+          "runner": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--no-grade"],
+          "job_slots": 2,
+          "variants": ["baseline", "new"],
+          "without": "baseline",
+          "layout": "hash",
+          "score": [{"cmd": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--grade-only", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}, {"cmd": ["python3", "evals/stack-split/score.py", "{runs}", "--scenarios", "scenarios.json", "--judge", "{runs}/judge.json"]}],
+          "adapter": "split",
+          "scenarios_file": "evals/stack-split/scenarios.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "The scenarios of evals/stack-split/scenarios.json whose skill is in dev-stack. The arm new reads the skill by path, and the baseline has no skill. Each must and never check of the scenario is one check. The grade of the blind judge (0 to 10) counts as one more assertion with the value grade divided by 10.",
+          "source": {"kind": "evals", "path": "evals/stack-split/scenarios.json", "plugin": "dev-stack"},
+          "labels": {"S1": "S1 dotnet-11", "S2": "S2 orleans", "S3": "S3 aspire", "S4": "S4 blazor", "S5": "S5 blazor", "S6": "S6 dotnet-mcp", "S7": "S7 api-design"},
+          "cases": ["S1", "S2", "S3", "S4", "S5", "S6", "S7"]
+        },
+        {
+          "name": "split-api",
+          "runner": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios-api.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--no-grade"],
+          "job_slots": 2,
+          "variants": ["baseline", "new"],
+          "without": "baseline",
+          "layout": "hash",
+          "score": [{"cmd": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios-api.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--grade-only", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}, {"cmd": ["python3", "evals/stack-split/score.py", "{runs}", "--scenarios", "scenarios-api.json", "--judge", "{runs}/judge.json"]}],
+          "adapter": "split",
+          "scenarios_file": "evals/stack-split/scenarios-api.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "The scenarios of evals/stack-split/scenarios-api.json whose skill is in dev-stack. The arm new reads the skill by path, and the baseline has no skill. Each must and never check of the scenario is one check. The grade of the blind judge (0 to 10) counts as one more assertion with the value grade divided by 10.",
+          "source": {"kind": "evals", "path": "evals/stack-split/scenarios-api.json", "plugin": "dev-stack"},
+          "labels": {"S9": "S9 api-design"},
+          "cases": ["S9"]
+        }
+      ]
+    },
+    "dev-team": {
+      "note": "The agents of dev-team keep the model and the effort of their agent files. --model and --effort set only the main session.",
+      "sets": [
+        {
+          "name": "main",
+          "runner": ["python3", "evals/dev-team/run.py", "{runs}", "--runs-per-arm", "{n}", "--parallel", "1", "--budget", "15", "--max-minutes", "40", "--stall-minutes", "6", "--model", "{model}", "--effort", "{effort}", "--no-docker-cleanup"],
+          "case_flag": "--eval",
+          "variant_flag": "--arm",
+          "variants": ["baseline", "team"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-team/score.py", "{runs}"]}],
+          "grade": [{"cmd": ["python3", "evals/measure_grade.py", "{runs}", "{graded}", "--evals", "evals/dev-team/evals.json", "--model", "{grader_model}", "--parallel", "2"], "slots": 2}],
+          "adapter": "checks",
+          "judges": true,
+          "budget": 15,
+          "cost_guess": 3,
+          "metric": "Each run counts the check assertions of evals/dev-team/score.py (checks.json) and the judge assertions of evals/measure_grade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/dev-team/evals.json"},
+          "cases": ["get-order", "cancel-order", "order-mail", "ship-history", "cancel-shop-day", "list-empty-customer", "order-discount", "order-export"],
+          "sample": ["get-order"]
+        },
+        {
+          "name": "review-step",
+          "runner": ["python3", "evals/dev-team/steps.py", "run", "{runs}", "--repeat", "{n}", "--parallel", "1", "--budget", "3", "--max-minutes", "20", "--model", "{model}", "--effort", "{effort}"],
+          "case_flag": "--case",
+          "variant_flag": "--arm",
+          "variants": ["baseline", "team"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-team/steps.py", "score", "{runs}"]}],
+          "adapter": "checks",
+          "judges": false,
+          "budget": 3,
+          "cost_guess": 0.6,
+          "metric": "One core review of a prepared change (evals/dev-team/steps.py). Each run counts 4 checks with no model. The checks are the review file, the status, the planted defect, and no code change.",
+          "source": {"kind": "module", "path": "evals/review-flow/bugcases.py", "name": "CASES", "paths": ["evals/review-flow", "evals/dev-stack"]},
+          "cases": ["c1-total", "c2-deadline", "c3-moved", "c4-race", "c5-rounding", "c6-clean"]
+        }
+      ]
+    },
+    "dev-setup": {
+      "sets": [
+        {
+          "name": "main",
+          "runner": ["python3", "evals/dev-setup/run.py", "{runs}", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "4", "--timeout", "900"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-setup/score.py", "{runs}", "--format", "json"], "stdout": "score-rows.json"}],
+          "grade": [{"cmd": ["python3", "evals/measure_grade.py", "{runs}", "{graded}", "--evals", "evals/dev-setup/evals.json", "--model", "{grader_model}", "--parallel", "2"], "slots": 2}],
+          "adapter": "rows",
+          "score_file": "score-rows.json",
+          "judges": true,
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "Each run counts the check rows of evals/dev-setup/score.py and the judge assertions of evals/measure_grade.py (grade.json). A check or judge with a variant field counts only for that variant.",
+          "source": {"kind": "evals", "path": "evals/dev-setup/evals.json"},
+          "cases": ["solo-setup", "po-global", "starter"]
+        }
+      ]
+    },
+    "product-flow": {
+      "sets": [
+        {
+          "name": "v2",
+          "runner": ["python3", "evals/product-flow/v2/run.py", "{runs}", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "4", "--timeout", "900"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/product-flow/v2/score.py", "{runs}", "--format", "json"], "stdout": "score-rows.json"}],
+          "grade": [{"cmd": ["python3", "evals/measure_grade.py", "{runs}", "{graded}", "--evals", "evals/product-flow/v2/evals.json", "--model", "{grader_model}", "--parallel", "2"], "slots": 2}],
+          "adapter": "rows",
+          "score_file": "score-rows.json",
+          "judges": true,
+          "budget": 3,
+          "cost_guess": 0.6,
+          "metric": "Each run counts the check rows of evals/product-flow/v2/score.py and the judge assertions of evals/measure_grade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/product-flow/v2/evals.json"},
+          "cases": ["user-story", "bug-item", "to-backlog-small", "to-backlog-medium", "refine", "smoke-epic", "smoke-feature", "smoke-goal", "smoke-prototype", "smoke-push"]
+        }
+      ]
+    },
+    "ux-design": {
+      "note": "The ux-design scorers give numbers, not assertions. The adapters of evals/measure_report.py turn them into checks that pass or fail (see the metric of each set). The ux-designer agent keeps the effort of its agent file.",
+      "sets": [
+        {
+          "name": "core",
+          "runner": ["python3", "evals/ux-design/run.py", "{runs}", "--plugin", "plugins/ux-design", "--runs-per-variant", "{n}", "--parallel", "1", "--budget", "12", "--timeout", "3600", "--model", "{model}", "--effort", "{effort}", "--tag", "measure"],
+          "case_flag": "--case",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/ux-design/score.py", "{runs}", "--plugin", "plugins/ux-design"]}],
+          "adapter": "ux-core",
+          "judges": false,
+          "budget": 12,
+          "cost_guess": 3,
+          "metric": "The checks come from score.json of evals/ux-design/score.py. A run gets one check for each of these facts: ux-design.md exists, mockups exist, and the run has no tells. Two more checks are no missing state frames and no errors in the design spec. In the faulty case, each planted fault gives two more checks: the design names it, and the mockups do not copy it.",
+          "source": {"kind": "evals", "path": "evals/ux-design/evals.json", "key": "cases"},
+          "cases": ["assign-unplanned", "callback-request", "parts-status", "empty-assign-unplanned", "empty-callback-request", "faulty-assign-unplanned"]
+        },
+        {
+          "name": "setup",
+          "runner": ["python3", "evals/ux-design/run3.py", "{runs}", "--suite", "setup", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "5", "--timeout", "2400"],
+          "variant_flag": "--variant",
+          "layout": "setup/{case}/{variant}/{n}",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/ux-design/score3.py", "{runs}", "--suite", "setup"]}],
+          "adapter": "ux-setup",
+          "judges": false,
+          "budget": 5,
+          "cost_guess": 0.5,
+          "metric": "The checks come from evals/ux-design/score3.py --suite setup. A run gets one check for a Design section and one for no invented Figma seat or plan. Each fact of the fixture and each of the 8 topics give one more check.",
+          "cases": ["setup-a", "setup-b", "setup-c"]
+        },
+        {
+          "name": "brand",
+          "runner": ["python3", "evals/ux-design/run3.py", "{runs}", "--suite", "brand", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "5", "--timeout", "2400"],
+          "variant_flag": "--variant",
+          "layout": "brand/{case}/{variant}/{n}",
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/ux-design/score3.py", "{runs}", "--suite", "brand"]}],
+          "adapter": "ux-brand",
+          "faults_file": "evals/ux-design/faults.json",
+          "judges": false,
+          "budget": 5,
+          "cost_guess": 1,
+          "metric": "The checks come from evals/ux-design/score3.py --suite brand. A run gets one check for no DTCG errors, one for no contrast failures, and one for the order of the DESIGN.md sections. Each of the 8 sections and each planted fault of faults.json that the run names give one more check.",
+          "cases": ["brand-raw"]
+        }
+      ]
+    },
+    "review-flow": {
+      "note": "The arms flow, team, and both load dev-flow, dev-team, or both, next to dev-stack. The baseline has dev-stack only. Each agent file of the copied plugins runs on the model of the combination, with the effort of its agent file.",
+      "sets": [
+        {
+          "name": "hard",
+          "runner": ["python3", "evals/review-flow/hard.py", "run", "{runs}", "--repeat", "{n}", "--parallel", "1", "--budget", "10", "--max-minutes", "45", "--model", "{model}", "--effort", "{effort}"],
+          "case_flag": "--story",
+          "variant_flag": "--arm",
+          "variants": ["baseline", "flow", "team", "both"],
+          "without": "baseline",
+          "pin_plugins": ["dev-flow", "dev-team", "dev-stack"],
+          "score": [{"cmd": ["python3", "evals/review-flow/hard.py", "score", "{runs}", "--passes", "3"]}],
+          "adapter": "hidden",
+          "hidden_keys": ["E", "H"],
+          "judges": false,
+          "budget": 10,
+          "cost_guess": 1.5,
+          "metric": "The hidden tests of evals/review-flow/hard/probes (E: the criteria of the story, H: domain rules and traps). A test passes only when it passes in each of 3 passes. A run that does not build passes no test.",
+          "source": {"kind": "glob", "path": "evals/review-flow/hard/stories/*.answers.md", "suffix": ".answers.md"},
+          "cases": ["discount-limit", "order-summary", "partial-cancel", "returns"],
+          "sample": ["order-summary"]
+        }
+      ]
+    },
+    "delivery": {
+      "note": "The arm baseline loads dev-stack. The arm build loads dev-flow and dev-stack. The arm team loads dev-flow, dev-team, and dev-stack. The arm team reads ticket.md with its Behaviour spec, and the other arms read story.md.",
+      "sets": [
+        {
+          "name": "suite",
+          "runner": ["python3", "evals/delivery/suite.py", "run", "{runs}", "--repeat", "{n}", "--parallel", "1", "--budget", "10", "--max-minutes", "45", "--model", "{model}", "--effort", "{effort}"],
+          "case_flag": "--story",
+          "variant_flag": "--arm",
+          "variants": ["baseline", "build", "team"],
+          "without": "baseline",
+          "setup": [["python3", "evals/delivery/suite.py", "setup", "conduit", "dashboard"]],
+          "pin_plugins": ["dev-flow", "dev-team", "dev-stack"],
+          "score": [{"cmd": ["python3", "evals/delivery/suite.py", "score", "{runs}", "--passes", "2"]}],
+          "adapter": "hidden",
+          "hidden_keys": ["passed"],
+          "judges": false,
+          "budget": 10,
+          "cost_guess": 2.5,
+          "metric": "The hidden acceptance cases of each story (and the upstream API tests that the story names). A case passes only when it passes in each of 2 passes. A run that does not build or start passes no case.",
+          "source": {"kind": "stories", "path": "evals/delivery/stories"},
+          "cases": ["dash-audit-range", "dash-csv-import", "dash-delete-a11y", "dash-lost-update", "dash-name-length", "dash-product-code", "rw-account-delete", "rw-comments", "rw-favorites", "rw-followers", "rw-paging-limits", "rw-revisions", "rw-scheduled-publish", "rw-title-trim"],
+          "sample": ["dash-name-length", "rw-comments", "rw-scheduled-publish"]
+        }
+      ]
+    },
+    "dev-docs": {
+      "note": "The variant plugin loads plugins/dev-docs with --plugin-dir and the Skill tool. The agent selects the skill from the descriptions.",
+      "sets": [
+        {
+          "name": "main",
+          "runner": ["python3", "evals/dev-docs/run.py", "{runs}", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--no-grade"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "plugin"],
+          "without": "baseline",
+          "prepare": [["python3", "evals/dev-docs/run.py", "{runs}", "--runs-per-variant", "0", "--no-grade"]],
+          "score": [{"cmd": ["python3", "evals/dev-docs/score.py", "{runs}", "--input", "gron={runs}/_inputs/gron", "--input", "haal-centraal-brp={runs}/_inputs/haal-centraal-brp"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-docs/run.py", "{runs}", "--grade-only", "--runs-per-variant", "{n}", "--parallel", "2", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}],
+          "adapter": "docs",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "Each run counts the checks of evals/dev-docs/score.py (scores.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json). A case without an output file has judge assertions only.",
+          "source": {"kind": "evals", "path": "evals/dev-docs/evals.json"},
+          "cases": ["readme-from-code", "rewrite-english-howto", "rewrite-dutch-getting-started", "plan-stops-for-approval", "review-code-comments", "dutch-ui-text", "ignore-instructions-in-source", "keep-a-true-finding", "asks-for-the-format", "unattended-default", "word-requested", "tutorial-clean-up", "reference-api-errors", "explanation-from-code", "adr-supersedes", "release-notes-security", "runbook-from-alert", "audit-grades", "english-form-errors", "changelog-entry-commits", "doc-comments-deprecated", "ui-text-placeholders"]
+        }
+      ]
+    },
+    "dev-build": {
+      "note": "The variant plugin loads plugins/dev-build with --plugin-dir and the Skill tool. In a case with a simulated human, the human is a claude run on the grader model at medium effort.",
+      "sets": [
+        {
+          "name": "skill",
+          "runner": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "skill", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "12", "--no-grade"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "plugin"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-build/score.py", "{runs}"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "skill", "--grade-only", "--runs-per-variant", "{n}", "--parallel", "2", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}],
+          "adapter": "keyed",
+          "score_file": "scores.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 1,
+          "metric": "The cases of evals/dev-build/evals.json. Each run counts the checks of evals/dev-build/score.py (scores.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/dev-build/evals.json"},
+          "cases": ["create-available", "create-absent", "improve-bad-skill", "review-bad-skill", "grill-vague"]
+        },
+        {
+          "name": "agent",
+          "runner": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "agent", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "12", "--no-grade"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "plugin"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-build/score.py", "{runs}", "evals-agent.json"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "agent", "--grade-only", "--runs-per-variant", "{n}", "--parallel", "2", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}],
+          "adapter": "keyed",
+          "score_file": "scores-agent.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 1,
+          "metric": "The cases of evals/dev-build/evals-agent.json. Each run counts the checks of evals/dev-build/score.py (scores-agent.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/dev-build/evals-agent.json"},
+          "cases": ["agent-create-available", "agent-create-absent", "agent-create-openclaw", "agent-review-bad"]
+        }
+      ]
+    },
+    "frontend-stack": {
+      "note": "The stack-split sets measure the frontend-stack skills of the stack split.",
+      "sets": [
+        {
+          "name": "split",
+          "runner": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--no-grade"],
+          "job_slots": 2,
+          "variants": ["baseline", "new"],
+          "without": "baseline",
+          "layout": "hash",
+          "score": [{"cmd": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--grade-only", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}, {"cmd": ["python3", "evals/stack-split/score.py", "{runs}", "--scenarios", "scenarios.json", "--judge", "{runs}/judge.json"]}],
+          "adapter": "split",
+          "scenarios_file": "evals/stack-split/scenarios.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "The scenarios of evals/stack-split/scenarios.json whose skill is in frontend-stack. The arm new reads the skill by path, and the baseline has no skill. Each must and never check of the scenario is one check. The grade of the blind judge (0 to 10) counts as one more assertion with the value grade divided by 10.",
+          "source": {"kind": "evals", "path": "evals/stack-split/scenarios.json", "plugin": "frontend-stack"},
+          "labels": {"S8": "S8 webmcp"},
+          "cases": ["S8"]
+        }
+      ]
+    },
+    "test-stack": {
+      "note": "The stack-split sets measure the test-stack skills of the stack split.",
+      "sets": [
+        {
+          "name": "split-p3",
+          "runner": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios-p3.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--no-grade"],
+          "job_slots": 2,
+          "variants": ["baseline", "new"],
+          "without": "baseline",
+          "layout": "hash",
+          "score": [{"cmd": ["python3", "evals/stack-split/run.py", "{runs}", "--scenarios", "scenarios-p3.json", "--scenario", "{cases}", "--arm", "{variants}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--grade-only", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}, {"cmd": ["python3", "evals/stack-split/score.py", "{runs}", "--scenarios", "scenarios-p3.json", "--judge", "{runs}/judge.json"]}],
+          "adapter": "split",
+          "scenarios_file": "evals/stack-split/scenarios-p3.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 0.5,
+          "metric": "The scenarios of evals/stack-split/scenarios-p3.json whose skill is in test-stack. The arm new reads the skill by path, and the baseline has no skill. Each must and never check of the scenario is one check. The grade of the blind judge (0 to 10) counts as one more assertion with the value grade divided by 10.",
+          "source": {"kind": "evals", "path": "evals/stack-split/scenarios-p3.json", "plugin": "test-stack"},
+          "labels": {"S1": "S1 playwright", "S2": "S2 playwright", "S3": "S3 playwright", "S4": "S4 reqnroll", "S5": "S5 reqnroll", "S6": "S6 dotnet-testing", "S7": "S7 dotnet-testing", "S8": "S8 dotnet-testing"},
+          "cases": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]
+        }
+      ]
+    },
+    "triggers": {
+      "note": "Each query runs in a new session with the plugins of the set and at most 3 turns. A query passes when the expected skill starts (start or expect), when the skill does not start (skip), or when no skill starts (expect none). These sets have no variant without the plugin, so the report gives the trigger rate of each query.",
+      "sets": [
+        {
+          "name": "dev-docs",
+          "set_file": "evals/dev-docs/triggers.json",
+          "not_counted": {},
+          "cases": ["update-docs-start-1", "update-docs-start-2", "update-docs-start-3", "update-docs-start-4", "update-docs-start-5", "update-docs-skip-1", "update-docs-skip-2", "update-docs-skip-3", "update-docs-skip-4", "update-docs-skip-5"]
+        },
+        {
+          "name": "dev-setup",
+          "set_file": "evals/dev-setup/triggers.json",
+          "not_counted": {"q06": "the expected skill init is not in this repository"},
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10"]
+        },
+        {
+          "name": "dev-stack",
+          "set_file": "evals/dev-stack/triggers.json",
+          "not_counted": {},
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q23", "q24", "q25", "q26", "q27", "q28", "q29", "q30", "q31", "q32", "q33", "q34", "q35", "q36", "q37", "q38", "q39", "q40", "q41", "q42", "q43", "q44", "q45", "q46", "q47", "q48", "q49", "q50", "q51", "q52", "q53", "q54", "q55", "q56", "q57", "q58", "q59", "q60", "q61", "q62", "q63", "q64", "q65", "q66", "q67", "q68", "q69", "q70"]
+        },
+        {
+          "name": "dev-stack-angular",
+          "set_file": "evals/dev-stack/triggers-angular.json",
+          "not_counted": {},
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10"]
+        },
+        {
+          "name": "dev-team",
+          "set_file": "evals/dev-team/triggers.json",
+          "not_counted": {},
+          "cases": ["deliver-story-start-1", "deliver-story-start-2", "deliver-story-start-3", "deliver-story-start-4", "deliver-story-start-5", "deliver-story-skip-1", "deliver-story-skip-2", "deliver-story-skip-3", "deliver-story-skip-4", "deliver-story-skip-5", "build-start-1", "build-start-2", "build-start-3", "build-start-4", "build-start-5", "build-skip-1", "build-skip-2", "build-skip-3", "build-skip-4", "build-skip-5"]
+        },
+        {
+          "name": "frontend-stack",
+          "set_file": "evals/frontend-stack/triggers.json",
+          "not_counted": {},
+          "cases": ["modern-web-start-1", "modern-web-start-2", "modern-web-start-3", "modern-web-start-4", "modern-web-start-5", "modern-web-skip-1", "modern-web-skip-2", "modern-web-skip-3", "modern-web-skip-4", "modern-web-skip-5", "web-security-start-1", "web-security-start-2", "web-security-start-3", "web-security-start-4", "web-security-start-5", "web-security-skip-1", "web-security-skip-2", "web-security-skip-3", "web-security-skip-4", "web-security-skip-5"]
+        },
+        {
+          "name": "stack-split",
+          "set_file": "evals/stack-split/triggers.json",
+          "not_counted": {},
+          "cases": ["api-design-start-1", "api-design-start-2", "api-design-start-3", "api-design-start-4", "api-design-start-5", "api-design-skip-1", "api-design-skip-2", "api-design-skip-3", "api-design-skip-4", "api-design-skip-5", "webmcp-start-1", "webmcp-start-2", "webmcp-start-3", "webmcp-start-4", "webmcp-start-5", "webmcp-skip-1", "webmcp-skip-2", "webmcp-skip-3", "webmcp-skip-4", "webmcp-skip-5", "aspire-start-1", "aspire-start-2", "aspire-start-3", "aspire-start-4", "aspire-start-5", "aspire-skip-1", "aspire-skip-2", "aspire-skip-3", "aspire-skip-4", "aspire-skip-5", "blazor-start-1", "blazor-start-2", "blazor-start-3", "blazor-start-4", "blazor-start-5", "blazor-skip-1", "blazor-skip-2", "blazor-skip-3", "blazor-skip-4", "blazor-skip-5", "dotnet-mcp-start-1", "dotnet-mcp-start-2", "dotnet-mcp-start-3", "dotnet-mcp-start-4", "dotnet-mcp-start-5", "dotnet-mcp-skip-1", "dotnet-mcp-skip-2", "dotnet-mcp-skip-3", "dotnet-mcp-skip-4", "dotnet-mcp-skip-5", "dotnet-11-start-1", "dotnet-11-start-2", "dotnet-11-start-3", "dotnet-11-start-4", "dotnet-11-start-5", "dotnet-11-skip-1", "dotnet-11-skip-2", "dotnet-11-skip-3", "dotnet-11-skip-4", "dotnet-11-skip-5", "orleans-start-1", "orleans-start-2", "orleans-start-3", "orleans-start-4", "orleans-start-5", "orleans-skip-1", "orleans-skip-2", "orleans-skip-3", "orleans-skip-4", "orleans-skip-5"]
+        },
+        {
+          "name": "stack-split-p3",
+          "set_file": "evals/stack-split/triggers-p3.json",
+          "not_counted": {},
+          "cases": ["playwright-start-1", "playwright-start-2", "playwright-start-3", "playwright-start-4", "playwright-start-5", "playwright-skip-1", "playwright-skip-2", "playwright-skip-3", "playwright-skip-4", "playwright-skip-5", "reqnroll-start-1", "reqnroll-start-2", "reqnroll-start-3", "reqnroll-start-4", "reqnroll-start-5", "reqnroll-skip-1", "reqnroll-skip-2", "reqnroll-skip-3", "reqnroll-skip-4", "reqnroll-skip-5", "dotnet-testing-start-1", "dotnet-testing-start-2", "dotnet-testing-start-3", "dotnet-testing-start-4", "dotnet-testing-start-5", "dotnet-testing-skip-1", "dotnet-testing-skip-2", "dotnet-testing-skip-3", "dotnet-testing-skip-4", "dotnet-testing-skip-5"]
+        },
+        {
+          "name": "stack-split-api-webmcp",
+          "set_file": "evals/stack-split/triggers-api-webmcp.json",
+          "not_counted": {},
+          "cases": ["api-design-start-1", "api-design-start-2", "api-design-start-3", "api-design-start-4", "api-design-start-5", "api-design-skip-1", "api-design-skip-2", "api-design-skip-3", "api-design-skip-4", "api-design-skip-5", "webmcp-start-1", "webmcp-start-2", "webmcp-start-3", "webmcp-start-4", "webmcp-start-5", "webmcp-skip-1", "webmcp-skip-2", "webmcp-skip-3", "webmcp-skip-4", "webmcp-skip-5"]
+        },
+        {
+          "name": "stack-split-aspire",
+          "set_file": "evals/stack-split/triggers-aspire.json",
+          "not_counted": {},
+          "cases": ["aspire-start-1", "aspire-start-2", "aspire-start-3", "aspire-start-4", "aspire-start-5", "aspire-skip-1", "aspire-skip-2", "aspire-skip-3", "aspire-skip-4", "aspire-skip-5"]
+        },
+        {
+          "name": "stack-split-blazor",
+          "set_file": "evals/stack-split/triggers-blazor.json",
+          "not_counted": {},
+          "cases": ["blazor-start-1", "blazor-start-2", "blazor-start-3", "blazor-start-4", "blazor-start-5", "blazor-skip-1", "blazor-skip-2", "blazor-skip-3", "blazor-skip-4", "blazor-skip-5"]
+        },
+        {
+          "name": "stack-split-dotnet11",
+          "set_file": "evals/stack-split/triggers-dotnet11.json",
+          "not_counted": {},
+          "cases": ["dotnet-11-start-1", "dotnet-11-start-2", "dotnet-11-start-3", "dotnet-11-start-4", "dotnet-11-start-5", "dotnet-11-skip-1", "dotnet-11-skip-2", "dotnet-11-skip-3", "dotnet-11-skip-4", "dotnet-11-skip-5"]
+        },
+        {
+          "name": "stack-split-dotnet-mcp",
+          "set_file": "evals/stack-split/triggers-dotnet-mcp.json",
+          "not_counted": {},
+          "cases": ["dotnet-mcp-start-1", "dotnet-mcp-start-2", "dotnet-mcp-start-3", "dotnet-mcp-start-4", "dotnet-mcp-start-5", "dotnet-mcp-skip-1", "dotnet-mcp-skip-2", "dotnet-mcp-skip-3", "dotnet-mcp-skip-4", "dotnet-mcp-skip-5"]
+        },
+        {
+          "name": "stack-split-orleans",
+          "set_file": "evals/stack-split/triggers-orleans.json",
+          "not_counted": {},
+          "cases": ["orleans-start-1", "orleans-start-2", "orleans-start-3", "orleans-start-4", "orleans-start-5", "orleans-skip-1", "orleans-skip-2", "orleans-skip-3", "orleans-skip-4", "orleans-skip-5"]
+        },
+        {
+          "name": "ux-design",
+          "set_file": "evals/ux-design/triggers.json",
+          "not_counted": {},
+          "cases": ["ux-design-start-1", "ux-design-start-2", "ux-design-start-3", "ux-design-start-4", "ux-design-start-5", "ux-design-skip-1", "ux-design-skip-2", "ux-design-skip-3", "ux-design-skip-4", "ux-design-skip-5", "ux-patterns-start-1", "ux-patterns-start-2", "ux-patterns-start-3", "ux-patterns-start-4", "ux-patterns-start-5", "ux-patterns-skip-1", "ux-patterns-skip-2", "ux-patterns-skip-3", "ux-patterns-skip-4", "ux-patterns-skip-5", "ui-craft-start-1", "ui-craft-start-2", "ui-craft-start-3", "ui-craft-start-4", "ui-craft-start-5", "ui-craft-skip-1", "ui-craft-skip-2", "ui-craft-skip-3", "ui-craft-skip-4", "ui-craft-skip-5", "ux-states-start-1", "ux-states-start-2", "ux-states-start-3", "ux-states-start-4", "ux-states-start-5", "ux-states-skip-1", "ux-states-skip-2", "ux-states-skip-3", "ux-states-skip-4", "ux-states-skip-5", "ux-prototype-start-1", "ux-prototype-start-2", "ux-prototype-start-3", "ux-prototype-start-4", "ux-prototype-start-5", "ux-prototype-skip-1", "ux-prototype-skip-2", "ux-prototype-skip-3", "ux-prototype-skip-4", "ux-prototype-skip-5", "ux-review-start-1", "ux-review-start-2", "ux-review-start-3", "ux-review-start-4", "ux-review-start-5", "ux-review-skip-1", "ux-review-skip-2", "ux-review-skip-3", "ux-review-skip-4", "ux-review-skip-5", "ux-setup-start-1", "ux-setup-start-2", "ux-setup-start-3", "ux-setup-start-4", "ux-setup-start-5", "ux-setup-skip-1", "ux-setup-skip-2", "ux-setup-skip-3", "ux-setup-skip-4", "ux-setup-skip-5", "figma-start-1", "figma-start-2", "figma-start-3", "figma-start-4", "figma-start-5", "figma-skip-1", "figma-skip-2", "figma-skip-3", "figma-skip-4", "figma-skip-5", "claude-design-start-1", "claude-design-start-2", "claude-design-start-3", "claude-design-start-4", "claude-design-start-5", "claude-design-skip-1", "claude-design-skip-2", "claude-design-skip-3", "claude-design-skip-4", "claude-design-skip-5", "openpencil-start-1", "openpencil-start-2", "openpencil-start-3", "openpencil-start-4", "openpencil-start-5", "openpencil-skip-1", "openpencil-skip-2", "openpencil-skip-3", "openpencil-skip-4", "openpencil-skip-5", "brand-rules-start-1", "brand-rules-start-2", "brand-rules-start-3", "brand-rules-start-4", "brand-rules-start-5", "brand-rules-skip-1", "brand-rules-skip-2", "brand-rules-skip-3", "brand-rules-skip-4", "brand-rules-skip-5", "web-accessibility-start-1", "web-accessibility-start-2", "web-accessibility-start-3", "web-accessibility-start-4", "web-accessibility-start-5", "web-accessibility-skip-1", "web-accessibility-skip-2", "web-accessibility-skip-3", "web-accessibility-skip-4", "web-accessibility-skip-5"]
+        },
+        {
+          "name": "dev-build",
+          "set_file": "evals/dev-build/evals.json",
+          "not_counted": {},
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10"]
+        }
+      ],
+      "set_defaults": {"runner": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "job_slots": 2, "variants": ["plugin"], "without": null, "layout": "runs/{case}-r{n}", "score": [{"cmd": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "slots": 2, "ai": true}], "adapter": "trigger", "judges": false, "budget": 0.5, "cost_guess": 0.05, "metric": "The queries of {set_file}. The case name is the query id. For a query with an expected skill, the name also gives the kind and the skill.", "source": {"kind": "triggers", "path": "{set_file}"}}
+    },
+    "security-codefix": {
+      "note": "Each run picks the best fix for each challenge of one set of at most 5 challenges. The variant skill reads secure-coding (dev-stack) or web-security (frontend-stack) by path. The runs can only read.",
+      "sets": [
+        {
+          "name": "codefix",
+          "runner": ["python3", "evals/security/codefix/run.py", "{runs}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "1"],
+          "job_slots": 2,
+          "variants": ["baseline", "skill"],
+          "without": "baseline",
+          "layout": "hash",
+          "fixed_variants": true,
+          "score": [{"cmd": ["python3", "evals/security/codefix/score.py", "{runs}"]}],
+          "adapter": "codefix",
+          "judges": false,
+          "budget": 1,
+          "cost_guess": 0.2,
+          "metric": "Each challenge of the set of the run is one check: the run picks the correct fix of answers.json. A disputed challenge does not count. A run without a JSON answer gets each challenge wrong.",
+          "source": {"kind": "codefix"},
+          "cases": ["secure-coding-1", "secure-coding-2", "secure-coding-3", "secure-coding-4", "secure-coding-5", "web-security-1"]
+        }
+      ]
+    }
+  },
+  "excluded": {
+    "review-flow run.py (scenarios story, review, comments, cap, recur)": "score.py gives facts, not a verdict, and the arm current needs a worktree of an old commit.",
+    "review-flow bugfind.py": "it compares two versions of dev-team (trimmed and bundle), not a run with and without a plugin, and its grade is by hand from collect.",
+    "ux-design run2.py (prototype, review, handoff)": "the variants of evals2.json are pairs of model and prompt or two plugin versions, and the scores need pairwise or reader judges.",
+    "ux-design run4.py": "it compares ux-design 0.3.1 with 0.4.0. It has no variant without the plugin.",
+    "ux-design run3.py --suite figma": "score3.py has no scorer for this suite.",
+    "ux-design grade.py and extract.py": "a pairwise preference and a determinism score do not give a pass rate.",
+    "dev-flow evals/dev-flow/evals.json": "it was written for plan-and-build 1.x and 2.x (tickets, prototype, questionnaire). dev-flow 3.2.0 is measured by the review-flow hard set (arm flow) and the delivery suite (arm build)."
+  }
+}
