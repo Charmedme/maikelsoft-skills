@@ -12,7 +12,7 @@ needs a profile, a root of its own (--root), a budget in USD (--budget), and a p
     budget   BudgetGuard stops new commands at 90 % of the budget and stops the measure run at 100 %.
 
 Each function gets the measure module as ms, because measure.py runs as __main__ and imports this module.
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import collections
 import copy

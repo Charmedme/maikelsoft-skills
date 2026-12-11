@@ -25,7 +25,7 @@ and the last lines of the output of each failed check. The run time is in the fi
 later reader can compare it with the time of the last change.
 Exit code: 1 when a check fails, else 0.
 
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import datetime

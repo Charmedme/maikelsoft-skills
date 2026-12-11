@@ -21,7 +21,7 @@ A finding can be suppressed with a comment on the same line or on the line above
     stackcheck: ignore <RULE-ID> <reason>
 A suppression without a reason does not count. Suppressed findings show in the summary.
 
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import fnmatch

@@ -27,7 +27,7 @@ What we know (2026-11-06):
 - Size. No official page gives a size or file-count limit. The plugin zip of
   product-flow (138 files, 399 KB) installed.
 
-Standard library only. Python 3.9+.
+Standard library only. Python 3.12 or later.
 """
 import argparse
 import json

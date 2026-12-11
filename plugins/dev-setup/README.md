@@ -6,7 +6,7 @@ English output follows ASD-STE100 Simplified Technical English. Dutch output fol
 
 ## Install
 
-You need Claude Code and Python 3.9 or later.
+You need Claude Code and Python 3.12 or later.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills

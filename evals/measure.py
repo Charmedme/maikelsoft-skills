@@ -21,7 +21,7 @@ with "skip_run" (a set that another driver runs) is only a source for the report
 With --dry-run, run lists each run that it would start, with the count for each plugin and combination and
 an estimate of the cost (see estimate()). It starts nothing.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import argparse
 import collections

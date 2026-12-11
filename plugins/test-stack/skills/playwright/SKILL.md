@@ -3,7 +3,7 @@ name: playwright
 description: End-to-end browser tests with Playwright 1.65, and browser checks by a coding agent. Routes to 3 guides. TypeScript - Playwright Test with webServer, a setup project with storageState, fixtures, role locators, web-first assertions, aria snapshots, clock, route mocks, traces, CI, and test agents. .NET - Microsoft.Playwright with MSTest 4 (.MSTest.v4, PageTest) or xUnit v3 (.Xunit.v3), playwright.ps1, settings on Microsoft.Testing.Platform, and the app under test with WebApplicationFactory UseKestrel. Agent - Playwright MCP or playwright-cli, pinned, with the security limits. Use when code or a review touches playwright.config.ts, @playwright/test, e2e spec files, Microsoft.Playwright packages, PageTest, playwright.ps1, @playwright/mcp, @playwright/cli, or Playwright in .mcp.json. Not for Gherkin features and step bindings (test-stack:reqnroll), .NET unit and API tests (test-stack:dotnet-testing), Angular component tests (frontend-stack:angular), or HTML to PDF (dev-stack:puppeteersharp).
 metadata:
   verified: "2026-11-20"
-  versions: "Playwright 1.65.1 (npm @playwright/test and NuGet Microsoft.Playwright), Microsoft.Playwright.MSTest.v4 1.65.1, Microsoft.Playwright.Xunit.v3 1.65.1, MSTest 4.5.3, xunit.v3 4.0.3, @playwright/mcp 0.0.86, @playwright/cli 0.1.25, Node.js 22 or later, .NET 10 and .NET 11"
+  versions: "Playwright 1.65.1 (npm @playwright/test and NuGet Microsoft.Playwright), Microsoft.Playwright.MSTest.v4 1.65.1, Microsoft.Playwright.Xunit.v3 1.65.1, MSTest 4.5.3, xunit.v3 4.0.3, @playwright/mcp 0.0.86, @playwright/cli 0.1.25, Node.js 24 or later, .NET 10 and .NET 11"
 ---
 
 # Playwright
@@ -32,7 +32,7 @@ Other skills own the parts around the browser:
 3. Find the versions. Done when you can name each one that the task touches:
    - Playwright: `@playwright/test` in `package.json`, or `Microsoft.Playwright*` in the .NET project. 1.65 is current. For an older version, read "Version gate".
    - .NET test framework: `MSTest.Sdk` or `MSTest*` 4.x, or `xunit.v3` 4.x. MSTest 4 needs the `.v4` adapter (rule 10).
-   - Node.js: 22, 24, or 26. Playwright 1.65 does not test on Node.js 20.
+   - Node.js: 24 or 26. Playwright 1.65 does not test on Node.js 20. Node.js 22 gets no updates after April 2027.
    - MCP server or CLI: the version in `.mcp.json` or the install command.
 4. Find the app under test: the start command and its URL (TypeScript), or the project that the test starts (.NET). Done when you know how the test gets a running app.
 
@@ -79,7 +79,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
    - A page object sets its locator fields in the constructor (1.65).
    - Use `locator.visible()`, not the CSS `:visible` in a selector (1.63).
    - Do not start new component tests on `@playwright/experimental-ct-react` or `-vue`. They get no updates since 1.63.
-9. Use Node.js 22 or later in CI and in the local setup.
+9. Use Node.js 24 or later in CI and in the local setup. Node.js 26 is the current LTS.
 
 ### .NET
 

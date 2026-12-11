@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
+- `playwright`: use Node.js 24 or later. Node.js 22 gets no updates after April 2027. Node.js 26 is the current LTS.
+
 ## [1.1.0] - 2026-11-21
 
 ### Added

@@ -13,7 +13,7 @@ Source kinds:
     codefix    the challenge sets that evals/security/codefix/prepare.py makes (set size 5)
     triggers   the query ids that evals/trigger.py gives to a trigger set
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import importlib.util
 import json

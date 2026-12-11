@@ -8,7 +8,7 @@ Status: version 2.0.0. The command `/update-docs` replaces `/dev-docs:doc-plan`.
 
 ## Install
 
-You need Claude Code and Python 3.9 or later. For HTML, PDF, or Word output, you also need pandoc.
+You need Claude Code and Python 3.12 or later. For HTML, PDF, or Word output, you also need pandoc.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills

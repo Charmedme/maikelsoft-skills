@@ -9,7 +9,7 @@ One JSON line per command in <run folder>/commands.jsonl:
 agent_type is null for the main session. runcheck.py compares this file with log.md.
 
 The hook never blocks a tool call: on any error it exits 0 without output.
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import datetime
 import json

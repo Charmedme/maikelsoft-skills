@@ -1,6 +1,6 @@
 # Contribute to maikelsoft-skills
 
-This guide gives the steps to add or change a skill. You need Python 3.9 or later and Claude Code.
+This guide gives the steps to add or change a skill. You need Python 3.12 or later and Claude Code.
 
 ## How the repository works
 

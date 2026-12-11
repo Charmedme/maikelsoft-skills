@@ -18,7 +18,7 @@ The config folder is CLAUDE_CONFIG_DIR, else ~/.claude. When the hook is not sur
 
 The text goes to the session as additional context. The hook never blocks the session: on any error it
 exits 0 without output.
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import json
 import os

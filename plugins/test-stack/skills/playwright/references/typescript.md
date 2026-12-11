@@ -1,6 +1,6 @@
 # Playwright Test in TypeScript
 
-Playwright Test 1.65 (`@playwright/test`). Use Node.js 22, 24, or 26. The rule numbers refer to `SKILL.md`.
+Playwright Test 1.65 (`@playwright/test`). Use Node.js 24 or 26. The rule numbers refer to `SKILL.md`.
 
 ## Contents
 

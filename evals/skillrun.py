@@ -17,7 +17,7 @@ folder that the scorer reads. A conversation with a simulated human (an answer s
 isolated claude start for each reply of the human, with the grader model; the agent resumes its session
 with the reply. The judge assertions go to skillgrade.py.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import concurrent.futures
 import json

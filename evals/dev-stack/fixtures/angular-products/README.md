@@ -5,7 +5,7 @@ The admin app for the product catalog. Angular 22 with standalone components, Tr
 ## Requirements
 
 - Node.js 24 or later, npm 11 or later
-- Python 3.10 or later (only for the mock API)
+- Python 3.12 or later (only for the mock API)
 
 ## Install
 

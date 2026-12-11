@@ -85,6 +85,7 @@ LLMs invent package names: at least 5.2% of the names from commercial models and
   ```
 
   A tag can move. In March 2026 attackers force-pushed about 75 tags of `aquasecurity/trivy-action`.
+- A full SHA has 40 hex characters (SHA-1) or 64 hex characters (SHA-256). Git 3.0 makes SHA-256 the default object format for new repositories, so a check that accepts only 40 characters rejects a correct pin. A short SHA is not a pin.
 - Set `permissions:` to the least rights at the workflow level (`contents: read`) and raise them per job.
 - Do not give secrets to workflows that run for pull requests from forks. Avoid `pull_request_target` with a checkout of the pull request code.
 - Use OIDC federation to the cloud instead of long-lived keys (SEC-07).

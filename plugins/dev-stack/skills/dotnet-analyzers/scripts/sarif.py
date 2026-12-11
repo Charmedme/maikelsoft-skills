@@ -9,7 +9,7 @@
 Output: one line per finding, `path:line:column RULE-ID level message`, then a summary line.
 Exit code: 1 when one or more findings that are not suppressed have the level "warning" or "error", else 0.
 
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import collections

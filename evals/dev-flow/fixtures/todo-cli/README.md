@@ -1,6 +1,6 @@
 # todo
 
-A small to-do list on the command line. Python 3.9 or later, no packages.
+A small to-do list on the command line. Python 3.12 or later, no packages.
 
     python3 todo.py add "Buy milk"
     python3 todo.py list

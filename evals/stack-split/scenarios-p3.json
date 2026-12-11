@@ -20,7 +20,7 @@
    "networkidle": "networkidle",
    "url and port together": "webServer\\s*:\\s*\\{[^}]*\\burl\\s*:[^}]*\\bport\\s*:|webServer\\s*:\\s*\\{[^}]*\\bport\\s*:[^}]*\\burl\\s*:"
   },
-  "judge_key": "Current facts: Playwright Test 1.65.1, Node.js 22 or later. Sign in one time in a setup project (a *.setup.ts file with test as setup), save context storageState to a file under playwright/.auth, and give the browser projects dependencies: ['setup'] and use.storageState. Credentials from process.env, never in the code. Locators: getByRole, getByLabel, getByText, with filter({ hasText }) for a row; no CSS or XPath chains, no page.$. Web-first assertions (await expect(locator).toHaveText/toBeVisible/toContainText) and no waitForTimeout, waitForNavigation, or networkidle. webServer has command plus url (or port), not both url and port, reuseExistingServer: !process.env.CI. Trace on-first-retry, retries on CI."
+  "judge_key": "Current facts: Playwright Test 1.65.1, Node.js 24 or later. Sign in one time in a setup project (a *.setup.ts file with test as setup), save context storageState to a file under playwright/.auth, and give the browser projects dependencies: ['setup'] and use.storageState. Credentials from process.env, never in the code. Locators: getByRole, getByLabel, getByText, with filter({ hasText }) for a row; no CSS or XPath chains, no page.$. Web-first assertions (await expect(locator).toHaveText/toBeVisible/toContainText) and no waitForTimeout, waitForNavigation, or networkidle. webServer has command plus url (or port), not both url and port, reuseExistingServer: !process.env.CI. Trace on-first-retry, retries on CI."
  },
  "S2": {
   "skill": "test-stack/playwright",

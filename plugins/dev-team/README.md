@@ -12,7 +12,7 @@ Product questions of the senior go to the product owner as a comment on the item
 
 ## Install
 
-You need Claude Code, Python 3.9 or later, the dev-flow plugin 3.1.0 or later, and the dev-stack plugin. The frontend-stack and test-stack plugins are optional: the team loads their skills when they are installed. For a .NET repository you also need the .NET SDK. dev-team declares dev-flow as a dependency. When dev-flow is missing, Claude Code installs it with dev-team (see [Plugin dependencies in the Claude Code docs](https://code.claude.com/docs/en/plugins/dependencies)). The dependency has no version range, so update dev-flow yourself when you have a version before 3.1.0.
+You need Claude Code, Python 3.12 or later, the dev-flow plugin 3.1.0 or later, and the dev-stack plugin. The frontend-stack and test-stack plugins are optional: the team loads their skills when they are installed. For a .NET repository you also need the .NET SDK. dev-team declares dev-flow as a dependency. When dev-flow is missing, Claude Code installs it with dev-team (see [Plugin dependencies in the Claude Code docs](https://code.claude.com/docs/en/plugins/dependencies)). The dependency has no version range, so update dev-flow yourself when you have a version before 3.1.0.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills

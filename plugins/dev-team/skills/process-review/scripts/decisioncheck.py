@@ -28,7 +28,7 @@ Output: one line per finding, `<file>: <RULE> <message>`, sorted by rule (the ru
 index first, DEC-USED last), then a summary line with the count for each rule.
 Exit code: 1 when there is a finding, else 0.
 
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import fnmatch

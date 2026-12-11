@@ -11,7 +11,7 @@ run.py uses this module for the plugin copies, the blocked tools, the prompt sen
 check after each run. The command reads the run folders <root>/dev-stack/<combination>/<case>/<variant>/<n>
 and writes installed.json (default: in the folder that it reads): one row for each run, and the totals.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import argparse
 import collections

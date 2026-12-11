@@ -13,7 +13,7 @@ Usage:
 The stack checks (build, tests, packages, probe tests) come from evals/dev-stack/score.py.
 The team checks are below. The 'judge' assertions need a blind grader (evals/dev-stack/grader.md).
 
-Needs Python 3.9 or later, git, the dotnet CLI, and Docker for the integration tests.
+Needs Python 3.12 or later, git, the dotnet CLI, and Docker for the integration tests.
 """
 import argparse
 import importlib.util

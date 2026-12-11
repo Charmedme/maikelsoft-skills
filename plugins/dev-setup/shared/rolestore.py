@@ -28,7 +28,7 @@ gives the route the defaults of the role, and then the steps that you give.
 
 "hook" is the SessionStart hook. It reads the folder from the JSON on stdin and prints the
 role line as additional context, or nothing when no role is set. It never blocks a session.
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 from __future__ import annotations
 
