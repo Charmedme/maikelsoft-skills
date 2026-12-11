@@ -6,10 +6,41 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-11
+
 ### Changed
 
 - The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
 - `secure-coding`: the rule `SC-ACTION-NOT-PINNED` accepts a full SHA-256 commit SHA (64 hex characters) too. Git 3.0 makes SHA-256 the default object format of new repositories. Before, the rule reported a correct SHA-256 pin. `references/supply-chain.md` tells this too.
+- `.NET 11` now leads in each .NET skill: new code targets `net11.0` (runtime 11.0.1, SDK 11.0.101). Each skill keeps the rules for .NET 10 (runtime 10.0.16, SDK 10.0.405, LTS) in a reference file. For a .NET 10 project, the skill advises the move to .NET 11.
+- Versions 8 and 9 of .NET have no support since 2026-11-10. The skills tell the human and advise the move.
+- `csharp` and `aspnetcore`: SKILL.md gives the rules for .NET 11 and C# 15. The new `references/net10.md` replaces `references/net11.md`. `aspnetcore` has rules 44 to 47 for the .NET 11 behaviour and the rule `ASP-CONCURRENCY-LIMITER`.
+- `dotnet-11` is now the skill for the move of an existing project to .NET 11, also from .NET 8 or 9 in one step. NET-01 recommends the move. The new rule `N11-OLD-SDK` finds SDK 11.0.100 in `global.json`.
+- `efcore`: EF Core 11.0.1 and EFCore.PG 11.0.0 lead. EF Core 10 is in `references/ef10.md`. Rule 18 tells that EFCore.PG 11 reports a deadlock as `DbUpdateConcurrencyException`.
+- `postgresql`: PostgreSQL 19.0, Npgsql 11.0.0, and Dapper 2.1.100 lead. PostgreSQL 18 and the move to 19 are in `references/pg18.md`. The new rule `PG-NPGSQL-MULTIPLEXING` finds `Multiplexing` in a connection string.
+- `sqlserver`: Microsoft.Data.SqlClient 8.0.0 leads. SqlClient 7.1 and 6.1 are in `references/sqlclient-7.md`. SQL Server 2025 CU11. The new rule `SQL-TYPE-SYSTEM-2005`.
+- `mailkit`: MailKit and MimeKit 5.1.0 lead. MailKit 4 and the port steps are in `references/mailkit4.md`. Only 5.x gets security fixes. The new rule `MAIL-PKG-V4`. Mailpit v1.35.0.
+- `puppeteersharp`: PuppeteerSharp 26.1.0 with chrome-headless-shell 159, on the images `aspnet:11.0` and `aspnet:10.0`.
+- `aspnetcore-openapi`: Microsoft.OpenApi 3.x on .NET 11 leads, with Scalar.AspNetCore 3.5.0 and Swashbuckle.AspNetCore 11.0.1. Asp.Versioning has no release for .NET 11 yet: the skill asks the human to choose.
+- `api-design`: Idempotency-Key draft -09 and RateLimit draft -12 (the parameters `a` and `w`). The new rule `APD-RATELIMIT-DRAFT11`.
+- `redis`: StackExchange.Redis 3.5.0, HybridCache 11.1.0, Valkey 9.2.2, and Redis 8.12.2.
+- `rabbitmq`: RabbitMQ.Client 7.3.0. Version 7.2.x is end of life, and EasyNetQ and Wolverine pull it, so pin 7.3.0. The new rule `RMQ-PKG-CLIENT-EOL`. A queue with `x-queue-mode` is not refused: the argument has no effect.
+- `wolverine`: WolverineFx 6.68.2 on .NET 11 and 10. The skill no longer names .NET 9.
+- `elasticsearch`: Elasticsearch 9.6.0 and client 9.6.1, with the changes from client 9.5.
+- `fluentvalidation`, `dotnet-observability`, `blazor`, `aspire` (17.0.1), `orleans`, `dotnet-mcp` (2.4.1), `dotnet-analyzers` (SDK 11, six new CA warnings): .NET 11 leads, and the versions are checked again.
+- The shared stack rules tell the agent to advise the move when a newer major version or a newer supported .NET exists.
+
+### Fixed
+
+- `dotnet-analyzers`: keep the CA1873 line in `.editorconfig` on SDK 11 too. SDK 11 still reports log calls with arguments.
+- `aspnetcore`, `references/net10.md`: the ASP0029 rule for `[ValidatableType]` is different in a project with `.razor` files.
+
+### Security
+
+- `secure-coding`: the .NET security release of 2026-12-08 (26 CVEs) sets the minimum: runtime 11.0.1 or 10.0.16, SDK 11.0.101 or 10.0.405. The skill names the CVEs that affect server code.
+- `secure-coding`: Package Source Mapping can fail before SDK 10.0.405 and 10.0.116 (CVE-2026-136567). After the update, clear the NuGet caches.
+- `secure-coding`: the CWE ids follow the usage notes of CWE List 5.0. The checklist uses CWE-1284, CWE-204, CWE-201, CWE-862, CWE-863, CWE-338, and CWE-347 instead of discouraged ids.
+- `aspnetcore`, `sqlserver`, `dotnet-mcp`: pin `Microsoft.Bcl.Cryptography` when JwtBearer or SqlClient 8 pulls a vulnerable version (CVE-2026-128145). `dotnet-observability`: on .NET 10, pin System.Text.Json 11.0.1 with Serilog.AspNetCore 11.
 
 ## [2.1.1] - 2026-11-23
 

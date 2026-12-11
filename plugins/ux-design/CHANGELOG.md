@@ -6,9 +6,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
 ### Changed
 
 - The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
+- `web-accessibility`: EN 301 549 V4.1.1 is still not cited in the Official Journal of the EU. The forecast date is gone.
+- `figma`: the call budget cites the Figma page "Rate limits & access".
 
 ## [1.0.0] - 2026-11-12
 

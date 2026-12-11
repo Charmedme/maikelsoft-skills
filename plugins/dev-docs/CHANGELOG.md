@@ -6,6 +6,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-11
+
 ### Changed
 
 - The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
@@ -116,7 +118,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `doccheck.py --comments <source file>`: checks the comments in source code and gives the line numbers of the source file.
 - A fallback for unattended runs: when no human can answer, the skill takes the best signal, continues, and lists each choice as an open question.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v1.4.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v2.1.0...HEAD
+[2.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v2.0.0...dev-docs-v2.1.0
 [1.4.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v1.3.0...dev-docs-v1.4.0
 [1.3.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v1.2.0...dev-docs-v1.3.0
 [1.2.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-docs-v1.1.0...dev-docs-v1.2.0
