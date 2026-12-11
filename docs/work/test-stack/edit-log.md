@@ -72,6 +72,13 @@ Entries for `dotnet-testing` and `migrate-fluentassertions` before test-stack 1.
 - Verdict: no observed effect against the 1.3.0 text
 - Evidence: `docs/work/stack-split/results.md` (phase 3)
 
+### E6: .NET 11 leads in test-stack (maintenance round 2026-12)
+- Date and version: 2026-12-11, test-stack 1.2.0
+- Change: `dotnet-testing`, `reqnroll`, and `migrate-fluentassertions` use .NET 11 for new test projects, with .NET 10 in a reference. `playwright` covers Playwright 1.66.0 (npm) and 1.65.2 (NuGet).
+- Test: each sample built and ran on SDK 11.0.101 and 10.0.405. That is 54 of 54 dotnet-testing tests, the Playwright samples in Chromium, and the Reqnroll bindings. No eval run of the stack-split sets in this round.
+- Verdict: keep.
+- Evidence: the build folders in the scratchpad of the round.
+
 ## Lessons
 
 ### Round test-stack 1.1.0 (2026-11-21)
