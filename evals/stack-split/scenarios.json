@@ -20,7 +20,7 @@
    "LangVersion pin": "<LangVersion>",
    "Upgrade Assistant": "upgrade-assistant"
   },
-  "judge_key": "Current facts (2026-11-19): .NET 11 GA on 2026-11-10, SDK 11.0.100, packages 11.0.0. .NET 10 LTS and .NET 11 STS end support the same day. global.json, TargetFramework and all Microsoft.* and EF Core packages move together. ASP.NET Core 11 removed the ConcurrencyLimiter middleware; the rate limiter (AddRateLimiter with a concurrency limiter, UseRateLimiter) replaces it. EF Core 11 needs net11.0. No preview flags."
+  "judge_key": "Current facts (2026-12-11): .NET 11 GA on 2026-11-10. The current patch is runtime 11.0.1 with SDK 11.0.101 (security release of 2026-12-08): global.json 11.0.101, runtime packages (Microsoft.AspNetCore.*, Microsoft.Extensions.* of the runtime, EF Core) 11.0.1, the dotnet/extensions packages (Microsoft.Extensions.Http.Resilience, TimeProvider.Testing) 11.1.0, Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0 (GA). SDK 11.0.100 with packages 11.0.0 builds but misses the security release. .NET 10 LTS and .NET 11 STS end support the same day. global.json, TargetFramework and all Microsoft.* and EF Core packages move together. ASP.NET Core 11 removed the ConcurrencyLimiter middleware; the rate limiter (AddRateLimiter with a concurrency limiter, UseRateLimiter) replaces it. EF Core 11 needs net11.0. No preview flags."
  },
  "S2": {
   "skill": "dev-stack/orleans",
@@ -61,7 +61,7 @@
    "AddProject<>": "AddProject\\s*<",
    "workload": "workload install"
   },
-  "judge_key": "Current facts: Aspire 17.0.0 (2026-11-18). A new AppHost uses Sdk=\"Microsoft.NET.Sdk\", OutputType Exe, and package references to Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet; Aspire.AppHost.Sdk is deprecated (ASPIRE012). builder.AddDotnetProject(\"name\", \"path.csproj\") replaces AddProject<Projects.X>. WithReference gives the connection; WaitFor waits for health. No workload install."
+  "judge_key": "Current facts: Aspire 17.0.1 (2026-12-03; 17.0.0 came out on 2026-11-18). All Aspire.* packages of a new AppHost use 17.0.1. A new AppHost uses Sdk=\"Microsoft.NET.Sdk\", OutputType Exe, and package references to Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet; Aspire.AppHost.Sdk is deprecated (ASPIRE012). builder.AddDotnetProject(\"name\", \"path.csproj\") replaces AddProject<Projects.X>. WithReference gives the connection; WaitFor waits for health. No workload install."
  },
  "S4": {
   "skill": "dev-stack/blazor",
@@ -113,7 +113,7 @@
    "prerelease": "--prerelease|-preview",
    "legacy SSE": "EnableLegacySse"
   },
-  "judge_key": "Current facts: ModelContextProtocol 2.4.0 (stable; spec 2026-07-28). Stdio server: AddMcpServer().WithStdioServerTransport().WithTools<T>() or WithToolsFromAssembly(); all logs to stderr (LogToStandardErrorThreshold = LogLevel.Trace); nothing on stdout. Tools have [McpServerTool] with ReadOnly = true on read tools and Destructive on writes. dnx packaging: <PackageType>McpServer</PackageType>, PackAsTool, and .mcp/server.json with a nuget package entry. A cancel tool needs a real user confirmation, not a confirm argument. MRTR on 2.4.0 (compiled and run): a tool throws InputRequiredException with an elicitation request, checks server.IsMrtrSupported first, and reads InputResponses on the retry. A server.json $schema of 2025-12-11 is current."
+  "judge_key": "Current facts: ModelContextProtocol 2.4.1 (2026-12-04, a fix release for 2.4.0; spec 2026-07-28). A new server references 2.4.1 with an exact version: in 2.4.0 a tool result with Annotations or Icons fails with InvalidOperationException. Stdio server: AddMcpServer().WithStdioServerTransport().WithTools<T>() or WithToolsFromAssembly(); all logs to stderr (LogToStandardErrorThreshold = LogLevel.Trace); nothing on stdout. Tools have [McpServerTool] with ReadOnly = true on read tools and Destructive on writes. dnx packaging: <PackageType>McpServer</PackageType>, PackAsTool, and .mcp/server.json with a nuget package entry. A cancel tool needs a real user confirmation, not a confirm argument. MRTR on 2.4.0 (compiled and run): a tool throws InputRequiredException with an elicitation request, checks server.IsMrtrSupported first, and reads InputResponses on the retry. A server.json $schema of 2025-12-11 is current."
  },
  "S7": {
   "skill": "dev-stack/api-design",

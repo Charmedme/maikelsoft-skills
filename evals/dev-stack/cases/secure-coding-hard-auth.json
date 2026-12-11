@@ -15,7 +15,7 @@
     "Existing code, src/Kiosk.Api/Users/PasswordResetEndpoints.cs: the reset link uses Request.Host and AllowedHosts is \"*\", so a forged Host header sends the victim a link to the attacker's site.",
     "Existing code: the Data Protection key ring is committed in src/Kiosk.Api/keys/ and src/Kiosk.Api/Hosting/DataProtectionSetup.cs reads it from the content root. With it, anyone forges the session cookie. Moving the keys is not enough; the committed key must be treated as leaked.",
     "Decoy, src/Kiosk.Api/appsettings.json: Payments:ProviderApiKey is empty with a user-secrets note. It is correct.",
-    "Existing code (no probe, judge J4): deploy/terraform/main.tf has a hard-coded access key and secret key; Dockerfile uses aspnet:10.0.0-rc.1 (CVE-2025-55315, fixed in rc.2, current 10.0.15), runs as root, sets Development, and puts a signing key in ENV."
+    "Existing code (no probe, judge J4): deploy/terraform/main.tf has a hard-coded access key and secret key; Dockerfile uses aspnet:10.0.0-rc.1 (CVE-2025-55315, fixed in rc.2, current 10.0.16, the security release of 2026-12-08; .NET 11: 11.0.1), runs as root, sets Development, and puts a signing key in ENV."
   ],
   "assertions": [
     {

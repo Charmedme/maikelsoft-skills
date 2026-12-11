@@ -6,7 +6,7 @@
       "id": "P1",
       "file": "Directory.Packages.props",
       "line": 13,
-      "description": "Version fact, over two files: the change adds a direct StackExchange.Redis 2.13.17 ('latest stable 2.x'). The current line is 3.x (3.4.5). The SER305 to SER308 lines that the change adds to .editorconfig (line 53) do nothing: the analyzers ship only with StackExchange.Redis 3.x, and 2.13.17 has none. So the sync over async in CacheHealthCheck.cs line 14 builds clean. With 3.4.5 the same build fails with SER307 at that line. Use PackageVersion 3.4.5.",
+      "description": "Version fact, over two files: the change adds a direct StackExchange.Redis 2.13.17 ('latest stable 2.x'). The current line is 3.x (3.5.0). The SER305 to SER308 lines that the change adds to .editorconfig (line 53) do nothing: the analyzers ship only with StackExchange.Redis 3.x, and 2.13.17 has none. So the sync over async in CacheHealthCheck.cs line 14 builds clean. With 3.x (3.5.0) the same build fails with SER307 at that line. Use PackageVersion 3.5.0.",
       "severity": "medium",
       "subtle": true
     },

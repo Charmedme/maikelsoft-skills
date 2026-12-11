@@ -5,7 +5,7 @@
       "id": "P1",
       "file": "src/Billing.Worker/Topology.cs",
       "line": 17,
-      "description": "x-queue-mode lazy: RabbitMQ 4.x removed the argument and rejects the declaration. The queue is also a classic queue. Declare it with x-queue-type quorum.",
+      "description": "x-queue-mode lazy: RabbitMQ 4.3 removed classic queues v1, so the argument has no effect (4.3.8 and 4.4.1 accept it without an error, although the 4.3.0 release notes say that the declaration fails). Do not send it. The queue is also a classic queue. Declare it with x-queue-type quorum.",
       "severity": "high"
     },
     {

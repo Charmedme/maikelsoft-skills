@@ -6,7 +6,7 @@ English output follows ASD-STE100 Simplified Technical English. Dutch output fol
 
 ## Install
 
-You need Claude Code, the .NET 10 SDK, and Python 3.12 or later. For integration tests, you also need Docker. For Playwright in TypeScript, you need Node.js 24 or later.
+You need Claude Code, the .NET 11 SDK or the .NET 10 SDK, and Python 3.12 or later. For integration tests, you also need Docker. For Playwright in TypeScript, you need Node.js 24 or later.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills

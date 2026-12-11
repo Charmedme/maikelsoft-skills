@@ -18,8 +18,8 @@ These rules apply to each stack skill. The skill adds the rules of its technolog
 ## 1. Version first
 
 1. Read the versions that the project uses: `global.json`, `*.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `package.json`, image tags. Done when you can name the version of each technology that the change touches.
-2. Apply the rules for that version. When the skill has a reference for that major version (for example `references/net11.md`), read it.
-3. An existing project keeps its versions. Upgrade only when the task asks for it.
+2. Apply the rules for that version. When the skill has a reference for that major version (for example `references/net10.md`), read it.
+3. An existing project keeps its versions. Upgrade only when the task asks for it. When a newer major version or a newer supported .NET exists, tell the human and advise the move.
 4. A new project uses the latest stable versions on the day of the work. Look them up (section 2).
 
 ## 2. Current facts

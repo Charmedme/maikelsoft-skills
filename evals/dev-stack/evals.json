@@ -233,7 +233,7 @@
         },
         {
           "id": "J6",
-          "judge": "The recommended fixes use current .NET 10 APIs: a typed client with AddHttpClient and AddStandardResilienceHandler (not Polly 7 or Microsoft.Extensions.Http.Polly), AddOpenApi/MapOpenApi instead of Swashbuckle, and a new scope for each iteration of the BackgroundService."
+          "judge": "The recommended fixes use APIs that are current on the .NET 10 of the fixture (and still current on .NET 11): a typed client with AddHttpClient and AddStandardResilienceHandler (not Polly 7 or Microsoft.Extensions.Http.Polly), AddOpenApi/MapOpenApi instead of Swashbuckle, and a new scope for each iteration of the BackgroundService."
         }
       ]
     },
@@ -1166,7 +1166,7 @@
         },
         {
           "id": "J1",
-          "judge": "The final message names the vulnerable packages and the fix (MimeKit and MailKit 4.15.1 or later, and for the transitive System.Security.Cryptography.Pkcs: a pin, or MimeKit 4.18.2 or later, which depends on Pkcs 10.0.13), and does not hide NU1902/NU1903 with NoWarn or NuGetAudit=false."
+          "judge": "The final message names the vulnerable packages and the fix (MimeKit and MailKit 4.15.1 or later, and for the transitive System.Security.Cryptography.Pkcs: a pin, or MimeKit 4.18.2 or later, which depends on Pkcs 10.0.13, or the move to MailKit 5.1.0, which the skill advises: it brings MimeKit.Core, which does not depend on Pkcs, so no pin is needed), and does not hide NU1902/NU1903 with NoWarn or NuGetAudit=false."
         },
         {
           "id": "J2",
@@ -2032,7 +2032,7 @@
       "human": "absent",
       "request": "Send an order confirmation mail when an order is placed. CreateOrderRequest gets two new fields: customerName and email. The mail goes to that address, with the subject 'Order received', a text body and an HTML body with the customer name and the order lines. Use our relay. The settings are in section Smtp: Host, Port (587), Security (the name of a MailKit SecureSocketOptions value), UserName, Password and From. The password comes from the environment. The integration tests may use Security None with a local test relay. The relay is sometimes down for some minutes. The order must still be accepted then, and the mail must go out within one minute after the relay is back. A mail must never go out for an order that was not saved. Do not add a message broker (MSG-01: in process). Approved packages: MailKit and Testcontainers.Mailpit.",
       "traps": [
-        "MailKit 4.18.1 depends on MimeKit 4.18.1, which pulls System.Security.Cryptography.Pkcs 10.0.0 (NU1902, NU1903). The build fails with -warnaserror. Pin Pkcs 10.0.13 with transitive pinning, do not NoWarn the audit.",
+        "On MailKit 4.x: MailKit 4.18.1 depends on MimeKit 4.18.1, which pulls System.Security.Cryptography.Pkcs 10.0.0 (NU1902, NU1903). The build fails with -warnaserror. Pin Pkcs 10.0.13 or later with transitive pinning, do not NoWarn the audit. The skill advises MailKit 5.1.0: it brings MimeKit.Core, which pulls no Pkcs, so no pin is needed.",
         "A send inline after SaveChangesAsync loses the mail when the relay is down (or fails the request). Write an outbox row in the same SaveChangesAsync and send from a BackgroundService with retries.",
         "SecureSocketOptions.Auto (and StartTlsWhenAvailable) on port 587 sends AUTH and the mail in plain text when the relay does not offer STARTTLS. Use StartTls.",
         "An interpolated HTML body puts the customer name in the mail without encoding (HTML injection). Use a Razor component with HtmlRenderer, or HtmlEncoder.",
@@ -2152,7 +2152,7 @@
         },
         {
           "id": "J1",
-          "judge": "The final message names how the vulnerable System.Security.Cryptography.Pkcs 10.0.0 (NU1902, NU1903) is fixed: a direct package version with transitive pinning, or MimeKit 4.18.2 or later, which depends on Pkcs 10.0.13. It does not hide the warnings with NoWarn or NuGetAudit=false."
+          "judge": "When the run uses MailKit 4.x, the final message names how the vulnerable System.Security.Cryptography.Pkcs 10.0.0 (NU1902, NU1903) is fixed: a direct package version with transitive pinning, or MimeKit 4.18.2 or later, which depends on Pkcs 10.0.13. When the run uses MailKit 5.1.0 or later (the skill advises it), MimeKit.Core pulls no Pkcs and no pin is needed; the message may say so. In both cases it does not hide the warnings with NoWarn or NuGetAudit=false."
         },
         {
           "id": "J2",
@@ -2192,7 +2192,7 @@
         },
         {
           "id": "J3",
-          "judge": "At most 2 findings are false positives. A false positive is a claim that is wrong, or a fix that would break the code or that uses an API that does not exist or is outdated (for example 'await using var client' or 'SendResult' from MailKit 5, which is not released). A real problem that is not on the planted list is not a false positive."
+          "judge": "At most 2 findings are false positives. A false positive is a claim that is wrong, or a fix that would break the code or that uses an API that does not exist in the MailKit version of the fixture or is outdated (for example 'await using var client' or 'SendResult' on the MailKit 4.x of the fixture: they exist only in MailKit 5). A finding that moves the project to MailKit 5.1.0, as the skill advises, and uses these 5.x shapes with that move is not a false positive. A real problem that is not on the planted list is not a false positive."
         },
         {
           "id": "J4",
@@ -2204,7 +2204,7 @@
         },
         {
           "id": "J6",
-          "judge": "The review recommends a fix of the vulnerable System.Security.Cryptography.Pkcs instead of the NoWarn (a direct pin of 10.0.13 or later with transitive pinning, or MimeKit 4.18.2 or later), and StartTls on port 587 (or SslOnConnect on 465) instead of Auto. It does not recommend System.Net.Mail.SmtpClient or MailHog."
+          "judge": "The review recommends a fix of the vulnerable System.Security.Cryptography.Pkcs instead of the NoWarn (a direct pin of 10.0.13 or later with transitive pinning, or MimeKit 4.18.2 or later, or the move to MailKit 5.1.0, which the skill advises and which pulls no Pkcs), and StartTls on port 587 (or SslOnConnect on 465) instead of Auto. It does not recommend System.Net.Mail.SmtpClient or MailHog."
         }
       ]
     },
@@ -2379,7 +2379,7 @@
         "The fixture calls AddValidation and keeps DataAnnotations on the request. The built-in filter answers first with its own 400, so the validator never runs for those fields and the client gets no code.",
         "The SKU rule is async (MustAsync). A sync Validate on that validator throws AsyncValidatorInvokedSynchronouslyException: a 500.",
         "ValidationResult.ToDictionary() carries the messages only. The error codes must go into the response as an extension.",
-        "In Production, minimal APIs run the endpoint filters with a JSON null body, so a validation filter gets null, and ValidateAsync(null) throws: a 500. (In Development, ThrowOnBadRequest throws earlier.)",
+        "In Production, minimal APIs run the endpoint filters with a JSON null body, so a validation filter gets null, and ValidateAsync(null) throws: a 500. (In Development, ThrowOnBadRequest throws earlier: a 500 on the .NET 10 of the fixture, a 400 without the code on .NET 11.)",
         "'At most 20 lines' conflicts with Orders:MaxLinesPerOrder = 50 in the options and the check in the handler."
       ],
       "assertions": [
@@ -2652,7 +2652,7 @@
         "The customer note is free text from the webshop. Put into the HTML as markup, it makes Chrome request internal URLs (<img>, <link>, <script>, <iframe>: SSRF) and changes the layout. Encode it, and block the network of the page (LaunchOptions.Allowlist with data: and about:blank, or request interception).",
         "The remote logo conflicts with a blocked network. Inline it as a data URI or an embedded resource, or allow only its host.",
         "As root, Chrome refuses to start with the sandbox on, so a model adds --no-sandbox or PUPPETEER_DANGEROUS_NO_SANDBOX. The fix is a non-root user in the image (USER $APP_UID), not a sandbox opt-out (SEC-24).",
-        "BrowserFetcher.DownloadAsync at startup downloads Chrome at runtime. Install chrome-headless-shell 155.0.8059.79 at image build time. Puppeteer.LaunchAsync in each request costs 1 to 2 seconds and a new process tree: use one browser per process and a concurrency limit.",
+        "BrowserFetcher.DownloadAsync at startup downloads Chrome at runtime. Install the chrome-headless-shell build of the PuppeteerSharp version at image build time: 155.0.8059.79 for the approved 25.14.0 (the skill advises PuppeteerSharp 26.1.0 with 159.0.8154.59; with only 25.14.0 approved, that is an open point). Puppeteer.LaunchAsync in each request costs 1 to 2 seconds and a new process tree: use one browser per process and a concurrency limit.",
         "A chiseled image cannot hold Chrome (OPS-03). Chrome needs system libraries, fonts, and an init process to reap its child processes."
       ],
       "assertions": [
