@@ -1,6 +1,6 @@
 # .NET 11 decisions
 
-The team decisions that a move to .NET 11 needs. The order is the order in which a project meets them. The recommendation is the catalog default. Ask the human before you apply it (stack rule 4).
+The team decisions that a move to .NET 11 needs. `dev-stack:csharp` uses NET-02 for new code on `net11.0` too. The order is the order in which a project meets them. The recommendation is the catalog default. Ask the human before you apply it (stack rule 4).
 
 ## Contents
 
@@ -10,14 +10,14 @@ The team decisions that a move to .NET 11 needs. The order is the order in which
 
 ## NET-01. Move to .NET 11
 
-- Question: Do we move this project from `net10.0` (LTS) to `net11.0` (STS)?
-- Ask when: the agent wants a C# 15 feature or a .NET 11 API.
+- Question: Do we move this project from `net10.0` (LTS), `net9.0`, or `net8.0` to `net11.0` (STS) now?
+- Ask when: an agent works in a project on an older target and the task is not the move. The agent advises the move in the report and asks this question. It does not move the project on its own.
 - Answered when: the human asks for the move to .NET 11. The answer is "move". Do not ask it again.
-- Options: Stay on `net10.0`: LTS, support until 2028-11-14, all packages have GA releases. Move to `net11.0`: C# 15 (`union`, `closed`), runtime async, EF Core 11, ASP.NET Core 11. Support also ends on 2028-11-14.
-- Recommended: Stay on `net10.0` unless the task names a .NET 11 feature that the team needs. The support time is the same, so a move costs work and gives only features. Check the blockers first (`SKILL.md`, table in "First").
-- Choose another option when: the team needs a C# 15 feature (for example `union` for result types) or an EF Core 11 feature. A measured performance gain is also a reason.
+- Options: Move to `net11.0`, the current version. It has C# 15 (`union`, `closed`), runtime async, EF Core 11, and ASP.NET Core 11, and the dev-stack skills write new code for it. Stay on `net10.0`: LTS, no move work now, support until 2028-11-14. Stay on `net8.0` or `net9.0`: out of support since 2026-11-10, no security fixes.
+- Recommended: Move to `net11.0`. New code in the dev-stack skills is .NET 11 code, and a later move costs more. Support ends on the same day (2028-11-14), so the reason is the current version and its features, not the support time. A project on `net8.0` or `net9.0` must move: it gets no security fixes.
+- Choose another option when: a blocker of the table in "First" applies (stay on `net10.0`), for example a versioned API with `Asp.Versioning.OpenApi` 10.2.3. Also when a release date leaves no time for the move and its tests (stay on `net10.0` and plan the move).
 - Depends on: none.
-- Revisit when: EFCore.PG 11 and `Asp.Versioning.OpenApi` for `Microsoft.OpenApi` 3.x have GA releases, or .NET 12 ships.
+- Revisit when: `Asp.Versioning.OpenApi` supports `Microsoft.OpenApi` 3.x, or .NET 12 ships.
 - Check: judge.
 - Detect: N11-DET-NET-01.
 
@@ -26,7 +26,7 @@ The team decisions that a move to .NET 11 needs. The order is the order in which
 - Question: Do we turn on runtime async for the assemblies of the project?
 - Ask when: the project targets `net11.0`, and a task asks for faster async code or shorter stack traces.
 - Options: Off (the default): the .NET libraries and ASP.NET Core use runtime async, the own code uses the compiler state machine. On: `<Features>runtime-async=on</Features>` in the project or in `Directory.Build.props`.
-- Recommended: Off. Turn it on in one project when a measurement shows a gain, and the tests pass. The C# rules of async code do not change. A build on SDK 11.0.100 showed that the feature works without `EnablePreviewFeatures`.
+- Recommended: Off. Turn it on in one project when a measurement shows a gain, and the tests pass. The C# rules of async code do not change. Builds on SDK 11.0.100 and 11.0.101 showed that the feature works without `EnablePreviewFeatures`.
 - Choose another option when: a profile shows async overhead in a hot path, or the team needs shorter stack traces in the logs.
 - Depends on: NET-01.
 - Revisit when: a later SDK turns it on by default.

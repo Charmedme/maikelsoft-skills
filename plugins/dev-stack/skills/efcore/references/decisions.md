@@ -28,13 +28,13 @@ The team decisions that EF Core code needs. The order is the order in which a ne
 
 ## DATA-01. Database engine for a new service
 
-- Question: Does this new service use SQL Server 2025 or PostgreSQL 18?
+- Question: Does this new service use SQL Server 2025 or PostgreSQL 19?
 - Ask when: the first new database (a new service, or a new module with its own database).
-- Options: SQL Server 2025: commercial engine, free Express and Developer editions, Azure SQL as PaaS. PostgreSQL 18: open source (PostgreSQL License), strong `jsonb`, arrays, and extensions. Same engine as the rest of the product: no new engine to operate.
-- Recommended: The engine that the product already runs. For a new product with no database, use PostgreSQL 18 (no license cost). It has the most users in the Stack Overflow 2025 survey. EF Core and Dapper support it fully.
+- Options: SQL Server 2025: commercial engine, free Express and Developer editions, Azure SQL as PaaS. PostgreSQL 19: open source (PostgreSQL License), strong `jsonb`, arrays, and extensions. Same engine as the rest of the product: no new engine to operate.
+- Recommended: The engine that the product already runs. For a new product with no database, use PostgreSQL 19 (no license cost). It has the most users in the Stack Overflow 2025 survey. EF Core and Dapper support it fully.
 - Choose another option when: a customer or hosting contract requires SQL Server or Azure SQL. The team has DBA skills only for SQL Server. You need a feature that only SQL Server has (temporal tables with EF support, SSIS, SSRS).
 - Depends on: none.
-- Revisit when: operations must add a second engine. PostgreSQL 19 is GA.
+- Revisit when: operations must add a second engine, or a new major version of the engine comes out.
 - Check: judge.
 - Detect: DET-DATA-01.
 

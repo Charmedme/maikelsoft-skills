@@ -52,7 +52,7 @@ LLMs invent package names: at least 5.2% of the names from commercial models and
   `dotnet package update --vulnerable` (NuGet 7, .NET 10 SDK) raises a vulnerable transitive package to a fixed version with a direct reference. Tested on 2026-10-16: it raised `System.Security.Cryptography.Pkcs` 10.0.0 to 10.0.13.
 - Lock files for apps: `<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>`, commit `packages.lock.json`, and restore in CI with `dotnet restore --locked-mode`.
 - Central Package Management (`Directory.Packages.props`) gives one version per package.
-- Package Source Mapping in `nuget.config` when you use a private feed. It stops dependency confusion (a public package with the name of an internal one). It applies to restore only, not to packages that are already in the global packages folder.
+- Package Source Mapping in `nuget.config` when you use a private feed. It stops dependency confusion (a public package with the name of an internal one). It applies to restore only, not to packages that are already in the global packages folder. Before SDK 10.0.405 and 10.0.116, NuGet compared the patterns in a culture-sensitive way, so a package could come from another source (CVE-2026-136567, 2026-12-08). Use SDK 10.0.405, 10.0.116, or 11.0.101 or later. Then run `dotnet nuget locals all --clear`, clear the package cache of CI, and restore again.
 
   ```xml
   <packageSourceMapping>

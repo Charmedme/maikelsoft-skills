@@ -1,10 +1,10 @@
 # Sources
 
-All sources checked on 2026-10-16. The author read the Microsoft Learn pages with the Microsoft Learn MCP tools.
+All sources checked on 2026-10-16. Versions checked again on 2026-12-11. The author read the Microsoft Learn pages with the Microsoft Learn MCP tools.
 
 ## Versions and language
 
-- .NET support policy (.NET 10 LTS until 2028-11-14): https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
+- .NET support policy (.NET 10 LTS and .NET 11 STS until 2028-11-14, .NET 8 and 9 out of support since 2026-11-10): https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
 - Release metadata for .NET 10 and 11: https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json, https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json
 - New features in C# 14: https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-14
 - C# language version history (C# 13 `params` collections): https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-version-history
@@ -16,6 +16,7 @@ All sources checked on 2026-10-16. The author read the Microsoft Learn pages wit
 
 ## .NET 11 and C# 15
 
+- Runtime 11.0.1 and 10.0.16, SDK 11.0.101 and 10.0.405 (security release 2026-12-08, CVE-2026-136567 only in the 10.0 list): the release metadata of the section "Versions and language"
 - New features in .NET 11 (GA): https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/overview
 - New features in the .NET 11 runtime (runtime async): https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/runtime
 - New features in C# 15: https://learn.microsoft.com/dotnet/csharp/whats-new/csharp-15
@@ -33,7 +34,7 @@ All sources checked on 2026-10-16. The author read the Microsoft Learn pages wit
 - TimeProvider overview: https://learn.microsoft.com/dotnet/standard/datetime/timeprovider-overview
 - Testing with FakeTimeProvider: https://learn.microsoft.com/dotnet/core/extensions/timeprovider-testing
 - ISystemClock obsolete: https://learn.microsoft.com/aspnet/core/breaking-changes/8/isystemclock-obsolete
-- Microsoft.Extensions.TimeProvider.Testing 10.11.0: https://www.nuget.org/packages/Microsoft.Extensions.TimeProvider.Testing
+- Microsoft.Extensions.TimeProvider.Testing 11.1.0 and 10.11.1 (version list): https://api.nuget.org/v3-flatcontainer/microsoft.extensions.timeprovider.testing/index.json
 
 ## Project conventions
 
@@ -54,9 +55,12 @@ All sources checked on 2026-10-16. The author read the Microsoft Learn pages wit
 
 ## Verification
 
-- All C# examples compile with SDK 10.0.402, `AnalysisLevel latest-recommended`, and `-warnaserror`. The `FakeTimeProvider` tests pass with MSTest 4.5.1.
-- The examples of `net11.md` compile with SDK 11.0.100-rc.2.26504.105.
+- 2026-10-16: all C# examples compile with SDK 10.0.402, `AnalysisLevel latest-recommended`, and `-warnaserror`. The `FakeTimeProvider` tests pass with MSTest 4.5.1.
+- The examples of the old `net11.md` compile with SDK 11.0.100-rc.2.26504.105.
 - 2026-10-27: versions checked again against the .NET release metadata (10.0.14, SDK 10.0.403, 11.0.0-rc.3) and the C# 15 page. The examples were not compiled again.
+- 2026-12-11: .NET 11 leads. SDK 11.0.101 compiled each example on `net11.0`, with `AnalysisLevel latest-recommended` and `-warnaserror`. This includes `union`, `closed`, `with(...)`, the extension indexer, labeled `break`, `FullJoin`, and `EqualityComparer<T>.Create`. The key selector needs `o => o?.Id`, else CS8602.
+- 2026-12-11: SDK 10.0.405 compiled the C# 12 to 14 examples and the examples of `net10.md` on `net10.0`. On `net10.0`, the `union` example fails with CS1001.
+- 2026-12-11: a missing union case is still warning CS8509. `<Features>runtime-async=on</Features>` builds with 0 warnings on SDK 11.0.101. Rule 36a gives the same result on runtime 10.0.16 and 11.0.1. The `FakeTimeProvider` tests compiled with MSTest 4.5.3. They did not run.
 - 2026-11-19: .NET 11 is GA (11.0.0, SDK 11.0.100, 2026-11-10). Each example of `net11.md` compiles on SDK 11.0.100. `<Features>runtime-async=on</Features>` builds without `EnablePreviewFeatures`. A missing union case gives warning CS8509, not an error. .NET 10 is at 10.0.15 and SDK 10.0.404 (2026-11-10).
 
 ## Credits

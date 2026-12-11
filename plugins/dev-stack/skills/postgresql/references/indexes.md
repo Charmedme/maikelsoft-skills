@@ -21,7 +21,7 @@ Write the hot query first. Then design one index that serves its `WHERE`, `JOIN`
 
 1. Columns compared with `=` first.
 2. Then one range or sort column (`<`, `>`, `BETWEEN`, `ORDER BY`).
-3. Columns after the first range column help less. PostgreSQL 18 can skip a leading column with few distinct values (skip scan), but do not design for it.
+3. Columns after the first range column help less. PostgreSQL 18+ can skip a leading column with few distinct values (skip scan), but do not design for it.
 
 Example: `WHERE customer_id = @c ORDER BY placed_at DESC LIMIT 50` needs `(customer_id, placed_at)`.
 

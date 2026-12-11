@@ -17,11 +17,14 @@ Plain Npgsql and Dapper code against PostgreSQL. Use it when DATA-02 allows Dapp
 
 ## Packages
 
-| Package | Version on 2026-10-19 | Note |
+| Package | Version on 2026-12-11 | Note |
 |---------|-----------------------|------|
-| `Npgsql` | 10.0.3 | Comes with EFCore.PG. Reference it directly only without EF. |
-| `Npgsql.DependencyInjection` | 10.0.3 | `AddNpgsqlDataSource`. |
-| `Dapper` | 2.1.89 (Apache-2.0) | Ask the human before you add it (stack rule 5, DATA-02). |
+| `Npgsql` | 11.0.0 | Comes with EFCore.PG 11. Reference it directly only without EF. Targets `net10.0`, so it also runs on .NET 10 without EF. Has `AddNpgsqlDataSource`. |
+| `Npgsql` with EF Core 10 | 10.0.4 | Comes with EFCore.PG 10.0.4. Do not reference Npgsql 11 next to it: the first query throws `MissingMethodException`. |
+| `Npgsql.DependencyInjection` | 10.0.4, only with Npgsql 10 | `AddNpgsqlDataSource` on Npgsql 10. Npgsql 11 has it built in: remove the package, or the call is ambiguous (CS0121). |
+| `Dapper` | 2.1.100 (Apache-2.0) | Ask the human before you add it (stack rule 5, DATA-02). |
+
+Npgsql 11 removed multiplexing and the old large object API (`NpgsqlLargeObjectManager`). Remove `Multiplexing` and `Write Coalescing Buffer Threshold Bytes` from each connection string: Npgsql 11 throws `ArgumentException` for them. With an `Application Name` and no data source name, Npgsql 11 uses the application name as the pool name in the metrics.
 
 ## One data source
 
@@ -71,11 +74,11 @@ var rows = await connection.QueryAsync<SkuSales>(new CommandDefinition(
 - snake_case columns and PascalCase properties: set `DefaultTypeMap.MatchNamesWithUnderscores = true;` one time at startup, or alias each column (`placed_at AS PlacedAt`).
 - With PascalCase names in quotes (EF default), alias with quotes when needed: `o."PlacedAt" AS "PlacedAt"`.
 - A positional record needs the columns in the order and the types of its constructor. `count(*)` is `bigint`: cast it (`count(*)::int`) or use `long`.
-- `date` maps to `DateOnly` with Npgsql 10 and Dapper 2.1.89 (checked on 2026-10-19).
+- `date` maps to `DateOnly` with Npgsql 11 and 10 and Dapper 2.1.100 (checked on 2026-12-11).
 
 ## Lists and arrays
 
-- Npgsql sends a .NET array or list as a PostgreSQL array. Dapper sends a list as one array parameter on Npgsql, so write `= ANY(@ids)`. `IN @ids` fails with 42601 (checked on 2026-10-19).
+- Npgsql sends a .NET array or list as a PostgreSQL array. Dapper sends a list as one array parameter on Npgsql, so write `= ANY(@ids)`. `IN @ids` fails with 42601 (checked on 2026-12-11 with Npgsql 11 and 10).
 - `NOT IN` with a list: write `<> ALL(@ids)`.
 - Insert many rows in one statement: `INSERT INTO t (a, b) SELECT * FROM unnest(@a, @b)` with two arrays.
 
@@ -107,6 +110,7 @@ So read the time from `TimeProvider.GetUtcNow()`. A `DateTime.Now` in a Dapper p
 - `BeginBinaryImportAsync("COPY t (a, b) FROM STDIN (FORMAT BINARY)")`, then for each row `StartRowAsync` and one `WriteAsync` for each column, with the `NpgsqlDbType`.
 - Call `CompleteAsync()` before the dispose. It returns the row count. Without it, Npgsql cancels the `COPY`: in autocommit mode no row stays and no error comes, and in a transaction the next command fails with 25P02 (both checked on 2026-10-19).
 - The importer joins the open transaction of the connection.
+- PostgreSQL 19 rejects system columns in `COPY FROM ... WHERE`.
 - For an upsert: `CREATE TEMP TABLE stage (LIKE stock_levels) ON COMMIT DROP`, `COPY` into it, then `INSERT INTO stock_levels SELECT * FROM stage ON CONFLICT (sku) DO UPDATE ...`, all in one transaction.
 - Text formats (`BeginTextImport`, CSV) exist. The binary format needs no escaping and is faster.
 

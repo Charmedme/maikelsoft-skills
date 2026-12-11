@@ -1,6 +1,6 @@
 # Endpoints, errors, validation, JSON
 
-Detail for minimal API endpoints, request and response types, ProblemDetails, exception handlers, validation, and JSON settings. Each code block compiled with .NET SDK 10.0.402 and `-warnaserror`. The full feature example is in `references/program-template.md`, section "Feature endpoints and handler".
+Detail for minimal API endpoints, request and response types, ProblemDetails, exception handlers, validation, and JSON settings. Each code block compiled with SDK 11.0.101 on `net11.0` and with SDK 10.0.405 on `net10.0`, with `-warnaserror`. The full feature example is in `references/program-template.md`, section "Feature endpoints and handler".
 
 ## Contents
 
@@ -13,7 +13,7 @@ Detail for minimal API endpoints, request and response types, ProblemDetails, ex
 - Errors: the ProblemDetails setup
 - Expected failures
 - IExceptionHandler
-- .NET 10: handled exceptions are not logged
+- Handled exceptions are not logged
 - StatusCodeSelector
 - Validation with AddValidation
 - Validation with FluentValidation
@@ -154,7 +154,7 @@ internal sealed partial class ApiExceptionHandler(
             return false;
         }
 
-        // .NET 10: the middleware does not log an exception that a handler handles. Log it here.
+        // Since .NET 10, the middleware does not log an exception that a handler handles. Log it here.
         LogConflict(exception, httpContext.Request.Path);
 
         httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
@@ -179,9 +179,9 @@ internal sealed partial class ApiExceptionHandler(
 - Do not use `exception.Message` as the detail. The message can contain SQL, paths, or personal data.
 - Register more than one handler when needed. They run in registration order.
 
-## .NET 10: handled exceptions are not logged
+## Handled exceptions are not logged
 
-From .NET 10, when `TryHandleAsync` returns `true`, the exception handler middleware does not:
+Since .NET 10, when `TryHandleAsync` returns `true`, the exception handler middleware does not:
 
 - log `UnhandledException`,
 - write the `HandledException` event,
@@ -209,7 +209,7 @@ public static class ErrorSetup
                 TimeoutException => StatusCodes.Status504GatewayTimeout,
                 _ => StatusCodes.Status500InternalServerError,
             },
-            // .NET 10: keep the framework log and the error.type metric for handled exceptions.
+            // Keep the framework log and the error.type metric for handled exceptions (changed in .NET 10).
             SuppressDiagnosticsCallback = _ => false,
         });
 }
@@ -217,7 +217,7 @@ public static class ErrorSetup
 
 ## Validation with AddValidation
 
-.NET 10 minimal APIs (decision API-08):
+Minimal APIs (decision API-08):
 
 ```csharp
 builder.Services.AddValidation();
@@ -225,10 +225,12 @@ builder.Services.AddValidation();
 
 - A source generator finds the types of the handler parameters and writes the validation code. Invalid input gets a 400 ProblemDetails with an `errors` object per field. A run returned `"errors":{"Sku":["The field Sku must be ..."],"Qty":["The field Qty must be between 1 and 10."]}`.
 - It supports DataAnnotations attributes, `IValidatableObject`, nested objects, and collections.
-- The generator sees only the types in the assembly that calls `AddValidation`. For types in a class library, mark them `[ValidatableType]`. In .NET 10 this attribute is experimental (ASP0029). In .NET 11 it is stable.
+- The generator sees only the types in the assembly that calls `AddValidation`. For types in a class library, mark them `[ValidatableType]`. Since ASP.NET Core 11, `[ValidatableType]` and `[SkipValidation]` are stable: remove each ASP0029 suppression.
 - It does not apply to MVC controllers. `[ApiController]` model validation does that work.
 - `[SkipValidation]` turns it off for one parameter or type.
 - It does not run FluentValidation validators.
+- ASP.NET Core 11 runs async validation in `AddValidation`: `AsyncValidationAttribute` and `IAsyncValidatableObject`. Keep I/O out of request validation by default. A uniqueness check still needs a unique index (next paragraph).
+- ASP.NET Core 11 localizes the messages without an extra package: call `AddLocalization()` before `AddValidation()`. The `ErrorMessage` value is the resource key. This matters for decision CFG-10 only when the server must return localized text.
 
 Keep rules about shape in the request: required, length, range, format. Keep rules about state (an order can only ship when paid) in the handler or the domain. Other paths, such as jobs and imports, must also follow them. A uniqueness check needs a unique index in the database, because two requests can pass a check at the same time.
 

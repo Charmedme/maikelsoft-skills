@@ -1,6 +1,6 @@
 # Pipeline order and cross-cutting wiring
 
-Where each part goes in the request pipeline: forwarded headers, HTTPS, CORS, authentication, authorization, rate limiting, health checks. The security rules for each part (token validation, CORS origins, antiforgery, headers, uploads) are in `dev-stack:secure-coding`. Each code block compiled with .NET SDK 10.0.402.
+Where each part goes in the request pipeline: forwarded headers, HTTPS, CORS, authentication, authorization, rate limiting, health checks. The security rules for each part (token validation, CORS origins, antiforgery, headers, uploads) are in `dev-stack:secure-coding`. Each code block compiled with SDK 11.0.101 on `net11.0` and with SDK 10.0.405 on `net10.0`. The attribute `[ShortCircuit]` needs `net11.0`. The code of the section "Concurrency limits" also compiles on `net10.0`.
 
 ## Contents
 
@@ -11,9 +11,11 @@ Where each part goes in the request pipeline: forwarded headers, HTTPS, CORS, au
 - Authentication
 - Authorization
 - Rate limiting
+- Concurrency limits
 - Health checks
 - Short-circuit endpoints
 - File uploads
+- Kestrel behind a proxy
 - Logging and telemetry
 
 ## Pipeline order
@@ -59,7 +61,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 ```
 
-- `KnownNetworks` and `Microsoft.AspNetCore.HttpOverrides.IPNetwork` are obsolete in .NET 10 (ASPDEPR005). Use `KnownIPNetworks` with `System.Net.IPNetwork`.
+- `KnownNetworks` and `Microsoft.AspNetCore.HttpOverrides.IPNetwork` are obsolete since .NET 10 (ASPDEPR005). Use `KnownIPNetworks` with `System.Net.IPNetwork`.
 - `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` clears the lists and trusts each sender. A client can then fake its IP.
 
 ## HTTPS and HSTS
@@ -129,6 +131,45 @@ builder.Services.AddRateLimiter(options =>
 - Partition by user, else by client IP. The IP is correct only after forwarded headers.
 - Put `.RequireRateLimiting("policy")` on login, password reset, export, upload, report, and LLM endpoints.
 - The limiter counts per instance. A global cap over replicas belongs at the gateway.
+- The rate limiter returns an accurate `Retry-After` header on ASP.NET Core 11.
+
+## Concurrency limits
+
+ASP.NET Core 11 removed the `ConcurrencyLimiter` middleware (obsolete since ASP.NET Core 8). `app.UseConcurrencyLimiter()` and `services.AddConcurrencyLimiter()` give CS1061, and no 11.x package exists. Use the rate limiter:
+
+```csharp
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Api.Snippets;
+
+public static class ConcurrencySetup
+{
+    public static IServiceCollection AddConcurrencyLimits(this IServiceCollection services) =>
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+            // One named policy for a slow endpoint group: .RequireRateLimiting("exports").
+            options.AddConcurrencyLimiter("exports", limiter =>
+            {
+                limiter.PermitLimit = 4;
+                limiter.QueueLimit = 10;
+            });
+
+            // A cap for all requests of this instance.
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(_ =>
+                RateLimitPartition.GetConcurrencyLimiter("all", _ => new ConcurrencyLimiterOptions
+                {
+                    PermitLimit = 100,
+                    QueueLimit = 50,
+                }));
+        });
+}
+```
+
+- `AddConcurrencyLimiter` on `RateLimiterOptions` needs `using Microsoft.AspNetCore.RateLimiting;`. Without it, the build gives CS1061.
+- `app.UseRateLimiter()` stays at its place in the pipeline order.
 
 ## Health checks
 
@@ -169,7 +210,7 @@ The probe settings for Kubernetes are in `dev-stack:kubernetes`.
 
 ## Short-circuit endpoints
 
-`.ShortCircuit()` runs the endpoint right after routing and skips the later middleware (authentication, CORS, rate limiting). Use it for health checks and `robots.txt`. Do not use it on an endpoint that needs a user. .NET 11 adds the attribute form `[ShortCircuit]`.
+`.ShortCircuit()` runs the endpoint right after routing and skips the later middleware (authentication, CORS, rate limiting). Use it for health checks and `robots.txt`. Do not use it on an endpoint that needs a user. On a handler method or a controller, the attribute `[ShortCircuit]` does the same (ASP.NET Core 11).
 
 ## File uploads
 
@@ -194,10 +235,20 @@ public static class UploadSetup
 }
 ```
 
+## Kestrel behind a proxy
+
+- HTTP/2 and HTTP/3: Kestrel 11 rejects a request with `Connection`, `Proxy-Connection`, `Keep-Alive`, `TE` (other than `trailers`), `Transfer-Encoding`, or `Upgrade` as malformed.
+- HTTP/1.1: a request with both `Content-Length` and `Transfer-Encoding` still runs, but Kestrel closes the connection after the response (a defense against request smuggling). Earlier versions get the same change in servicing updates.
+- What to do: check the gateways and proxies that translate HTTP/1.1 to HTTP/2. Clients that follow the HTTP standard see no change.
+- Response compression always adds `Vary: Accept-Encoding` when it is on.
+
 ## Logging and telemetry
 
 The logging pipeline (ILogger, `[LoggerMessage]`, Serilog, OpenTelemetry, Application Insights) is in `dev-stack:dotnet-observability`. The host rules here:
 
 - Log with `[LoggerMessage]` methods, as in the template.
-- An `IExceptionHandler` that returns `true` must log the exception (.NET 10 change, `references/endpoints-errors.md`).
+- An `IExceptionHandler` that returns `true` must log the exception (since .NET 10, `references/endpoints-errors.md`).
+- The hosting `Activity` has the OpenTelemetry HTTP server tags (`http.request.method`, `http.route`, `http.response.status_code`). `OpenTelemetry.Instrumentation.AspNetCore` is no longer necessary for these tags. Update it to the latest version, else the tags come two times.
+- `http.server.request.duration` has an `error.type` dimension for 5xx responses. Check the cardinality budget of the metrics backend.
+- `Activity.StatusDescription` no longer contains the exception message.
 - An Aspire ServiceDefaults project already adds OpenTelemetry, health checks, and resilience. Do not add them a second time.

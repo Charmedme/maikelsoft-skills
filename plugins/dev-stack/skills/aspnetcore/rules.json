@@ -80,7 +80,7 @@
         "**/*.cs"
       ],
       "pattern": "\\bWebHost\\.CreateDefaultBuilder\\s*\\(|\\bnew\\s+WebHostBuilder\\s*\\(",
-      "message": "WebHost and WebHostBuilder are obsolete in .NET 10 (WebHostBuilder: ASPDEPR004, WebHost: ASPDEPR008).",
+      "message": "WebHost and WebHostBuilder are obsolete since .NET 10 (WebHostBuilder: ASPDEPR004, WebHost: ASPDEPR008).",
       "fix": "Use WebApplication.CreateBuilder(args) in Program.cs.",
       "match": [
         "WebHost.CreateDefaultBuilder(args).UseStartup<Startup>();",
@@ -89,6 +89,25 @@
       "nomatch": [
         "var builder = WebApplication.CreateBuilder(args);",
         "builder.WebHost.UseKestrel();"
+      ]
+    },
+    {
+      "id": "ASP-CONCURRENCY-LIMITER",
+      "kind": "regex",
+      "severity": "error",
+      "files": [
+        "**/*.cs"
+      ],
+      "pattern": "\\bUseConcurrencyLimiter\\s*\\(|\\b[Ss]ervices\\s*\\.\\s*AddConcurrencyLimiter\\s*\\(",
+      "message": "ASP.NET Core 11 removed the ConcurrencyLimiter middleware. The build gives CS1061. On ASP.NET Core 10 it is obsolete (CS0618).",
+      "fix": "Use AddRateLimiter with a concurrency policy (options.AddConcurrencyLimiter or RateLimitPartition.GetConcurrencyLimiter), and app.UseRateLimiter().",
+      "match": [
+        "app.UseConcurrencyLimiter();",
+        "builder.Services.AddConcurrencyLimiter(o => o.QueueStartPolicy = QueueStartPolicy.Enqueue);"
+      ],
+      "nomatch": [
+        "    options.AddConcurrencyLimiter(\"exports\", limiter => limiter.PermitLimit = 4);",
+        "app.UseRateLimiter();"
       ]
     },
     {

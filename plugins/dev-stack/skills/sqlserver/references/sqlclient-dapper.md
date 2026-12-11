@@ -15,19 +15,21 @@ Plain Microsoft.Data.SqlClient and Dapper code against SQL Server, the rules for
 
 ## Packages
 
-| Package | Version on 2026-10-27 | Note |
+| Package | Version on 2026-12-11 | Note |
 |---------|-----------------------|------|
-| `Microsoft.Data.SqlClient` | 7.1.1, and 6.1.7 with EF Core 10.0.14 | Not `System.Data.SqlClient` (old, no new features). SqlClient 6.1.6 and later depend on `Microsoft.Identity.Client.Broker`. Without Entra ID, reference 7.1.x directly, also with EF Core 10 (EF Core 10 breaking changes). |
-| `Microsoft.Data.SqlClient.Extensions.Azure` | 7.1.1 | Entra ID sign-in with SqlClient 7. SqlClient 6 has it built in. |
-| `System.Security.Cryptography.Pkcs` | 10.0.14 (10.0.13 or later) | Pin it: SqlClient 6.1.7 pulls 9.0.11 and 7.1.1 pulls 9.0.18, both with NU1902 and NU1903 (standing rule, stack rule 5). |
-| `Dapper` | 2.1.89 (Apache-2.0) | Ask the human before you add it (stack rule 5, DATA-02). |
+| `Microsoft.Data.SqlClient` | 8.0.0 | Not `System.Data.SqlClient` (old, no new features). Needs .NET 10 or later (or .NET Framework 4.6.2). EF Core 11.0.1 brings 7.1.2, and EF Core 10.0.16 brings 6.1.8: see `sqlclient-7.md`. |
+| `Microsoft.Data.SqlClient.Extensions.Azure` | 8.0.0 | Entra ID sign-in with SqlClient 7 or 8. Use the same version as SqlClient: the build gives SQLCLIENT001 when the family packages have different versions. |
+| `Microsoft.Bcl.Cryptography` | 10.0.16 or later | Pin it with SqlClient 8.0.0. SqlClient 8.0.0 pulls 10.0.15, and the restore fails with NU1903 (GHSA-jhxf-6qff-p2jg) (standing rule, stack rule 5). |
+| `System.Security.Cryptography.Pkcs` | No pin needed | SqlClient 8.0.0, 7.1.2, and 6.1.8 pull versions without a known vulnerability (checked 2026-12-11). Keep an existing pin at 10.0.13 or later. |
+| `Dapper` | 2.1.100 (Apache-2.0) | Ask the human before you add it (stack rule 5, DATA-02). |
 
 ```xml
 <PropertyGroup>
   <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 </PropertyGroup>
 <ItemGroup>
-  <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+  <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+  <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 </ItemGroup>
 ```
 
@@ -37,6 +39,10 @@ Plain Microsoft.Data.SqlClient and Dapper code against SQL Server, the rules for
 - Set `Application Name=<service>` in the connection string. It shows in monitoring and keeps the pool key stable. EF Core 10 adds its own `Application Name` to a connection string without one. Then EF Core and Dapper on the same string use two pools, and a `TransactionScope` over both can become a distributed transaction.
 - Azure: `Authentication=Active Directory Default` (managed identity) instead of a password.
 - `Encrypt=True` is the default since SqlClient 4. Use `TrustServerCertificate=True` only for a local container.
+- SqlClient 8 sets `MultiSubnetFailover=true` for a TCP connection without the keyword. It tries all IP addresses of the host name at the same time. On Windows with native SNI, a remote server without a prefix no longer falls back to Named Pipes. When the server needs Named Pipes, write `np:` or `MultiSubnetFailover=false`.
+- SqlClient 8 counts the wait for a pooled connection against `Connect Timeout`. Under pool pressure, `OpenAsync` can time out sooner than on SqlClient 7. Fix the pool pressure (connections held too long) first. The switch `Switch.Microsoft.Data.SqlClient.UseOverallConnectTimeoutForPoolWait` set to `false` before the first use restores the old behavior.
+- A transaction with an isolation level other than `READ COMMITTED` leaves that level on the pooled connection. The next user of the connection then runs with it (checked on 2026-12-11: `SERIALIZABLE` stayed after the dispose). SqlClient 8 can reset it: the switch `Switch.Microsoft.Data.SqlClient.EnableTransactionIsolationLevelReset` is `false` by default. Without the switch, set the level for each transaction that needs it.
+- SqlClient 8 removed `Type System Version=SQL Server 2005` and the connection to SQL Server 2005.
 
 ## Parameters
 

@@ -84,7 +84,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | # | Check | Type |
 |---|-------|------|
 | 35 | `Microsoft.Data.SqlClient`, not `System.Data.SqlClient`. | judge |
-| 36 | `System.Security.Cryptography.Pkcs` 10.0.x is pinned with SqlClient 6.1 or 7.1. | tool (`dotnet build -warnaserror`, NU1902, NU1903) |
+| 36 | With SqlClient 8.0.0, `Microsoft.Bcl.Cryptography` 10.0.16 or later is referenced. An existing `System.Security.Cryptography.Pkcs` pin is 10.0.13 or later. | tool (`dotnet build -warnaserror`, NU1902, NU1903) |
 | 37 | No `AddWithValue`. String parameters for `varchar` columns are `VarChar` or `DbString { IsAnsi = true }`. | tool (SQL-ADDWITHVALUE), judge |
 | 38 | Dapper calls pass the `CancellationToken` through `CommandDefinition`. | judge |
 | 39 | Long lists use a table-valued parameter or `OPENJSON`, not thousands of parameters. | judge |

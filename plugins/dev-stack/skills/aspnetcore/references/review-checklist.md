@@ -14,6 +14,7 @@ Each check has a type. `tool` means an analyzer, the compiler, or a `rules.json`
 - Health, background work, shutdown
 - Packages and decisions
 - Tests
+- .NET 11
 
 ## Host and DI
 
@@ -34,7 +35,7 @@ Each check has a type. `tool` means an analyzer, the compiler, or a `rules.json`
 | 8 | Nested options use `[ValidateObjectMembers]`, lists use `[ValidateEnumeratedItems]`. | judge |
 | 9 | Services read `IOptions<T>`, `IOptionsSnapshot<T>`, or `IOptionsMonitor<T>`, not `IConfiguration["..."]`. | judge |
 | 10 | A singleton that must see changes uses `IOptionsMonitor<T>`. No `IOptionsSnapshot<T>` in a singleton. | judge |
-| 11 | No `null` in configuration where the author wants the class default (.NET 10 binds `null`). | judge |
+| 11 | No `null` and no empty string in configuration where the author wants the class default (since .NET 10 the binder binds `null`). | judge |
 | 12 | No secrets in `appsettings*.json`. | judge (secret scan in `dev-stack:secure-coding`) |
 
 ## Pipeline
@@ -76,7 +77,7 @@ Each check has a type. `tool` means an analyzer, the compiler, or a `rules.json`
 
 | # | Check | Type |
 |---|-------|------|
-| 33 | Minimal APIs on .NET 10 call `AddValidation()`, or the project uses FluentValidation explicitly. | judge |
+| 33 | Minimal APIs call `AddValidation()`, or the project uses FluentValidation explicitly. | judge |
 | 34 | No `AddFluentValidation`, `AddFluentValidationAutoValidation`, or `FluentValidation.AspNetCore`. | tool (ASP-FV-AUTOVALIDATION, ASP-PKG-FV-ASPNETCORE) |
 | 35 | FluentValidation calls use `ValidateAsync` with the request token. | judge |
 | 36 | One contract has one validation library. | judge |
@@ -111,7 +112,7 @@ Each check has a type. `tool` means an analyzer, the compiler, or a `rules.json`
 |---|-------|------|
 | 51 | Each new package has the approval of the human (name, version, license, reason). | judge |
 | 52 | Each new decision of `references/decisions.md` has an accepted answer in `docs/dev-team/decisions.md`, or the output marks it "assumed". | tool (`decisioncheck.py` in `dev-team:team-decisions`, with the ASP-DET rules) |
-| 53 | `dotnet list package --deprecated --vulnerable --include-transitive` shows no rows. | tool |
+| 53 | `dotnet list package --deprecated --vulnerable --include-transitive` shows no rows. A vulnerable transitive package has a pin in `Directory.Packages.props`. | tool |
 
 ## Tests
 
@@ -120,3 +121,11 @@ Each check has a type. `tool` means an analyzer, the compiler, or a `rules.json`
 | 54 | One HTTP test per new endpoint: status code, `Location`, ProblemDetails shape, 401 and 403. | judge (`test-stack:dotnet-testing`) |
 | 55 | One test starts the host with `ValidateOnBuild` and `ValidateScopes`. | judge |
 | 56 | One test shows that bad configuration stops the start. | judge |
+
+## .NET 11
+
+| # | Check | Type |
+|---|-------|------|
+| 57 | No reference to a `Microsoft.Extensions.*` library of the shared framework in a project with only `net11.0`. | tool (NU1510) |
+| 58 | No `UseConcurrencyLimiter` and no `services.AddConcurrencyLimiter`. | tool (ASP-CONCURRENCY-LIMITER, CS1061) |
+| 59 | A project on `net10.0` or older: the report advises the move to .NET 11 (`dev-stack:dotnet-11`). | judge |

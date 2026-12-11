@@ -22,10 +22,10 @@ Ask SOL-05, SOL-01, SOL-03, SOL-06, SOL-07, SOL-08, and SOL-04 together as one "
 - Question: Do we pin the .NET SDK in `global.json`, and with which roll-forward rule?
 - Ask when: the first commit of a repository.
 - Options: Pin the feature band: `rollForward: latestFeature`, `allowPrerelease: false`. Pin the exact patch: `rollForward: disable`. No `global.json`: each machine uses its newest SDK.
-- Recommended: `10.0.404` with `latestFeature` and `allowPrerelease: false`. CI and each developer then use the same compiler, and patches and newer feature bands still roll forward.
+- Recommended: `11.0.101` with `latestFeature` and `allowPrerelease: false`. CI and each developer then use the same compiler, and patches and newer feature bands still roll forward. A project that stays on `net10.0` pins `10.0.405`.
 - Choose another option when: an audit needs builds that are the same byte for byte (pin the exact patch).
 - Depends on: none.
-- Revisit when: a new SDK feature band ships, or the team moves to .NET 11.
+- Revisit when: a new SDK feature band or a security release ships, or the team moves to a new major version.
 - Check: judge.
 - Detect: CS-DET-SOL-05.
 
@@ -46,10 +46,10 @@ Ask SOL-05, SOL-01, SOL-03, SOL-06, SOL-07, SOL-08, and SOL-04 together as one "
 - Question: Do we put the shared MSBuild properties in one `Directory.Build.props` at the repository root?
 - Ask when: the second project in the repository (a test project counts).
 - Options: `Directory.Build.props` with the shared properties, project files keep only what is different. The same properties in each `.csproj`.
-- Recommended: `Directory.Build.props` with `TargetFramework net10.0`, `Nullable enable`, `ImplicitUsings enable`, `AnalysisLevel latest-recommended`, `EnforceCodeStyleInBuild true`. No `LangVersion`. One policy file prevents drift between projects.
+- Recommended: `Directory.Build.props` with `TargetFramework net11.0`, `Nullable enable`, `ImplicitUsings enable`, `AnalysisLevel latest-recommended`, `EnforceCodeStyleInBuild true`. No `LangVersion`. One policy file prevents drift between projects.
 - Choose another option when: the repository has one project only.
 - Depends on: none.
-- Revisit when: .NET 11 is released. Decide if `TargetFramework` moves. .NET 11 is STS.
+- Revisit when: .NET 12 is released. Decide if `TargetFramework` moves. An existing project on `net10.0` moves with `dev-stack:dotnet-11`.
 - Check: tool (CS-PROPS-NULLABLE, CS-LANGVERSION).
 - Detect: CS-DET-SOL-03.
 
@@ -58,7 +58,7 @@ Ask SOL-05, SOL-01, SOL-03, SOL-06, SOL-07, SOL-08, and SOL-04 together as one "
 - Question: Do warnings stop the build: all warnings, only nullable warnings, or only in CI?
 - Ask when: the first CI pipeline, or together with SOL-03.
 - Options: `TreatWarningsAsErrors` everywhere. Nullable warnings as errors always, all warnings as errors only in CI. Warnings stay warnings.
-- Recommended: Nullable warnings as errors always (`WarningsAsErrors` with `nullable`). All warnings as errors in CI. NuGet audit warnings (NU1901 to NU1904) stay errors. Null bugs then stop each build, and the local loop stays fast.
+- Recommended: Nullable warnings and CS8509 (a `switch` that misses a case) as errors always (`WarningsAsErrors` with `nullable` and `CS8509`). All warnings as errors in CI. NuGet audit warnings (NU1901 to NU1904) stay errors. Null bugs then stop each build, and the local loop stays fast.
 - Choose another option when: an existing repository has many warnings (report first, then make the rules stricter in small steps).
 - Depends on: SOL-03.
 - Revisit when: the local warning count is zero (then turn on errors everywhere).

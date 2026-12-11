@@ -1,9 +1,9 @@
 ---
 name: efcore
-description: Data access code with Entity Framework Core 10 on SQL Server or PostgreSQL. Use when code or a review touches DbContext, DbSet, LINQ queries, Include, SaveChanges, ExecuteUpdate, raw SQL through EF, transactions, concurrency tokens, value objects, query filters, interceptors, migrations (dotnet ef, Migrations folder), seed data, or migration deployment in CI. Not for Dapper or plain ADO.NET code, T-SQL or PostgreSQL engine work (indexes, isolation, locks), or EF6 on .NET Framework.
+description: Data access code with Entity Framework Core 11 and 10 on SQL Server or PostgreSQL. Use when code or a review touches DbContext, DbSet, LINQ queries, Include, SaveChanges, ExecuteUpdate, raw SQL through EF, transactions, concurrency tokens, value objects, query filters, interceptors, migrations (dotnet ef, Migrations folder), seed data, or migration deployment in CI. Not for Dapper or plain ADO.NET code, T-SQL or PostgreSQL engine work (indexes, isolation, locks), or EF6 on .NET Framework.
 metadata:
-  verified: "2026-11-19"
-  versions: "EF Core 10.0 (LTS), EFCore.PG 10.0, SQL Server 2025, PostgreSQL 18, .NET 10. EF Core 11.0.0 on .NET 11 and EFCore.PG 11 RC 3 in references/ef11.md"
+  verified: "2026-12-11"
+  versions: "EF Core 11.0.1 on .NET 11, EFCore.PG 11.0.0, EFCore.NamingConventions 11.0.0, SQL Server 2025, PostgreSQL 19 and 18. EF Core 10.0.16 (LTS) on .NET 10, EFCore.PG 10.0.4, and the move to 11 in references/ef10.md"
 ---
 
 # EF Core
@@ -14,23 +14,12 @@ How to use EF Core well, with any relational provider. Engine rules (T-SQL, inde
 
 1. Read `references/stack-rules.md`.
 2. Find the EF version: the `Microsoft.EntityFrameworkCore*` package in `*.csproj` or `Directory.Packages.props`.
-   - EF Core 10: use this file.
-   - EF Core 11: use this file, the section ".NET 11", and `references/ef11.md`.
-   - EF Core 8 or 9: out of support since 2026-11-10. These rules apply, except the EF 10 APIs: complex type JSON, named query filters, `LeftJoin`, and the block lambda in `ExecuteUpdateAsync`. Tell the human about the upgrade. Do not upgrade unless the task asks for it.
+   - EF Core 11: use this file.
+   - EF Core 10 (LTS, support to 2028-11-10): use this file and `references/ef10.md`. That file lists the rules that are different on this LTS version. Tell the human that EF Core 11 on .NET 11 is the current version, and advise the move. Do not upgrade unless the task asks for it.
+   - EF Core 8 or 9: out of support since 2026-11-10. Use this file and `references/ef10.md`, except the EF 10 APIs: complex type JSON, named query filters, `LeftJoin`, and the block lambda in `ExecuteUpdateAsync`. Tell the human, and advise the move to EF Core 11 on .NET 11. Do not upgrade unless the task asks for it.
 3. Find the provider: `UseSqlServer`, `UseAzureSql`, or `UseNpgsql`. Read `references/provider-sqlserver.md` or `references/provider-postgresql.md`.
 
 Done when you can name the EF version, the provider, and the provider version setting.
-
-## .NET 11
-
-EF Core 11.0.0 is GA since 2026-11-10. It needs `net11.0`, so a project on `net10.0` stays on EF Core 10. The move of the project is in `dev-stack:dotnet-11`. These facts change a rule of this file on EF Core 11:
-
-| Rule | On EF Core 11 |
-|------|---------------|
-| Provider | EFCore.PG 11 is at 11.0.0-rc.3 on 2026-11-19, with no GA. A PostgreSQL project keeps EF Core 10 and EFCore.PG 10 until the human decides. |
-| 5 | `UseSqlServer` now assumes compatibility level 160. Rule 5 stays: set the real level. |
-| 10 | A split query throws `DbQueryConcurrencyException` when the data changes between its statements. Retry it, or use a single query or a snapshot transaction. |
-| 29 to 31 | Reference `Microsoft.EntityFrameworkCore.Design` directly with `PrivateAssets="all"`, because the Tools package no longer brings it. `Migrate` throws when the assembly has no migrations. |
 
 ## Defaults for new code
 
@@ -61,7 +50,7 @@ Existing code keeps its style (stack rule 3).
 2. In background services, singletons, Blazor Server, and parallel work, inject `IDbContextFactory<T>`. Create and dispose one context for each unit of work. A singleton that holds a scoped context keeps it alive forever.
 3. Run one operation at a time on a context. Do not use `Task.WhenAll` on queries of one context, because EF throws "A second operation started on this context".
 4. Put the model in `IEntityTypeConfiguration<T>` classes with `ApplyConfigurationsFromAssembly`. Put type-wide defaults in `ConfigureConventions`. Then a new property gets the correct precision, length, and enum mapping without extra code.
-5. Set the provider version to the real server version. SQL Server 2025: `UseCompatibilityLevel(170)`. PostgreSQL 18: `SetPostgresVersion(18, 0)`. EF writes SQL for the version that it assumes, and the defaults are older.
+5. Set the provider version to the real server version. SQL Server 2025: `UseCompatibilityLevel(170)`. PostgreSQL 19: `SetPostgresVersion(19, 0)`, and PostgreSQL 18: `SetPostgresVersion(18, 0)`. EF writes SQL for the version that it assumes, and the defaults are older. EF Core 11 assumes level 160 (SQL Server 2022). EFCore.PG 11 assumes PostgreSQL 16.
 6. Turn on `EnableRetryOnFailure` for cloud and container databases. Then follow rule 20.
 
 ```csharp
@@ -82,7 +71,7 @@ services.AddDbContext<AppDbContext>((sp, options) =>
 7. Project read endpoints to DTOs with `Select`. EF reads only the columns that you need, and it tracks nothing.
 8. Add `AsNoTracking()` only to read-only queries that return entities. A projection without entities has nothing to track. EF tracks an entity inside a DTO.
 9. Load related data in the same query, with a projection or `Include`. Do not read a navigation inside a loop (N+1). Do not turn on lazy loading.
-10. Add `AsSplitQuery()` to a query that includes two or more sibling collections. Keep single queries as the default. A split query sends more statements and can read data that changed between them.
+10. Add `AsSplitQuery()` to a query that includes two or more sibling collections. Keep single queries as the default. A split query sends more statements and can read data that changed between them. EF Core 11 then throws `DbQueryConcurrencyException`: run the query again, or run it in a snapshot or serializable transaction.
 11. Give each paged query a unique, stable order (`OrderBy(...).ThenBy(o => o.Id)`). Use keyset paging for deep pages, because `Skip` reads and discards each skipped row.
 12. Compare the bare column: `o.CreatedAt >= start && o.CreatedAt < end`, not `o.CreatedAt.Year == year`. Do not use `ToLower()` for case-insensitive search. Use a collation (see the provider reference).
 13. Use the async methods (`ToListAsync`, `SingleAsync`, `SaveChangesAsync`) and pass the `CancellationToken`. Stream large results with `AsAsyncEnumerable()`.
@@ -95,7 +84,14 @@ Detail, evidence rules, and examples: `references/queries.md`.
 
 16. Call `SaveChangesAsync` one time per request or message. It sends all changes in one transaction.
 17. Use `ExecuteUpdateAsync` and `ExecuteDeleteAsync` for set-based changes without logic per entity. They run at once and skip the change tracker, concurrency tokens, and `SaveChanges` interceptors. Do not change the same rows through tracked entities in the same unit of work.
-18. Put a concurrency token on each aggregate that two users or two messages can change (DATA-15). Catch `DbUpdateConcurrencyException` and return 409, or retry the message.
+18. Put a concurrency token on each aggregate that two users or two messages can change (DATA-15). Catch `DbUpdateConcurrencyException` and return 409, or retry the message. EFCore.PG 11 also throws it from `SaveChanges` for a serialization failure (40001) or a deadlock (40P01). The inner exception is then a transient `PostgresException`. That is not a conflict between two users: `EnableRetryOnFailure` retries it, so return 409 only for the other cases.
+
+```csharp
+catch (DbUpdateConcurrencyException ex) when (ex.InnerException is not PostgresException { IsTransient: true })
+{
+    return TypedResults.Conflict(); // another user changed the row: not a 40001 or 40P01 from EFCore.PG 11
+}
+```
 19. Put a unique index on a unique column and catch the violation. A check before the insert does not stop two inserts at the same time.
 20. When retries are on, run each explicit transaction inside `CreateExecutionStrategy().ExecuteAsync`. Clear the change tracker at the start, because the strategy can run the delegate again. Without the strategy, EF throws.
 21. Keep a transaction short. Do not call an HTTP service or wait for a user inside it.
@@ -129,7 +125,7 @@ db.Customers.FromSql($"SELECT * FROM Customers WHERE Email LIKE {"%@" + domain}"
 
 ### Model
 
-24. Map value objects as complex types: `ComplexProperty(o => o.Address)` for columns, `ComplexProperty(o => o.Details, b => b.ToJson())` for a JSON column, `ComplexCollection(..., b => b.ToJson())` for a list. Owned types are entity types with a hidden key.
+24. Map value objects as complex types: `ComplexProperty(o => o.Address)` for columns, `ComplexProperty(o => o.Details, b => b.ToJson())` for a JSON column, `ComplexCollection(..., b => b.ToJson())` for a list. Owned types are entity types with a hidden key. EF Core 11 throws when one owned instance is on two navigations.
 25. Let the provider generate `Guid` keys (sequential on SQL Server, UUIDv7 on EFCore.PG 9+). Do not set `Id = Guid.NewGuid()`.
 26. Store instants as `DateTimeOffset` in UTC. Read the time from `TimeProvider`. Use `DateOnly` and `TimeOnly` for calendar values.
 27. Register an interceptor one time as a singleton and add that instance. A new instance for each context makes EF build a new internal service provider each time.
@@ -139,9 +135,9 @@ Detail on conventions, converters, interceptors, filters, seed data, and time: `
 
 ### Migrations
 
-29. Read each generated migration before you commit it. EF writes a column rename as a drop and an add, and that deletes the data.
-30. Run `dotnet ef migrations has-pending-model-changes` in CI. EF 9+ also throws at `Migrate` when the model has changes without a migration.
-31. Deploy migrations with a bundle job or an idempotent script (DATA-18). Do not call `Database.Migrate` at startup without an accepted decision. Do not call `EnsureCreated` outside tests.
+29. Read each generated migration before you commit it. EF writes a column rename as a drop and an add, and that deletes the data. EF Core 11 gives the class of a new migration the name of its ID (`_20261211141704_AddShipments`). When CA1707 is an error, set `dotnet_diagnostic.CA1707.severity = none` for `Migrations/*.cs` in `.editorconfig`.
+30. Run `dotnet ef migrations has-pending-model-changes` in CI. EF 9+ also throws at `Migrate` when the model has changes without a migration. Reference `Microsoft.EntityFrameworkCore.Design` directly with `PrivateAssets="all"`. The Tools package of EF Core 11 does not bring it, and `dotnet ef` fails without it.
+31. Deploy migrations with a bundle job or an idempotent script (DATA-18). Do not call `Database.Migrate` at startup without an accepted decision. Do not call `EnsureCreated` outside tests. EF Core 11 throws at `Migrate` when the assembly has no migrations.
 32. On a merge conflict in the model snapshot, remove your migration, merge, and add your migration again. Do not edit the snapshot by hand.
 32a. Some teams deploy with one idempotent script (`migrations script --idempotent`). When a PostgreSQL index must not block writes there, keep that one script. Do not use `IsCreatedConcurrently()`: PostgreSQL rejects `CREATE INDEX CONCURRENTLY` in the `DO` block of the script (SQLSTATE 25001). Do these three steps:
     - Add a pre-deploy SQL file that the DBA runs with psql before the script, outside a transaction. It drops an INVALID index with the same name, then runs `CREATE INDEX CONCURRENTLY IF NOT EXISTS`.
@@ -174,18 +170,19 @@ Detail on teams, CI, bundles, scripts, seed data, and expand-contract: `referenc
 | `await Task.WhenAll(QueryA(db), QueryB(db))` | Two awaits, or one context per task from `IDbContextFactory<T>` |
 | `BeginTransactionAsync()` with retries on, outside a strategy | `CreateExecutionStrategy().ExecuteAsync(...)` |
 | `Expression.Lambda<...>` to build `SetPropertyCalls` | Block lambda: `ExecuteUpdateAsync(s => { if (x) s.SetProperty(...); })` |
-| `GroupJoin(...).SelectMany(... DefaultIfEmpty())` | `LeftJoin(...)` (.NET 10) |
+| `GroupJoin(...).SelectMany(... DefaultIfEmpty())` | `LeftJoin(...)` (.NET 10 and later) |
+| A left join and a right join in a `Union` for a full outer join | `FullJoin(...)` (.NET 11) |
 | `.AsNoTracking().Select(o => new Dto(...))` | `.Select(o => new Dto(...))` |
 | `UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)` for all queries | `AsSplitQuery()` on the query that needs it |
 | `IRepository<T>` over `DbSet<T>` | The DbContext directly (DATA-05) |
 | `db.Orders.BulkInsertAsync(rows)` | `SqlBulkCopy` or Npgsql `COPY`. The BulkExtensions package has a dual license. |
 | `ToAsyncEnumerable()` on an EF query | `AsAsyncEnumerable()` |
-| Package `System.Linq.Async` on .NET 10 | Nothing: async LINQ is in the base library |
-| "Npgsql 10 generates UUIDv7 keys" | The EF provider EFCore.PG 9+ generates them. Npgsql (ADO.NET) does not. |
+| Package `System.Linq.Async` on .NET 10 or 11 | Nothing: async LINQ is in the base library |
+| "Npgsql generates UUIDv7 keys" | The EF provider EFCore.PG 9+ generates them. Npgsql (ADO.NET) does not. |
 
 ## Check
 
-1. Build with the analyzers as errors. EF1002 and EF1003 (Raw SQL with interpolation or concatenation) come with the EF package.
+1. Build with the analyzers as errors. EF1002 and EF1003 (Raw SQL with interpolation or concatenation) come with the EF package. EF Core 11 adds EF1004 (`ToAsyncEnumerable()` on an EF query).
 
    ```
    dotnet build -warnaserror
@@ -245,7 +242,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/testing.md`: read before you write a test that uses a DbContext.
 - `references/provider-sqlserver.md`: read when the project uses `UseSqlServer` or `UseAzureSql`.
 - `references/provider-postgresql.md`: read when the project uses `UseNpgsql`.
-- `references/ef11.md`: read only when the project uses EF Core 11.
+- `references/ef10.md`: read when the project uses EF Core 8, 9, or 10 (the old versions). Also read it before a move to EF Core 11, or for an API that EF Core 11 added.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources and the credits.
 - `references/stack-rules.md` and `references/language.md`: the common rules and the output language.

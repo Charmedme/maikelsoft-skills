@@ -15,14 +15,15 @@ The EF side of SQL Server: provider options, type mapping, and model APIs. T-SQL
 - Indexes from the model
 - Temporal tables
 - Error numbers
-- EF 11 changes
 
 ## Package and versions
 
-- `Microsoft.EntityFrameworkCore.SqlServer` 10.0.x (EF 10 uses Microsoft.Data.SqlClient 6.x).
+- `Microsoft.EntityFrameworkCore.SqlServer` 11.0.x. EF Core 11.0.1 brings Microsoft.Data.SqlClient 7.1.2. EF Core 10.0.16 brings SqlClient 6.1.8.
 - SQL Server 2025 (17.x) is the current version, with compatibility level 170. Azure SQL Database runs the newest engine.
-- `dotnet build` with SqlClient 6.1.7 reports NU1902 and NU1903 for the transitive package `System.Security.Cryptography.Pkcs` 9.0.11 (checked 2026-10-16). Add a direct reference to the current 10.0.x version of that package, after the approval of the human (stack rule 5). EF Core SqlServer 10.0.14 still uses SqlClient 6.1.7.
-- SqlClient 6.1.6 and later depend on `Microsoft.Identity.Client.Broker`, which makes the published app much larger. When the app does not use Microsoft Entra ID authentication, Microsoft recommends a direct reference to Microsoft.Data.SqlClient 7.1.x (7.1.1 on 2026-10-27). Entra ID with SqlClient 7 needs the package Microsoft.Data.SqlClient.Extensions.Azure. SqlClient 7.1.1 also pulls a vulnerable Pkcs (9.0.18 on `net10.0`), so keep the Pkcs 10.0.x reference. Ask the human before you add a package (stack rule 5).
+- SqlClient 7 moved the Azure authentication code out. For Microsoft Entra ID, add the package `Microsoft.Data.SqlClient.Extensions.Azure` with the same version as SqlClient. `ActiveDirectoryPassword` is obsolete.
+- SqlClient 8.0.0 (2026-11-26) is the newest major. A direct reference to 8.0.0 worked with EF Core 11.0.1 and 10.0.16 (build and run on 2026-12-11). It needs .NET 10 or later. It pulls `Microsoft.Bcl.Cryptography` 10.0.15, and the build fails with NU1903 (GHSA-jhxf-6qff-p2jg). Add a direct reference to `Microsoft.Bcl.Cryptography` 10.0.16 too. The changed defaults of SqlClient 8 are in `dev-stack:sqlserver`.
+- With EF Core 11.0.1 or 10.0.16 and their own SqlClient, `dotnet build -warnaserror` passes without a `System.Security.Cryptography.Pkcs` pin (checked 2026-12-11). Keep an existing pin at 10.0.13 or later.
+- Ask the human before you add a package (stack rule 5).
 
 ## Registration
 
@@ -51,7 +52,7 @@ Set `UseCompatibilityLevel` to the level of the real database, not to the newest
 | 160 | SQL Server 2022 | EF 11 default. `LEAST`, `GREATEST`, `JSON_PATH_EXISTS` |
 | 170 | SQL Server 2025, Azure SQL | Native `json` column type. EF 11: `JSON_CONTAINS` |
 
-- At level 170 (or with `UseAzureSql`), EF 10 maps a JSON column (complex type with `ToJson()`, primitive collections) to the `json` type.
+- At level 170 (or with `UseAzureSql`), EF 10 and 11 map a JSON column (complex type with `ToJson()`, primitive collections) to the `json` type.
 - When you raise the level in an existing project, the next migration converts existing `nvarchar(max)` JSON columns to `json`. Read that migration. Keep `nvarchar(max)` with `HasColumnType("nvarchar(max)")` when you do not want the change.
 
 ## Connection string
@@ -119,7 +120,3 @@ EF creates the period columns and the history table. Query history with `Tempora
 | 2601, 2627 | Unique index or key violation | Return 409 or a validation error. |
 | 547 | Foreign key or check constraint | Return 409 or 422. |
 | 1205 | Deadlock victim | The retry strategy retries it. Repeated deadlocks: see `dev-stack:sqlserver`. |
-
-## EF 11 changes
-
-Only when the project uses EF Core 11 (see `ef11.md`). SqlClient 7 removes the Azure authentication code: add `Microsoft.Data.SqlClient.Extensions.Azure` for Entra ID. The default compatibility level is 160.

@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-10-16. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-10-16. Versions and the EF Core 11 facts checked again on 2026-12-11. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -12,21 +12,22 @@ Checked on 2026-10-16. The facts of this skill come from these primary sources. 
 
 ## Versions
 
-| Item | Version on 2026-10-27 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| EF Core | 10.0.14 (LTS, support to 2028-11-10). 10.0.14 is part of the .NET security release of 2026-10-25. | [nuget.org Microsoft.EntityFrameworkCore](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore), [EF Core releases](https://learn.microsoft.com/ef/core/what-is-new/) |
-| EF Core 11 | 11.0.0 (GA 2026-11-10, checked 2026-11-19). EFCore.PG 11: 11.0.0-rc.3 (2026-10-28), no GA on 2026-11-19 | [What is new in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew) |
+| EF Core 11 | 11.0.1 (2026-12-08, the .NET servicing release). 11.0.0 was GA on 2026-11-10. Needs `net11.0`. | [nuget.org Microsoft.EntityFrameworkCore](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore), [What is new in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew) |
+| EF Core 10 | 10.0.16 (2026-12-08, LTS, support to 2028-11-10) | [EF Core releases](https://learn.microsoft.com/ef/core/what-is-new/) |
 | EF Core 8 and 9 | Out of support since 2026-11-10 | [EF Core releases](https://learn.microsoft.com/ef/core/what-is-new/) |
-| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.3 | [nuget.org](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL) |
-| EFCore.NamingConventions | 10.0.1 | [nuget.org](https://www.nuget.org/packages/EFCore.NamingConventions) |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 11.0.0 (2026-11-20, depends on Npgsql 11.0.0). For EF Core 10: 10.0.4 (2026-11-20, depends on Npgsql 10.0.4) | [nuget.org](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL) |
+| EFCore.NamingConventions | 11.0.0 (2026-11-20). For EF Core 10: 10.0.1 | [nuget.org](https://www.nuget.org/packages/EFCore.NamingConventions) |
+| Microsoft.Data.SqlClient | 8.0.0 (2026-11-26). EF Core 11.0.1 brings 7.1.2, EF Core 10.0.16 brings 6.1.8 | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient), [8.0.0 release notes](https://github.com/dotnet/SqlClient/blob/main/release-notes/8.0/8.0.0.md) |
 | SQL Server | 2025 (17.x), compatibility level 170 | [What is new in SQL Server 2025](https://learn.microsoft.com/sql/sql-server/what-s-new-in-sql-server-2025) |
-| PostgreSQL | 18.6 | [postgresql.org versions](https://www.postgresql.org/versions.json) |
+| PostgreSQL | 19.0 (2026-11-19), and 18.7 (2026-11-12) | [postgresql.org versions](https://www.postgresql.org/versions.json) |
 
 ## EF Core documentation
 
 - [What is new in EF Core 10](https://learn.microsoft.com/ef/core/what-is-new/ef-core-10.0/whatsnew): complex types and JSON, named query filters, `LeftJoin`, block lambda in `ExecuteUpdate`, parameterized collections.
 - [Breaking changes in EF Core 10](https://learn.microsoft.com/ef/core/what-is-new/ef-core-10.0/breaking-changes): `Application Name`, collection parameter mode, JSON column type. Checked again on 2026-10-27: `--framework` for multi-targeted projects, and the SqlClient broker dependency with the advice to use SqlClient 7.1.x.
-- [Breaking changes in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/breaking-changes): checked again on 2026-10-16 for `ef11.md`.
+- [Breaking changes in EF Core 11](https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/breaking-changes): checked again on 2026-12-11 for `ef10.md`. New since 2026-10-16: migration class names with the ID, and one owned instance on two navigations.
 - [DbContext lifetime, configuration, and initialization](https://learn.microsoft.com/ef/core/dbcontext-configuration/)
 - [Advanced performance topics](https://learn.microsoft.com/ef/core/performance/advanced-performance-topics): pooling, compiled queries.
 - [Efficient querying](https://learn.microsoft.com/ef/core/performance/efficient-querying)
@@ -60,7 +61,7 @@ Checked on 2026-10-16. The facts of this skill come from these primary sources. 
 - [EFCore.PG collations and case sensitivity](https://www.npgsql.org/efcore/misc/collations-and-case-sensitivity.html)
 - [EFCore.PG tables and naming](https://www.npgsql.org/efcore/modeling/tables.html)
 - [Npgsql date and time mapping](https://www.npgsql.org/doc/types/datetime.html)
-- [Npgsql 10 release notes](https://www.npgsql.org/doc/release-notes/10.0.html)
+- [Npgsql 10 release notes](https://www.npgsql.org/doc/release-notes/10.0.html) and [Npgsql 11 release notes](https://www.npgsql.org/doc/release-notes/11.0.html)
 - [EFCore.BulkExtensions license](https://github.com/borisdj/EFCore.BulkExtensions) (dual license) and [ZZZ Projects license](https://zzzprojects.com/license-agreement/) (commercial).
 - [dbi services: UUIDv7 in SQL Server](https://www.dbi-services.com/blog/why-uuidv7-does-not-reduce-fragmentation-in-sql-server/) (secondary source, test-based).
 
@@ -77,6 +78,21 @@ On 2026-10-16, with .NET SDK 10.0.402, EF Core 10.0.13, EFCore.PG 10.0.3, EFCore
 - Tests against PostgreSQL 18.6: an `xmin` token gives `DbUpdateConcurrencyException` to the second writer. A nondeterministic ICU collation finds an email with another case. `MigrateAsync` applies a concurrent index. The idempotent script with the same index fails with SQLSTATE 25001.
 - On 2026-10-27 in the EFCore.PG v10.0.3 source (`NpgsqlGuidTranslator`): `Guid.CreateVersion7()` translates to `uuidv7()` only when the provider version is 18 or later.
 - `ToQueryString()` throws `NullReferenceException` for `EF.Parameter(list).Contains(...)` on SQL Server (the query itself is fine). Do not use `ToQueryString` to check that form.
+
+Checked on 2026-12-11 with two SDKs and three images:
+
+- SDK 11.0.101: EF Core 11.0.1, EFCore.PG 11.0.0, EFCore.NamingConventions 11.0.0.
+- SDK 10.0.405: EF Core 10.0.16, EFCore.PG 10.0.4, EFCore.NamingConventions 10.0.1.
+- Images: `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04` (17.0.5075.4), `postgres:19.0`, `postgres:18.7-alpine`.
+
+Results:
+
+- A sample with the examples of `SKILL.md` builds with `-warnaserror` and runs on both SDKs. It has the execution strategy block, the block lambda in `ExecuteUpdateAsync`, `EF.Parameter(ids).Contains`, and `LeftJoin`. It also has `FullJoin` (EF Core 11 only), named query filters, a split query, complex types with `ToJson()`, and `rowversion` and `xmin` tokens.
+- `GenerateCreateScript` shows `json` at level 170 on SQL Server. It shows `jsonb` on PostgreSQL 19 and 18. EFCore.PG generates UUID version 7 keys, and `Guid.CreateVersion7()` translates to `uuidv7()` with `SetPostgresVersion(19, 0)`.
+- A deadlock in `SaveChanges` (40P01): EFCore.PG 11.0.0 throws `DbUpdateConcurrencyException` with the `PostgresException` inside. EFCore.PG 10.0.4 throws `InvalidOperationException` > `DbUpdateException` > `PostgresException`. With `EnableRetryOnFailure`, both retried the save one time, and it passed.
+- `dotnet-ef` 11.0.1 named the new migration class `_20261211141704_Init`, and `-warnaserror` with `AnalysisMode=All` failed on CA1707. `dotnet-ef` 10.0.16 named it `Init`. `has-pending-model-changes` returned 0 on both.
+- EF Core 11.0.1 and 10.0.16 with a direct reference to Microsoft.Data.SqlClient 8.0.0 and `Microsoft.Bcl.Cryptography` 10.0.16: build and run passed. Without the Bcl.Cryptography reference, the restore failed with NU1903.
+- EFCore.PG 10.0.4 with a direct reference to Npgsql 11.0.0: the build passed, and the first query threw `MissingMethodException` (`NpgsqlConnectionStringBuilder.set_Multiplexing`).
 
 ## Credits
 

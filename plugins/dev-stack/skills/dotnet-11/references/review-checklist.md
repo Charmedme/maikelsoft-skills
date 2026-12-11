@@ -16,16 +16,16 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 | # | Check | Type |
 |---|-------|------|
-| 1 | The human answered NET-01. The reason is a feature, not the support time. | judge |
-| 2 | Each blocker of the table in "First" has an answer (EFCore.PG 11, `Asp.Versioning.OpenApi`). | judge |
-| 3 | No project stays on `net8.0` or `net9.0` without a note to the human. | tool (N11-OLD-TFM) |
+| 1 | The human answered NET-01. The reason is not the support time. | judge |
+| 2 | Each blocker of the table in "First" has an answer (`Asp.Versioning.OpenApi`). | judge |
+| 3 | No project stays on `net8.0` or `net9.0` without a note to the human. A move from 8 or 9 applies the section "From .NET 8 or 9" of `breaking-changes.md`. | tool (N11-OLD-TFM), judge |
 
 ## Versions and packages
 
 | # | Check | Type |
 |---|-------|------|
-| 4 | `global.json` names a GA SDK 11.0.100 or later, with `rollForward` `latestFeature`. | tool (N11-PREVIEW-SDK), judge |
-| 5 | The target framework, the Microsoft packages, the `dotnet-ef` tool, the base images, and the CI SDK all moved in the same change. | judge |
+| 4 | `global.json` names SDK 11.0.101 or later, with `rollForward` `latestFeature`. | tool (N11-PREVIEW-SDK, N11-OLD-SDK), judge |
+| 5 | All versions moved in one change: target framework, Microsoft packages, EF Core provider, `dotnet-ef` tool, base images, and CI SDK. The runtime packages are 11.0.1, and the `dotnet/extensions` packages are 11.1.0. | judge |
 | 6 | No `EnablePreviewFeatures`, no `LangVersion`. | tool (N11-PREVIEW-FLAGS) |
 | 7 | No reference to the 9 shared framework libraries in a project with only `net11.0`. | tool (NU1510) |
 | 8 | No new package without the approval of the human (stack rule 5). | judge |
@@ -66,6 +66,6 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 ## Do not flag
 
-- A project that stays on `net10.0` on purpose. .NET 10 is LTS.
+- A project that stays on `net10.0` with the NET-01 answer "stay" (for example for a blocker). .NET 10 is LTS.
 - An abstract record hierarchy in existing code. The upgrade commit does not rewrite it.
 - `<TargetFrameworks>net10.0;net11.0</TargetFrameworks>` in a library package (NET-03).

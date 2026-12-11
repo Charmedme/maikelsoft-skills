@@ -1,11 +1,12 @@
 # Sources
 
-Checked on 2026-10-19. On 2026-10-25, a second audit checked the versions again and added the section "Checked on 2026-10-25". The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-10-19. On 2026-10-25, a second audit checked the versions again and added the section "Checked on 2026-10-25". On 2026-12-11, a third audit checked the versions and SqlClient 8, and added the section "Checked on 2026-12-11". The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
 - Versions
 - Checked on 2026-10-25
+- Checked on 2026-12-11
 - Microsoft Learn: engine
 - Microsoft Learn: T-SQL
 - SqlClient and Dapper
@@ -14,16 +15,17 @@ Checked on 2026-10-19. On 2026-10-25, a second audit checked the versions again 
 
 ## Versions
 
-| Item | Version on 2026-10-27 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| SQL Server 2025 (17.x) | CU10 17.0.5035.5 (2026-10-22), compatibility level 170. Before: CU9 17.0.5005.3, CU9 + GDR 17.0.5015.4 (2026-10-13) | [SQL Server 2025 build versions](https://learn.microsoft.com/troubleshoot/sql/releases/sqlserver-2025/build-versions) |
-| Container image | `mcr.microsoft.com/mssql/server:2025-CU10-ubuntu-24.04` (tag in the MCR tag list on 2026-10-25). The runs below used `2025-CU9-ubuntu-24.04` | [mcr.microsoft.com](https://mcr.microsoft.com/product/mssql/server/about) |
-| Microsoft.Data.SqlClient | 7.1.1, and 6.1.7 (the version of EF Core 10.0.14) | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient) |
-| Microsoft.Data.SqlClient.Extensions.Azure | 7.1.1 | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient.Extensions.Azure) |
-| Microsoft.EntityFrameworkCore.SqlServer | 10.0.14 | [nuget.org](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer) |
-| System.Security.Cryptography.Pkcs | 10.0.14 is the newest. A pin is 10.0.13 or later (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx are fixed in 10.0.13) | [nuget.org](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs) |
-| Dapper | 2.1.89 (Apache-2.0) | [nuget.org](https://www.nuget.org/packages/Dapper) |
-| Testcontainers.MsSql | 4.16.0 | [nuget.org](https://www.nuget.org/packages/Testcontainers.MsSql) |
+| SQL Server 2025 (17.x) | CU11 17.0.5065.9 (2026-11-12), and CU11 + GDR 17.0.5075.4 (KB5133577, 2026-12-08). Compatibility level 170 | [SQL Server 2025 build versions](https://learn.microsoft.com/troubleshoot/sql/releases/sqlserver-2025/build-versions) |
+| Container image | `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04` (17.0.5075.4, in the MCR tag list on 2026-12-11) | [mcr.microsoft.com](https://mcr.microsoft.com/product/mssql/server/about) |
+| Microsoft.Data.SqlClient | 8.0.0 (2026-11-26). Also 7.1.2 (2026-11-13, from EF Core 11.0.1) and 6.1.8 (from EF Core 10.0.16) | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient), [8.0.0 release notes](https://github.com/dotnet/SqlClient/blob/main/release-notes/8.0/8.0.0.md) |
+| Microsoft.Data.SqlClient.Extensions.Azure | 8.0.0, and 7.1.2 | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient.Extensions.Azure) |
+| Microsoft.EntityFrameworkCore.SqlServer | 11.0.1, and 10.0.16 (both 2026-12-08) | [nuget.org](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer) |
+| Microsoft.Bcl.Cryptography | Pin 10.0.16 or later with SqlClient 8.0.0. 10.0.0 to 10.0.15 have GHSA-jhxf-6qff-p2jg (CVE-2026-128145, high), fixed in 10.0.16 and 11.0.1 | [GitHub advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) |
+| System.Security.Cryptography.Pkcs | No pin needed with SqlClient 8.0.0, 7.1.2, or 6.1.8. An existing pin is 10.0.13 or later (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx are fixed in 10.0.13) | [nuget.org](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs) |
+| Dapper | 2.1.100 (2026-11-20, Apache-2.0) | [nuget.org](https://www.nuget.org/packages/Dapper) |
+| Testcontainers.MsSql | 4.17.0 | [nuget.org](https://www.nuget.org/packages/Testcontainers.MsSql) |
 
 ## Checked on 2026-10-25
 
@@ -35,6 +37,14 @@ Checked on 2026-10-19. On 2026-10-25, a second audit checked the versions again 
 | SQL Server sorts `uniqueidentifier` with the last 6 bytes as most significant. `SqlGuid.CompareTo` has the same order | SQL Server, .NET 10 | [Comparing GUID and uniqueidentifier values](https://learn.microsoft.com/sql/connect/ado-net/sql/compare-guid-uniqueidentifier-values), [SqlGuid.CompareTo](https://learn.microsoft.com/dotnet/api/system.data.sqltypes.sqlguid.compareto) |
 | 1000 values of `Guid.CreateVersion7()` with growing timestamps: in order with `Guid` sort, not in order with `SqlGuid` sort (run with SDK 10.0.402) | .NET 10.0.13 | Run in the workspace |
 | Three defects in existing code: UTC days with `AT TIME ZONE` on `datetime2`, `nvarchar(4000)` on `varchar`, and UUIDv7 keys. The skill runs fixed or reported them in 0 of 3 runs, because the rules were only for new code. `SKILL.md` now has First, step 5 | Hard-case round 1.1.0 | `docs/work/dev-stack/hard-cases/results.md` (C10, C11, J4) |
+
+## Checked on 2026-12-11
+
+| Fact | Version | Source |
+|------|---------|--------|
+| SqlClient 8 needs .NET 10 or later (and .NET Framework 4.6.2). It sets `MultiSubnetFailover` to `true` for TCP, counts the pool wait against `Connect Timeout`, and removes SQL Server 2005 support. It adds an opt-in reset of the isolation level of pooled connections | SqlClient 8.0.0 | [8.0.0 release notes](https://github.com/dotnet/SqlClient/blob/main/release-notes/8.0/8.0.0.md), [networking defaults](https://github.com/dotnet/SqlClient/blob/main/doc/networking-defaults.md) |
+| SqlClient 8.0.0 depends on `Microsoft.Bcl.Cryptography` 10.0.15 and `System.Security.Cryptography.Pkcs` 10.0.15 on `net10.0`. 7.1.2 and 6.1.8 resolve Pkcs 9.0.21 on `net10.0` | nuget.org nuspec | [nuget.org](https://www.nuget.org/packages/Microsoft.Data.SqlClient) |
+| EF Core SqlServer 11.0.1 depends on SqlClient 7.1.2, and 10.0.16 on SqlClient 6.1.8 | nuget.org nuspec | [nuget.org](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer) |
 
 ## Microsoft Learn: engine
 
@@ -84,6 +94,17 @@ On 2026-10-19, with .NET SDK 10.0.402, EF Core 10.0.13, SqlClient 6.1.7 and 7.1.
 - Probe `mssql-stock` on the eval fixture: a conditional `ExecuteUpdateAsync` in a transaction in the execution strategy sold 10 of 10 units to 50 parallel orders. A tracked read and save created 50 orders for 10 units. `MERGE` without `HOLDLOCK` failed 3 of 120 parallel calls. `MERGE ... WITH (HOLDLOCK)` failed none. A check-then-insert failed 75 of 120.
 - SqlClient 6.1.7 and 7.1.1 give NU1902 and NU1903 through `System.Security.Cryptography.Pkcs` until it is pinned to 10.0.13.
 - The C# examples in `SKILL.md` and the references compile with `dotnet build -warnaserror` (SqlClient 7.1.1 with the Pkcs pin). The T-SQL examples (the procedure, the dynamic SQL, the upsert, the queue claim, the daily report, the blocking query) ran on the image above.
+
+On 2026-12-11, with SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`), SqlClient 8.0.0, 7.1.2, and 6.1.8, Dapper 2.1.100, and `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04` (17.0.5075.4):
+
+- SqlClient 8.0.0 without a `Microsoft.Bcl.Cryptography` reference: the restore fails with NU1903 (GHSA-jhxf-6qff-p2jg). With 10.0.16, the build passes with `-warnaserror`. SqlClient 7.1.2 and 6.1.8 build with `-warnaserror` and no pin.
+- `SqlConnectionStringBuilder.MultiSubnetFailover` is `true` by default on 8.0.0 and `false` on 7.1.2 and 6.1.8.
+- `SqlParameterCollection.RemoveAt(5)` on an empty collection throws `ArgumentOutOfRangeException` on 8.0.0 and `IndexOutOfRangeException` on 7.1.2 and 6.1.8.
+- A `SERIALIZABLE` transaction left level 4 on the pooled connection for the next user. With `Switch.Microsoft.Data.SqlClient.EnableTransactionIsolationLevelReset`, the next user got level 2 (`READ COMMITTED`).
+- The C# examples of `references/sqlclient-dapper.md` ran on all three versions: a typed parameter, `DbString`, `IN @ids`, and the procedure with a return value. Bulk copy into staging with `MERGE ... WITH (HOLDLOCK)` ran too.
+- The T-SQL gave the same results as on CU9: the dynamic SQL, the queue claim, and the daily report. So did `REGEXP_LIKE` at level 170 and error 9820 for an IANA zone.
+- EF Core 11.0.1 and 10.0.16 with a direct reference to SqlClient 8.0.0 built and ran (the `dev-stack:efcore` sample).
+- A new database on this image has RCSI, ADR, and optimized locking off, and compatibility level 170.
 
 ## Credits
 

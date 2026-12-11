@@ -1,6 +1,6 @@
 # Sources: aspnetcore
 
-The author checked all facts on 2026-10-16, unless a line says otherwise. The author compiled the code with .NET SDK 10.0.402, `Microsoft.Extensions.Http.Resilience` 10.11.0, `Microsoft.AspNetCore.OpenApi` 10.0.13, `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.13, and `FluentValidation.DependencyInjectionExtensions` 12.2.0.
+The author checked all facts on 2026-10-16, unless a line says otherwise. The last check is in the section "Checked on 2026-12-11". On 2026-10-16, the author compiled the code with .NET SDK 10.0.402, `Microsoft.Extensions.Http.Resilience` 10.11.0, `Microsoft.AspNetCore.OpenApi` 10.0.13, `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.13, and `FluentValidation.DependencyInjectionExtensions` 12.2.0.
 
 ## Contents
 
@@ -12,12 +12,16 @@ The author checked all facts on 2026-10-16, unless a line says otherwise. The au
 - .NET 11
 - Checked in this session
 - Checked on 2026-11-19
+- Checked on 2026-12-11
 - Credits
 
 ## Versions and support
 
-- .NET support policy (10.0.15 of 2026-11-10, LTS to 2028-11-14. .NET 8 and 9 ended on 2026-11-10. .NET 11 is STS to 2028-11-14): https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
-- Release metadata: https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json
+- .NET support policy (.NET 10 LTS and .NET 11 STS to 2028-11-14. .NET 8 and 9 ended on 2026-11-10): https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
+- Release metadata: https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json and https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json
+- Breaking changes in ASP.NET Core 11: https://learn.microsoft.com/aspnet/core/breaking-changes/11/overview
+- Breaking changes in .NET 11: https://learn.microsoft.com/dotnet/core/compatibility/11
+- `IAsyncValidateOptions<TOptions>.ValidateAsync`: https://learn.microsoft.com/dotnet/api/microsoft.extensions.options.iasyncvalidateoptions-1.validateasync?view=net-11.0
 - Breaking changes in .NET 10: https://learn.microsoft.com/dotnet/core/compatibility/10
 - Breaking changes in ASP.NET Core 10: https://learn.microsoft.com/aspnet/core/breaking-changes/10/overview
 - What is new in ASP.NET Core 10: https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0
@@ -108,6 +112,16 @@ The author checked these facts again with a build or a run on 2026-10-16:
 - .NET 10.0.15 and SDK 10.0.404 (2026-11-10, security release). .NET 11.0.0 and SDK 11.0.100 are GA since 2026-11-10: the same release metadata files.
 - On nuget.org: Microsoft.AspNetCore.OpenApi 10.0.15 and 11.0.0. Microsoft.AspNetCore.OpenApi 11.0.0 depends on Microsoft.OpenApi `[3.11.0, 4.0.0)`. Asp.Versioning.OpenApi 10.2.3 is still the latest and allows Microsoft.OpenApi below 3.0 only. Microsoft.Extensions.Http.Resilience 11.0.0 exists for .NET 11.
 - On SDK 11.0.100 (compile check of the stack split, phase 2): `app.UseConcurrencyLimiter()` and `services.AddConcurrencyLimiter()` give CS1061. `AddRateLimiter` with `RateLimitPartition.GetConcurrencyLimiter` and `UseRateLimiter` builds with 0 warnings.
+
+## Checked on 2026-12-11
+
+- .NET 11.0.1 with SDK 11.0.101, and .NET 10.0.16 with SDK 10.0.405 and 10.0.116 (2026-12-08, security release): the release metadata files.
+- On nuget.org (flat container and registration API): Microsoft.AspNetCore.OpenApi 11.0.1 (depends on Microsoft.OpenApi `[3.11.0, 4.0.0)`) and 10.0.16. Microsoft.Extensions.Http.Resilience 11.1.0 (2026-12-08, assets for `net8.0` to `net11.0`) and 10.11.1 (2026-11-20). Microsoft.AspNetCore.Authentication.JwtBearer 11.0.1 and 10.0.16. Asp.Versioning.OpenApi 10.2.3 is still the latest, `net10.0` only, Microsoft.OpenApi `[2.7.5, 3.0.0)`.
+- GHSA-jhxf-6qff-p2jg (CVE-2026-128145, 2026-12-10): Microsoft.Bcl.Cryptography up to 10.0.15 and 11.0.0 are vulnerable. `dotnet nuget why` showed the path JwtBearer, Microsoft.IdentityModel.Protocols.OpenIdConnect 8.19.2, Microsoft.IdentityModel.Tokens 8.19.2, Microsoft.Bcl.Cryptography 10.0.2. Microsoft.IdentityModel.Tokens 8.25.0 still depends on Microsoft.Bcl.Cryptography 10.0.2. https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+- Compile check on 2026-12-11 with `-warnaserror` and `AnalysisLevel latest-recommended`. The check ran on SDK 11.0.101 (`net11.0`, the 11.x packages) and on SDK 10.0.405 (`net10.0`, the 10.x packages). Each block of `program-template.md` (API, worker, and controller projects) builds with 0 warnings. So does each type and statement block of `hosting-di-options.md`, `endpoints-errors.md`, `http-resilience.md`, and `pipeline-wiring.md`. The async options validator builds on `net11.0` only (CS0246 on `net10.0`), as the file says. Without the pin of `Microsoft.Bcl.Cryptography`, the restore of the API project failed with NU1903 on both SDKs.
+- `RemoveAllResilienceHandlers` still gives EXTEXP0001 with 11.1.0 and 10.11.1. `DisableForUnsafeHttpMethods` gives none.
+- `[ShortCircuit]` on a handler method and `IAsyncValidateOptions<T>` build on SDK 11.0.101, and give CS0246 on `net10.0`. `options.AddConcurrencyLimiter` on `RateLimiterOptions` builds on both. `JsonSerializerDefaults.Strict` exists on both.
+- A run on runtime 11.0.1: a failed `BackgroundService` makes `RunAsync` throw. On runtime 10.0.16, `RunAsync` returns normally.
 
 ## Credits
 

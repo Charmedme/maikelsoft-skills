@@ -31,11 +31,11 @@ This skill owns DATA-23, DATA-24, and DATA-25. For DATA-07, DATA-10, DATA-11, DA
 
 - Question: How do writers without EF get a key on a `uuid` column?
 - Ask when: the first table that Dapper, psql, or another service writes.
-- Options: `uuid` with `DEFAULT uuidv7()` (PostgreSQL 18). `uuid` with `DEFAULT gen_random_uuid()` (random, version 4). `bigint GENERATED ALWAYS AS IDENTITY`.
-- Recommended: The catalog default stays: `uuid` keys that the EF provider generates (EFCore.PG 9+ makes UUIDv7, not the Npgsql driver). On PostgreSQL 18, also add `DEFAULT uuidv7()` to the column, so that writers without EF get ordered keys. Small lookup tables: `bigint GENERATED ALWAYS AS IDENTITY`.
+- Options: `uuid` with `DEFAULT uuidv7()` (PostgreSQL 18 and later). `uuid` with `DEFAULT gen_random_uuid()` (random, version 4). `bigint GENERATED ALWAYS AS IDENTITY`.
+- Recommended: The catalog default stays: `uuid` keys that the EF provider generates (EFCore.PG 9+ makes UUIDv7, not the Npgsql driver). On PostgreSQL 18 and later, also add `DEFAULT uuidv7()` to the column, so that writers without EF get ordered keys. Small lookup tables: `bigint GENERATED ALWAYS AS IDENTITY`.
 - Choose another option when: the server is 17 or older: `gen_random_uuid()`, or a key from the application.
 - Depends on: DATA-01, DATA-02.
-- Revisit when: the server moves to 18.
+- Revisit when: a server older than 18 moves to 18 or 19.
 - Check: tool (PG-SERIAL).
 - Detect: none.
 
@@ -68,7 +68,7 @@ This skill owns DATA-23, DATA-24, and DATA-25. For DATA-07, DATA-10, DATA-11, DA
 - Question: How do we compare text such as an email address without case?
 - Ask when: the first unique or searched text column that users type (email, user name, SKU from a scanner).
 - Options: A nondeterministic ICU collation on the column (`locale 'und-u-ks-level2'`, `deterministic = false`). The `citext` extension. A normalized copy (`lower(email)`) with a unique index. `ILIKE` in each query.
-- Recommended: A nondeterministic ICU collation on the column. The unique index then refuses `A@x.nl` next to `a@x.nl`, and each comparison works without `lower()`. PostgreSQL 18 also supports `LIKE` on such a column. Keep `citext` only in schemas that already use it.
+- Recommended: A nondeterministic ICU collation on the column. The unique index then refuses `A@x.nl` next to `a@x.nl`, and each comparison works without `lower()`. PostgreSQL 18 and later also support `LIKE` on such a column. Keep `citext` only in schemas that already use it.
 - Choose another option when: the server is 17 or older and the column needs `LIKE`: a normalized copy with an index. One search query only: `ILIKE` or `EF.Functions.ILike` with a `pg_trgm` index.
 - Depends on: DATA-01, DATA-09.
 - Revisit when: a query needs pattern match on the column on a server older than 18.

@@ -2,8 +2,8 @@
 name: postgresql
 description: PostgreSQL engine rules and SQL text for .NET services. Use when code or a review touches SQL for PostgreSQL (a .sql script, FromSql, SqlQuery, ExecuteSql, migrationBuilder.Sql, Dapper, or plain Npgsql), column types, keys, indexes, EXPLAIN, isolation levels, row locks, a queue table with SKIP LOCKED, an upsert, DDL on a live table, NpgsqlDataSource, COPY, or a report per local day. Not for EF Core mapping, LINQ, or generated EF migrations (dev-stack:efcore), SQL Server or T-SQL (dev-stack:sqlserver), or server operations (backup, replication, postgresql.conf tuning).
 metadata:
-  verified: "2026-10-27"
-  versions: "PostgreSQL 18.6 (19 is RC 1), Npgsql 10.0.3, Dapper 2.1.89, EFCore.PG 10.0.3, .NET 10"
+  verified: "2026-12-11"
+  versions: "PostgreSQL 19.0 and 18.7, Npgsql 11.0.0 (10.0.4 with EF Core 10), Dapper 2.1.100, EFCore.PG 11.0.0 and 10.0.4, .NET 11 and 10. PostgreSQL 18 and the move to 19 in references/pg18.md"
 ---
 
 # PostgreSQL
@@ -15,15 +15,16 @@ Write all output except code in the rules of `references/language.md`.
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the server version: the image tag in the compose file or the Testcontainers builder (`postgres:18.6`), `SetPostgresVersion(...)`, or `SELECT version();`.
-   - PostgreSQL 18: use this file.
-   - PostgreSQL 17 or older: the rules apply, except `uuidv7()` and `LIKE` on a nondeterministic collation. Both came in 18.
-   - PostgreSQL 19 (RC 1 on 2026-10-15): keep 18 in production until 19.1 and EFCore.PG support it (DATA-01).
-3. Find the access path and the name style:
+2. Find the server version: the image tag in the compose file or the Testcontainers builder (`postgres:19.0`), `SetPostgresVersion(...)`, or `SELECT version();`.
+   - PostgreSQL 19: use this file.
+   - PostgreSQL 18 (support to 2030-11-14): use this file and `references/pg18.md`. Tell the human that PostgreSQL 19 is the current version, and advise the move. Do not upgrade unless the task asks for it.
+   - PostgreSQL 17 or older: also no `uuidv7()` and no `LIKE` on a nondeterministic collation. Both came in 18. Advise the move to 19.
+3. Find the access path, the Npgsql version, and the name style:
    - EF Core (`UseNpgsql`), Dapper, or plain Npgsql.
+   - Npgsql 11 (with EF Core 11, or without EF), or Npgsql 10 (with EF Core 10). With EF Core 10, keep Npgsql 10: EFCore.PG 10 fails at run time on Npgsql 11 (`MissingMethodException`).
    - snake_case names (`UseSnakeCaseNamingConvention`, or a hand-written schema), or PascalCase names in quotes (the EF default without the convention).
 
-Done when you can name the server version, the access path, and the name style.
+Done when you can name the server version, the access path, the Npgsql version, and the name style.
 
 ## Defaults for new code
 
@@ -31,7 +32,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 
 | Area | Default | ID |
 |------|---------|----|
-| Engine and tag | PostgreSQL 18. Pin the image tag (`postgres:18.6`) in compose and in tests. | DATA-01, DATA-20 |
+| Engine and tag | PostgreSQL 19. Pin the image tag (`postgres:19.0`) in compose and in tests. | DATA-01, DATA-20 |
 | Names | snake_case, no quotes. | DATA-09 |
 | Keys | `uuid` from the EF provider (UUIDv7). Writers without EF: `DEFAULT uuidv7()`. Small lookup tables: `bigint GENERATED ALWAYS AS IDENTITY`. | DATA-07 |
 | Instants | `timestamptz`, written as UTC. | DATA-10 |
@@ -62,7 +63,7 @@ New code "like the existing report" depends on that report: fix both, and name t
 
 ### Connections
 
-1. Register one `NpgsqlDataSource` per database: `AddNpgsqlDataSource` (package `Npgsql.DependencyInjection`), or `NpgsqlDataSourceBuilder` and `UseNpgsql(dataSource)` when EF and Dapper share it. Open one connection per operation with `await using`. The data source holds the pool, the type mappings, and the settings.
+1. Register one `NpgsqlDataSource` per database: `AddNpgsqlDataSource`, or `NpgsqlDataSourceBuilder` and `UseNpgsql(dataSource)` when EF and Dapper share it. Npgsql 11 has `AddNpgsqlDataSource` in the `Npgsql` package. Npgsql 10 needs the package `Npgsql.DependencyInjection`. With Npgsql 11, remove that package: the call is then ambiguous (CS0121). Open one connection per operation with `await using`. The data source holds the pool, the type mappings, and the settings.
 
 ```csharp
 builder.Services.AddNpgsqlDataSource(builder.Configuration.GetConnectionString("Orders")!);
@@ -100,7 +101,7 @@ ORDER BY 1;
 
 ### Concurrency
 
-10. Keep `READ COMMITTED`, the default. Make a change safe with one conditional statement (`UPDATE ... WHERE status = 'Placed'`, then check the row count) or with a concurrency token. When you need `REPEATABLE READ` or `SERIALIZABLE`, retry the whole transaction on 40001 and 40P01. Npgsql sets `PostgresException.IsTransient` for both, so the EF execution strategy retries them.
+10. Keep `READ COMMITTED`, the default. Make a change safe with one conditional statement (`UPDATE ... WHERE status = 'Placed'`, then check the row count) or with a concurrency token. When you need `REPEATABLE READ` or `SERIALIZABLE`, retry the whole transaction on 40001 and 40P01. Npgsql sets `PostgresException.IsTransient` for both, so the EF execution strategy retries them. EFCore.PG 11 throws them from `SaveChanges` as `DbUpdateConcurrencyException`: do not map that case to 409 (`dev-stack:efcore` rule 18).
 11. Claim work (a queue, "the next order") with `FOR UPDATE SKIP LOCKED`, in one statement or in one transaction. Without a transaction, the lock ends with the `SELECT`, and two workers get the same row. `FOR UPDATE` without `SKIP LOCKED` makes the workers wait for each other.
 
 ```csharp
@@ -117,7 +118,7 @@ var ids = await db.Database.SqlQuery<Guid>($"""
     """).ToListAsync(ct); // not SingleOrDefaultAsync: EF cannot compose UPDATE ... RETURNING
 ```
 
-12. Enforce uniqueness with a unique index, and map 23505 to 409. Write an upsert as `INSERT ... ON CONFLICT (key) DO UPDATE SET ...`. It gives one atomic result when two calls run at the same time.
+12. Enforce uniqueness with a unique index, and map 23505 to 409. Write an upsert as `INSERT ... ON CONFLICT (key) DO UPDATE SET ...`. It gives one atomic result when two calls run at the same time. For "insert or get" on PostgreSQL 19, write `ON CONFLICT (key) DO SELECT RETURNING ...`: it returns the existing row and changes nothing.
 
 Detail on MVCC, isolation, queues, advisory locks, and deadlocks: `references/concurrency.md`.
 
@@ -184,6 +185,7 @@ Detail on the data source, Dapper mapping, multiple results, and COPY: `referenc
 | `CREATE INDEX ix ON order_lines (sku);` on a live table | `CREATE INDEX CONCURRENTLY ix ON order_lines (sku);` outside a transaction |
 | `ADD COLUMN batch_id uuid NOT NULL DEFAULT gen_random_uuid()` on a live table | Add it without a default, fill it in batches, then set the default |
 | `lower(email) = lower(@email)` | A nondeterministic ICU collation on the column (DATA-24) |
+| `Multiplexing=true` in the connection string | Remove it: Npgsql 11 throws `ArgumentException` for the keyword |
 
 ## Check
 
@@ -195,7 +197,7 @@ Detail on the data source, Dapper mapping, multiple results, and COPY: `referenc
 
    Pass: `Build succeeded` with 0 warnings.
 
-2. Run the tests against the pinned production image (`postgres:18.6`, DATA-20). Pass: all tests green. A test of a claim query runs parallel calls, because one call cannot show a double claim.
+2. Run the tests against the pinned production image (`postgres:19.0`, DATA-20). Pass: all tests green. A test of a claim query runs parallel calls, because one call cannot show a double claim.
 3. Lint each migration SQL file, when the team approved the tool (stack rule 5). For EF migrations, make the SQL first with `dotnet ef migrations script <from> <to> -o migration.sql`.
 
    ```
@@ -241,6 +243,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/indexes.md`: read when you add or review an index, or a query is slow.
 - `references/ddl-live-tables.md`: read before you write or review a migration that changes a table with data.
 - `references/npgsql-dapper.md`: read when you write Dapper or plain Npgsql code, a data source, or a bulk import.
+- `references/pg18.md`: read when the server is PostgreSQL 18 or older, or before a move to PostgreSQL 19.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources, the evidence, and the credits.
 - `references/stack-rules.md` and `references/language.md`: the common rules and the output language.

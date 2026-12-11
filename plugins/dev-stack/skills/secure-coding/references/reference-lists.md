@@ -1,6 +1,6 @@
 # Reference lists
 
-The lists that a finding maps to, with the typical code mistake in this stack. Status on 2026-10-16.
+The lists that a finding maps to, with the typical code mistake in this stack. Status on 2026-12-11. The CWE ids are checked against CWE List 5.0 (2026-10-28).
 
 ## Contents
 

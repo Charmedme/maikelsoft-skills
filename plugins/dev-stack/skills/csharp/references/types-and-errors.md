@@ -1,12 +1,12 @@
 # Types, errors, disposal, and collections
 
-Detail for rules 1 to 10 and 27 to 36 of `SKILL.md`. All code compiles on `net10.0` with `AnalysisLevel latest-recommended` and `-warnaserror`.
+Detail for rules 1 to 10 and 27 to 36 of `SKILL.md`. All code compiles on `net11.0` with SDK 11.0.101, `AnalysisLevel latest-recommended`, and `-warnaserror`. The code outside the section "Result types and closed sets" also compiles on `net10.0` with SDK 10.0.405.
 
 ## Contents
 
 - Records and value objects
 - Sealed classes
-- Result types on net10.0
+- Result types and closed sets
 - Nullability
 - Exceptions
 - Disposal
@@ -50,39 +50,69 @@ public sealed record Money
 - CA1852 reports internal types that can be sealed. For public types, it is a judge item in review.
 - Exceptions to this rule: a base class that is part of the design, and types that a framework must proxy (some EF Core lazy-loading entities).
 
-## Result types on net10.0
+## Result types and closed sets
 
-C# 14 has no union types. For a closed set of outcomes, use an abstract record with a private constructor and nested sealed case records. Only the nested types can derive from it.
+For a closed set of outcomes, use a `union` or a `closed` record (C# 15). The compiler then checks that a `switch` handles each case. On `net10.0` and older, use the pattern in `net10.md`.
+
+### Union types
+
+A union holds one value of a fixed set of case types. Use it for result-or-error returns and closed sets of messages, instead of a marker interface or a base record.
 
 ```csharp
-public abstract record SaveResult
+public sealed record Saved(Guid Id);
+
+public sealed record Conflict(string Reason);
+
+public sealed record NotFound;
+
+public union SaveResult(Saved, Conflict, NotFound);
+
+public static class Describe
 {
-    private SaveResult()
+    public static string Result(SaveResult result) => result switch
     {
-    }
+        Saved s => $"saved {s.Id}",
+        Conflict c => $"conflict: {c.Reason}",
+        NotFound => "not found",
+    };
 
-    public sealed record Saved(Guid Id) : SaveResult;
-
-    public sealed record Conflict(string Reason) : SaveResult;
-
-    public sealed record NotFound : SaveResult;
+    public static SaveResult Save(bool exists) => exists ? new Saved(Guid.NewGuid()) : new NotFound();
 }
+```
 
-public static class SaveResultText
+- A missing case is warning CS8509, not an error (tested on SDK 11.0.101). Add `<WarningsAsErrors>$(WarningsAsErrors);CS8509</WarningsAsErrors>` to `Directory.Build.props`. Do not add a `_ =>` arm: it hides a missing case with no warning.
+- Each case type converts implicitly to the union. Return the case value directly.
+- Patterns apply to the `Value` inside the union. `result is SaveResult` does not test the union itself.
+- The generated union is a `struct` that stores the value as `object?`. The union boxes a value-type case. `default(SaveResult)` has a null `Value`: handle `null` when the value can be the default.
+- A union adds no equality, no `with`, and no deconstruction. Put data in the case records.
+- System.Text.Json in .NET 11 supports C# unions.
+- Before you add a result library (for example OneOf, ErrorOr, FluentResults), ask the human (stack rule 5). New code needs none: a `union` does the same work. The error contract of an API is decision API-05 in `dev-stack:aspnetcore`.
+
+### Closed hierarchies
+
+A `closed` class or record can only have direct subclasses in its own assembly. A `switch` over its direct subclasses is exhaustive without a discard arm.
+
+```csharp
+public closed record GateState;
+
+public sealed record GateClosed : GateState;
+
+public sealed record GateOpen(float Percent) : GateState;
+
+public static class Gates
 {
-    public static string Describe(SaveResult result) => result switch
+    public static string Describe(GateState state) => state switch
     {
-        SaveResult.Saved(var id) => $"saved {id}",
-        SaveResult.Conflict(var reason) => $"conflict: {reason}",
-        SaveResult.NotFound => "not found",
-        _ => throw new ArgumentOutOfRangeException(nameof(result)),
+        GateClosed => "closed",
+        GateOpen(var percent) => $"{percent}% open",
     };
 }
 ```
 
-- The compiler does not know that the set is closed. Add a discard arm that throws, so that a new case fails loudly.
-- Before you add a result library (for example OneOf, ErrorOr, FluentResults), ask the human (stack rule 5). The error contract of an API is decision API-05 in `dev-stack:aspnetcore`.
-- On `net11.0`, use a `union` or a `closed` record instead. See `net11.md`.
+- A `closed` type is implicitly abstract. Do not combine it with `sealed`, `static`, or `abstract`.
+- Use `closed` when the cases share data or behavior. Use a `union` when the cases are types without a shared base.
+- Mark the case types `sealed`, or mark a middle level `closed` too. A subclass that is not closed can get subclasses in other assemblies.
+- Existing code with an abstract record and a discard arm stays as it is. Change it only when the task touches it.
 
 ## Nullability
 
@@ -185,7 +215,8 @@ public static class OrderReports
 - LINQ runs when you enumerate it. Enumerate one time, or materialize with `ToList()`.
 - Use `Any()`, not `Count() > 0`. Use the `Count` or `Length` property when it exists (CA1829).
 - Use `TryGetValue`, not `ContainsKey` and the indexer: one lookup, not two.
-- New LINQ methods: `CountBy`, `AggregateBy`, `Index` (.NET 9). `LeftJoin`, `RightJoin` (.NET 10). `Shuffle` (.NET 10).
+- New LINQ methods: `CountBy`, `AggregateBy`, `Index` (.NET 9). `LeftJoin`, `RightJoin`, `Shuffle` (.NET 10). `FullJoin` and a `Join` that returns tuples (.NET 11).
+- `EqualityComparer<T>.Create(keySelector)` (.NET 11) replaces a hand-written comparer on one key. The key selector gets a `T?`: write `o => o?.Id`, else the nullable check gives CS8602.
 - In a measured hot path, a `foreach` loop is faster than LINQ and does not allocate.
 - An `IQueryable` (EF Core) is not an `IEnumerable` in memory. Query rules belong to `dev-stack:efcore`.
 
