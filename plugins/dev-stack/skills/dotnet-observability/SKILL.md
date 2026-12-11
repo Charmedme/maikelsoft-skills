@@ -2,8 +2,8 @@
 name: dotnet-observability
 description: Logs, traces, and metrics in .NET code with ILogger, LoggerMessage, OpenTelemetry, and Azure Monitor (Application Insights). Use when code or a review touches ILogger, log levels, message templates, LoggerMessage, BeginScope, personal data or secrets in logs, log redaction, ActivitySource and spans, Meter, IMeterFactory, counters, OpenTelemetry setup (AddOpenTelemetry, UseOtlpExporter), Application Insights (connection string, UseMicrosoftOpenTelemetry, UseAzureMonitor, TelemetryClient), Serilog, trace sampling, or tests with FakeLogger and MetricCollector. Not for the middleware order or exception handlers (dev-stack:aspnetcore), an Aspire ServiceDefaults project (aspire), or dashboards and alert rules in a monitoring tool.
 metadata:
-  verified: "2026-10-27"
-  versions: ".NET 10, OpenTelemetry .NET 1.20.1, Microsoft.OpenTelemetry 1.2, Azure.Monitor.OpenTelemetry.AspNetCore 1.6, Microsoft.Extensions.Telemetry and Compliance.Redaction 10.11, Serilog 4.4 with Serilog.AspNetCore 10.0"
+  verified: "2026-12-11"
+  versions: ".NET 11 (11.0.1, SDK 11.0.101), OpenTelemetry .NET 1.21.0, Microsoft.OpenTelemetry 1.2.0, Azure.Monitor.OpenTelemetry.AspNetCore 1.6.0, Microsoft.Extensions.Telemetry and Compliance.Redaction 11.1.0, Serilog 4.4.2 with Serilog.AspNetCore 11.0.1. Reference for .NET 10 (10.0.16, SDK 10.0.405) with Telemetry and Compliance.Redaction 10.11.1 in references/net10.md"
 ---
 
 # .NET observability
@@ -13,14 +13,19 @@ Logs, traces, and metrics in application code, and the telemetry setup in `Progr
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the telemetry packages in `*.csproj` or `Directory.Packages.props`:
+2. Read the version gate. Read `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`.
+   - `net11.0`: use this file. Use `Microsoft.Extensions.Telemetry`, `Microsoft.Extensions.Compliance.Redaction`, and `Microsoft.Extensions.Diagnostics.Testing` 11.1.0.
+   - `net10.0`: use this file, then `references/net10.md`. It has the package versions and a pin that Serilog needs on `net10.0`. Tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11 (`dev-stack:dotnet-11`). Until the move, use `references/net10.md`.
+   - Do a move only when the task asks for it (stack rule 1).
+3. Find the telemetry packages in `*.csproj` or `Directory.Packages.props`:
    - `Microsoft.OpenTelemetry` (the Microsoft OpenTelemetry Distro, `UseMicrosoftOpenTelemetry`) or `Azure.Monitor.OpenTelemetry.AspNetCore` (`UseAzureMonitor`): use this file.
    - `Microsoft.ApplicationInsights.AspNetCore` 2.x, `Microsoft.Extensions.Logging.ApplicationInsights`, or `TelemetryConfiguration.Active`: read `references/appinsights.md` before you change code.
    - `Serilog.AspNetCore`: read `references/serilog.md`.
    - Only `OpenTelemetry.*` packages: use this file.
-3. Read `.editorconfig` and `Directory.Build.props` for the log analyzer settings (CA1848, CA1873, `AnalysisLevel`).
+4. Read `.editorconfig` and `Directory.Build.props` for the log analyzer settings (CA1848, CA1873, `AnalysisLevel`).
 
-Done when you can name the telemetry client, the logging pipeline (MEL or Serilog), and the CA1848 setting.
+Done when you can name the target framework, the telemetry client, the logging pipeline (MEL or Serilog), and the CA1848 setting.
 
 ## Defaults for new code
 
@@ -204,6 +209,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/appinsights.md`: read when the project uses Application Insights, when you choose between the distros, or when you migrate from SDK 2.x or an instrumentation key. It also has the OTLP setup.
 - `references/redaction.md`: read before you log a value that can be personal data or a secret, or a security event.
 - `references/serilog.md`: read when the project has Serilog or the human asks for it.
+- `references/net10.md`: read when the project targets `net10.0`, `net9.0`, or `net8.0`.
 - `references/testing.md`: read before you write a test for logs, spans, or metrics.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources and the credits.

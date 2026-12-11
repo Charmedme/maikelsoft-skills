@@ -1,6 +1,6 @@
 # API versions with Asp.Versioning
 
-Setup, the URL segment, deprecation and sunset, contracts per version, and the breaking-change list. The example compiled with SDK 10.0.402, Asp.Versioning.Http and Asp.Versioning.OpenApi 10.2.3, and `-warnaserror`. It made one build-time document per version.
+Setup, the URL segment, deprecation and sunset, contracts per version, and the breaking-change list. The setup is for .NET 10. It compiled with SDK 10.0.405, Microsoft.AspNetCore.OpenApi 10.0.16, Asp.Versioning.Http and Asp.Versioning.OpenApi 10.2.3, and `-warnaserror` on 2026-12-11. It made one build-time document per version. The section ".NET 11" has the interim form for `net11.0`.
 
 ## Contents
 
@@ -18,7 +18,8 @@ Setup, the URL segment, deprecation and sunset, contracts per version, and the b
 | Package | Use |
 |---|---|
 | `Asp.Versioning.Http` | Minimal APIs: `AddApiVersioning`, `NewVersionedApi` |
-| `Asp.Versioning.OpenApi` | `.AddOpenApi()` on the versioning builder and `WithDocumentPerVersion()`. It brings `Asp.Versioning.Mvc.ApiExplorer` |
+| `Asp.Versioning.OpenApi` | `.AddOpenApi()` on the versioning builder and `WithDocumentPerVersion()`. It brings `Asp.Versioning.Mvc.ApiExplorer`. Only for .NET 10 (Microsoft.OpenApi 2.x) |
+| `Asp.Versioning.Mvc.ApiExplorer` | The interim form on .NET 11, without `Asp.Versioning.OpenApi` |
 | `Asp.Versioning.Mvc` and `Asp.Versioning.Mvc.ApiExplorer` | Controllers |
 
 `Microsoft.AspNetCore.Mvc.Versioning` and `Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer` are the old names. Do not add them.
@@ -38,12 +39,12 @@ builder.Services.AddApiVersioning(options =>
         options.ReportApiVersions = true;
         options.ApiVersionReader = new UrlSegmentApiVersionReader();
         options.Policies.Deprecate(1.0)
-            .Effective(2026, 12, 31)
+            .Effective(new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero))
             .Link("https://developer.example.com/orders/versioning")
             .Title("Versioning policy")
             .Type("text/html");
         options.Policies.Sunset(1.0)
-            .Effective(2027, 6, 30)
+            .Effective(new DateTimeOffset(2027, 6, 30, 0, 0, 0, TimeSpan.Zero))
             .Link("https://developer.example.com/orders/versioning")
             .Title("Versioning policy")
             .Type("text/html");
@@ -165,4 +166,58 @@ oasdiff (`references/build-time-document.md`) finds most of these changes. A jud
 
 ## .NET 11
 
-ASP.NET Core 11 moves `Microsoft.AspNetCore.OpenApi` to Microsoft.OpenApi 3.x. `Asp.Versioning.OpenApi` 10.2.3 depends on Microsoft.OpenApi `[2.7.5, 3.0.0)`. A project with this package stays on .NET 10 until a new Asp.Versioning release supports 3.x. Look up the current release before an upgrade (stack rule 2). On 2026-10-27, Asp.Versioning 10.2.3 is still the newest release.
+ASP.NET Core 11 moves `Microsoft.AspNetCore.OpenApi` to Microsoft.OpenApi 3.x. `Asp.Versioning.OpenApi` 10.2.3 depends on Microsoft.OpenApi `[2.7.5, 3.0.0)` and has only a `net10.0` build. In a `net11.0` project, restore fails with NU1608 (tested on 2026-12-11). On 2026-11-19, the maintainer wrote in issue 1239 that a release for .NET 11 is "a few weeks out". Look up the current release before you choose (stack rule 2).
+
+The human chooses one option (rule 14 of `SKILL.md`):
+
+| Option | When |
+|---|---|
+| Keep the versioned API on .NET 10 with the setup of this file | An existing API. .NET 10 has support until November 2028 |
+| The interim form on .NET 11 | A new API on .NET 11, or a team that must move now |
+
+### The interim form
+
+`Asp.Versioning.Http` 10.2.3 and `Asp.Versioning.Mvc.ApiExplorer` 10.2.1 work on `net11.0`. Only the OpenAPI part is missing. Replace `.AddOpenApi()` on the versioning builder and `WithDocumentPerVersion()` with one document for each version:
+
+```csharp
+builder.Services.AddApiVersioning(options => { /* the options of the setup in this file */ })
+    .AddApiExplorer(options =>
+    {
+        options.GroupNameFormat = "'v'VVV";
+        options.SubstituteApiVersionInUrl = true;
+    });
+
+// Interim for .NET 11: Asp.Versioning.OpenApi 10.2.3 supports only Microsoft.OpenApi 2.x.
+foreach (var version in new[] { "v1", "v2" })
+{
+    builder.Services.AddOpenApi(version, o =>
+    {
+        o.ShouldInclude = description => description.GroupName == version;
+        o.AddOperationTransformer((operation, context, ct) =>
+        {
+            if (context.Description.IsDeprecated)
+            {
+                operation.Deprecated = true;
+            }
+
+            return Task.CompletedTask;
+        });
+    });
+}
+
+// After builder.Build():
+app.MapOpenApi(); // /openapi/v1.json and /openapi/v2.json
+```
+
+`IsDeprecated` is an extension property in `Microsoft.AspNetCore.Mvc.ApiExplorer` (package `Asp.Versioning.Mvc.ApiExplorer`). Without the transformer, the operations of a deprecated version have no `deprecated: true` (tested).
+
+The analyzers of `Asp.Versioning.Http` report AV0029 and AV0030 for this form, also in a generated file of the XML comment generator. Suppress them in the project file with the reason, and remove the suppression with the next Asp.Versioning release:
+
+```xml
+<!-- Interim: Asp.Versioning.OpenApi has no release for Microsoft.OpenApi 3.x. Remove with that release. -->
+<NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
+```
+
+Tested on 2026-12-11 with SDK 11.0.101: the build-time files `<Project>.json` (v1, `deprecated: true`) and `<Project>_v2.json` have the paths `/api/v1/orders/{id}` and `/api/v2/orders/{id}`. A v1 response has the headers `api-deprecated-versions`, `Deprecation`, `Sunset`, and both `Link` headers. `/api/v3/...` and a path without a version give 404. This is the same result as on .NET 10.
+
+Add each new version to the list. When the Asp.Versioning release for .NET 11 is out, go back to `.AddOpenApi()` and `WithDocumentPerVersion()`, and compare the documents with oasdiff.

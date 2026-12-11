@@ -1,9 +1,9 @@
 ---
 name: mailkit
-description: Outgoing mail code with MailKit 4 and MimeKit 4 in .NET. Use when code or a review sends email over SMTP, for example MailKit SmtpClient, MimeMessage, BodyBuilder, SecureSocketOptions, SMTP settings and the SMTP password, a mail outbox or a background mail sender, retries after a relay failure, mail templates, OAuth2 SMTP for Microsoft 365 or Gmail, the Pkcs audit warning after MailKit is added, or mail tests with Mailpit. Not for reading mail (IMAP, POP3), Microsoft Graph sendMail, the Azure Communication Services Email SDK, or messages between services (dev-stack:rabbitmq, dev-stack:wolverine).
+description: Outgoing mail code with MailKit 5 and MimeKit 5 in .NET, with a reference for MailKit 4. Use when code or a review sends email over SMTP, for example MailKit SmtpClient, MimeMessage, BodyBuilder, SecureSocketOptions, SMTP settings and the SMTP password, a mail outbox or a background mail sender, retries after a relay failure, mail templates, OAuth2 SMTP for Microsoft 365 or Gmail, the Pkcs audit warning after MailKit is added, or mail tests with Mailpit. Not for reading mail (IMAP, POP3), Microsoft Graph sendMail, the Azure Communication Services Email SDK, or messages between services (dev-stack:rabbitmq, dev-stack:wolverine).
 metadata:
-  verified: "2026-10-27"
-  versions: "MailKit 4.18.2, MimeKit 4.18.2, System.Security.Cryptography.Pkcs 10.0.14, Mailpit v1.32.0, Testcontainers.Mailpit 4.16.0, .NET 10"
+  verified: "2026-12-11"
+  versions: "MailKit 5.1.0, MimeKit 5.1.0, Mailpit v1.35.0, Testcontainers.Mailpit 4.17.0, .NET 11, .NET 10, MailKit 4.18.2 (reference)"
 ---
 
 # MailKit
@@ -14,9 +14,10 @@ How to send mail from a .NET service with MailKit and MimeKit: settings, TLS, th
 
 1. Read `references/stack-rules.md`.
 2. Find the version: `MailKit` and `MimeKit` in `Directory.Packages.props` or `*.csproj`.
-   - MailKit 4.16.0 and MimeKit 4.15.1 to 4.x: use this file.
-   - Lower: MailKit below 4.16.0 has CVE-2026-41319 (STARTTLS response injection). MimeKit below 4.15.1 has CVE-2026-30227 (SMTP command injection). Tell the human, and upgrade when the task touches mail.
-   - 5.x: not released on 2026-10-25 (the release notes list 5.0.0 as unreleased). Look up the breaking changes before you write code (stack rule 2).
+   - 5.x: use this file.
+   - MailKit 4.16.0 to 4.18.2: only 5.x gets security fixes. Tell the human and advise the move to 5.1.0. Read `references/mailkit4.md` for the 4.x code shapes, the Pkcs pin, and the port steps.
+   - Lower: MailKit below 4.16.0 has CVE-2026-41319 (STARTTLS response injection). MimeKit below 4.15.1 has CVE-2026-30227 (SMTP command injection). Tell the human, and upgrade to 5.1.0 when the task touches mail.
+   - .NET 8 or 9: out of support since 2026-11-10. Tell the human and advise a move to .NET 11. MailKit 5.1.0 has `net8.0` and `net10.0` builds. A `net11.0` project uses the `net10.0` build.
    - `System.Net.Mail.SmtpClient`: existing code keeps it until a task changes the sender. New code uses MailKit (rule 1).
 3. Find the send path: an outbox table, Wolverine (`UseWolverine`), a job library, or a send inside the request.
 4. Find the advisories that the project hides (rule 2): search `*.props`, `*.csproj` and `*.targets` for `NuGetAuditSuppress`, `NU190`, `NuGetAuditLevel` and `NuGetAudit`. Then run `dotnet package list --vulnerable --include-transitive`. It ignores these settings and shows each hidden advisory.
@@ -43,14 +44,14 @@ Existing code keeps its style (stack rule 3).
 ### Packages
 
 1. Use MailKit. Microsoft does not recommend `System.Net.Mail.SmtpClient` for new code (DE0005): it has no modern authentication and weak TLS control.
-2. Use MailKit and MimeKit 4.18.2 or later. The minimum is MailKit 4.16.0 (CVE-2026-41319) and MimeKit 4.15.1 (CVE-2026-30227).
-   - Pkcs: MimeKit 4.18.2 depends on `System.Security.Cryptography.Pkcs` 10.0.13, so it needs no pin. MimeKit 4.18.1 and lower pull a vulnerable Pkcs (10.0.0 for `net10.0`, 8.0.1 for `net8.0`), so `dotnet build -warnaserror` fails with NU1902 and NU1903. When you cannot upgrade to 4.18.2, add a direct `PackageVersion` for Pkcs 10.0.13 or later with `CentralPackageTransitivePinningEnabled`. This pin has standing approval (stack rule 5). Name it in the report.
+2. Use MailKit 5.1.0 or later. Only the newest 5.x release gets security fixes. The absolute minimum is MailKit 4.16.0 (CVE-2026-41319) and MimeKit 4.15.1 (CVE-2026-30227).
+   - Packages: reference only `MailKit`. It brings `MimeKit.Core`, which has all the message types (`MimeMessage`, `BodyBuilder`, `MailboxAddress`). Add `MimeKit` (the meta-package) or `MimeKit.Cryptography` only for S/MIME, PGP, DKIM, or ARC, and then call `CryptographyModule.Initialize()` at startup. `MailKitLite` has no 5.x release: replace it with `MailKit`.
+   - Pkcs: MailKit 5.x needs no Pkcs pin. `MimeKit.Core` does not depend on `System.Security.Cryptography.Pkcs`. `MimeKit.Cryptography` 5.1.0 depends on Pkcs 10.0.13, which has no advisory. The Pkcs pin for MimeKit 4.18.1 and lower is in `references/mailkit4.md`.
    - Hidden advisories: `NuGetAuditSuppress`, `NoWarn` with NU1901 to NU1904, `NuGetAuditLevel` `high` or `critical`, and `NuGetAudit` `false` give a clean build with a vulnerable MailKit. The MailKit and MimeKit advisories are moderate (NU1902), so `NuGetAuditLevel` `high` hides them. Do not add such a setting. Remove it after the upgrade (MAIL-AUDIT-HIDDEN).
    - The reason of an existing suppression: check it against the change. "Mail goes only to addresses from our own records" is false when users can enter an address (CVE-2026-30227). "We use only an internal relay" does not stop a man in the middle (CVE-2026-41319). Name each hidden advisory in the report (section Report).
 
 ```xml
-<!-- Only for MimeKit 4.18.1 and lower, which pull a vulnerable Pkcs (GHSA-2fmv-rv2c-59x7, GHSA-846f-f764-76mx). -->
-<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+<PackageVersion Include="MailKit" Version="5.1.0" />
 ```
 
 ### Settings and TLS
@@ -112,11 +113,12 @@ The full outbox entity and sender are in `references/outbox-sender.md`.
 
 ### Connection
 
-9. Create one `SmtpClient` for each batch: connect, authenticate, send the batch, `DisconnectAsync(true, ct)`, dispose. The client is not thread-safe, so do not register it in DI. `Dispose` alone does not send `QUIT`.
+9. Create one `SmtpClient` for each batch: connect, authenticate, send the batch, `DisconnectAsync(true, ct)`, dispose. The client is not thread-safe, so do not register it in DI. `Dispose` and `DisposeAsync` do not send `QUIT`. MailKit 5 clients are `IAsyncDisposable`, so use `await using`.
 10. Set `client.Timeout` (the default is 120000 ms for each step) and pass the `CancellationToken` to each call.
+    - `SendAsync(message, ct)` is an extension method in the namespace `MailKit` in 5.x, so the file needs `using MailKit;`. It returns a `SendResult` (`ResponseText`, `AcceptedRecipients`, `RejectedRecipients`). For the SMTP status code, cast it to `SmtpSendResult`.
 
 ```csharp
-using var client = new SmtpClient { Timeout = smtp.TimeoutMs };
+await using var client = new SmtpClient { Timeout = smtp.TimeoutMs };
 await client.ConnectAsync(smtp.Host, smtp.Port, smtp.Security, ct);
 if (!string.IsNullOrEmpty(smtp.UserName))
 {
@@ -126,7 +128,7 @@ if (!string.IsNullOrEmpty(smtp.UserName))
 foreach (var mail in due)
 {
     using var message = ToMessage(mail, smtp); // MimeMessage is IDisposable
-    await client.SendAsync(message, ct);       // rule 11: catch SmtpCommandException for each message
+    var result = await client.SendAsync(message, ct); // SendResult. Rule 11: catch SmtpCommandException for each message
     mail.MarkSent(time.GetUtcNow());
 }
 
@@ -142,14 +144,14 @@ await client.DisconnectAsync(true, ct);
 | `SmtpCommandException`, `StatusCode` 4xx | Greylisting, mailbox full, rate limit | Retry the message later |
 | `SmtpCommandException`, `StatusCode` 5xx | The relay refuses the message or the address | Mark the row failed. No retry |
 | `SocketException`, `IOException`, `SmtpProtocolException`, `ServiceNotConnectedException`, `SslHandshakeException` | Relay down or connection broken | Retry the unsent rows later |
-| `AuthenticationException`, `NotSupportedException` | Wrong credentials, or no STARTTLS | Retry later and log an error: a person must act |
+| `AuthenticationException`, `NotSupportedException`, `ServiceNotAuthenticatedException` | Wrong credentials, no STARTTLS, or a relay that needs `AUTH` (530) | Retry later and log an error: a person must act |
 
-12. Send one message for each recipient when the recipients are not one group. One rejected recipient throws `SmtpCommandException` (`RecipientNotAccepted`), and MailKit then sends the message to nobody.
+12. Send one message for each recipient when the recipients are not one group. One rejected recipient throws `SmtpCommandException` (`RecipientNotAccepted`), and MailKit then sends the message to nobody. In 5.x, a subclass of `SmtpSendRequest` that overrides `OnRecipientNotAccepted` can send to the other recipients. `SendResult.RejectedRecipients` then lists the rejected ones. Use it only for one group, such as the members of one team.
 
 ### Message
 
 13. Treat user data as untrusted (summary of `dev-stack:secure-coding`, file `references/integrations.md` there):
-    - Reject CR and LF in an address, then use `MailboxAddress.TryParse`. It returns `false` for a list of addresses.
+    - Reject CR and LF in an address, then use `MailboxAddress.TryParse`. It returns `false` for a list of addresses, and from MimeKit 5.1 also for an address without a domain.
     - Use the typed setters (`Subject`, `To`, `ReplyTo`). Do not add raw headers from user input.
     - Send `From` from your own domain. Put the user address in `ReplyTo`.
     - HTML-encode each user value. A Razor component does this (MAIL-03, `references/templates.md`).
@@ -165,7 +167,7 @@ await client.DisconnectAsync(true, ct);
 16. Test the message builder as a plain unit. Use a fake sender port in business tests. Test the sender against Mailpit (MAIL-04). Do not mock `SmtpClient`. Do not use MailHog: it is not maintained.
 
 ```csharp
-s_mailpit = new MailpitBuilder("axllent/mailpit:v1.32.0")
+s_mailpit = new MailpitBuilder("axllent/mailpit:v1.35.0")
     .WithSmtpAuthCredentials(new NetworkCredential("orders", "test-password"), allowInsecure: true)
     .Build();
 await s_mailpit.StartAsync(context.CancellationToken);
@@ -184,16 +186,18 @@ The full test and a fake relay for the TLS test are in `references/testing.md`.
 | `services.AddSingleton<SmtpClient>()` | `using var client = new SmtpClient();` for each batch, inside the sender |
 | `_ = Task.Run(() => sender.SendAsync(mail));` in an endpoint | An outbox row and a `BackgroundService` |
 | `await mail.SendAsync(...)` after `SaveChangesAsync` in the endpoint | The outbox row in the same `SaveChangesAsync` |
-| `await using var client = new SmtpClient();`, `SendResult r = await client.SendAsync(...)` | MailKit 4: `using var client`, and `string response = await client.SendAsync(message, ct)` |
-| `<NoWarn>NU1903</NoWarn>` after you add MailKit | `<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />` |
-| `<NuGetAuditSuppress Include="https://github.com/advisories/GHSA-9j88-vvj5-vhgr" />` | MailKit 4.18.2, and no suppression |
+| `string response = await client.SendAsync(message, ct);` with MailKit 5 | `var result = await client.SendAsync(message, ct);` and `result.ResponseText` (MailKit 4 returns a `string`) |
+| `class DsnSmtpClient : SmtpClient` that overrides `OnRecipientNotAccepted` or `GetEnvelopeId` | MailKit 5: a subclass of `SmtpSendRequest`, or its `EnvelopeId` property |
+| `<PackageReference Include="MailKitLite" />` | `<PackageReference Include="MailKit" />` 5.1.0 |
+| `<NoWarn>NU1903</NoWarn>` after you add MailKit | MailKit 5.1.0, which pulls no Pkcs. For MailKit 4, the Pkcs pin of `references/mailkit4.md` |
+| `<NuGetAuditSuppress Include="https://github.com/advisories/GHSA-9j88-vvj5-vhgr" />` | MailKit 5.1.0, and no suppression |
 | `<NuGetAuditLevel>high</NuGetAuditLevel>` | The default level `low`. The MailKit and MimeKit advisories are moderate |
 | `HtmlBody = $"<p>Hello {name}</p>"` | A Razor component, or `HtmlEncoder.Default.Encode(name)` |
 | `message.From.Add(MailboxAddress.Parse(form.Email))` | `From` from your own domain, `message.ReplyTo.Add(address)` |
 | `message.Headers.Add("Subject", input)` | `message.Subject = input;` |
 | One message with all customers in `To` | One message for each recipient |
-| `image: mailhog/mailhog` | `image: axllent/mailpit:v1.32.0`, or Testcontainers.Mailpit |
-| `new MailpitBuilder().Build()` | `new MailpitBuilder("axllent/mailpit:v1.32.0").Build()` (the parameterless constructor is obsolete) |
+| `image: mailhog/mailhog` | `image: axllent/mailpit:v1.35.0`, or Testcontainers.Mailpit |
+| `new MailpitBuilder().Build()` | `new MailpitBuilder("axllent/mailpit:v1.35.0").Build()` (the parameterless constructor is obsolete) |
 
 ## Check
 
@@ -228,7 +232,7 @@ The full test and a fake relay for the TLS test are in `references/testing.md`.
 
 The full list is in `references/review-checklist.md`.
 
-1. MailKit 4.16.0 and MimeKit 4.15.1 or later, Pkcs pinned below MimeKit 4.18.2. No advisory hidden, and the reason of each old suppression checked against the change. tool (MAIL-PKG-MIMEKIT-CVE, MAIL-AUDIT-HIDDEN, NU1902, NU1903), judge
+1. MailKit 5.1.0 or later. A 4.x project has 4.16.0 and MimeKit 4.15.1 at least, and the report advises the move to 5.x. No advisory hidden, and the reason of each old suppression checked against the change. tool (MAIL-PKG-MIMEKIT-CVE, MAIL-AUDIT-HIDDEN, NU1902, NU1903), judge
 2. No `System.Net.Mail.SmtpClient` in new code. tool (MAIL-SYSTEM-NET-MAIL, RS0030)
 3. TLS mode `StartTls` or `SslOnConnect`, never `Auto` or `StartTlsWhenAvailable`. tool (MAIL-TLS-DOWNGRADE)
 4. No accept-all certificate callback, and no suppressed CA5359. tool (MAIL-CERT-BYPASS, CA5359)
@@ -251,6 +255,7 @@ Under "Packages", also name each advisory that the project hides (rule 2), also 
 
 ## References
 
+- `references/mailkit4.md`: read when the project stays on MailKit 4.x, or when you port it to 5.x.
 - `references/decisions.md`: read before new code needs a MAIL decision. It has the question, the options, and the recommendation.
 - `references/outbox-sender.md`: read when you write the outbox table, the background sender, the retry plan, or the claim of rows with more than one replica.
 - `references/templates.md`: read when you write the text or HTML body, a Razor template, or an attachment.

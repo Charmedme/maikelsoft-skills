@@ -1,11 +1,13 @@
 # Configuration
 
-The full `UseWolverine` setup for a web service with EF Core on PostgreSQL and the RabbitMQ transport, then the parts one by one. The code compiles with WolverineFx 6.51.0 on .NET 10. The line `.DeliveryLimitForDurableQuorumQueues(-1)` needs 6.51.3 or later, and compiled with 6.56.0 on 2026-10-27. Use 6.51.3 or later in a project. The `Program.cs` below passed these tests with a real RabbitMQ 4.3 broker:
+The full `UseWolverine` setup for a web service with EF Core on PostgreSQL and the RabbitMQ transport, then the parts one by one. The code compiles with WolverineFx 6.68.2 and `RabbitMQ.Client` 7.3.0 pinned. The targets were `net11.0` (EF Core 11.0.1) and `net10.0` (EF Core 10.0.16). The line `.DeliveryLimitForDurableQuorumQueues(-1)` needs 6.51.3 or later. The `Program.cs` below passed these tests with a real RabbitMQ 4.3 broker (WolverineFx 6.51.0, 2026-10-19):
 
 - A cancel command.
 - A business error that is not retried.
 - A quorum queue.
 - A message that reached the exchange after the broker was down and the service restarted.
+
+On 2026-12-11, the app ran on both targets with WolverineFx 6.68.2, PostgreSQL 18.7, and RabbitMQ 4.4.1. A cancel command went through the quorum queue and the durable inbox. The handler saved the change, and the cascading message reached the exchange. A missing table gave an `NpgsqlException`. The policy scheduled a retry, and the retry passed after the table was created.
 
 ## Contents
 
@@ -15,6 +17,7 @@ The full `UseWolverine` setup for a web service with EF Core on PostgreSQL and t
 - Listener modes
 - Durability settings
 - Code generation
+- Upgrades in 6.x
 - Tracing
 
 ## Program.cs
@@ -160,6 +163,20 @@ opts.CodeGeneration.AlwaysUseServiceLocationFor<ICarrierClient>();
 An endpoint that injects the same client works, because ASP.NET Core resolves it from the container. A test factory that replaces the client with `AddSingleton<ICarrierClient>(fake)` also hides the error. Start the host once with the real registration and send one message to each handler.
 
 Do not use `RestoreV5Defaults()` or `ServiceLocationPolicy.AllowedButWarn` as the fix. They turn the check off for each type.
+
+## Upgrades in 6.x
+
+Take each 6.x release. The releases after 6.65.1 change these items:
+
+| Version | Change | Action |
+|---------|--------|--------|
+| 6.66.0 | An `Inline` RabbitMQ listener no longer runs a retried message two times. | Remove a workaround for issue 5979. |
+| 6.66.1 | A RabbitMQ listener registers a new consumer after a `basic.cancel` from the broker (a consumer timeout on a quorum queue, or a deleted queue). Outbox recovery no longer sends a message again and again. | None. |
+| 6.66.1 | SQL Server: the inbox index `idx_wolverine_incoming_envelopes_owner` is created again on the next migration. | On a large inbox, plan the one-time cost. |
+| 6.67.0 | A named broker that is registered first no longer takes the unnamed calls (`UseRabbitMq()`, `ListenToRabbitQueue`). They now make a separate default broker. | Pass the broker name in each call. |
+| 6.67.1 | Message store migrations only add columns and indexes. They do not drop them. | Run 6.67.1 or later on each 6.x node before a 7.0 node shares the store. |
+| 6.68.0 | `KeepOriginalMessage` keeps the dead-letter copy exactly as received. Fixes for EF Core sagas and the SQL Server eager idempotency check. | None. |
+| 6.68.2 | CVE-2026-128145 (System.Text.Json, denial of service): `WolverineFx.AI` on `net9.0` gets System.Text.Json 10.0.16. On `net10.0` and `net11.0`, the shared framework supplies System.Text.Json. | Run the app on runtime 10.0.16 or 11.0.1 or later. |
 
 ## Tracing
 

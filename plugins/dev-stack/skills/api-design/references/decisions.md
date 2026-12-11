@@ -51,11 +51,11 @@ APD-01 to APD-04 came from `dev-stack:aspnetcore` (API-17, API-04, API-12, API-1
 
 - Question: Is the OpenAPI file the source of the contract (design-first), which OpenAPI version does it use, and which tool lints it?
 - Ask when: the first contract, or the first external client.
-- Options: Design-first: a hand-written file in the repository, linted in CI, then the code. Code-first: the framework generates the file (`dev-stack:aspnetcore-openapi`). OpenAPI 3.1 (3.1.2). OpenAPI 3.2 (3.2.1): adds `query:`, `additionalOperations`, `in: querystring`, and `itemSchema` for streams. Lint with Spectral CLI 6.17.1 (`spectral:oas`, optional `@stoplight/spectral-owasp-ruleset` 2.0.1, last release 2024-03), or with Redocly CLI 2.82.0 (`recommended` rules).
+- Options: Design-first: a hand-written file in the repository, linted in CI, then the code. Code-first: the framework generates the file (`dev-stack:aspnetcore-openapi`). OpenAPI 3.1 (3.1.2). OpenAPI 3.2 (3.2.1): adds `query:`, `additionalOperations`, `in: querystring`, and `itemSchema` for streams. Lint with Spectral CLI 6.17.1 (`spectral:oas`, optional `@stoplight/spectral-owasp-ruleset` 2.0.1, last release 2024-03), or with Redocly CLI 2.91.0 (`recommended` rules). Both read OpenAPI 3.2 (tested on 2026-12-11).
 - Recommended: Design-first for an API with an external client. OpenAPI 3.1, because more tools read it. Spectral with `spectral:oas` and the OWASP ruleset, because the OWASP rules find a missing `maximum`, a missing 401 or 429, and a missing security scheme.
 - Choose another option when: the API has one internal client and the team generates the file from code (code-first, with the same lint step). The contract needs `QUERY` or a stream schema (OpenAPI 3.2, after you check that each tool in the chain reads 3.2). The team already uses Redocly.
 - Depends on: none.
-- Revisit when: the client generators of the team read OpenAPI 3.2 (not verified on 2026-11-19).
+- Revisit when: the client generators of the team read OpenAPI 3.2 (not verified on 2026-12-11). ASP.NET Core 11 writes OpenAPI 3.2 by default (`dev-stack:aspnetcore-openapi`).
 - Check: tool (lint, APD-OAS30, APD-NULLABLE).
 - Detect: none.
 
@@ -77,7 +77,7 @@ APD-01 to APD-04 came from `dev-stack:aspnetcore` (API-17, API-04, API-12, API-1
 - Question: Do create and action endpoints accept an idempotency key, so that a client can retry safely?
 - Ask when: the first POST with a side effect outside the database (payment, mail, external call), or the first client with automatic retries.
 - Options: Natural idempotency: the client sends the resource id and a unique constraint rejects duplicates. An `Idempotency-Key` header with a stored response per key (own filter and table). A library (for .NET: IdempotentAPI, last release 2024). None.
-- Recommended: Natural idempotency (a client id or a unique business key). Add an `Idempotency-Key` header only on POSTs with external side effects. The IETF header is still a draft (-08 on 2026-10-22). It answers 400 for a missing key, 422 for a key with another payload, and 409 while the first request runs.
+- Recommended: Natural idempotency (a client id or a unique business key). Add an `Idempotency-Key` header only on POSTs with external side effects. The IETF header is still a draft (-09 on 2026-11-21). It answers 400 for a missing key, 422 for a key with another payload, and 409 while the first request runs.
 - Choose another option when: a public API with payment-like operations (a key on each POST).
 - Depends on: APD-02.
 - Revisit when: the IETF draft becomes an RFC.
@@ -125,9 +125,9 @@ APD-01 to APD-04 came from `dev-stack:aspnetcore` (API-17, API-04, API-12, API-1
 
 - Question: Which headers tell a client about a rate limit?
 - Ask when: the first rate limit on a public or partner endpoint. Where the limiter runs is SEC-11 (`dev-stack:secure-coding`) and API-14 (`dev-stack:aspnetcore`).
-- Options: `429` with `Retry-After` only (RFC 6585, RFC 9110). Also the draft fields `RateLimit` and `RateLimit-Policy` (IETF draft -11, 2026-05-23, expires 2026-11-24). The old `X-RateLimit-*` headers.
+- Options: `429` with `Retry-After` only (RFC 6585, RFC 9110). Also the draft fields `RateLimit` and `RateLimit-Policy` (IETF draft -12, 2026-11-20, expires 2027-05-24). The old `X-RateLimit-*` headers.
 - Recommended: 429 with `Retry-After` and a problem body. Both are standards, and each HTTP client library handles `Retry-After`.
-- Choose another option when: clients need the remaining quota before a 429. Then add the draft fields, and write "draft -11" in the contract.
+- Choose another option when: clients need the remaining quota before a 429. Then add the draft fields, and write "draft -12" in the contract.
 - Depends on: APD-02.
 - Revisit when: the RateLimit draft becomes an RFC, or a new draft changes the field names.
 - Check: tool (APD-RATELIMIT-OLD), judge.
@@ -137,11 +137,11 @@ APD-01 to APD-04 came from `dev-stack:aspnetcore` (API-17, API-04, API-12, API-1
 
 - Question: How does a receiver know that a webhook is from us and not a replay?
 - Ask when: the first webhook.
-- Options: Standard Webhooks 1.3.0: `webhook-id`, `webhook-timestamp`, `webhook-signature`, HMAC-SHA256 over `id.timestamp.body`. An own HMAC header with a timestamp. HMAC over the body only. Mutual TLS.
+- Options: Standard Webhooks 1.4.2: `webhook-id`, `webhook-timestamp`, `webhook-signature`, HMAC-SHA256 over `id.timestamp.body`. An own HMAC header with a timestamp. HMAC over the body only. Mutual TLS.
 - Recommended: Standard Webhooks. Libraries exist for many languages, and the ID and the timestamp stop a replay. The receiver rejects a timestamp outside a tolerance window and drops a repeated ID. Send at least once and retry with backoff.
 - Choose another option when: the receivers already check an own format.
 - Depends on: none.
-- Revisit when: the Standard Webhooks spec changes its header names. The header names were not checked against version 1.3.0 (not verified).
+- Revisit when: the Standard Webhooks spec changes its header names. The author checked the header names against version 1.4.2 on 2026-12-11.
 - Check: judge.
 - Detect: none.
 
@@ -151,7 +151,7 @@ APD-01 to APD-04 came from `dev-stack:aspnetcore` (API-17, API-04, API-12, API-1
 - Ask when: a filter does not fit in simple query parameters.
 - Options: GET with query parameters. `POST /orders/search`, documented as safe and idempotent. The `QUERY` method (RFC 10008, Proposed Standard 2026-06, OpenAPI 3.2 `query:`).
 - Recommended: `POST /orders/search` with "safe and idempotent" in the description. `QUERY` is the correct method, but each part of the chain must support it. The parts are the server framework, the proxies, the client generator, and the lint tool.
-- Choose another option when: you checked that each part supports `QUERY`. ASP.NET Core support for `QUERY` in routing and OpenAPI is not verified.
+- Choose another option when: you checked that each part supports `QUERY`. ASP.NET Core 11 supports `QUERY` in routing and in the OpenAPI 3.2 document (tested on 2026-12-11). ASP.NET Core 10 support is not verified.
 - Depends on: APD-08.
 - Revisit when: the framework and the client generator support `QUERY`.
 - Check: judge.

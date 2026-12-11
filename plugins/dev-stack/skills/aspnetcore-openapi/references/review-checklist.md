@@ -18,7 +18,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 |---|-------|------|
 | 1 | `MapOpenApi`, `MapScalarApiReference`, `UseSwagger`, and `UseSwaggerUI` are inside `if (app.Environment.IsDevelopment())`, or the document has `RequireAuthorization`. | tool (OAS-UI-UNGUARDED) |
 | 2 | No UI is mapped in Production. | judge |
-| 3 | No Swashbuckle in a new .NET 10 API. An existing Swashbuckle setup stays. | judge |
+| 3 | No Swashbuckle in a new API. An existing Swashbuckle setup stays, on the major that matches the Microsoft.OpenApi major of the app. | judge |
 
 ## Document content
 
@@ -39,7 +39,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 | # | Check | Type |
 |---|-------|------|
-| 14 | Transformers use `using Microsoft.OpenApi;` and the 2.x types. | tool (OAS-OPENAPI-MODELS-NS, CS0234) |
+| 14 | Transformers use `using Microsoft.OpenApi;` and the 3.x types (2.x on .NET 10). The app has one major of Microsoft.OpenApi. | tool (OAS-OPENAPI-MODELS-NS, CS0234, NU1107, NU1608) |
 | 15 | Nullable types use `JsonSchemaType.Null` flags, examples use `Examples`. | tool (CS0618) and judge |
 | 16 | A transformer that adds a security scheme initializes `Components` and `SecuritySchemes`. | judge |
 

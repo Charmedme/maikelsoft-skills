@@ -11,7 +11,7 @@ Test the behavior that readers of logs and dashboards need. Test the event ID, t
 
 ## Logs with FakeLogger
 
-Package: `Microsoft.Extensions.Diagnostics.Testing` 10.11.
+Package: `Microsoft.Extensions.Diagnostics.Testing` 11.1.0 on `net11.0`, 10.11.1 on `net10.0`.
 
 Get the logger from a service provider that has the same redaction as the app. A bare `new FakeLogger<T>()` does not run the redaction, and it shows classified values as `(null)`.
 
@@ -53,7 +53,7 @@ Assert.IsFalse(measurement.Tags.ContainsKey("customer.id"));
 
 ## Spans with the in-memory exporter
 
-Package: `OpenTelemetry.Exporter.InMemory` 1.20.1.
+Package: `OpenTelemetry.Exporter.InMemory` 1.21.0.
 
 ```csharp
 var spans = new List<Activity>();

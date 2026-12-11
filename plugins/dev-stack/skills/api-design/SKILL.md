@@ -2,8 +2,8 @@
 name: api-design
 description: HTTP API contract design, independent of the framework - resources and URLs, methods (also QUERY, RFC 10008), status codes, RFC 9457 problem details with a stable code, ETag, If-Match, 412 and 428, the Idempotency-Key header, cursor pagination, JSON Merge Patch, 202 with a status resource, deprecation headers (RFC 9745, RFC 8594), 429 with Retry-After, signed webhooks, and a design-first OpenAPI 3.1 or 3.2 file with a lint step. Use when the user designs, writes, or reviews an API contract, an OpenAPI or Swagger YAML file, endpoint URLs, error responses, paging, retries, partial updates, long-running jobs, rate-limit headers, webhooks, or the end of an API version. Not for the ASP.NET Core wiring of endpoints, ProblemDetails, or the rate limiter (dev-stack:aspnetcore), the generated OpenAPI document, Asp.Versioning, or oasdiff (dev-stack:aspnetcore-openapi), authentication, authorization, or BOLA (dev-stack:secure-coding), or MCP servers (dev-stack:dotnet-mcp).
 metadata:
-  verified: "2026-11-19"
-  versions: "RFC 9110, RFC 9457, RFC 10008 (QUERY), RFC 9745, RFC 8594, RFC 8288, RFC 7396, RFC 6585, Idempotency-Key draft -08, RateLimit draft -11, OpenAPI 3.2.1 and 3.1.2, Spectral CLI 6.17.1, Redocly CLI 2.82.0, Standard Webhooks 1.3.0"
+  verified: "2026-12-11"
+  versions: "RFC 9110, RFC 9457, RFC 10008 (QUERY), RFC 9745, RFC 8594, RFC 8288, RFC 7396, RFC 6585, Idempotency-Key draft -09, RateLimit draft -12, OpenAPI 3.2.1 and 3.1.2, Spectral CLI 6.17.1, Redocly CLI 2.91.0, Standard Webhooks 1.4.2"
 ---
 
 # API design
@@ -63,7 +63,7 @@ A new endpoint that copies one of these patterns is a defect of the change. Fix 
 
 1. Name resources with plural nouns: `/orders`, `/orders/{id}/line-items`. Put an action that is not create, read, update, or delete on a sub-resource with POST: `POST /orders/{id}/cancel`. A verb in the path (`/getOrders`, `/orders/delete`) hides the method, and clients and agents guess wrong.
 2. Use each method for its meaning (RFC 9110). GET reads. PUT creates or replaces at a known URL. PATCH changes part of a resource. DELETE removes. POST creates under a collection or runs an action. GET, PUT, DELETE, and QUERY are idempotent. POST and PATCH are not.
-3. Keep simple filters as query parameters on GET. For a search with a large or nested filter, use `POST /orders/search`. Write "safe and idempotent" in its description. `QUERY` (RFC 10008, OpenAPI 3.2 `query:`) is the correct method. Use it only when the server, the proxies, the client generator, and the lint tool support it (APD-11).
+3. Keep simple filters as query parameters on GET. For a search with a large or nested filter, use `POST /orders/search`. Write "safe and idempotent" in its description. `QUERY` (RFC 10008, OpenAPI 3.2 `query:`) is the correct method. Use it only when the server, the proxies, the client generator, and the lint tool support it (APD-11). ASP.NET Core 11 routes `QUERY` and documents it as `query:` (tested).
 4. Give each operation an `operationId`, a `summary`, each status code that it can return, and the error schema. An agent that calls the API reads only the contract.
 
 ### Status codes and errors
@@ -81,7 +81,7 @@ A new endpoint that copies one of these patterns is a defect of the change. Fix 
 ### Retries and concurrency
 
 8. Make each create safe to retry. Prefer natural idempotency: the client sends the ID with `PUT /orders/{id}`, or a unique business key rejects the duplicate.
-9. Accept an `Idempotency-Key` header (IETF draft -08, not an RFC) on a POST with an external side effect. Examples are a payment, a mail, or a call to a partner. Answer 400 when the key is missing. Answer 422 when the key comes again with another payload, and 409 while the first request runs. Return the stored response for a repeat. Publish how long the API keeps a key.
+9. Accept an `Idempotency-Key` header (IETF draft -09, not an RFC) on a POST with an external side effect. Examples are a payment, a mail, or a call to a partner. Answer 400 when the key is missing. Answer 422 when the key comes again with another payload, and 409 while the first request runs. Return the stored response for a repeat. Publish how long the API keeps a key.
 10. Send an `ETag` on each GET of a resource that clients change. Use a strong ETag from the row version.
 11. Require `If-Match` on PUT, PATCH, and DELETE of that resource. Answer 412 when the ETag does not match, and 428 when the header is missing.
 12. Document both 412 and 428 in the contract, with the problem schema. Without them, two users who edit the same order lose a change and see no error.
@@ -104,7 +104,7 @@ A new endpoint that copies one of these patterns is a defect of the change. Fix 
 20. Add fields, never remove or rename them, in one version. Clients ignore unknown fields. A removed field, a new required field, or a changed type is a breaking change. It needs a new version (API-10 in `dev-stack:aspnetcore-openapi`).
 21. Tell clients about the end of a version in the response, not only in a changelog. Send `Deprecation: @<unix seconds>` (RFC 9745, a structured date), `Sunset: <HTTP date>` (RFC 8594), and `Link: <https://...>; rel="deprecation"`.
 22. Apply the same object-level check on each method of a resource, also on actions. A cancel endpoint that skips the owner check of the GET lets a user cancel the order of another user. The check itself is in `dev-stack:secure-coding`.
-23. Answer a rate limit with 429 and `Retry-After`. The `RateLimit` and `RateLimit-Policy` fields are IETF draft -11, not an RFC. Add them only when the team accepts a draft, and write "draft" in the contract. Do not write `X-RateLimit-*` or `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`: they are old forms.
+23. Answer a rate limit with 429 and `Retry-After`. The `RateLimit` and `RateLimit-Policy` fields are IETF draft -12, not an RFC. Add them only when the team accepts a draft, and write "draft -12" in the contract. Draft -12 renamed the parameters of `RateLimit`: `a` (available quota) and `w` (window), not `r` and `t` of draft -11. Do not write `X-RateLimit-*` or `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`: they are old forms.
 
 ### OpenAPI file
 
@@ -129,7 +129,8 @@ Detail and YAML examples for each rule: `references/contract.md`.
 | JSON Patch to change one field | Merge patch. JSON Patch only for array items |
 | A request that runs a 5-minute export | `202 Accepted` and `Location: /exports/{id}` |
 | `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` | `429` with `Retry-After` |
-| `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` | Draft -11 `RateLimit: "default";r=50;t=30` and `RateLimit-Policy: "default";q=100;w=60`, marked draft |
+| `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` | Draft -12 `RateLimit: "default";a=50;w=30` and `RateLimit-Policy: "default";q=100;w=60`, marked draft |
+| Draft -11 `RateLimit: "default";r=50;t=30` | Draft -12 `RateLimit: "default";a=50;w=30` |
 | `Deprecation: true`, or `Warning: 299` | `Deprecation: @1767225600`, `Sunset: Thu, 31 Dec 2026 23:59:59 GMT`, `Link: <...>; rel="deprecation"` |
 | `openapi: 3.0.3` with `nullable: true` for a new contract | `openapi: 3.1.2` with `type: [string, "null"]` |
 | `POST /products/search` with no word on safety | The same path, documented as safe and idempotent, or `QUERY` (APD-11) |
@@ -149,7 +150,7 @@ Detail and YAML examples for each rule: `references/contract.md`.
    This command lints it with Redocly:
 
    ```
-   npx @redocly/cli@2.82.0 lint openapi.yaml
+   npx @redocly/cli@2.91.0 lint openapi.yaml
    ```
 
    Pass: 0 errors and 0 warnings. A new tool is a new package (stack rule 5). Spectral needs `@stoplight/spectral-formats` 1.9.0 or later for OpenAPI 3.2, and it gives false positives on 3.2 `dataValue` and `serializedValue` examples. Name each such warning in the report.

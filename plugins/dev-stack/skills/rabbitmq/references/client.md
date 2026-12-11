@@ -1,6 +1,6 @@
 # RabbitMQ.Client 7
 
-The API of RabbitMQ.Client 7.2: connection, channels, topology, publish, consume, recovery, and the move from version 6. The C# code compiles with RabbitMQ.Client 7.2.2 on .NET 10.
+This file covers the API of RabbitMQ.Client 7.3: connection, channels, topology, publish, consume, and recovery. It also covers the changes of version 7.3 and the move from version 6 to the current version. The C# code compiles with RabbitMQ.Client 7.3.0 on .NET 11 (SDK 11.0.101) and on .NET 10 (SDK 10.0.405). The code ran against RabbitMQ 4.4.1 and against RabbitMQ 4.3.8.
 
 ## Contents
 
@@ -11,6 +11,7 @@ The API of RabbitMQ.Client 7.2: connection, channels, topology, publish, consume
 - Consume
 - Recovery
 - OpenTelemetry
+- Version 7.3
 - Version 6 to 7
 
 ## Connection
@@ -19,6 +20,7 @@ The API of RabbitMQ.Client 7.2: connection, channels, topology, publish, consume
 - Set `ClientProvidedName`. The management UI then shows which service holds the connection.
 - `AutomaticRecoveryEnabled` and `TopologyRecoveryEnabled` are on by default. The client reconnects and declares the topology again after a network failure.
 - `CreateConnectionAsync` throws `BrokerUnreachableException` when the broker is down. A service that must start without the broker connects lazily, in the background service, and retries.
+- With an `amqps://` URI, 7.3.0 checks that the broker certificate has the host name of the URI. A certificate for another name now fails the handshake. Fix the certificate. Do not set `AcceptablePolicyErrors` to accept the mismatch.
 
 ```csharp
 public sealed class RabbitMqConnection(IConfiguration configuration) : IAsyncDisposable
@@ -68,7 +70,7 @@ public sealed class RabbitMqConnection(IConfiguration configuration) : IAsyncDis
 
 ## Channels
 
-- A channel is cheap. Give each concurrent publisher and each consumer its own channel. Do not register one `IChannel` as a singleton for all requests: concurrent publishes on one channel mix frames, and one channel error closes the channel for all users.
+- A channel is cheap. Give each concurrent publisher and each consumer its own channel. Do not register one `IChannel` as a singleton for all requests. Concurrent publishes on one channel mix frames, and one channel error closes the channel for all users.
 - A channel closes on a protocol error (for example `PRECONDITION_FAILED` on a declaration with other arguments). Create a new one. Do not reuse a closed channel.
 - Publisher confirms are a channel option: `new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true)`. Both default to `false`.
 
@@ -202,7 +204,20 @@ public sealed class OrderPlacedConsumer(RabbitMqConnection rabbit, IServiceScope
 
 ## OpenTelemetry
 
-RabbitMQ.Client 7 has ActivitySources `RabbitMQ.Client.Publisher` and `RabbitMQ.Client.Subscriber`. Add them with `tracing.AddSource("RabbitMQ.Client.*")`. The client puts the trace context in the message headers. The package `RabbitMQ.Client.OpenTelemetry` is a prerelease (1.0.0-rc.2): do not add it without approval.
+RabbitMQ.Client 7 has ActivitySources `RabbitMQ.Client.Publisher` and `RabbitMQ.Client.Subscriber`. Version 7.3.0 adds `RabbitMQ.Client.Connection` (connection attempts). Add them with `tracing.AddSource("RabbitMQ.Client.*")`. The client puts the trace context in the message headers. The package `RabbitMQ.Client.OpenTelemetry` is a prerelease (1.0.0-rc.3): do not add it without approval.
+
+## Version 7.3
+
+7.3.0 (2026-11-23) is the only supported line: 7.2.x and 6.x get no more fixes. A move from 7.2 changes these items:
+
+- Security: the host name check for `amqps://` (section "Connection"). A factory with TLS on no longer falls back to a cleartext endpoint. Field tables nested more than 32 levels deep fail the connection.
+- `IChannel` has four new members. A class that implements `IChannel` itself (a decorator or a test fake) does not compile until it adds them. Code that only calls `IChannel` does not change.
+- Tracing: the tag `messaging.rabbitmq.delivery_tag` is now `messaging.rabbitmq.message.delivery_tag`. Update the dashboards and alerts that use the old name. A failed publish or a handler that throws now gives an `Error` span. With confirms, the publish span includes the confirm round trip, so its duration goes up.
+- `RabbitMQActivitySource.ContextInjector`, `ContextExtractor`, `UseRoutingKeyAsOperationName`, and `TracingOptions` are obsolete (CS0618). Use `ConnectionFactory.TracingOptions`.
+- `Headers.XQueueMode` is obsolete (CS0618). Remove the argument (rule 4).
+- A `CloseAsync` timeout below 30 seconds now applies as given (minimum 1 second). An abort waits 5 to 10 seconds.
+- A protocol operation that runs past `ContinuationTimeout` ends with `OperationCanceledException`, not `TimeoutException`. When your own token is not cancelled, the operation timed out.
+- The client answers a `basic.cancel` from the broker with `basic.cancel-ok` when the broker asks for it (4.3.7, 4.4.0, and later). It still does not consume again (section "Consume").
 
 ## Version 6 to 7
 

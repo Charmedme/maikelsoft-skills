@@ -17,7 +17,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 | # | Check | Type |
 |---|-------|------|
-| 1 | The target framework is .NET 9 or 10 for Wolverine 6. | judge |
+| 1 | The target framework is .NET 11 or 10 for Wolverine 6 (.NET 9 works, but it is out of support). WolverineFx is 6.68.2 or later, not a 7.0 prerelease, and `RabbitMQ.Client` 7.3.0 is pinned. | tool (WOLV-PKG-PRERELEASE, `dotnet package list --include-transitive`), judge |
 | 2 | Each `DbContext` that a handler injects uses `AddDbContextWithWolverineIntegration` or `optionsLifetime: ServiceLifetime.Singleton`. | tool (WOLV-DBCONTEXT-OPTIONS) |
 | 3 | No lambda registration for a service that a handler injects. Each typed `HttpClient` (`AddHttpClient<IFoo, Foo>`) that a handler injects has `AlwaysUseServiceLocationFor<IFoo>()` with a reason. Find the registration of each handler parameter in `Program.cs`, and read the test factory: a fake there hides the error. | tool (WOLV-TYPED-HTTPCLIENT), judge |
 | 4 | No `RestoreV5Defaults()`. | tool (WOLV-RESTORE-V5) |

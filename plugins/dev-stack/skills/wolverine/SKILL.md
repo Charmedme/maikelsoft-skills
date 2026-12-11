@@ -1,9 +1,9 @@
 ---
 name: wolverine
-description: Messaging code with Wolverine 6 (WolverineFx) in .NET 9 and 10 services. Use when code or a review touches UseWolverine, message handlers, IMessageBus, InvokeAsync, SendAsync, PublishAsync, cascading messages, the durable outbox and inbox on EF Core with PostgreSQL or SQL Server, AutoApplyTransactions, IDbContextOutbox, error policies and retries, the dead-letter queue, local queues, scheduled messages, code generation (TypeLoadMode, codegen write), tracked session tests, or the Wolverine RabbitMQ transport. Not for raw RabbitMQ.Client or EasyNetQ code and broker topology (dev-stack:rabbitmq), DbContext design (dev-stack:efcore), Wolverine.HTTP endpoints, Marten, or MassTransit and NServiceBus.
+description: Messaging code with Wolverine 6 (WolverineFx) in .NET 11 and 10 services. Use when code or a review touches UseWolverine, message handlers, IMessageBus, InvokeAsync, SendAsync, PublishAsync, cascading messages, the durable outbox and inbox on EF Core with PostgreSQL or SQL Server, AutoApplyTransactions, IDbContextOutbox, error policies and retries, the dead-letter queue, local queues, scheduled messages, code generation (TypeLoadMode, codegen write), tracked session tests, or the Wolverine RabbitMQ transport. Not for raw RabbitMQ.Client or EasyNetQ code and broker topology (dev-stack:rabbitmq), DbContext design (dev-stack:efcore), Wolverine.HTTP endpoints, Marten, or MassTransit and NServiceBus.
 metadata:
-  verified: "2026-11-23"
-  versions: "WolverineFx 6.65.1 (6.51.3 or later), RabbitMQ 4.3, EF Core 10, .NET 9 and 10"
+  verified: "2026-12-11"
+  versions: "WolverineFx 6.68.2 (6.51.3 or later), RabbitMQ.Client 7.3.0 pinned, RabbitMQ 4.4, EF Core 11 and 10, .NET 11 (11.0.1, SDK 11.0.101) and .NET 10 (10.0.16, SDK 10.0.405). WolverineFx 7 is a release candidate (7.0.0-rc.10) and is not covered"
 ---
 
 # Wolverine
@@ -14,9 +14,14 @@ Wolverine 6 as a mediator, a local queue, and a message bus with a durable outbo
 
 1. Read `references/stack-rules.md` and `references/messaging-principles.md`.
 2. Find the versions: the `WolverineFx*` packages and the target framework in `*.csproj`, `Directory.Build.props`, or `Directory.Packages.props`.
-   - Wolverine 6 on .NET 9 or 10: use this file.
-   - Wolverine 5: read `references/wolverine5.md`. Version 5 gets fixes for severe bugs only, and its end of life is October 2026. Tell the human. Upgrade only when the task asks for it.
-   - .NET 8: Wolverine 6 does not support it. Stay on 5.x, or the raw client (`dev-stack:rabbitmq`), and tell the human.
+   - Wolverine 6 on `net11.0`: use this file. Wolverine 6.68.2 has no `net11.0` build, so NuGet uses its `net10.0` build. It ran with EF Core 11.0.1, Npgsql 11.0.0, and RabbitMQ 4.4.1 in the lab (outbox, inbox, scheduled retry).
+   - Wolverine 6 on `net10.0`: use this file. Tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - Wolverine 6 on `net9.0`: use this file. .NET 9 is out of support since 2026-11-10 and gets no security fixes. Tell the human and advise the move to .NET 11.
+   - `net8.0`: out of support since 2026-11-10, and Wolverine 6 does not support it. Tell the human and advise the move to .NET 11, then to Wolverine 6. Until then, stay on 5.x or the raw client (`dev-stack:rabbitmq`).
+   - Wolverine 5: read `references/wolverine5.md`. Version 5 reached its end of life in October 2026. Tell the human. Upgrade only when the task asks for it.
+   - Wolverine 7 (`7.0.0-rc.*`): a release candidate. Do not adopt it. Before the first 7.0 node shares a message store with 6.x nodes, each 6.x node must run 6.67.1 or later (`references/configuration.md`, section "Upgrades in 6.x").
+   - Do a move only when the task asks for it (stack rule 1).
+   - Use WolverineFx 6.68.2 or later, and pin `RabbitMQ.Client` 7.3.0 (rule 14).
 3. Check `docs/dev-team/decisions.md` for MSG-04 (Wolverine accepted), MSG-09 (outbox), and MSG-13 (code generation).
 
 Done when you can name the Wolverine version, the target framework, the message store (PostgreSQL or SQL Server), and the transport.
@@ -106,7 +111,11 @@ private static async Task<Created<OrderResponse>> CreateAsync(
 
     The transport declares classic queues by default. Quorum queues are a decision of this stack (MSG-07 in `dev-stack:rabbitmq`), not a Wolverine requirement: call `.UseQuorumQueues()` in a new service. A queue that already exists on the broker keeps its type. A declaration with another type fails with `PRECONDITION_FAILED`. So for existing classic queues, add `UseQuorumQueues()` only with a migration (a new queue, drain the old one) as a separate change. In a review, report the missing call as a migration to plan, not as a defect to fix in the change.
 
-    Use WolverineFx 6.51.3 or later with the RabbitMQ transport and the durable inbox. Versions before 6.51.3 can lose messages after a broker outage (issue GH-5123). On quorum queues that a durable inbox reads, add `.DeliveryLimitForDurableQuorumQueues(-1)` on the transport, or `.DeliveryLimit(-1)` on one listener. Each restart, reconnect, or shutdown returns the in-flight messages to the queue, and RabbitMQ 4 drops or dead-letters a message at its 21st return. The inbox owns the retries (MSG-08).
+    Use WolverineFx 6.51.3 or later with the RabbitMQ transport and the durable inbox. Versions before 6.51.3 can lose messages after a broker outage (issue GH-5123).
+
+    `WolverineFx.RabbitMQ` 6.68.2 declares `RabbitMQ.Client` 7.2.2, which is end of life. Pin 7.3.0 with a `PackageVersion` and transitive pinning, or a direct reference. Wolverine 6.68.2 ran with 7.3.0 in the lab.
+
+    On quorum queues that a durable inbox reads, add `.DeliveryLimitForDurableQuorumQueues(-1)` on the transport, or `.DeliveryLimit(-1)` on one listener. Each restart, reconnect, or shutdown returns the in-flight messages to the queue, and RabbitMQ 4 drops or dead-letters a message at its 21st return. The inbox owns the retries (MSG-08).
 
     `Inline` and buffered listeners keep the broker limit of 20. Wolverine sets the limit only on a queue that it declares. For an existing queue, set `delivery-limit` -1 in a broker policy instead (`dev-stack:rabbitmq`).
 15. Declare the topology: `.AutoProvision()`, or exchanges and bindings that operations declares. Wolverine publishes with `mandatory: false`, so a message to an exchange without a binding is dropped. Mark a queue or exchange that another team owns `.ExternallyOwned()`. Else `AutoProvision()` declares it with Wolverine's own arguments, the broker refuses with `PRECONDITION_FAILED`, and Wolverine retries the broker start.
@@ -151,6 +160,7 @@ Wolverine 6 defects build and pass the tests, and show only in production. In a 
 | `opts.OnException<Exception>().RetryWithCooldown(...)` for all errors | One policy per exception type. Business errors: `MoveToErrorQueue()` |
 | `try { ... } catch (Exception ex) { logger.LogError(ex, ...); }` in a handler | Let the exception reach the error policy |
 | `.UseNativeAck()` (does not exist) | `.ProcessInParallelWithNativeAcks()` |
+| `<PackageVersion Include="WolverineFx" Version="7.0.0-rc.10" />` in a service | WolverineFx 6.68.2 until 7.0 is a stable release |
 | `opts.UseNewtonsoftForSerialization()` in new code | Keep System.Text.Json (the default) |
 | `await Task.Delay(2000)` to wait for a handler | `host.TrackActivity().Timeout(...).InvokeMessageAndWaitAsync(...)` |
 
@@ -209,7 +219,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 
 - `references/messaging-principles.md`: read first. The principles that each message flow follows.
 - `references/decisions.md`: read before new code needs MSG-02, MSG-04, MSG-08, MSG-09, or MSG-13.
-- `references/configuration.md`: read when you write or review `UseWolverine`: the full `Program.cs`, the transport, the listener modes, and the durability settings.
+- `references/configuration.md`: read when you write or review `UseWolverine`: the full `Program.cs`, the transport, the listener modes, the durability settings, and the upgrade notes of 6.x.
 - `references/handlers.md`: read when you write a handler, a cascading message, a scheduled message, or a message forwarder.
 - `references/testing.md`: read before you write a test for a handler or a message flow.
 - `references/wolverine5.md`: read only when the project uses Wolverine 5.

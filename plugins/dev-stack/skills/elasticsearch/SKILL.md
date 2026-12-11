@@ -2,8 +2,8 @@
 name: elasticsearch
 description: Search code with Elasticsearch 9 and the .NET client Elastic.Clients.Elasticsearch 9. Use when code or a review touches ElasticsearchClient, an index mapping, aliases, a reindex, bulk indexing, the sync from the database to a search index, search queries, filters, paging, point in time, search_after, an export of many hits, or an upgrade from NEST or client 8. Not for database full-text search (PostgreSQL tsvector, SQL Server full-text index; dev-stack:efcore, dev-stack:postgresql, dev-stack:sqlserver), the outbox mechanism itself (dev-stack:wolverine), or log search in Kibana.
 metadata:
-  verified: "2026-10-27"
-  versions: "Elastic.Clients.Elasticsearch 9.5.3, Elasticsearch 9.5.5, .NET 10. Client 8.19.27 for 8.x clusters and NEST migration in references/migration.md"
+  verified: "2026-12-11"
+  versions: "Elastic.Clients.Elasticsearch 9.6.1 (Elastic.Transport 2.0.1), Elasticsearch 9.6.0, .NET 11 (11.0.1, SDK 11.0.101). Same packages and rules on .NET 10 (10.0.16, SDK 10.0.405). Client 9.5.4 for 9.5 clusters, client 8.19.29 for 8.x clusters, and NEST migration in references/migration.md"
 ---
 
 # Elasticsearch
@@ -13,14 +13,18 @@ Search with Elastic.Clients.Elasticsearch 9 against Elasticsearch 9: the client,
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the client package: `Elastic.Clients.Elasticsearch`, `NEST`, or `Elasticsearch.Net` in `*.csproj` or `Directory.Packages.props`. Find the server version in the image tag, or ask the human.
-   - Client 9.x with server 9.x: use this file.
+2. Read the version gate. Read `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`.
+   - `net11.0` or `net10.0`: use this file. The client package and the rules are the same on both targets. On `net10.0`, tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11 (`dev-stack:dotnet-11`). The rules of this file apply.
+   - Do a move only when the task asks for it (stack rule 1).
+3. Find the client package: `Elastic.Clients.Elasticsearch`, `NEST`, or `Elasticsearch.Net` in `*.csproj` or `Directory.Packages.props`. Find the server version in the image tag, or ask the human.
+   - Client 9.x with server 9.x: use this file. Client 9.6 changes the transport and some types: read `references/migration.md`, section "Client 9.5 to 9.6", before an update.
    - Server 8.x: use client 8.19.x. The rules apply. Read the 8.x notes in `references/migration.md`.
    - NEST or Elasticsearch.Net: deprecated. Existing code keeps working until a change. For a change, read `references/migration.md`.
    - OpenSearch: read `references/opensearch.md`. The Elastic client does not work with it.
-3. Find how the index gets its data. The options are an outbox and a worker, a job, or a second write in the request.
+4. Find how the index gets its data. The options are an outbox and a worker, a job, or a second write in the request.
 
-Done when you can name the client version, the server version, the index alias, and the sync path.
+Done when you can name the target framework, the client version, the server version, the index alias, and the sync path.
 
 ## Defaults for new code
 
@@ -31,7 +35,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 | When to add | Database full text first. Elasticsearch when a stated need (relevance, typo tolerance, facets, volume) is not met. | SEARCH-01 |
 | Sync | Transactional outbox and a worker. A monotonic `long` version as the external version. | SEARCH-02 |
 | Index names | `{entity}_v{n}` physical, alias `{entity}` for read and write (`is_write_index`) | SEARCH-03 |
-| Server and client | Elasticsearch 9.5 with client 9.5.x, pinned exactly | SEARCH-04 |
+| Server and client | Elasticsearch 9.6 with client 9.6.x, pinned exactly | SEARCH-04 |
 | Errors | No throw by default, one `EnsureValid()` helper, bulk items one by one | SEARCH-05 |
 | Dutch and German text | Built-in `dutch` and `german` analyzers on language sub-fields | SEARCH-06 |
 
@@ -41,7 +45,7 @@ Existing code keeps its style (stack rule 3).
 
 ### Client
 
-1. Register one `ElasticsearchClient` as a singleton. Set an API key, trust the cluster CA (`CertificateFingerprint` or `CertificateValidations.AuthorityIsRoot`), `DefaultMappingFor<T>` with the alias, and `RequestTimeout`. The client pools connections and caches metadata.
+1. Register one `ElasticsearchClient` as a singleton. Set an API key, trust the cluster CA (`CertificateFingerprint` or `CertificateValidations.AuthorityIsRoot`), `DefaultMappingFor<T>` with the alias, and `RequestTimeout`. The client pools connections and caches metadata. Set all settings before `new ElasticsearchClient(settings)`. From client 9.6, a change to the settings after that throws `InvalidOperationException`.
 2. Use the client major of the server major: 9.x for 9.x, 8.19.x for 8.x. A 9.x client never works with an 8.x server. An 8.x client works with a 9.x server (forward compatible, no new features). So upgrade the server first, then the client. Pin the exact version and read the release notes before an update: the client does not follow semver (`references/migration.md`).
 3. Check each response. The client does not throw by default: a 409 or a 400 comes back with `IsValidResponse == false`. Throw with `DebugInformation` (an `EnsureValid()` helper), or set `ThrowExceptions()` one time for the client.
 4. After a bulk call, read `ItemsWithErrors` one item at a time. One failed item sets `Errors = true` and `IsValidResponse = false` on a 200 response, and `ThrowExceptions()` does not throw for it. A blanket throw on `!IsValidResponse` also throws on stale 409 items that the sync must skip.

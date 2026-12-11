@@ -14,7 +14,7 @@
         "**/*.conf"
       ],
       "pattern": "\"x-queue-(mode|master-locator)\"|\"x-queue-version\"\\s*\\]?\\s*[=:,]\\s*\"?1\\b|\\bWithQueueMode\\s*\\(|\"ha-(mode|params|sync-mode)\"",
-      "message": "RabbitMQ 4.3 rejects x-queue-mode (any value) and x-queue-version 1 (classic queues v1 are removed), and 4.x removed classic mirrored queues (ha-* policies). x-queue-master-locator is a deprecated feature that 4.3 denies by default.",
+      "message": "RabbitMQ 4.3 removed classic queues v1: x-queue-version 1 fails with PRECONDITION_FAILED, and x-queue-mode has no effect (4.3.8 and 4.4.1 accept it without an error). 4.x removed classic mirrored queues (ha-* policies). x-queue-master-locator is a deprecated feature that 4.3 denies by default.",
       "fix": "Declare durable work queues with [\"x-queue-type\"] = \"quorum\". Replace ha-* policies with quorum queues.",
       "match": [
         "[\"x-queue-mode\"] = \"lazy\",",
@@ -101,13 +101,13 @@
       ],
       "pattern": "\\bRabbitMqBuilder\\s*\\(\\s*(\"rabbitmq:3[.\\-:\"]|\\))",
       "message": "new RabbitMqBuilder() is obsolete (CS0618) and starts rabbitmq:3.11. Tests then run on another major version than production.",
-      "fix": "Pin the production major version: new RabbitMqBuilder(\"rabbitmq:4.3-management-alpine\").",
+      "fix": "Pin the production minor version: new RabbitMqBuilder(\"rabbitmq:4.4-management-alpine\").",
       "match": [
         "var c = new RabbitMqBuilder().Build();",
         "new RabbitMqBuilder(\"rabbitmq:3.13-management\").Build()"
       ],
       "nomatch": [
-        "new RabbitMqBuilder(\"rabbitmq:4.3-management-alpine\").Build()",
+        "new RabbitMqBuilder(\"rabbitmq:4.4-management-alpine\").Build()",
         "new RabbitMqBuilder(Images.RabbitMq).Build()"
       ]
     },
@@ -131,13 +131,23 @@
       ]
     },
     {
+      "id": "RMQ-PKG-CLIENT-EOL",
+      "kind": "package",
+      "ecosystem": "nuget",
+      "package": "RabbitMQ.Client",
+      "versions": "<7.3.0",
+      "severity": "warning",
+      "message": "RabbitMQ.Client 7.2.x and 6.x are end of life and get no security fixes. 7.3.0 fixes five advisories, among them the host name check of an amqps:// URI. dotnet package list --vulnerable does not flag the old versions.",
+      "fix": "Reference RabbitMQ.Client 7.3.0 or later. For EasyNetQ 8, add a PackageVersion 7.3.0 with transitive pinning, or a direct PackageReference."
+    },
+    {
       "id": "RMQ-PKG-EASYNETQ-ALPHA",
       "kind": "package",
       "ecosystem": "nuget",
       "package": "EasyNetQ*",
       "versions": ">=9.0.0",
       "severity": "warning",
-      "message": "EasyNetQ 9 is an alpha. Stay on EasyNetQ 8.x, and use Wolverine for new flows (decision MSG-04)."
+      "message": "EasyNetQ 9 is a prerelease (9.0.0-beta.2 on 2026-12-11). Stay on EasyNetQ 8.x with RabbitMQ.Client 7.3.0 pinned, and use Wolverine for new flows (decision MSG-04)."
     },
     {
       "id": "DET-MSG-03",

@@ -15,7 +15,7 @@ Direct Redis or Valkey code with StackExchange.Redis 3.x: the connection, keys a
 
 ## Package version
 
-`Microsoft.Extensions.Caching.StackExchangeRedis` 10.0.14 (and 11.0 RC 3) declares `StackExchange.Redis >= 2.7.27`. NuGet takes the lowest version that matches, so the app runs on 2.7.27 from 2023 unless the project references 3.x.
+`Microsoft.Extensions.Caching.StackExchangeRedis` 11.0.1 (and 10.0.16) declares `StackExchange.Redis >= 2.7.27`. NuGet takes the lowest version that matches, so the app runs on 2.7.27 from 2023 unless the project references 3.x.
 
 With central package management and transitive pinning, a `PackageVersion` is enough:
 
@@ -25,13 +25,20 @@ With central package management and transitive pinning, a `PackageVersion` is en
   <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 </PropertyGroup>
 <ItemGroup>
-  <PackageVersion Include="StackExchange.Redis" Version="3.4.20" />
+  <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
 </ItemGroup>
 ```
 
 Without transitive pinning, add a `PackageReference` to the project. Check the result with `dotnet package list --include-transitive`.
 
 StackExchange.Redis 3.x brings its own analyzers. SER307 (blocking on a Redis call) and SER308 (blocking through `Wait` helpers) are warnings by default. SER305 (waiting on a command in a batch before `Execute`) and SER306 (reading a fire-and-forget result) find bugs. Set all four to `error`.
+
+Version 3.5.0 (2026-12-02) changes these items for an upgrade from 3.4:
+
+- A class that implements `IConnectionMultiplexer`, `IDatabase`, `IDatabaseAsync`, or `IServer` itself (a decorator or a hand-written fake) must add the new members. Code that only calls the interfaces does not change.
+- `ConnectionFailureType` has the new value `Reauthentication`. A `switch` on it without a discard arm needs a new case.
+- The Redis 8.12 commands (set-member expiration, `BLESS`, `ZMOVE`) are experimental (SER011). Do not use them in code that must also run on Valkey.
+- `ReauthenticateAsync` sends `AUTH` again on each open connection, for a password or token that rotates.
 
 ## Connection
 
@@ -132,8 +139,8 @@ For messages between services, use a broker (`dev-stack:rabbitmq`, `dev-stack:wo
 - Put cache data and durable data (streams, locks that matter, counters) on separate instances or databases with separate settings.
 - On the cache instance, set `maxmemory` and `maxmemory-policy allkeys-lru`. Without `maxmemory`, the server uses all memory of the host.
 - On a durable instance, use `noeviction` and persistence (AOF).
-- Pin the image tag (`valkey/valkey:9.1`, not `latest`). Pin the minor version and take each patch release.
-- Use Valkey 9.1.3, 9.0.7, or 8.1.11 or later, or Redis Open Source 8.10.3 or later. These security releases of 2026-10-26 fix a heap buffer overflow when a client publishes an oversized message in cluster mode (Valkey GHSA-f4q9-j22m-xqq9).
+- Pin the image tag (`valkey/valkey:9.2`, not `latest`). Pin the minor version and take each patch release.
+- Use Valkey 9.2.2, 9.1.5, 9.0.9, or 8.1.13 or later. These security releases of 2026-12-09 fix 8 CVEs: memory errors in the script debugger, `RESTORE`, and `FUNCTION RESTORE`, and password disclosure through Sentinel. Use Redis Open Source 8.12.2 or 8.10.5 or later (security releases of 2026-12-08: script debugger, Sentinel configuration injection, and ACL fixes).
 
 ## Timeouts
 

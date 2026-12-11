@@ -18,13 +18,15 @@ Serilog is an option, not the default (OPS-23). Read this file when the project 
 
 ## Setup where Serilog stays
 
+Use `Serilog.AspNetCore` 11.0.1 (2026-12-04, targets `net10.0` and `net11.0`). On `net10.0`, pin `System.Text.Json` 11.0.1: the package brings 11.0.0, which has two high advisories (`net10.md`).
+
 ```csharp
 builder.Services.AddSerilog(
     (services, configuration) => configuration.ReadFrom.Configuration(builder.Configuration),
     writeToProviders: true);
 ```
 
-- Use `builder.Services.AddSerilog(...)`, not `builder.Host.UseSerilog(...)`. The service collection form is the current API of Serilog.AspNetCore 10.
+- Use `builder.Services.AddSerilog(...)`, not `builder.Host.UseSerilog(...)`. The service collection form is the current API of Serilog.AspNetCore 11.0.1 and 10.0.
 - `writeToProviders: true` passes each event to the MEL providers too, so the distro still exports logs.
 - Read the levels and sinks from configuration (`Serilog.Settings.Configuration`).
 - Keep the redaction rule by hand: do not pass personal data to a Serilog log call. Compliance redaction does not help here.
@@ -32,7 +34,7 @@ builder.Services.AddSerilog(
 ## Application Insights with Serilog
 
 - `Serilog.Sinks.ApplicationInsights` 5.0.1 needs `Microsoft.ApplicationInsights` below 3.0, and its examples use `TelemetryConfiguration.Active`, which SDK 3.x removed (CS0117). Do not add it.
-- Use `writeToProviders: true` with the distro, or `Serilog.Sinks.OpenTelemetry` (4.2) to an OTLP endpoint.
+- Use `writeToProviders: true` with the distro, or `Serilog.Sinks.OpenTelemetry` (4.3.1) to an OTLP endpoint.
 
 ## Move from Serilog to MEL
 

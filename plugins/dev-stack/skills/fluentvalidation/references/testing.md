@@ -1,6 +1,6 @@
 # Validator tests
 
-Unit tests for each rule and HTTP tests for the error response. The examples use MSTest 4. The TestHelper API is the same in xUnit. Each example compiled and passed with FluentValidation 12.2.0.
+Unit tests for each rule and HTTP tests for the error response. The examples use MSTest 4. The TestHelper API is the same in xUnit. Each example compiled and passed with FluentValidation 12.2.0 on `net11.0` and `net10.0` (2026-12-11).
 
 ## Contents
 

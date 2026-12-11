@@ -2,8 +2,8 @@
 name: puppeteersharp
 description: HTML to PDF and page screenshots in .NET with PuppeteerSharp and headless Chrome. Use when code or a review renders an invoice, a report, or another HTML page to PDF, or touches PuppeteerSharp, Puppeteer.LaunchAsync, BrowserFetcher, chrome-headless-shell, PdfDataAsync, SetContentAsync, GoToAsync, --no-sandbox, Chrome in a Docker image, or user text in rendered HTML. Not for end-to-end UI tests with Playwright (test-stack:dotnet-testing), PDF libraries without a browser (QuestPDF, PdfPig), or Node Puppeteer.
 metadata:
-  verified: "2026-10-27"
-  versions: "PuppeteerSharp 25.15.0 (Chrome.DefaultBuildId 155.0.8059.84), chrome-headless-shell 155, .NET 10.0.14 (SDK 10.0.403), aspnet:10.0 (Ubuntu 24.04) images"
+  verified: "2026-12-11"
+  versions: "PuppeteerSharp 26.1.0 (Chrome.DefaultBuildId 159.0.8154.59), chrome-headless-shell 159, .NET 11.0.1 (SDK 11.0.101), .NET 10.0.16 (SDK 10.0.405), aspnet:11.0 (Ubuntu 26.04) and aspnet:10.0 (Ubuntu 24.04) images"
 ---
 
 # PuppeteerSharp
@@ -13,7 +13,9 @@ HTML to PDF with PuppeteerSharp and headless Chrome: the browser lifetime, pages
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the `PuppeteerSharp` version in `*.csproj` or `Directory.Packages.props`. Each version has one Chrome build: `PuppeteerSharp.BrowserData.Chrome.DefaultBuildId` (155.0.8059.84 for 25.15.0, 155.0.8059.79 for 25.14.0). Upgrade the package and the Chrome build together.
+2. Find the `PuppeteerSharp` version in `*.csproj` or `Directory.Packages.props`. Each version has one Chrome build: `PuppeteerSharp.BrowserData.Chrome.DefaultBuildId` (159.0.8154.59 for 26.1.0, 158.0.8127.91 for 26.0.0, 155.0.8059.84 for 25.15.0). Upgrade the package and the Chrome build together.
+   - 25.x: advise the move to 26.1.0. Chrome security fixes come only with a newer Chrome build. The breaking changes of 26.0.0 (click checks, tab targets, the Shift key, `InstallExtensionAsync`) do not touch the PDF path of this skill.
+   - .NET 8 or 9: out of support since 2026-11-10. Tell the human and advise a move to .NET 11. PuppeteerSharp 26.1.0 has `net8.0` and `net10.0` builds. A `net11.0` project uses the `net10.0` build.
 3. Find where Chrome comes from: `ExecutablePath`, the environment variable `PUPPETEER_EXECUTABLE_PATH`, or `BrowserFetcher`. Without the first two, PuppeteerSharp looks in the app folder. With `HeadlessMode.Shell`, the path is `<app folder>/ChromeHeadlessShell/Linux-<build>/`. With the default `HeadlessMode.True`, it uses the `Chrome` folder instead.
 4. Find the content: own templates only, or text from users (a note, a name, an address). Text from users makes the HTML untrusted.
 5. Find each `PdfOptions` in the existing code that the change touches. Find the page size of the team (for example a decision such as DOC-01). Check both against rules 15 and 16.
@@ -30,7 +32,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 | Browser | `chrome-headless-shell`, `HeadlessMode.Shell`, installed at image build time. | - |
 | Content | HTML with user text is untrusted: encode it, inline all assets, block the network. | - |
 | Sandbox | Non-root user, sandbox on. `--no-sandbox` only with an ADR and only for trusted templates. | SEC-24 |
-| Image | The renderer gets its own image on full `aspnet:10.0`, not chiseled. | OPS-03 |
+| Image | The renderer gets its own image on full `aspnet:11.0` (or `aspnet:10.0` for .NET 10), not chiseled. | OPS-03 |
 | Concurrency | 4 pages per process, from configuration. | - |
 
 Existing code keeps its style (stack rule 3).
@@ -42,7 +44,7 @@ Existing code keeps its style (stack rule 3).
 1. Keep one browser per process in a singleton. It launches on first use, launches again when `IsConnected` is false, and closes at host shutdown (`IAsyncDisposable`). A launch costs 1 to 2 seconds and a process tree.
 2. Use one `IBrowserContext` per job and one page per render, both with `await using`. The context isolates cookies and storage, and the dispose ends the renderer process.
 3. Limit concurrent renders with a `SemaphoreSlim` (default 4) and let the rest wait. Each page is a renderer process, so unbounded renders end in an out-of-memory kill.
-4. Set a timeout on each wait: `SetContentOptions.Timeout`, `PdfOptions.Timeout`, `WaitForSelectorOptions.Timeout`. The page methods take no `CancellationToken`: pass the token to the semaphore wait.
+4. Set a timeout on each wait: `SetContentOptions.Timeout`, `PdfOptions.Timeout`, `WaitForSelectorOptions.Timeout`. Pass the `CancellationToken` to the semaphore wait and in `SetContentOptions.CancellationToken` (honored from 25.17.1). `PdfOptions` has no token, so its timeout is the limit.
 5. Return `PdfDataAsync` or `PdfStreamAsync`. Do not write a temp file with `PdfAsync(path)`.
 
 ```csharp
@@ -61,7 +63,7 @@ public sealed class InvoiceRenderer(IOptions<InvoiceOptions> options) : IAsyncDi
             await using var context = await browser.CreateBrowserContextAsync();
             await using var page = await context.NewPageAsync();
             await page.SetJavaScriptEnabledAsync(false);
-            await page.SetContentAsync(html, new SetContentOptions { Timeout = 15_000 });
+            await page.SetContentAsync(html, new SetContentOptions { Timeout = 15_000, CancellationToken = ct });
             return await page.PdfDataAsync(new PdfOptions { Format = PaperFormat.A4, PrintBackground = true, Timeout = 30_000 });
         }
         finally
@@ -133,7 +135,7 @@ Detail, the interception code, and the logo: `references/untrusted-content.md`.
 10. Run Chrome as a non-root user (`USER $APP_UID`) with the sandbox on (SEC-24). As root, Chrome refuses to start ("Running as root without --no-sandbox is not supported"). That is why generated code adds `--no-sandbox`. Without the sandbox, a renderer exploit runs code in your container.
 11. Docker's default seccomp profile blocks the sandbox of a non-root Chrome ("No usable sandbox!"). Run the container with a seccomp profile that also allows `clone`, `clone3`, and `unshare`. Do not use `--no-sandbox`, `SYS_ADMIN`, or `seccomp=unconfined` instead.
 12. Install `chrome-headless-shell` at image build time, pinned to `Chrome.DefaultBuildId`, and set `PUPPETEER_EXECUTABLE_PATH`. Do not call `BrowserFetcher.DownloadAsync()` at startup: each container then downloads Chrome over the network.
-13. Build the renderer on full `aspnet:10.0` (OPS-03): a chiseled image has no package manager for the Chrome libraries. Install fonts (`fonts-liberation`, `fonts-noto-core`), set `LANG`, and start with an init process (`tini`), so that Chrome child processes are reaped.
+13. Build the renderer on full `aspnet:11.0` (Ubuntu 26.04), or `aspnet:10.0` (Ubuntu 24.04) for .NET 10 (OPS-03). A chiseled image has no package manager for the Chrome libraries. Install fonts (`fonts-liberation`, `fonts-noto-core`), set `LANG`, and start with an init process (`tini`), so that Chrome child processes are reaped.
 14. Keep `HeadlessMode.Shell` (or `True`) outside a developer machine. No `Headless = false`, no `Devtools = true`.
 
 The Dockerfile, the seccomp profile, and Kubernetes settings: `references/container.md`.
@@ -158,13 +160,13 @@ The checked facts: `references/sources.md`.
 | `await using var browser = await Puppeteer.LaunchAsync(...)` in each request | A singleton browser, a context per job |
 | `await page.WaitForTimeoutAsync(500);` | A real wait condition (the method does not exist: CS1061) |
 | `page.WaitForXPathAsync("//h1")` | `page.WaitForSelectorAsync("xpath///h1")` (CS0618) |
-| `SetContentAsync(html, new NavigationOptions { WaitUntil = [Networkidle0] })` | `SetContentAsync(html, new SetContentOptions { Timeout = 15_000 })` (CS0618) |
+| `SetContentAsync(html, new NavigationOptions { WaitUntil = [Networkidle0] })` | `SetContentAsync(html, new SetContentOptions { Timeout = 15_000, CancellationToken = ct })` (CS0618) |
 | `await page.PdfAsync("invoice.pdf");` then read the file | `await page.PdfDataAsync(options)` |
 | `await page.PdfDataAsync();` or `new PdfOptions { Timeout = 30_000 }` | `new PdfOptions { Format = PaperFormat.A4, PrintBackground = true, Timeout = 30_000 }` |
 | `$"<p>{order.CustomerNote}</p>"` | `$"<p>{HtmlEncoder.Default.Encode(note)}</p>"` and a blocked network |
 | `<img src="https://cdn.example.com/logo.png">` with a blocked network | The logo as a data URI or an embedded resource |
 | `await page.GoToAsync(request.Url);` | Your own template, or an allow list of `https` hosts |
-| `FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled` for the renderer | `FROM mcr.microsoft.com/dotnet/aspnet:10.0` plus libraries, fonts, `tini` |
+| `FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled` or `10.0-noble-chiseled` for the renderer | `FROM mcr.microsoft.com/dotnet/aspnet:11.0` (or `10.0`) plus libraries, fonts, `tini` |
 | Node syntax: `headless: 'new'`, `page.pdf({ path })` | `HeadlessMode = HeadlessMode.Shell`, `PdfDataAsync` |
 
 ## Check
@@ -207,7 +209,7 @@ The full list is in `references/review-checklist.md`.
 10. Timeouts on `SetContentAsync`, waits, and `PdfDataAsync`. tool (CS0618 for the old options), judge
 11. `PdfDataAsync` or `PdfStreamAsync`, no temp file. tool (PPTR-PDF-FILE)
 12. Headless in all non-local settings. tool (PPTR-HEADFUL)
-13. The image has fonts, `LANG`, and an init process, on full `aspnet:10.0`. judge
+13. The image has fonts, `LANG`, and an init process, on full `aspnet:11.0` or `aspnet:10.0`. judge
 14. An integration test proves the PDF, the blocked network, and the timeout. judge
 15. Each `PdfOptions` sets the page size and `PrintBackground`, also in existing code that the change touches. tool (PPTR-PDF-FORMAT, PPTR-PDF-BACKGROUND), judge
 

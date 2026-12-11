@@ -1,6 +1,6 @@
 # Outbox and background sender
 
-The send path of decision MAIL-02: an outbox row in the same transaction as the business change, and a `BackgroundService` that sends the due rows. The code was compiled and tested with MailKit 4.18.1, EF Core 10.0.13 and Npgsql 10.0.3, against a fake relay and Mailpit v1.31.6.
+The send path of decision MAIL-02: an outbox row in the same transaction as the business change, and a `BackgroundService` that sends the due rows. The code was compiled and tested with MailKit 4.18.1, EF Core 10.0.13 and Npgsql 10.0.3, against a fake relay and Mailpit v1.31.6. The SMTP part was run again with MailKit 5.1.0 on 2026-12-11 (`await using`, `SendResult`). The file needs `using MailKit;` for `SendAsync` in 5.x.
 
 ## Contents
 
@@ -150,7 +150,7 @@ public sealed class OutboxMailSender(
 
         var smtp = options.Value;
         var sent = 0;
-        using var client = new SmtpClient { Timeout = smtp.TimeoutMs };
+        await using var client = new SmtpClient { Timeout = smtp.TimeoutMs };
         try
         {
             await client.ConnectAsync(smtp.Host, smtp.Port, smtp.Security, ct);
@@ -185,7 +185,7 @@ public sealed class OutboxMailSender(
             logger.LogWarning("The SMTP relay is not reachable: {Error}.", ex.GetType().Name);
             PostponeUnsent(due, ex.GetType().Name);
         }
-        catch (Exception ex) when (ex is AuthenticationException or NotSupportedException)
+        catch (Exception ex) when (ex is AuthenticationException or NotSupportedException or ServiceNotAuthenticatedException)
         {
             logger.LogError("The SMTP relay refused the connection settings: {Error}.", ex.GetType().Name);
             PostponeUnsent(due, ex.GetType().Name);

@@ -13,7 +13,7 @@ A page that Chrome renders on the server runs inside your network. Each URL in t
 
 ## What can go wrong
 
-Checked with chrome-headless-shell 155 and a local HTTP listener: a note with `<img>`, `<link rel="stylesheet">`, `<script src>`, `<iframe>`, and `<object>` that point to `http://127.0.0.1:<port>/` gave a request for each tag when the note was not encoded and the network was open.
+Checked with chrome-headless-shell 155 and a local HTTP listener: a note with `<img>`, `<link rel="stylesheet">`, `<script src>`, `<iframe>`, and `<object>` that point to `http://127.0.0.1:<port>/` gave a request for each tag when the note was not encoded and the network was open. The author checked the `Allowlist` block again with chrome-headless-shell 159 on 2026-12-11.
 
 - SSRF: the server requests internal services, admin pages, or the cloud metadata endpoint. An `<iframe>` can show the answer in the PDF.
 - Local files: a page that Chrome opens from a `file:` URL, or a navigation that a request controls, can show files of the container.

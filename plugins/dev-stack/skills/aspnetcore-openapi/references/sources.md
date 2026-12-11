@@ -1,6 +1,6 @@
 # Sources: aspnetcore-openapi
 
-The author checked all facts on 2026-10-19, unless a line says otherwise. The author checked the versions again on 2026-10-25 and on 2026-10-27 on nuget.org and in the .NET release metadata. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+The author checked all facts on 2026-10-19, unless a line says otherwise. The author checked the versions again on 2026-10-25, 2026-10-27, 2026-11-19, and 2026-12-11 on nuget.org and in the .NET release metadata. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -11,6 +11,22 @@ The author checked all facts on 2026-10-19, unless a line says otherwise. The au
 - Credits
 
 ## Versions
+
+| Item | Version on 2026-12-11 | Source |
+|------|-----------------------|--------|
+| .NET | 11.0.1 (SDK 11.0.101) and 10.0.16 (SDK 10.0.405), security release of 2026-12-08. Both end support on 2028-11-14 | https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core |
+| Microsoft.AspNetCore.OpenApi | 11.0.1 (`net11.0`), depends on Microsoft.OpenApi `[3.11.0, 4.0.0)`. 10.0.16 (`net10.0`), depends on Microsoft.OpenApi `[2.13.0, 3.0.0)` | https://www.nuget.org/packages/Microsoft.AspNetCore.OpenApi |
+| Microsoft.OpenApi | 3.11.1 is the newest. CVE-2026-49451 (GHSA-v5pm-xwqc-g5wc) affects 2.0.0 to 2.7.4 and 3.0.0 to 3.5.3, so both dependency ranges are clean | https://www.nuget.org/packages/Microsoft.OpenApi, https://github.com/advisories/GHSA-v5pm-xwqc-g5wc |
+| Microsoft.Extensions.ApiDescription.Server | 11.0.1 and 10.0.16 | https://www.nuget.org/packages/Microsoft.Extensions.ApiDescription.Server |
+| Asp.Versioning.Http and Asp.Versioning.OpenApi | 10.2.3, still the newest. `.OpenApi` has only a `net10.0` asset and depends on Microsoft.OpenApi `[2.7.5, 3.0.0)`. Issue 1239 (open): the maintainer wrote on 2026-11-19 that the .NET 11 release is "a few weeks out" | https://www.nuget.org/packages/Asp.Versioning.OpenApi, https://github.com/dotnet/aspnet-api-versioning/issues/1239 |
+| Asp.Versioning.Mvc.ApiExplorer | 10.2.1 | https://www.nuget.org/packages/Asp.Versioning.Mvc.ApiExplorer |
+| Scalar.AspNetCore | 3.5.0 (`net10.0`, `net11.0`). The only breaking change of 3.0.0: no .NET 8 and .NET 9 | https://www.nuget.org/packages/Scalar.AspNetCore, https://github.com/scalar/scalar/blob/main/integrations/dotnet/aspnetcore/CHANGELOG.md |
+| Swashbuckle.AspNetCore | 11.0.1 (`net10.0`, `net11.0`), depends on Microsoft.OpenApi 3.11.0. OpenAPI 3.1 and 3.2 are opt-in (`OpenApiVersion` in `UseSwagger`). 10.3.1 is the last release with Microsoft.OpenApi 2.x and for .NET 8 and 9 | https://github.com/domaindrivendev/Swashbuckle.AspNetCore/releases/tag/v11.0.0, https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/HEAD/docs/migrating-to-v11.md |
+| NSwag.AspNetCore | 14.8.0 | https://www.nuget.org/packages/NSwag.AspNetCore |
+| oasdiff | 1.43.0 (2026-12-10) | https://github.com/oasdiff/oasdiff/releases |
+| Spectral | 6.17.1. 6.17.0 added OpenAPI 3.2 support | https://github.com/stoplightio/spectral/releases |
+
+Versions on 2026-10-27:
 
 | Item | Version on 2026-10-27 | Source |
 |------|-----------------------|--------|
@@ -30,7 +46,7 @@ Checked again on 2026-11-19 on nuget.org and in the .NET release metadata:
 - Microsoft.AspNetCore.OpenApi 10.0.15 depends on Microsoft.OpenApi `[2.13.0, 3.0.0)`. Microsoft.AspNetCore.OpenApi 11.0.0 depends on Microsoft.OpenApi `[3.11.0, 4.0.0)`. Microsoft.OpenApi 3.11.1 is the newest.
 - Microsoft.Extensions.ApiDescription.Server 10.0.15 and 11.0.0.
 - Asp.Versioning.OpenApi 10.2.3 is still the newest, with only a `net10.0` asset and Microsoft.OpenApi `[2.7.5, 3.0.0)`.
-- TODO: Scalar.AspNetCore 3.0.2, Swashbuckle.AspNetCore 11.0.1, and NSwag.AspNetCore 14.8.0 are out. The rules of this skill do not cover them yet.
+- Scalar.AspNetCore 3.0.2, Swashbuckle.AspNetCore 11.0.1, and NSwag.AspNetCore 14.8.0 were out. The check of 2026-12-11 covers Scalar and Swashbuckle.
 
 ## Documentation
 
@@ -48,7 +64,9 @@ Checked again on 2026-11-19 on nuget.org and in the .NET release metadata:
 - Scalar for ASP.NET Core: https://github.com/scalar/scalar/tree/main/integrations/aspnetcore
 
 - Asp.Versioning deprecation policy (`Policies.Deprecate`, RFC 9745 `Deprecation` header): https://github.com/dotnet/aspnet-api-versioning/blob/main/wiki/src/shared/version-policies.md
-- ASP.NET Core 11 release notes (file results as binary, `OpenApiGenerationEnvironment`): https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11
+- ASP.NET Core 11 release notes, with OpenAPI 3.2 by default, binary file results, two `Produces` for one status code, and `OpenApiGenerationEnvironment`: https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11
+- OpenApiVersion defaults to OpenApi3_2: https://learn.microsoft.com/aspnet/core/breaking-changes/11/openapi-version-default-3-2
+- Microsoft.OpenApi 3.0 upgrade guide: https://github.com/microsoft/OpenAPI.NET/blob/main/docs/upgrade-guide-3.md
 
 ## Tools
 
@@ -85,6 +103,23 @@ SDK 10.0.113 with Microsoft.AspNetCore.OpenApi 10.0.14, Asp.Versioning.Http and 
 
 - `options.Policies.Deprecate(1.0).Effective(2026, 12, 31).Link(...)` next to `Policies.Sunset(1.0)` compiles. A v1 response carries `api-deprecated-versions: 1.0`, `Deprecation: @<unix time>`, `Sunset`, and two `Link` headers (`rel="deprecation"` and `rel="sunset"`). A v2 response carries neither `Deprecation` nor `Sunset`.
 - `Effective(2027, 6, 30)` on a server in UTC+2 sent `Sunset: Tue, 29 Jun 2027 22:00:00 GMT`: the date is local time.
+
+### Checked on 2026-12-11
+
+SDK 11.0.101 (`net11.0`, Microsoft.AspNetCore.OpenApi 11.0.1, Microsoft.Extensions.ApiDescription.Server 11.0.1) and SDK 10.0.405 (`net10.0`, 10.0.16), Scalar.AspNetCore 3.5.0, `-warnaserror`, `AnalysisLevel` `latest-recommended`, small lab projects. Build-time files and `/openapi/*.json` read at run time:
+
+- The setup, the transformers of `document.md` (Bearer scheme, `Examples`), `WithName`, `ProducesProblem`, `ProducesValidationProblem`, `AddOpenApiOperationTransformer`, and XML comments build on both SDKs with 0 warnings. The transformers need no change between Microsoft.OpenApi 2.x and 3.x. The two documents have the same responses, `operationId`, schema, examples, and security scheme.
+- `.NET 11`: the run-time document is `"openapi": "3.2.0"`. With `OpenApiVersion = OpenApi3_1`, it is `3.1.2`. The build-time file stays `3.2.0` with that option. With `<OpenApiGenerateDocumentsOptions>--openapi-version OpenApi3_1</OpenApiGenerateDocumentsOptions>`, each build-time file is `3.1.2`.
+- .NET 10: the document is `3.1.1`.
+- .NET 11: `.Produces<FileContentHttpResult>(contentType: "application/pdf")` and `.Produces<Stream>(200, "application/pdf")` both give a schema `type: string, format: binary`. On .NET 10, `.Produces(200, contentType: "application/pdf")` gives a 200 with no content.
+- `.WithOpenApi(...)` on .NET 11 still gives ASPDEPR002.
+- A handler with an XML comment and `.WithSummary(...)`: the document has the comment.
+- `Asp.Versioning.OpenApi` 10.2.3 in a `net11.0` project: NU1608 ("requires Microsoft.OpenApi (>= 2.7.5 && < 3.0.0) but version Microsoft.OpenApi 3.11.0 was resolved").
+- The interim form of `versioning.md` on `net11.0` uses `Asp.Versioning.Http` 10.2.3, `Asp.Versioning.Mvc.ApiExplorer` 10.2.1, and one `AddOpenApi` per version. It gives AV0029 (also in the generated XML comment file) and AV0030 as errors with `-warnaserror`. With both in `NoWarn`: two build-time files with substituted paths. Without the operation transformer, v1 has no `deprecated: true`. With it, v1 has it. The v1 response headers and the 404 for `/api/v3/...` and for a path without a version are the same as with `Asp.Versioning.OpenApi` on `net10.0`.
+- The .NET 10 setup of `versioning.md` with `Asp.Versioning.OpenApi` 10.2.3 gives two files and v1 `deprecated: true`. A v1 response has the headers `api-deprecated-versions`, `Deprecation: @1798675200`, `Sunset: Wed, 30 Jun 2027 00:00:00 GMT` (a `DateTimeOffset` with offset zero), and two `Link` headers.
+- Swashbuckle.AspNetCore 11.0.1 with an `ISchemaFilter` on `IOpenApiSchema` builds on `net11.0` and `net10.0`. Next to `Microsoft.AspNetCore.OpenApi` 10.0.16 on `net10.0`: NU1107 (Microsoft.OpenApi 2.x and 3.x).
+- oasdiff 1.43.0 reads the 3.2 document. It reports no breaking change between the 3.1.1 document of .NET 10 and the 3.2.0 document of .NET 11 of the same API. A removed required property gives `response-required-property-removed` as `error` and exit code 1 with `--fail-on ERR`.
+- Not tested again: the schema of numbers with the web defaults of the JSON options on .NET 11, and `OpenApiGenerationEnvironment`.
 
 ## Credits
 

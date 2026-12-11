@@ -16,7 +16,7 @@ The team decisions that Wolverine code needs. The order is the order in which a 
 - Ask when: the first publisher or consumer in the service.
 - Options: Wolverine 6 (MIT): handlers, durable outbox and inbox on EF Core, retries, RabbitMQ transport, scheduled messages. Raw RabbitMQ.Client 7: full control, own outbox, own retry. EasyNetQ 8: simple publish and subscribe, no outbox. MassTransit 9: commercial license.
 - Recommended: Wolverine 6 for a service that writes to a database and publishes (the common case). It gives the outbox, the inbox, and the retry policies in one library.
-- Choose another option when: the service runs on .NET 8 (Wolverine 6 needs .NET 9 or 10). The service only bridges to a system in another language: raw client (`dev-stack:rabbitmq`). The team already runs MassTransit with a license.
+- Choose another option when: the service runs on `net8.0`, which is out of support and which Wolverine 6 does not support. Move it to .NET 11 first. The service only bridges to a system in another language: raw client (`dev-stack:rabbitmq`). The team already runs MassTransit with a license.
 - Depends on: MSG-01, MSG-03.
 - Revisit when: Wolverine 7 ships. The license of Wolverine changes.
 - Check: judge.

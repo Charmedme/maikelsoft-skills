@@ -13,11 +13,11 @@ The team decisions that this skill owns. The order is the order in which a proje
 
 - Question: Which library makes the OpenAPI document, which UI shows it, where is it reachable, and is the document committed to the repository?
 - Ask when: the first request for API documentation, a UI for developers, or a client generator.
-- Options: `Microsoft.AspNetCore.OpenApi` (built in, OpenAPI 3.1) with Scalar. The same with Swagger UI. Swashbuckle.AspNetCore 10. NSwag. Each with or without the build-time document in the repository.
-- Recommended: `Microsoft.AspNetCore.OpenApi` with Scalar, both mapped in Development only, and the build-time document (`Microsoft.Extensions.ApiDescription.Server`) committed in a tracked folder. It is first-party, works with `Asp.Versioning.OpenApi`, and a pull request shows each contract change.
+- Options: `Microsoft.AspNetCore.OpenApi` (built in, OpenAPI 3.2 on .NET 11, 3.1 on .NET 10) with Scalar. The same with Swagger UI. Swashbuckle.AspNetCore 11 (10 on .NET 10 with `Microsoft.AspNetCore.OpenApi`). NSwag. Each with or without the build-time document in the repository.
+- Recommended: `Microsoft.AspNetCore.OpenApi` with Scalar, both mapped in Development only, and the build-time document (`Microsoft.Extensions.ApiDescription.Server`) committed in a tracked folder. It is first-party, works with `Asp.Versioning.OpenApi` on .NET 10, and a pull request shows each contract change.
 - Choose another option when: the project already uses Swashbuckle or NSwag (keep it). The team knows Swagger UI and does not want a new UI (Swagger UI has the same function). A partner must read the document in Production (protect it with `RequireAuthorization`, or send the build-time file).
 - Depends on: API-01.
-- Revisit when: .NET 11 (Microsoft.OpenApi 3.x), or the UI package changes its license.
+- Revisit when: Asp.Versioning ships a release for Microsoft.OpenApi 3.x, a consumer cannot read OpenAPI 3.2, or the UI package changes its license.
 - Check: tool (OAS-UI-UNGUARDED, ASP-WITH-OPENAPI) and judge (the document is committed).
 - Detect: DET-API-09
 

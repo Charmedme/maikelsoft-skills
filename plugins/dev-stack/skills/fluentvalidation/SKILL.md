@@ -2,8 +2,8 @@
 name: fluentvalidation
 description: Validators with FluentValidation 12 in .NET code. Covers rules, cascade mode, error codes, child and collection validators, async rules, DI registration, the call from a minimal API endpoint filter, a controller, or a worker, the error response with stable codes, and validator tests. Use when code or a review touches AbstractValidator, RuleFor, RuleForEach, MustAsync, WithErrorCode, CascadeMode, SetValidator, IValidator, ValidateAsync, AddValidatorsFromAssemblyContaining, TestValidate, InlineValidator, FluentValidation.AspNetCore, or a move from DataAnnotations or AddValidation to FluentValidation. Not for the built-in AddValidation with DataAnnotations alone, ProblemDetails wiring, or endpoint design (dev-stack:aspnetcore), options validation at startup, or domain invariants inside entities (dev-stack:csharp).
 metadata:
-  verified: "2026-10-27"
-  versions: "FluentValidation 12.2.0 and FluentValidation.DependencyInjectionExtensions 12.2.0 (net8.0 and later), .NET 10 (SDK 10.0.403)"
+  verified: "2026-12-11"
+  versions: "FluentValidation 12.2.0 and FluentValidation.DependencyInjectionExtensions 12.2.0 (one net8.0 build, runs on later targets), .NET 11 (11.0.1, SDK 11.0.101). Same packages and rules on .NET 10 (10.0.16, SDK 10.0.405)"
 ---
 
 # FluentValidation
@@ -14,13 +14,15 @@ Validators and the call that runs them. The endpoint, ProblemDetails, and the bu
 
 1. Read `references/stack-rules.md`.
 2. Read the version gate:
+   - `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`. `net11.0` and `net10.0`: use this file. The packages and the rules are the same. On `net10.0`, tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11. The rules of this file apply. Do a move only when the task asks for it (stack rule 1).
    - The `FluentValidation*` packages in `*.csproj` or `Directory.Packages.props`.
    - 12.x: use this file.
    - 11.x: the rules apply, but the 12.0 removals still compile there. Tell the human about the upgrade. Do not upgrade unless the task asks for it. The upgrade steps are in `references/validators.md`.
    - `FluentValidation.AspNetCore` in the project: its owner deprecated it. Plan its removal (rule 1).
 3. Find the other validation in the same request path. Look for `builder.Services.AddValidation()`, DataAnnotations on the request records, `[ApiController]` model validation, and manual checks in the handler.
 
-Done when you can name the FluentValidation version, the call site (filter, controller, worker), and each other validation that runs for the same request type.
+Done when you can name the target framework, the FluentValidation version, and the call site (filter, controller, worker). Also name each other validation that runs for the same request type.
 
 ## Defaults for new code
 
@@ -48,7 +50,7 @@ Existing code keeps its style. For new code, use the accepted decision in `docs/
 ### The call
 
 5. Call `await validator.ValidateAsync(model, ct)` in async code. `Validate` on a validator with a `MustAsync` rule throws `AsyncValidatorInvokedSynchronouslyException`. A later async rule then turns each request into a 500.
-6. Check the model for null before the call. `ValidateAsync(null)` throws `InvalidOperationException`. In Production, minimal APIs run the endpoint filters with a JSON `null` body, so a filter gets null (tested). In Development, `ThrowOnBadRequest` throws `BadHttpRequestException` before the filters, so a test in Development does not show the problem.
+6. Check the model for null before the call. `ValidateAsync(null)` throws `InvalidOperationException`. In Production, minimal APIs run the endpoint filters with a JSON `null` body, so a filter gets null (tested). In Development, `ThrowOnBadRequest` throws `BadHttpRequestException` before the filters. The result is a 500 on .NET 10 and a 400 without the `code` on .NET 11 (tested). So a test in Development does not show the problem.
 7. Validate one request type with one library. With `AddValidation()` in the project, remove the DataAnnotations from a type with a validator. Or call `.DisableValidation()` on the endpoint. The built-in filter runs first and returns its own 400 (tested). The validator then never runs for that field, and the client sees two error styles.
 8. Return `TypedResults.ValidationProblem(result.ToDictionary(), extensions: ...)` with the codes in an extension (decision API-20). `ToDictionary()` carries the messages only. The default `ErrorCode` is the validator name (`NotEmptyValidator`), which is not a contract.
 

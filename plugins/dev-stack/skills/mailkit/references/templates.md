@@ -1,6 +1,6 @@
 # Mail bodies and templates
 
-How to build the text body, the HTML body, and attachments (decision MAIL-03). The code was compiled with .NET SDK 10.0.402 and MimeKit 4.18.1, and the HTML output was checked in a Mailpit test.
+How to build the text body, the HTML body, and attachments (decision MAIL-03). The code was compiled with .NET SDK 10.0.402 and MimeKit 4.18.1, and the HTML output was checked in a Mailpit test. `BodyBuilder` and `MimeMessage` are in `MimeKit.Core` in 5.x, with the same API. The Razor part was not run again with MimeKit 5.
 
 ## Contents
 

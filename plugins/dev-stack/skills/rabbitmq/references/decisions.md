@@ -46,7 +46,7 @@ The team decisions that messaging code needs. The order is the order in which a 
 - Ask when: the first publisher or consumer in the service.
 - Options: Wolverine 6 (MIT): handlers, durable outbox and inbox on EF Core, retries, RabbitMQ transport. Raw RabbitMQ.Client 7: full control, own outbox, own retry. EasyNetQ 8 (MIT): simple publish and subscribe, no outbox, no retry. MassTransit 9: commercial license.
 - Recommended: Wolverine 6 for a service that writes to a database and publishes (the common case). Raw RabbitMQ.Client 7 for interop with a system in another language, or for infrastructure code. EasyNetQ 8 only where it exists.
-- Choose another option when: the service only forwards messages and has no database: raw client or EasyNetQ. The service runs on .NET 8: Wolverine 5 (end of life October 2026) or the raw client.
+- Choose another option when: the service only forwards messages and has no database: raw client or EasyNetQ. The service runs on .NET 8 (out of support since 2026-11-10): move it to .NET 11 first. Until then, the raw client. Wolverine 5 is end of life.
 - Depends on: MSG-01, MSG-03.
 - Revisit when: a raw-client service gets its third message type or its own retry code.
 - Check: judge.

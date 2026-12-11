@@ -19,7 +19,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | 2 | The final image runs as a non-root user (`USER $APP_UID`). | tool (hadolint DL3002), judge |
 | 3 | The container gets a seccomp profile that allows `clone`, `clone3`, `unshare`. No `SYS_ADMIN`, no `privileged`, no `seccomp=unconfined`. | judge |
 | 4 | `chrome-headless-shell` is installed at build time and pinned to `Chrome.DefaultBuildId`. No download at runtime. | tool (PPTR-RUNTIME-DOWNLOAD), judge |
-| 5 | The renderer image is full `aspnet:10.0`, with the Chrome libraries, fonts, `LANG`, and `tini` (or `--init`). | judge |
+| 5 | The renderer image is full `aspnet:11.0` or `aspnet:10.0`, with the Chrome libraries, fonts, `LANG`, and `tini` (or `--init`). | judge |
 | 6 | The renderer has no secrets it does not need, and no egress when assets are inline. | judge |
 
 ## Browser lifetime
@@ -47,7 +47,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 |---|-------|------|
 | 16 | `PdfDataAsync` or `PdfStreamAsync`. No temp file. | tool (PPTR-PDF-FILE) |
 | 17 | `SetContentAsync` uses `SetContentOptions` with a timeout. No `NavigationOptions` with network idle. | tool (CS0618), judge |
-| 18 | `PdfOptions.Timeout` and the wait timeouts are set. The `CancellationToken` reaches the semaphore wait. | judge |
+| 18 | `PdfOptions.Timeout` and the wait timeouts are set. The `CancellationToken` reaches the semaphore wait and `SetContentOptions.CancellationToken`. | judge |
 | 19 | No `WaitForTimeoutAsync`, no fixed delays: a real wait condition. | tool (CS1061), judge |
 | 20 | Each `PdfOptions` sets `Format` (or `Width` and `Height`), also in existing code that the change touches. Without it, the PDF is Letter. A CSS `@page` size counts only with `PreferCSSPageSize = true`. | tool (PPTR-PDF-FORMAT), judge |
 | 21 | `PrintBackground = true` when the template has a background color or image (the default is `false`). | tool (PPTR-PDF-BACKGROUND), judge |
@@ -65,4 +65,4 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | # | Check | Type |
 |---|-------|------|
 | 25 | SEC-24 is accepted in `docs/dev-team/decisions.md`, or the report marks it as assumed. A sandbox opt-out has an ADR. | judge |
-| 26 | The renderer image follows OPS-03 (own image on full `aspnet:10.0`), or the report names the deviation. | judge |
+| 26 | The renderer image follows OPS-03 (own image on full `aspnet:11.0` or `aspnet:10.0`), or the report names the deviation. | judge |

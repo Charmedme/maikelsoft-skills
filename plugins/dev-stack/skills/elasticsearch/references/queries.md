@@ -113,9 +113,10 @@ try
         foreach (var hit in page.Hits)
         {
             var d = hit.Source!;
-            await writer.WriteLineAsync(string.Create(
+            var line = string.Create(
                 CultureInfo.InvariantCulture,
-                $"{d.Id},{d.CustomerId},{d.Status},{d.PlacedAt:O},{d.Total}"));
+                $"{d.Id},{d.CustomerId},{d.Status},{d.PlacedAt:O},{d.Total}");
+            await writer.WriteLineAsync(line.AsMemory(), ct); // pass the token: CA2016 on .NET 11
         }
 
         await writer.FlushAsync(ct);

@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-10-19, and again on 2026-10-25 (versions, advisories, NuGet audit). The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-10-19 and 2026-10-25, and again on 2026-12-11 (MailKit 5, versions, advisories, NuGet audit). The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -13,18 +13,21 @@ Checked on 2026-10-19, and again on 2026-10-25 (versions, advisories, NuGet audi
 
 ## Versions
 
-| Item | Version on 2026-10-27 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| MailKit | 4.18.2 (2026-10-23), MIT. Depends on MimeKit 4.18.2 | [nuget.org MailKit](https://www.nuget.org/packages/MailKit) |
-| MimeKit | 4.18.2 (2026-10-21), MIT. Depends on System.Security.Cryptography.Pkcs 10.0.13 for each target. Versions 4.15.0 to 4.18.1 depend on Pkcs 10.0.0 for `net10.0` and 8.0.1 for `net8.0`. Both have the two Pkcs advisories | [nuget.org MimeKit](https://www.nuget.org/packages/MimeKit) |
-| MailKit 5.0 | Not released, also not as a prerelease. The release notes list 5.0.0 as unreleased (MailKit depends on `MimeKit.Core`, S/MIME needs `MimeKit.Cryptography`) | [nuget.org MailKit versions](https://www.nuget.org/packages/MailKit#versions-body-tab) |
-| System.Security.Cryptography.Pkcs | 10.0.14 (2026-10-25) is the newest stable. A pin is 10.0.13 or later | [nuget.org](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs) |
-| Pkcs advisories | GHSA-2fmv-rv2c-59x7 (moderate), GHSA-846f-f764-76mx (high), on Pkcs 8.0.0, 8.0.1, 9.0.0, 10.0.0 and 10.0.12 (the versions checked). Not on 10.0.13 (the MimeKit 4.18.2 dependency) and 10.0.14. No newer advisory on 2026-10-27 (11.0 is a release candidate) | [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7), [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx) |
-| CVE-2026-41319 | MailKit below 4.16.0, moderate (NU1902), published 2026-04-17. STARTTLS response injection: a man in the middle can force a weaker SASL mechanism. Applies to `StartTls` and `StartTlsWhenAvailable`. Fixed in 4.16.0 (2026-04-15, "reset internal buffers after upgrading to SSL/TLS"). nuget.org flags 4.15.1 and lower | [GHSA-9j88-vvj5-vhgr](https://github.com/advisories/GHSA-9j88-vvj5-vhgr) |
+| MailKit | 5.1.0 (2026-12-09), MIT. Builds for `net8.0`, `net10.0`, `netstandard2.0`, `netstandard2.1`, `net462`, `net47`, `net48`. Depends on `MimeKit.Core` 5.1.0 and `System.Formats.Asn1` 10.0.0, not on BouncyCastle or Pkcs | [nuget.org MailKit](https://www.nuget.org/packages/MailKit), [MailKit ReleaseNotes.md](https://github.com/jstedfast/MailKit/blob/master/ReleaseNotes.md) |
+| MailKit 5.0.0 | 2026-11-10. Breaking changes: `SendAsync` returns `SendResult`, `IAsyncDisposable` clients, `SmtpSendRequest` instead of the `SmtpClient` hooks, capability sets, `MailKitLite` retired | [MailKit PortingGuide.md](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) |
+| MailKit 5.1.0 changes | After STARTTLS, SMTP needs a good `EHLO` before the connect completes. MimeKit 5.1 rejects a bare address without a domain | [MailKit ReleaseNotes.md](https://github.com/jstedfast/MailKit/blob/master/ReleaseNotes.md) |
+| MimeKit | 5.1.0 (2026-12-08), MIT. A meta-package: `MimeKit.Core` (no Pkcs, no BouncyCastle for `net8.0` and `net10.0`) and `MimeKit.Cryptography` (Pkcs 10.0.13, BouncyCastle 2.7.0) | [nuget.org MimeKit](https://www.nuget.org/packages/MimeKit), [MimeKit ReleaseNotes.md](https://github.com/jstedfast/MimeKit/blob/master/ReleaseNotes.md), [MimeKit PortingGuide.md](https://github.com/jstedfast/MimeKit/blob/master/PortingGuide.md) |
+| Supported versions | MailKit and MimeKit: only 5.x. No backport to 4.x | [MailKit SECURITY.md](https://github.com/jstedfast/MailKit/blob/master/SECURITY.md), [MimeKit SECURITY.md](https://github.com/jstedfast/MimeKit/blob/master/SECURITY.md) |
+| MailKit and MimeKit 4.x | 4.18.2 is the last 4.x release. MimeKit 4.18.2 depends on Pkcs 10.0.13. Versions 4.15.0 to 4.18.1 depend on Pkcs 10.0.0 for `net10.0` and 8.0.1 for `net8.0`. Both have the two Pkcs advisories | [nuget.org MimeKit versions](https://www.nuget.org/packages/MimeKit#versions-body-tab) |
+| System.Security.Cryptography.Pkcs | 10.0.16 (2026-12-08) and 11.0.1 are the newest stable. A pin for MimeKit 4.18.1 and lower is 10.0.13 or later | [nuget.org](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs) |
+| Pkcs advisories | GHSA-2fmv-rv2c-59x7 (moderate), GHSA-846f-f764-76mx (high): Pkcs 10.0.0 to 10.0.12, 9.0.0 to 9.0.20, 8.0.0 and 8.0.1. Fixed in 10.0.13, 9.0.21, 8.0.2 and 11.0.0-rc.2. No newer advisory on 2026-12-11 | [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7), [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx) |
+| CVE-2026-41319 | MailKit below 4.16.0, moderate (NU1902), published 2026-04-17. STARTTLS response injection: a man in the middle can force a weaker SASL mechanism. Applies to `StartTls` and `StartTlsWhenAvailable`. Fixed in 4.16.0 (2026-04-15, "reset internal buffers after upgrading to SSL/TLS"). No advisory on MailKit 5.x or `MimeKit.Core` on 2026-12-11 | [GHSA-9j88-vvj5-vhgr](https://github.com/advisories/GHSA-9j88-vvj5-vhgr) |
 | CVE-2026-30227 | MimeKit 4.15.0 and older, moderate (NU1902). CR LF in a quoted local-part injects SMTP commands. Fixed in 4.15.1 (MailKit 4.15.1 depends on it) | [GHSA-g7hc-96xr-gvvx](https://github.com/advisories/GHSA-g7hc-96xr-gvvx) |
-| Mailpit | v1.32.0 (2026-10-22), MIT. Security fixes (GHSA-379p-g4f4-hq5h, `/view/{ID}.html`). No change to the API v1 in the changelog | [Mailpit CHANGELOG](https://github.com/axllent/mailpit/blob/develop/CHANGELOG.md), [Docker Hub axllent/mailpit](https://hub.docker.com/r/axllent/mailpit) |
-| Testcontainers.Mailpit | 4.16.0 (module since 4.14.0) | [nuget.org](https://www.nuget.org/packages/Testcontainers.Mailpit) |
-| Microsoft.Identity.Client | 4.90.0 (compiled against). 4.91.1 is the newest on 2026-10-27 | [nuget.org](https://www.nuget.org/packages/Microsoft.Identity.Client) |
+| Mailpit | v1.35.0 (2026-12-11), MIT. v1.34.0 fixed an SMTP crash (GHSA-v887-64wg-qqc9) and removed deprecated flags. v1.34.1 changed the API description to OpenAPI 3.1, not the API v1 paths | [Mailpit CHANGELOG](https://github.com/axllent/mailpit/blob/develop/CHANGELOG.md), [Docker Hub axllent/mailpit](https://hub.docker.com/r/axllent/mailpit) |
+| Testcontainers.Mailpit | 4.17.0 (2026-11-16), builds for `net8.0`, `net9.0`, `net10.0`, `netstandard2.0`, `netstandard2.1` | [nuget.org](https://www.nuget.org/packages/Testcontainers.Mailpit), [release 4.17.0](https://github.com/testcontainers/testcontainers-dotnet/releases/tag/4.17.0) |
+| Microsoft.Identity.Client | 4.93.0 (compiled against on 2026-12-11) | [nuget.org](https://www.nuget.org/packages/Microsoft.Identity.Client) |
 | Template engines | Scriban 7.5.3 (BSD-2-Clause), Fluid.Core (MIT), Razor.Templating.Core 3.1.0 (MIT), smtp4dev (BSD-3-Clause) | nuget.org package metadata |
 
 ## MailKit and MimeKit
@@ -52,7 +55,17 @@ Checked on 2026-10-19, and again on 2026-10-25 (versions, advisories, NuGet audi
 
 ## Checked by compile and run
 
-These facts were compiled or run with .NET SDK 10.0.402 on 2026-10-19:
+On 2026-12-11, with SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`), MailKit 5.1.0, Testcontainers.Mailpit 4.17.0, Mailpit v1.35.0, MSTest.Sdk 4.5.3 and Microsoft.Identity.Client 4.93.0:
+
+- `dotnet build -warnaserror` gives 0 warnings. `dotnet package list --vulnerable --include-transitive` shows no vulnerable package. The graph has `MimeKit.Core` 5.1.0 and no Pkcs. With the `MimeKit` 5.1.0 meta-package too, Pkcs resolves to 10.0.13 and the build has 0 warnings.
+- The batch send of rules 9 and 10 with `await using` and the `SendResult` cast to `SmtpSendResult` (`StatusCode` `Ok`, one accepted recipient) against Mailpit with `WithSmtpAuthCredentials`. The Mailpit API v1 search and message calls of `testing.md` return the mail with the encoded HTML.
+- `StartTls` against Mailpit without TLS throws `NotSupportedException`. A wrong password throws `AuthenticationException`.
+- `MailboxAddress.TryParse` returns `false` for an address list and for `ann` (no domain).
+- The `SmtpOptions` validation of rule 5 refuses `None` for a remote host.
+- The OAuth2 code of `microsoft365.md` with `await using`: compiled, not run against a tenant.
+- Not run again on MailKit 5: the full outbox sender with EF Core and the Razor template. Their MailKit calls are the same as in the sample.
+
+These facts were compiled or run with .NET SDK 10.0.402 on 2026-10-19 (MailKit 4):
 
 - MailKit 4.18.2 without a Pkcs pin (2026-10-24, again 2026-10-25): `dotnet build -warnaserror` gives 0 warnings. Pkcs resolves to 10.0.13.
 

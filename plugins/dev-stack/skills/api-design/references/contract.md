@@ -121,14 +121,14 @@ Natural idempotency: the client makes the ID.
         '409': { $ref: '#/components/responses/Problem' }
 ```
 
-With the `Idempotency-Key` header (IETF draft -08):
+With the `Idempotency-Key` header (IETF draft -09):
 
 ```yaml
   /payments:
     post:
       operationId: createPayment
       summary: Pay an order. Send the same Idempotency-Key on each retry.
-      description: The server keeps a key for 24 hours. Idempotency-Key is IETF draft -08, not an RFC.
+      description: The server keeps a key for 24 hours. Idempotency-Key is IETF draft -09, not an RFC.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -221,7 +221,7 @@ Return 404, not 403, when the order belongs to another user, so the API does not
       description: Safe and idempotent. This operation changes nothing, and a client can retry it.
 ```
 
-OpenAPI 3.2 has the `query:` operation key for the `QUERY` method (RFC 10008). Use it only after you checked that the server, the proxies, the client generator, and the lint tool support it (APD-11).
+OpenAPI 3.2 has the `query:` operation key for the `QUERY` method (RFC 10008). Use it only after you checked that the server, the proxies, the client generator, and the lint tool support it (APD-11). ASP.NET Core 11 routes `QUERY` with `MapMethods(..., ["QUERY"], ...)`. Its OpenAPI 3.2 document has the operation under `query:`, and a 3.1 document has it under `x-oai-additionalOperations` (tested on 2026-12-11).
 
 ## Rate limits
 
@@ -235,7 +235,7 @@ OpenAPI 3.2 has the `query:` operation key for the `QUERY` method (RFC 10008). U
               schema: { $ref: '#/components/schemas/Problem' }
 ```
 
-Optional, when the team accepts a draft (APD-09): `RateLimit-Policy: "default";q=100;w=60` and `RateLimit: "default";r=50;t=30` (IETF draft -11). Write "draft -11" in the header description. The fields `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` are old forms.
+Optional, when the team accepts a draft (APD-09): `RateLimit-Policy: "default";q=100;w=60` and `RateLimit: "default";a=50;w=30` (IETF draft -12). Write "draft -12" in the header description. Draft -11 had `r` and `t` instead of `a` and `w` in `RateLimit`: a client of draft -11 does not read the new parameters. The fields `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` are old forms.
 
 ## Deprecation
 
@@ -268,7 +268,7 @@ webhooks:
         '204': { description: Received. }
 ```
 
-The receiver rejects a timestamp more than 5 minutes from its clock. The header names are from the Standard Webhooks spec. Check them against the version that the receivers use (not verified for 1.3.0). A webhook URL that a customer registers is an outbound call: apply the SSRF rule of `dev-stack:secure-coding`.
+The receiver rejects a timestamp more than 5 minutes from its clock. The header names and the signed content `msg_id.timestamp.payload` are from the Standard Webhooks spec (checked against version 1.4.2). Version 1.4.0 added the asymmetric scheme `v2a` and deprecated `v1a`. The symmetric `v1` scheme did not change. A webhook URL that a customer registers is an outbound call: apply the SSRF rule of `dev-stack:secure-coding`.
 
 ## OpenAPI 3.2 features
 

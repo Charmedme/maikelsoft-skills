@@ -1,6 +1,6 @@
 # The build-time document
 
-How the build writes the OpenAPI document into the repository, and how CI finds a contract change. Tested with SDK 10.0.402 and Microsoft.Extensions.ApiDescription.Server 10.0.13.
+How the build writes the OpenAPI document into the repository, and how CI finds a contract change. Tested with SDK 10.0.402 and Microsoft.Extensions.ApiDescription.Server 10.0.13. Tested again on 2026-12-11 with SDK 11.0.101 and 11.0.1, and with SDK 10.0.405 and 10.0.16.
 
 ## Contents
 
@@ -36,6 +36,8 @@ Package: `Microsoft.Extensions.ApiDescription.Server` (approval of the human, st
 Done when `dotnet build` writes the file into the tracked folder and `git status` shows it.
 
 ## File names
+
+On .NET 11, the build-time document is OpenAPI 3.2, also when `OpenApiOptions.OpenApiVersion` is `OpenApi3_1` (tested). For a 3.1 file, set `<OpenApiGenerateDocumentsOptions>--openapi-version OpenApi3_1</OpenApiGenerateDocumentsOptions>`. The flag applies to each document of the project.
 
 To write one document only, or to change the file name, set `<OpenApiGenerateDocumentsOptions>--document-name v2</OpenApiGenerateDocumentsOptions>` or `--file-name orders-api`.
 
@@ -91,12 +93,12 @@ oasdiff breaking --fail-on ERR /tmp/base.json docs/openapi/Orders.Api.json
 
 - Pass: exit code 0. With an `ERR` finding, the change breaks clients: make a new major version (`references/versioning.md`), or revert the change.
 - For an internal API, run the same command without `--fail-on` and post the output in the pull request.
-- Install oasdiff in the CI image as a binary or a container. It is a tool, not a NuGet package, but it still needs the approval of the human (stack rule 5).
+- Install oasdiff in the CI image as a binary or a container. Version 1.43.0 reads OpenAPI 3.2 documents (tested on 2026-12-11). It is a tool, not a NuGet package, but it still needs the approval of the human (stack rule 5).
 - Run it for each document file (`Orders.Api.json`, `Orders.Api_v2.json`).
 
 ## Lint (optional)
 
-Spectral (Apache-2.0) checks style rules of the document:
+Spectral (Apache-2.0) checks style rules of the document. Version 6.17.0 and later reads OpenAPI 3.2:
 
 ```bash
 spectral lint docs/openapi/Orders.Api.json --ruleset spectral:oas

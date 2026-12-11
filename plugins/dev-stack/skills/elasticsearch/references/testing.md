@@ -11,10 +11,10 @@ Which test for which behavior: a real container for mappings and queries, the in
 
 ## Container
 
-Test mappings, analyzers, and queries against the production server version. Pass the image to the builder: the default image of `Testcontainers.Elasticsearch` 4.16.0 is 8.6.1.
+Test mappings, analyzers, and queries against the production server version. Pass the image to the builder: the default image of `Testcontainers.Elasticsearch` 4.17.0 is 8.6.1. On 2026-12-11, Docker Hub has 9.5.7 as the newest tag. The 9.6.0 image is at `docker.elastic.co/elasticsearch/elasticsearch:9.6.0`.
 
 ```csharp
-var container = new ElasticsearchBuilder("elasticsearch:9.5.5")
+var container = new ElasticsearchBuilder("docker.elastic.co/elasticsearch/elasticsearch:9.6.0")
     .WithEnvironment("cluster.routing.allocation.disk.threshold_enabled", "false")
     .Build();
 await container.StartAsync(ct);

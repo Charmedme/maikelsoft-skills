@@ -1,6 +1,6 @@
 # Call sites and the error response
 
-Where a validator runs, and how its result reaches the client. Each C# example compiled with SDK 10.0.402 and FluentValidation 12.2.0. The filter ran in the `orders-api` eval fixture: a null body in Production, an async rule, and the code extension each gave a 400.
+Where a validator runs, and how its result reaches the client. Each C# example compiled with FluentValidation 12.2.0 on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`). The filter ran on both targets: a null body in Production, an async rule, and the code extension each gave a 400.
 
 ## Contents
 
@@ -166,11 +166,11 @@ public sealed partial class ImportOrdersWorker(
 
 ## Null and Development
 
-Tested with .NET 10 and a filter on a required body parameter:
+Tested on .NET 11 and .NET 10 with a filter on a required body parameter, and `UseExceptionHandler`:
 
 | Environment | JSON body `null` |
 |---|---|
 | Production | The filter runs, and its argument is null. Without a null check, `ValidateAsync(null)` throws `InvalidOperationException`: a 500 |
-| Development (also the default of `WebApplicationFactory`) | `ThrowOnBadRequest` throws `BadHttpRequestException` before the filters: a 500 from `UseExceptionHandler`, for each solution |
+| Development (also the default of `WebApplicationFactory`) | `ThrowOnBadRequest` throws `BadHttpRequestException` before the filters. .NET 10: a 500 from `UseExceptionHandler`. .NET 11: a 400 ProblemDetails with the title "Bad Request" and no `code`. The filter does not run in either case |
 
 So test the null body with `UseEnvironment("Production")` in the test host. A nullable parameter (`CreateOrderRequest? request`) reaches the filter as null in both environments.

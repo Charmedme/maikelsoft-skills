@@ -1,6 +1,6 @@
 # Validators
 
-Rules, codes, cascade, child and collection validators, async rules, options, and the 12.0 removals. Each C# example compiled with SDK 10.0.402, FluentValidation 12.2.0, and `AnalysisLevel` `latest-recommended`, and the tests in `testing.md` ran against it.
+Rules, codes, cascade, child and collection validators, async rules, options, and the 12.0 removals. Each C# example compiled with FluentValidation 12.2.0 and `AnalysisLevel` `latest-recommended` on SDK 11.0.101 and SDK 10.0.405. The tests in `testing.md` ran against it on both targets (MSTest 4.5.3).
 
 ## Contents
 

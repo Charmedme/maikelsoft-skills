@@ -1,6 +1,6 @@
 # Client and errors
 
-Setup of `ElasticsearchClient`, TLS and authentication, and how to handle responses and bulk results. Package `Elastic.Clients.Elasticsearch` 9.5.3 (needs `Elastic.Transport` 1.1.0 or later).
+Setup of `ElasticsearchClient`, TLS and authentication, and how to handle responses and bulk results. Package `Elastic.Clients.Elasticsearch` 9.6.1 (needs `Elastic.Transport` 2.0.1 or later). The C# code compiles with it on .NET 11 and .NET 10.
 
 ## Contents
 

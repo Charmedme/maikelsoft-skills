@@ -10,7 +10,7 @@ Read this file only when the cluster is OpenSearch (for example AWS OpenSearch S
 
 ## When OpenSearch
 
-Decision SEARCH-04 chooses Elasticsearch 9.5. Choose OpenSearch when:
+Decision SEARCH-04 chooses Elasticsearch 9.6. Choose OpenSearch when:
 
 - The license of Elasticsearch (ELv2, AGPLv3, or SSPL) is not allowed.
 - The platform is AWS and the team uses the managed OpenSearch Service.
