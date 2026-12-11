@@ -47,7 +47,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 |---|-------|------|
 | 16 | `PdfDataAsync` or `PdfStreamAsync`. No temp file. | tool (PPTR-PDF-FILE) |
 | 17 | `SetContentAsync` uses `SetContentOptions` with a timeout. No `NavigationOptions` with network idle. | tool (CS0618), judge |
-| 18 | `PdfOptions.Timeout` and the wait timeouts are set. The `CancellationToken` reaches the semaphore wait and `SetContentOptions.CancellationToken`. | judge |
+| 18 | `PdfOptions.Timeout` and the wait timeouts are set. The `CancellationToken` reaches the semaphore wait, and on 25.17.1 or later also `SetContentOptions.CancellationToken`. Before 25.17.1, the token has no effect there: not a defect. | judge |
 | 19 | No `WaitForTimeoutAsync`, no fixed delays: a real wait condition. | tool (CS1061), judge |
 | 20 | Each `PdfOptions` sets `Format` (or `Width` and `Height`), also in existing code that the change touches. Without it, the PDF is Letter. A CSS `@page` size counts only with `PreferCSSPageSize = true`. | tool (PPTR-PDF-FORMAT), judge |
 | 21 | `PrintBackground = true` when the template has a background color or image (the default is `false`). | tool (PPTR-PDF-BACKGROUND), judge |

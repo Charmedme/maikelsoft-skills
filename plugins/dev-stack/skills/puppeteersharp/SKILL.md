@@ -44,7 +44,7 @@ Existing code keeps its style (stack rule 3).
 1. Keep one browser per process in a singleton. It launches on first use, launches again when `IsConnected` is false, and closes at host shutdown (`IAsyncDisposable`). A launch costs 1 to 2 seconds and a process tree.
 2. Use one `IBrowserContext` per job and one page per render, both with `await using`. The context isolates cookies and storage, and the dispose ends the renderer process.
 3. Limit concurrent renders with a `SemaphoreSlim` (default 4) and let the rest wait. Each page is a renderer process, so unbounded renders end in an out-of-memory kill.
-4. Set a timeout on each wait: `SetContentOptions.Timeout`, `PdfOptions.Timeout`, `WaitForSelectorOptions.Timeout`. Pass the `CancellationToken` to the semaphore wait and in `SetContentOptions.CancellationToken` (honored from 25.17.1). `PdfOptions` has no token, so its timeout is the limit.
+4. Set a timeout on each wait: `SetContentOptions.Timeout`, `PdfOptions.Timeout`, `WaitForSelectorOptions.Timeout`. Pass the `CancellationToken` to the semaphore wait and in `SetContentOptions.CancellationToken`. PuppeteerSharp honors that token from 25.17.1. Before 25.17.1, the property has no effect. Then a missing token is not a defect, and the timeouts are the limit. Advise the upgrade. `PdfOptions` has no token, so its timeout is the limit.
 5. Return `PdfDataAsync` or `PdfStreamAsync`. Do not write a temp file with `PdfAsync(path)`.
 
 ```csharp
