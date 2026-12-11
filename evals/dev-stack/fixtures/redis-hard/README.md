@@ -23,7 +23,7 @@ dotnet build -warnaserror
 dotnet test
 ```
 
-The integration tests start PostgreSQL 18.6 and Valkey 9.1 in Docker with Testcontainers. Docker must run.
+The integration tests start PostgreSQL 18.7 and Valkey 9.1 in Docker with Testcontainers. Docker must run.
 
 ## Migrations
 

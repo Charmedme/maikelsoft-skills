@@ -33,7 +33,7 @@ dotnet build -warnaserror
 dotnet test
 ```
 
-The integration tests start PostgreSQL 18.6 in Docker with Testcontainers. Docker must run. The tests turn off the RabbitMQ transport.
+The integration tests start PostgreSQL 18.7 in Docker with Testcontainers. Docker must run. The tests turn off the RabbitMQ transport.
 
 ## Configuration
 

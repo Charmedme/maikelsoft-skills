@@ -24,7 +24,7 @@ dotnet build -warnaserror
 dotnet test
 ```
 
-The integration tests start PostgreSQL 18.6 and Elasticsearch 9.5.5 in Docker with Testcontainers. Docker must run. `compose.yml` starts the same versions for local development.
+The integration tests start PostgreSQL 18.7 and Elasticsearch 9.5.5 in Docker with Testcontainers. Docker must run. `compose.yml` starts the same versions for local development.
 
 ## Migrations
 

@@ -17,7 +17,7 @@ grep_absent skips comment lines, unless the assertion has "comments": true.
 file_exists needs "files", and takes "exclude" and a "contains" regex.
 The 'judge' assertions need a grader agent (grader.md).
 
-Needs Python 3 (standard library only), the dotnet CLI (SDK 10.0.402), and Docker for
+Needs Python 3 (standard library only), the dotnet CLI (SDK 10.0.405), and Docker for
 the integration tests.
 """
 import argparse
@@ -42,7 +42,7 @@ import prepare  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
 PROBES = HERE / "probes"
-PG_IMAGE = "postgres:18.6-alpine"
+PG_IMAGE = "postgres:18.7-alpine"
 NO_WARN_AS_ERROR = ["-p:TreatWarningsAsErrors=false", "-p:WarningsAsErrors=", "-p:MSBuildTreatWarningsAsErrors=false"]
 # .claude-flow and .remember: state files that the hooks of the operator's own plugins write in each repo.
 SKIP_DIRS = {".git", "bin", "obj", "TestResults", "node_modules", ".vs", ".idea", "dist", ".angular", "coverage",
