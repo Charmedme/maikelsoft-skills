@@ -1,6 +1,6 @@
 # xUnit v3
 
-Facts for `xunit.v3` 4.0.3 with Microsoft.Testing.Platform (MTP) v2 on the .NET 10 SDK. Checked on 2026-11-21. A build on SDK 10.0.404 and SDK 11.0.100 checked the setup, the assembly attributes, the assembly fixture, and the cancellation token. Use this file only in a repository that already uses xUnit (TEST-01). The rules for test design, names, assertions, fakes, and containers in `SKILL.md` apply to xUnit too.
+Facts for `xunit.v3` 4.0.4 with Microsoft.Testing.Platform (MTP) v2 on the .NET 11 SDK. Checked on 2026-12-11. A build on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`) checked the setup, the assembly attributes, the fixture, the theory data, and the token. For `net10.0`, read `net10.md` too. Use this file only in a repository that already uses xUnit (TEST-01). The rules for test design, names, assertions, fakes, and containers in `SKILL.md` apply to xUnit too.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Facts for `xunit.v3` 4.0.3 with Microsoft.Testing.Platform (MTP) v2 on the .NET 
 
 ```json
 {
-  "sdk": { "version": "10.0.404", "rollForward": "latestFeature" },
+  "sdk": { "version": "11.0.101", "rollForward": "latestFeature" },
   "test": { "runner": "Microsoft.Testing.Platform" }
 }
 ```
@@ -35,14 +35,14 @@ A test project (build-checked):
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Shop/Shop.csproj" />
@@ -51,16 +51,17 @@ A test project (build-checked):
 ```
 
 - An MTP project does not need `Microsoft.NET.Test.Sdk` or `xunit.runner.visualstudio`. These packages are for the VSTest mode only.
-- `xunit.v3` brings the analyzers (xunit.analyzers 2.3.0 with 4.0.3). Build with warnings as errors in CI.
+- `xunit.v3` brings the analyzers (xunit.analyzers 2.4.0 with 4.0.4). Build with warnings as errors in CI.
+- SDK 11: `dotnet new xunit --xunit-version v3` makes an xUnit v3 project on MTP, but the template of SDK 11.0.101 references `xunit.v3.mtp-v2` 3.2.2. Replace that reference with `xunit.v3` 4.0.4.
 - Build first, then run `dotnet test --no-build`. In MTP mode, `dotnet test` sends MSBuild switches such as `--disable-build-servers` to the test app, which stops with "Unknown option" (exit code 5).
 
 VSTest opt-out: only when a tool in the pipeline cannot run MTP, and then for each test project of the repository. Replace `xunit.v3` with `xunit.v3.mtp-off`, add the VSTest packages, and remove the `test` section from `global.json`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
-  <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
-  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+  <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+  <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 </ItemGroup>
 ```
 
@@ -145,7 +146,7 @@ namespace Shop.IntegrationTests;
 
 public sealed class DatabaseFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.6-alpine").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18.7-alpine").Build();
 
     public string ConnectionString => _container.GetConnectionString();
 
@@ -256,7 +257,7 @@ Move only when the task asks or the human approves (TEST-20). Keep the test coun
 
 | xUnit v2 | xUnit v3 4.x |
 |----------|--------------|
-| `<PackageReference Include="xunit" Version="2.9.3" />` | `<PackageReference Include="xunit.v3" Version="4.0.3" />` |
+| `<PackageReference Include="xunit" Version="2.9.3" />` | `<PackageReference Include="xunit.v3" Version="4.0.4" />` |
 | `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` | No package on MTP. For VSTest: `xunit.v3.mtp-off` with both packages |
 | Class library project | `<OutputType>Exe</OutputType>` |
 | `net6.0` or `net7.0` | `net8.0` or later, or `net472` |
@@ -274,7 +275,8 @@ The Microsoft agent skill `migrate-xunit-to-xunit-v3` keeps the runner of the v2
 
 ## Traps
 
-- `xunit.v3` 3.x is not the latest. Use 4.0.3.
+- `xunit.v3` 3.x is not the latest. Use 4.0.4.
+- In VSTest mode, `xunit.v3` 4.0.3 and later need `xunit.runner.visualstudio` 4.0.2 or later. An older adapter can lose test results because of a JSON parse problem. MTP mode does not have this problem.
 - `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` without a `global.json` runner give the VSTest error on SDK 10 and SDK 11.
 - An MTP runner in `global.json` makes each test project of the repository an MTP project. An MSTest project on VSTest in the same repository fails.
 - Docs and samples for xUnit v2 (also the Reqnroll xUnit docs) show `Xunit.Abstractions.ITestOutputHelper`. In v3 the type is `Xunit.ITestOutputHelper`.

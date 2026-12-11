@@ -1,6 +1,6 @@
 # Playwright Test in TypeScript
 
-Playwright Test 1.65 (`@playwright/test`). Use Node.js 24 or 26. The rule numbers refer to `SKILL.md`.
+Playwright Test 1.66 (`@playwright/test`). Use Node.js 24 or 26. The rule numbers refer to `SKILL.md`.
 
 ## Contents
 
@@ -57,6 +57,7 @@ export default defineConfig({
 - `reuseExistingServer: !process.env.CI` uses a running dev server on the machine of the developer, and a fresh server in CI.
 - `forbidOnly` stops a CI run that has a `test.only` in it.
 - A project with `default: false` stays in the config but is not in a plain `npx playwright test` (1.64). Run all projects with `--project="*"`.
+- A project can have its own `webServer` (1.66). The runner starts it only when the run selects this project, or a project that depends on it. Use it when one project tests a local app and another project tests a deployed URL. A project server starts after `globalSetup` and stops before `globalTeardown`, so these hooks cannot use it.
 
 ## Sign-in with a setup project
 
@@ -138,7 +139,7 @@ Set each locator field in the constructor, as in the `OrdersPage` example.
 | An element with no role or name | `page.getByTestId('order-total')` |
 | One row of a list | `page.getByRole('row').filter({ hasText: orderNumber })` |
 | An element inside another | `dialog.getByRole('button', { name: 'Cancel' })`, or `locator.within(parent)` (1.64) |
-| Only the visible matches | `page.getByRole('button').visible()` (1.63). Not the CSS `:visible` |
+| Only the visible matches | `page.getByRole('button').visible()` (1.63). Not the CSS `:visible`. `test.use({ locateOnlyVisible: true })` (1.66) makes each locator of a file or a project find only visible elements. It changes `first()`, `last()`, and `nth()` too, so set it for a whole project, not for one test in a file |
 | A role with a description | `getByRole('button', { name: 'Delete', description: 'Order 10045' })` (1.60) |
 
 - A locator that matches more than one element fails in an action (strict mode). Fix it with a better filter, not with `.first()`. `.first()` takes the first match, and that can be data of another test.
@@ -190,6 +191,7 @@ await expect(page.getByRole('navigation')).toMatchAriaSnapshot(`
 
 - `toMatchAriaSnapshot` works on a locator, and on a page since 1.60.
 - Since 1.65, text that the browser does not render is not in the accessible name. Update old snapshots after the upgrade.
+- Since 1.66, a snapshot shows `[required]` for a control with `required` or `aria-required="true"`, and an `<option>` or `<optgroup>` gets its name from its `label` attribute. Update old snapshots after the upgrade.
 
 ## Clock
 
@@ -223,7 +225,8 @@ await expect(page.getByRole('alert')).toHaveText(/try again/i);
 
 - `trace: 'on-first-retry'` records a trace when a test fails the first time. `retain-on-failure-and-retries` keeps the trace of each failed attempt. Video has the same modes since 1.61.
 - Open a trace with `npx playwright show-trace <trace.zip>`.
-- `retries` with `retryStrategy: 'isolated'` (1.62) runs a retry in a new worker.
+- `retries` with `retryStrategy: 'isolated'` (1.62) runs a retry in a new worker. `retryStrategy: 'deferred'` (1.66) runs the retries after the tests that did not run yet, and in parallel.
+- `retries` can be a list of rules (1.66): `[{ count: 0 }, { count: 2, condition: /Target crashed/ }]`. The largest `count` of the rules that match the error applies. Use a rule only for a crash of the infrastructure, not for an assertion error. A retry on an assertion error hides a flaky test (PW-06).
 - `--fail-on-flaky-tests` fails the run when a test passed only on a retry. Use it in a nightly run to find flaky tests.
 - The `failures` reporter and `onlyFailures` for the HTML, JSON, and JUnit reporters (1.65) show only the failed tests.
 
@@ -240,17 +243,17 @@ jobs:
         shard: [1/4, 2/4, 3/4, 4/4]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --shard=${{ matrix.shard }} --reporter=blob
         env:
           E2E_USER: ${{ secrets.E2E_USER }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ strategy.job-index }}

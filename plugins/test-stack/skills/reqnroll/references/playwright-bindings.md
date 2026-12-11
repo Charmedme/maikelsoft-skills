@@ -1,6 +1,6 @@
 # Playwright in Reqnroll bindings
 
-Reqnroll 3.3.4 with `Microsoft.Playwright` 1.65.1 and `WebApplicationFactory`, on .NET 10 and .NET 11. The rule numbers refer to `SKILL.md`. A compile check built and ran this code with `Reqnroll.MsTest` on `MSTest.Sdk` 4.5.3, on `net10.0` and on `net11.0` (`sources.md`). Locators, assertions, and the browser install are in `test-stack:playwright`.
+Reqnroll 3.3.4 with `Microsoft.Playwright` 1.65.2 and `WebApplicationFactory`, on .NET 11 and .NET 10. The rule numbers refer to `SKILL.md`. A compile check built and ran this code with `Reqnroll.MsTest` on `MSTest.Sdk` 4.5.3, on `net11.0` and on `net10.0` (`sources.md`). Locators, assertions, and the browser install are in `test-stack:playwright`.
 
 ## Contents
 

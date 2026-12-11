@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-11-21. The facts of this skill come from these primary sources and from a compile check. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-11-21, versions checked again on 2026-12-11. The facts of this skill come from these primary sources and from a compile check. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -12,16 +12,24 @@ Checked on 2026-11-21. The facts of this skill come from these primary sources a
 
 ## Versions
 
-| Item | Version on 2026-11-21 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
 | `Reqnroll`, `Reqnroll.MsTest`, `Reqnroll.xunit.v3`, `Reqnroll.NUnit`, `Reqnroll.TUnit` | 3.3.4 (2026-03-23) | [NuGet Reqnroll](https://www.nuget.org/packages/Reqnroll) |
 | `Reqnroll.Microsoft.Extensions.DependencyInjection` | 3.3.4 (2026-03-23). Needs Reqnroll `[3.3.4, 4.0.0)` | [NuGet Reqnroll DI plugin](https://www.nuget.org/packages/Reqnroll.Microsoft.Extensions.DependencyInjection) |
 | `Reqnroll.SpecFlowCompatibility` | 3.3.3 (2026-01-27) | [NuGet Reqnroll.SpecFlowCompatibility](https://www.nuget.org/packages/Reqnroll.SpecFlowCompatibility) |
 | MSTest, `MSTest.Sdk` | 4.5.3 (2026-11-11) | [NuGet MSTest.Sdk](https://www.nuget.org/packages/MSTest.Sdk) |
-| `xunit.v3` | 4.0.3 (2026-11-09) | [NuGet xunit.v3](https://www.nuget.org/packages/xunit.v3) |
-| `Microsoft.Playwright` | 1.65.1 (2026-11-18) | [NuGet Microsoft.Playwright](https://www.nuget.org/packages/Microsoft.Playwright) |
+| `Microsoft.AspNetCore.Mvc.Testing` | 11.0.1 (`net11.0` only) and 10.0.16 (2026-12-08) | [NuGet Microsoft.AspNetCore.Mvc.Testing](https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing) |
+| `xunit.v3` | 4.0.4 (2026-12-04) | [NuGet xunit.v3](https://www.nuget.org/packages/xunit.v3) |
+| `Microsoft.Playwright` | 1.65.2 (2026-12-01) | [NuGet Microsoft.Playwright](https://www.nuget.org/packages/Microsoft.Playwright) |
 
 ## Compile check
+
+On 2026-12-11, the author built and ran these projects on SDK 11.0.101 (`net11.0`, `Microsoft.AspNetCore.Mvc.Testing` 11.0.1) and on SDK 10.0.405 (`net10.0`, 10.0.16):
+
+- `Reqnroll.MsTest` 3.3.4 on `MSTest.Sdk` 4.5.3 with `Microsoft.Playwright` 1.65.2, the code of `playwright-bindings.md`, and `ClassLevel` parallel runs. The build had 0 warnings, and 2 of 2 scenarios passed in Chromium 159.
+- `Reqnroll.xunit.v3` 3.3.4 with `xunit.v3` 4.0.4 and an injected `Xunit.ITestOutputHelper`: 0 warnings, 1 of 1 scenario passed.
+
+The check of 2026-11-21:
 
 On 2026-11-21, one agent built and ran these projects, one build at a time, on SDK 10.0.404 (`net10.0`) and SDK 11.0.100 (`net11.0`):
 

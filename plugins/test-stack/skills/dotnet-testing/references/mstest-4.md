@@ -1,6 +1,6 @@
 # MSTest 4
 
-Facts for MSTest 4.5.3 with Microsoft.Testing.Platform (MTP) 2.5.3 on the .NET 10 SDK. Checked on 2026-10-16, versions checked again on 2026-11-21. Version 4.5.3 has bug fixes only. The examples compiled with 4.5.2. Only the latest MSTest release gets support.
+Facts for MSTest 4.5.3 with Microsoft.Testing.Platform (MTP) 2.5.3 on the .NET 11 SDK. Checked on 2026-10-16, versions checked again on 2026-12-11. MSTest 4.5.3 is the latest release. The examples compiled and ran with 4.5.3 on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`). Only the latest MSTest release gets support. For `net10.0`, read `net10.md` too.
 
 ## Contents
 
@@ -21,6 +21,10 @@ Facts for MSTest 4.5.3 with Microsoft.Testing.Platform (MTP) 2.5.3 on the .NET 1
 
 ```json
 {
+  "sdk": {
+    "version": "11.0.101",
+    "rollForward": "latestFeature"
+  },
   "msbuild-sdks": {
     "MSTest.Sdk": "4.5.3"
   },
@@ -35,7 +39,7 @@ A unit test project (compiled: `examples/tests/Shop.UnitTests/Shop.UnitTests.csp
 ```xml
 <Project Sdk="MSTest.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <MSTestAnalysisMode>Recommended</MSTestAnalysisMode>
@@ -44,7 +48,7 @@ A unit test project (compiled: `examples/tests/Shop.UnitTests/Shop.UnitTests.csp
   <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="[7.2.2,8.0.0)" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.0" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Shop/Shop.csproj" />
@@ -70,12 +74,16 @@ With MTP, each test project builds to an executable that runs its own tests.
 | Filter | `dotnet test --filter "FullyQualifiedName~DiscountTests"` |
 | TRX report | `dotnet test --report-trx` |
 | Coverage | `dotnet test --coverage --coverage-output-format cobertura` |
-| Run the executable | `dotnet bin/Debug/net10.0/Shop.UnitTests.dll` |
+| Run the executable | `dotnet bin/Debug/net11.0/Shop.UnitTests.dll` |
+| Stop the whole run after a time or a number of failures (SDK 11) | `dotnet test --timeout 10m --maximum-failed-tests 5` |
 
 - VSTest options such as `--logger trx` or `--collect "XPlat Code Coverage"` do not work with MTP.
 - MTP v2 on the .NET 10 and .NET 11 SDKs refuses the VSTest path of `dotnet test`. Without the `global.json` runner setting, `dotnet test` fails.
 - One `global.json` serves each test project. Use one runner mode for each repository. An xUnit v3 project on MTP and an MSTest project on VSTest cannot share one repository.
-- In MTP mode, `dotnet test` sends MSBuild switches to the test app. `dotnet test --disable-build-servers` stops with "Unknown option" (exit code 5). Build first, then run `dotnet test --no-build`.
+- In MTP mode, `dotnet test` sends MSBuild switches to the test app. `dotnet test --disable-build-servers` stops with "Unknown option" (exit code 5, also on SDK 11.0.101). Build first, then run `dotnet test --no-build`.
+- On SDK 11, `--timeout` and `--maximum-failed-tests` apply to the whole run. Put them before `--`. `--timeout` stops the run (exit code 3). `--maximum-failed-tests` stops after a number of failed tests (exit code 13). On SDK 10, both go to each test app, and each app counts on its own.
+- SDK 11: the environment variable `DOTNET_TEST_RUNNER` selects the runner for one session and overrides `global.json`. Use it only on a local machine. CI uses `global.json`.
+- SDK 11 sends `--tl` and `--terminallogger` to MSBuild, not to the test app.
 - MTP detects an AI agent environment and shows less output there. `--show-stdout` and `--show-stderr` control the output.
 
 ## Analyzers

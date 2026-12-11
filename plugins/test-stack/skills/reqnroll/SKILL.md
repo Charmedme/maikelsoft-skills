@@ -1,9 +1,9 @@
 ---
 name: reqnroll
-description: Acceptance tests with Reqnroll 3 (BDD, Gherkin) on MSTest 4 or xUnit v3, .NET 10 and .NET 11. Covers the packages and versions, global.json for Microsoft.Testing.Platform, reqnroll.json, declarative Gherkin (one When, Rule, Background, Scenario Outline, tags, language), step definitions with Cucumber expressions, context injection instead of ScenarioContext keys, hooks, Playwright in the bindings (browser for each run, context and page for each scenario, trace on failure), WebApplicationFactory with UseKestrel, parallel runs, the HTML formatter, and the move from SpecFlow. Use when code or a review touches Reqnroll, Gherkin, .feature files, step definitions, [Binding], hooks, BDD acceptance tests, reqnroll.json, or a move from SpecFlow. Not for plain Playwright tests (test-stack:playwright), .NET unit and API tests (test-stack:dotnet-testing), or the acceptance criteria and Behaviour spec of a backlog item (product-flow).
+description: Acceptance tests with Reqnroll 3 (BDD, Gherkin) on MSTest 4 or xUnit v3, .NET 11 and .NET 10. Covers the packages and versions, global.json for Microsoft.Testing.Platform, reqnroll.json, declarative Gherkin (one When, Rule, Background, Scenario Outline, tags, language), step definitions with Cucumber expressions, context injection instead of ScenarioContext keys, hooks, Playwright in the bindings (browser for each run, context and page for each scenario, trace on failure), WebApplicationFactory with UseKestrel, parallel runs, the HTML formatter, and the move from SpecFlow. Use when code or a review touches Reqnroll, Gherkin, .feature files, step definitions, [Binding], hooks, BDD acceptance tests, reqnroll.json, or a move from SpecFlow. Not for plain Playwright tests (test-stack:playwright), .NET unit and API tests (test-stack:dotnet-testing), or the acceptance criteria and Behaviour spec of a backlog item (product-flow).
 metadata:
-  verified: "2026-11-21"
-  versions: "Reqnroll 3.3.4 (Reqnroll.MsTest, Reqnroll.xunit.v3), MSTest.Sdk 4.5.3, xunit.v3 4.0.3, Microsoft.Playwright 1.65.1, Microsoft.AspNetCore.Mvc.Testing 10.0.15 and 11.0.0, .NET 10 and .NET 11 SDK"
+  verified: "2026-12-11"
+  versions: "Reqnroll 3.3.4 (Reqnroll.MsTest, Reqnroll.xunit.v3), MSTest.Sdk 4.5.3, xunit.v3 4.0.4, Microsoft.Playwright 1.65.2, Microsoft.AspNetCore.Mvc.Testing 11.0.1 (net11.0) and 10.0.16 (net10.0), .NET 11 (SDK 11.0.101) and .NET 10 (SDK 10.0.405)"
 ---
 
 # Reqnroll
@@ -23,7 +23,7 @@ Other skills own the parts around the features:
 2. Find the versions in `*.csproj`, `Directory.Packages.props`, and `global.json`. Done when you can name each one:
    - Reqnroll: `Reqnroll.MsTest`, `Reqnroll.xunit.v3`, or `Reqnroll.NUnit`. 3.3.4 is current. With MSTest 4, Reqnroll 3.2 or later is necessary. For 2.x or SpecFlow, read "Version gate".
    - Test framework: `MSTest.Sdk` 4.x or `xunit.v3` 4.x. The framework of the repository stays (RQ-01).
-   - SDK: the `sdk` and `test` sections of `global.json`.
+   - SDK and target: the `sdk` and `test` sections of `global.json`, and `TargetFramework`. New projects use `net11.0` and SDK 11.0.101. On `net10.0`, `net9.0`, or `net8.0`, tell the human that .NET 11 is the current version (`test-stack:dotnet-testing`). `net8.0` and `net9.0` get no security fixes since 2026-11-10.
 3. Find the existing features: the language header, the step texts, and the hooks. New steps reuse the existing domain words (rule 6). Done when you have the list of step texts that the new scenario can reuse.
 4. For a UI scenario, find the app under test: the web project that `WebApplicationFactory<Program>` starts. Done when you know how the browser gets a running app.
 

@@ -3,8 +3,8 @@ name: migrate-fluentassertions
 description: Migration of a .NET test project from FluentAssertions (version 5, 6, or 7) to AwesomeAssertions 9, step by step, with a build, a test run, and an assertion count after each step. A person starts it, because it changes packages. Use when the user asks to replace FluentAssertions with AwesomeAssertions, to move off FluentAssertions because of the version 8 license, or to remove the FluentAssertions MSTest 4 bridge. Not for writing new tests (test-stack:dotnet-testing), an upgrade to FluentAssertions 8, or a move to Shouldly or MSTest Assert.
 disable-model-invocation: true
 metadata:
-  verified: "2026-10-27"
-  versions: "From FluentAssertions 5.x, 6.x, 7.x (7.2.2) to AwesomeAssertions 9.6.0. MSTest 4.5.2, .NET 10 (SDK 10.0.403)."
+  verified: "2026-12-11"
+  versions: "From FluentAssertions 5.x, 6.x, 7.x (7.2.2) to AwesomeAssertions 9.6.0. MSTest 4.5.3, .NET 11 (SDK 11.0.101) and .NET 10 (SDK 10.0.405)."
 ---
 
 # Migrate FluentAssertions to AwesomeAssertions

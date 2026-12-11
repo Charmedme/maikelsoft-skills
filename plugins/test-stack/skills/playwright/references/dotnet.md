@@ -1,6 +1,6 @@
 # Playwright for .NET
 
-`Microsoft.Playwright` 1.65.1 with MSTest 4 or xUnit v3, on .NET 10 or .NET 11. The rule numbers refer to `SKILL.md`. The test project rules that are not about the browser (`MSTest.Sdk`, `global.json`, analyzers, names) are in `test-stack:dotnet-testing`.
+`Microsoft.Playwright` 1.65.2 with MSTest 4 or xUnit v3, on .NET 11 or .NET 10. The rule numbers refer to `SKILL.md`. The test project rules that are not about the browser (`MSTest.Sdk`, `global.json`, analyzers, names) are in `test-stack:dotnet-testing`.
 
 ## Contents
 
@@ -25,10 +25,10 @@
 | xUnit v2 | `Microsoft.Playwright.Xunit` | xUnit v2 only |
 | NUnit | `Microsoft.Playwright.NUnit` | NUnit 3.13.2 or later |
 
-- Each adapter is at 1.65.1 and brings `Microsoft.Playwright` 1.65.1. Pin the version in `Directory.Packages.props`.
+- Each adapter is at 1.65.2 and brings `Microsoft.Playwright` 1.65.2. Pin the version in `Directory.Packages.props`. Version 1.65.2 updates dependencies with security advisories: do not stay on 1.65.1. The .NET packages of 1.66 are not on NuGet yet (2026-12-11).
 - The packages target `netstandard2.0`. They have no `net10.0` or `net11.0` asset.
 - The Playwright docs name only `Microsoft.Playwright.MSTest`. With MSTest 4, the old package builds with 7 warnings MSTEST0082: MSTest does not run the inherited `[TestInitialize]` of `PageTest`. Then the run finds 0 tests and exits with code 8. A green build does not prove the package. The fix is the `.v4` package. The test code does not change.
-- `Microsoft.Playwright.MSTest.v4` 1.65.1 works with `MSTest.Sdk` 4.5.3 on MTP with no extra property. `Microsoft.Playwright.Xunit.v3` 1.65.1 works with `xunit.v3` 4.0.3. Both run on `net10.0` and `net11.0` (compile check of 2026-11-21).
+- `Microsoft.Playwright.MSTest.v4` 1.65.2 works with `MSTest.Sdk` 4.5.3 on MTP with no extra property. `Microsoft.Playwright.Xunit.v3` 1.65.2 works with `xunit.v3` 4.0.4. Both built and ran a browser test on `net11.0` (SDK 11.0.101) and `net10.0` (SDK 10.0.405) on 2026-12-11.
 
 ## MSTest 4 project
 
@@ -40,18 +40,20 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Playwright.MSTest.v4" Version="1.65.1" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Playwright.MSTest.v4" Version="1.65.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
   </ItemGroup>
 </Project>
 ```
+
+On `net10.0`, `Microsoft.AspNetCore.Mvc.Testing` is 10.0.16. Version 11.0.1 has only a `net11.0` asset.
 
 The test project uses `MSTest.Sdk`. The version of the SDK is in `global.json` (`test-stack:dotnet-testing`, rule 1).
 
 ```xml
 <Project Sdk="MSTest.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Playwright.MSTest.v4" />
@@ -70,7 +72,7 @@ The test project uses `MSTest.Sdk`. The version of the SDK is in `global.json` (
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
@@ -84,7 +86,7 @@ The test project uses `MSTest.Sdk`. The version of the SDK is in `global.json` (
 </Project>
 ```
 
-Pin `xunit.v3` to 4.0.3 and `Microsoft.Playwright.Xunit.v3` to 1.65.1 in `Directory.Packages.props`.
+Pin `xunit.v3` to 4.0.4 and `Microsoft.Playwright.Xunit.v3` to 1.65.2 in `Directory.Packages.props`.
 
 ## Start the app under test
 
@@ -231,21 +233,21 @@ Install the browsers from the build output, after the build. Use the target fram
 
 ```sh
 dotnet build tests/Shop.E2E
-pwsh tests/Shop.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+pwsh tests/Shop.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
 ```
 
 Without PowerShell, use the Node.js driver in the build output:
 
 ```sh
 cd tests/Shop.E2E
-bin/Debug/net10.0/.playwright/node/linux-x64/node bin/Debug/net10.0/.playwright/package/cli.js install chromium
+bin/Debug/net11.0/.playwright/node/linux-x64/node bin/Debug/net11.0/.playwright/package/cli.js install chromium
 ```
 
 - `--with-deps` adds the Linux libraries.
 - `--no-remove` keeps the browsers of other Playwright installs (1.63).
-- On Linux, the Node.js 26 in the 1.65 package needs `libatomic1`. Make sure that the CI image has it.
+- On Linux, the Node.js 26 in the 1.65 package (26.14.0 in 1.65.2) needs `libatomic1`. Make sure that the CI image has it.
 - Microsoft deprecated the dotnet tool `Microsoft.Playwright.CLI` (last version 1.2.3, 2022). Do not install it.
-- Browsers in 1.65.1: Chromium 159, Firefox 159, WebKit 27.2.
+- Browsers in 1.65.1 and 1.65.2: Chromium 159, Firefox 159, WebKit 27.2. The npm package 1.66.0 has Chromium 160, Firefox 162, and WebKit 27.2. A repository with a TypeScript suite and a .NET suite installs two Chromium builds.
 
 ## Settings on Microsoft.Testing.Platform
 
@@ -279,12 +281,12 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - run: dotnet build tests/Shop.E2E
-      - run: pwsh tests/Shop.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+      - run: pwsh tests/Shop.E2E/bin/Debug/net11.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test --project tests/Shop.E2E --no-build
         env:
           BROWSER: chromium

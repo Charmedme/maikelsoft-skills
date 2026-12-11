@@ -143,7 +143,7 @@ public void IsExpired_AtHoldTime_ReturnsTrue()
 Stryker.NET changes the code (for example `>` to `>=`) and runs the tests. A mutant that survives shows code that runs in a test but that no assertion checks.
 
 - Run it on demand on one critical domain project (TEST-12). It is slow, so it does not belong in each PR build.
-- Stryker.NET 5.0.0 (Apache-2.0) supports Microsoft.Testing.Platform. Install it as a local tool after the human approves it: `dotnet tool install dotnet-stryker`.
+- Stryker.NET 5.2.0 (Apache-2.0) supports Microsoft.Testing.Platform. Version 5.0 and later run on the .NET 10 runtime. 5.1 and 5.2 fix MTP problems: false timeouts in parallel runs, a missing failure message, and the coverage of each test. Install it as a local tool after the human approves it: `dotnet tool install dotnet-stryker`.
 - Run it from the test project folder: `dotnet stryker --project Shop.csproj --reporter html`. Add `--since:main` to mutate only changed code. `--break-at <score>` fails the run below a score.
 - Write the score in the PR or the ADR. Add tests for the surviving mutants that matter.
 

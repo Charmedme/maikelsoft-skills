@@ -2,6 +2,8 @@
 
 All sources checked on 2026-10-16. The author compiled and ran the code in `examples/` with the .NET SDK 10.0.402, MSTest 4.5.1, FluentAssertions 7.2.2, and AwesomeAssertions 9.6.0. On 2026-10-27, the author checked the versions again on nuget.org and in the AwesomeAssertions 9.6.0 package (`lib/net47`, `lib/net6.0`, `lib/net8.0`, `lib/netstandard2.0`, `lib/netstandard2.1`). The `before` and `after` examples ran again with MSTest.Sdk 4.5.2 on SDK 10.0.113: 11 of 11 tests passed in each.
 
+On 2026-12-11, the author checked the versions again on nuget.org. FluentAssertions 7.2.2 is still the last 7.x version. AwesomeAssertions 9.6.0 is still the latest version. The examples now target `net11.0` with MSTest.Sdk 4.5.3. The `before` and `after` examples ran on SDK 11.0.101 (`net11.0`) and on SDK 10.0.405 (`net10.0`). Each build had 0 warnings with `-warnaserror`, and 11 of 11 tests passed in each.
+
 ## AwesomeAssertions
 
 - Repository and FAQ (license promise, maintainers): https://github.com/AwesomeAssertions/AwesomeAssertions
@@ -11,7 +13,7 @@ All sources checked on 2026-10-16. The author compiled and ran the code in `exam
 - Approved public API of 9.6.0: https://github.com/AwesomeAssertions/AwesomeAssertions/blob/9.6.0/Tests/Approval.Tests/ApprovedApi/AwesomeAssertions/net8.0.verified.txt
 - MSTest 4 support (issue 312): https://github.com/AwesomeAssertions/AwesomeAssertions/issues/312
 - Package 9.6.0 (Apache-2.0, published 2026-08-20, all versions 7.0.0 to 9.6.0): https://www.nuget.org/packages/AwesomeAssertions
-- Companion packages: https://www.nuget.org/packages/AwesomeAssertions.Web (3.0.0, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.Json (9.0.0, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.DataSets (9.0.0, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.Analyzers (9.0.8, MIT)
+- Companion packages: https://www.nuget.org/packages/AwesomeAssertions.Web (3.0.6, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.Json (9.0.0, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.DataSets (9.0.0, Apache-2.0), https://www.nuget.org/packages/AwesomeAssertions.Analyzers (9.0.8, MIT)
 
 ## FluentAssertions
 

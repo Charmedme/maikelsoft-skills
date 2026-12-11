@@ -1,1 +1,1 @@
-{ "msbuild-sdks": { "MSTest.Sdk": "4.5.2" }, "test": { "runner": "Microsoft.Testing.Platform" } }
+{ "sdk": { "version": "11.0.101", "rollForward": "latestFeature" }, "msbuild-sdks": { "MSTest.Sdk": "4.5.3" }, "test": { "runner": "Microsoft.Testing.Platform" } }

@@ -1,6 +1,6 @@
 # Project setup
 
-Packages, project files, `global.json`, `reqnroll.json`, the run, and the move from SpecFlow. The rule numbers refer to `SKILL.md`. A compile check built and ran these files on SDK 10.0.404 (`net10.0`) and SDK 11.0.100 (`net11.0`).
+Packages, project files, `global.json`, `reqnroll.json`, the run, and the move from SpecFlow. The rule numbers refer to `SKILL.md`. A compile check built and ran these files on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`) on 2026-12-11.
 
 ## Contents
 
@@ -25,14 +25,14 @@ Packages, project files, `global.json`, `reqnroll.json`, the run, and the move f
 | `Reqnroll.Microsoft.Extensions.DependencyInjection` | 3.3.4 | Needs Reqnroll `[3.3.4, 4.0.0)`. Only with RQ-05 |
 | `Reqnroll.SpecFlowCompatibility` | 3.3.3 | Only for a fast first step of a move from SpecFlow |
 | `MSTest.Sdk` | 4.5.3 | The project SDK of an MSTest 4 project |
-| `xunit.v3` | 4.0.3 | Runs on Microsoft.Testing.Platform (MTP) v2 by default |
-| `Microsoft.Playwright` | 1.65.1 | Only for browser steps. No adapter package (RQ-02) |
-| `Microsoft.AspNetCore.Mvc.Testing` | 10.0.15 (`net10.0`), 11.0.0 (`net11.0`) | For `UseKestrel(0)` and `StartServer()` |
+| `xunit.v3` | 4.0.4 | Runs on Microsoft.Testing.Platform (MTP) v2 by default |
+| `Microsoft.Playwright` | 1.65.2 | Only for browser steps. No adapter package (RQ-02) |
+| `Microsoft.AspNetCore.Mvc.Testing` | 11.0.1 (`net11.0`), 10.0.16 (`net10.0`) | For `UseKestrel(0)` and `StartServer()` |
 
 - Pin each version in `Directory.Packages.props`. No `Version="*"`.
 - Keep each Reqnroll package on the same version.
-- The Reqnroll compatibility page stops at .NET 10.
-- The compile check also ran Reqnroll 3.3.4 on `net11.0`, with MSTest 4.5.3 and with `xunit.v3` 4.0.3.
+- The Reqnroll compatibility page stops at .NET 10 (checked 2026-12-11).
+- The compile check ran Reqnroll 3.3.4 on `net11.0` and `net10.0`, with MSTest 4.5.3 and with `xunit.v3` 4.0.4.
 
 ## MSTest 4 project
 
@@ -41,7 +41,7 @@ Pin the version of `MSTest.Sdk` in `global.json` (`msbuild-sdks`), as `test-stac
 ```xml
 <Project Sdk="MSTest.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Shop.Acceptance</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
@@ -66,7 +66,7 @@ Pin the version of `MSTest.Sdk` in `global.json` (`msbuild-sdks`), as `test-stac
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
@@ -95,11 +95,11 @@ public sealed class DiscountSteps(ITestOutputHelper output)
 
 ## global.json
 
-On SDK 10 and SDK 11, `dotnet test` with MTP needs the `test` section. Without it, both SDKs stop with "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK and later". On SDK 11, change only the version to `11.0.100`.
+On SDK 11 and SDK 10, `dotnet test` with MTP needs the `test` section. Without it, both SDKs stop with "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK and later". On SDK 10, change only the version to `10.0.405`.
 
 ```json
 {
-  "sdk": { "version": "10.0.404", "rollForward": "latestFeature" },
+  "sdk": { "version": "11.0.101", "rollForward": "latestFeature" },
   "msbuild-sdks": { "MSTest.Sdk": "4.5.3" },
   "test": { "runner": "Microsoft.Testing.Platform" }
 }
@@ -133,7 +133,7 @@ dotnet build
 dotnet test --no-build
 ```
 
-- In MTP mode, `dotnet test` gives MSBuild switches to the test app. `dotnet test --disable-build-servers` stops with "Unknown option" and exit code 5. Build first, then test with `--no-build` (rule 17).
+- In MTP mode, `dotnet test` gives MSBuild switches to the test app. `dotnet test --disable-build-servers` stops with "Unknown option" and exit code 5 (also on SDK 11.0.101). Build first, then test with `--no-build` (rule 17).
 - `REQNROLL_DRY_RUN=true` runs the scenarios without the binding code. Use it to find undefined steps.
 - Reqnroll generates async test code.
 
