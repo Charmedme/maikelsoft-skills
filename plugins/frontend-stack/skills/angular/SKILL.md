@@ -2,8 +2,8 @@
 name: angular
 description: Rules for Angular 22 and 21 code in an existing app with an ASP.NET Core backend, as a companion to the official angular-developer skill. Covers the version gate, zone.js and NgModule apps, outdated APIs, service scope, httpResource reads and HttpClient writes, subscription cleanup and double submits, ProblemDetails errors on form fields, ETag and 412 conflicts, stale lists after a save, loading and error states, focus after a dialog or delete, live regions, small screens, Transloco texts, NgRx, dates, tests with Vitest or Karma, and the browser check. Use when the user writes, tests, or reviews Angular components, templates, services, forms, routes, or specs (`@angular/*`, `*.component.ts`, `*.spec.ts`), or translates UI text with Transloco. Not for AngularJS 1.x, token storage, XSS, or CSRF (frontend-stack:web-security), tools for browser agents (frontend-stack:webmcp), screen design (ux-design), Playwright end-to-end tests (test-stack:playwright), or the API endpoints (dev-stack:aspnetcore).
 metadata:
-  verified: "2026-11-03"
-  versions: "Angular 22.2.4 (21.x in references/versions.md), @jsverse/transloco 8.4.0, @ngrx/store 22.0.1, angular-eslint 22.6.0, axe-core 4.14.0, official skills angular/skills 39cea51"
+  verified: "2026-12-11"
+  versions: "Angular 22.3.3 (21.2.x LTS in references/versions.md), TypeScript 6.0.3, @jsverse/transloco 8.4.0, @ngrx/store 22.0.1, angular-eslint 22.8.0, axe-core 4.14.1, Vitest 5.1.2, official skills angular/skills dc7f943"
 ---
 
 # Angular in an existing app
@@ -16,8 +16,8 @@ The official skill `angular-developer` (from `angular/skills`) teaches the Angul
 2. Load the official skill `angular-developer`. When it is not installed, tell the human the command `npx skills add https://github.com/angular/skills` and continue with this skill. Where the official text and this skill disagree, this skill wins (section "Corrections to the official skill").
 3. Read the versions in `package.json` and `angular.json`:
    - `@angular/core` 22: use this file.
-   - 21: also read `references/versions.md`. Write `@Injectable`, not `@Service()`.
-   - 20 or older: tell the human. Version 20 ends LTS on 2026-11-28, older versions have no support. The rules still apply, except the 21 and 22 APIs.
+   - 21: also read `references/versions.md`. Write `@Injectable`, not `@Service()`. Version 21 is in LTS until 2027-06 and gets only security and critical fixes. Tell the human, and advise the upgrade to 22.
+   - 20 or older: tell the human. Version 20 has no support since 2026-11-28 (end of LTS), and older versions have no support. Advise the upgrade to 22, one major version at a time. The rules still apply, except the 21 and 22 APIs.
 4. Read the app facts, and name each one in the report:
    - Change detection: zone.js in `polyfills` or `provideZoneChangeDetection`, or zoneless.
    - Components: standalone, or declared in an NgModule.

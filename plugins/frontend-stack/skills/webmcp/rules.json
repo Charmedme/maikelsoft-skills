@@ -41,7 +41,7 @@
      "message": "@mcp-b/webmcp-polyfill is deprecated. Its own text says: use @w3c/webmcp-polyfill.",
      "fix": "Remove the polyfill (WMCP-02 default), or use @w3c/webmcp-polyfill when the human wants agents in browsers without WebMCP.",
      "match": ["import '@mcp-b/webmcp-polyfill';", "    \"@mcp-b/webmcp-polyfill\": \"^6.2.0\","],
-     "nomatch": ["import '@w3c/webmcp-polyfill/auto';", "    \"@w3c/webmcp-polyfill\": \"0.1.1\","]},
+     "nomatch": ["import '@w3c/webmcp-polyfill/auto';", "    \"@w3c/webmcp-polyfill\": \"0.2.2\","]},
     {"id": "WMCP-HIDDEN-CHARS", "kind": "regex", "severity": "warning",
      "files": ["**/*.ts", "**/*.js"],
      "exclude": ["**/*.min.js", "**/node_modules/**"],

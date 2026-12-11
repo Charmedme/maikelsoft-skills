@@ -2,8 +2,8 @@
 name: web-security
 description: Security rules for browser code in Angular 22 and AngularJS 1.8 apps with an ASP.NET Core backend - the Angular sanitizer and bypassSecurityTrust, direct DOM writes, Content Security Policy with a nonce or autoCsp, Trusted Types, XSRF with the X-XSRF-TOKEN header, token storage in the browser, and AngularJS expression injection. Use when browser code renders user data as HTML, calls bypassSecurityTrust, writes innerHTML, stores a token or session id, sets a CSP or Trusted Types, sends a state change from the browser, or touches AngularJS templates, or when the user asks for a security review of front-end code. Not for the server side of sign-in, cookies, antiforgery, CORS, headers, or the supply chain (dev-stack:secure-coding), or component code without a security question (frontend-stack:angular).
 metadata:
-  verified: "2026-10-27"
-  versions: "Angular 22, AngularJS 1.8, OWASP Top 10:2025, ASVS 5.0.0, CWE Top 25:2025"
+  verified: "2026-12-11"
+  versions: "Angular 22 (22.3.3), AngularJS 1.8.3 (legacy), OWASP Top 10:2025, ASVS 5.0.0, CWE Top 25:2025, CWE List 5.0"
 ---
 
 # Web security

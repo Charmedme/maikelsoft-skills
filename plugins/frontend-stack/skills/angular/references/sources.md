@@ -1,6 +1,14 @@
 # Sources: angular
 
-The author checked all facts on 2026-11-02 and 2026-11-03, unless a line says otherwise. Versions from the npm registry on 2026-11-03: `@angular/core` 22.2.4 (next 22.3.0-next.3), `@jsverse/transloco` 8.4.0, `@ngrx/store` 22.0.1, `angular-eslint` 22.6.0, `axe-core` 4.14.0, `@axe-core/playwright` 4.14.0.
+The author checked all facts on 2026-11-02 and 2026-11-03, unless a line says otherwise. The npm registry versions on 2026-12-11:
+
+- `@angular/core` 22.3.3 (next 22.4.0-next.1, LTS line 21.2.27), `@angular/build` 22.3.1.
+- `typescript` 6.0.3. Angular 22.3 needs `>=6.0 <6.1`, so TypeScript 7.0.2 is not supported.
+- `vitest` 5.1.2. `@angular/build` accepts `^4.0.8 || ^5.0.0`.
+- `@jsverse/transloco` 8.4.0, `@ngrx/store` 22.0.1 (peer `@angular/core ^22.0.0`), `angular-eslint` 22.8.0.
+- `axe-core` 4.14.1, `@axe-core/playwright` 4.14.1, `@playwright/test` 1.66.0, `zone.js` 0.16.4.
+
+On 2026-12-11, `ngc` with `strictTemplates` compiled the code of `references/errors-forms.md`. It also compiled the dialog and focus code of `references/a11y-testing.md`. The versions were Angular 22.3.3, `@angular/cdk` 22.3.3, and TypeScript 6.0.3. `toDateOnly` gave `2026-12-01` in the time zone Pacific/Auckland.
 
 ## Contents
 
@@ -14,14 +22,15 @@ The author checked all facts on 2026-11-02 and 2026-11-03, unless a line says ot
 
 ## The official skills
 
-- `angular/skills` at commit 39cea51 (2026-11-02): https://github.com/angular/skills. The skill `angular-developer` and 44 reference files. The gap analysis of 2026-11-02 searched all 46 files: no hits for NgRx, `takeUntilDestroyed`, `HttpTestingController`, ProblemDetails, `aria-live`, `aria-describedby`, or axe.
+- `angular/skills` at commit dc7f943 (2026-12-10): https://github.com/angular/skills. The skill `angular-developer` with 44 reference files, and the skill `angular-new-app`. The changes since 39cea51 are a new `error-boundary.md` (`@boundary`, Angular 22.2) and router resources in `data-resolvers.md` (`withRouterResources`, 22.2). Also new are a section on expensive template expressions in `components.md` and the `@angular/core:service` migration. The files of the section "Corrections to the official skill" did not change, so each correction still applies. The gap analysis of 2026-11-02 searched all 46 files: no hits for NgRx, `takeUntilDestroyed`, `HttpTestingController`, ProblemDetails, `aria-live`, `aria-describedby`, or axe.
 
 ## Versions and support
 
-- Release and support table: https://angular.dev/reference/releases
+- Release and support table, the yearly major release from version 22, and version 23 in about June 2027: https://angular.dev/reference/releases
+- The support status on 2026-12-11 (same page): 22 is active, 21 is in LTS to 2027-06, and 2 to 20 have no support.
 - What is new in 22.0 (OnPush default, `Eager`, Fetch default, `withFetch()` deprecated, `strictTemplates` default, `@Service()`, Signal Forms and resources stable, migrations): https://blog.ninja-squad.com/2026/06/03/what-is-new-angular-22.0
-- The yearly release cycle (version 23 in June 2027): https://angular.love/angular-new-release-cycle-release-schedule-change-explained
 - Release dates: the npm registry (`npm view @angular/core time`).
+- The changes in 22.3.0 (2026-11-18, no breaking changes): https://github.com/angular/angular/blob/main/CHANGELOG.md
 
 ## Framework
 

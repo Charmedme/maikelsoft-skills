@@ -1,6 +1,6 @@
 # Frontend security: Angular and AngularJS
 
-Angular 22 and AngularJS 1.8. Component and service use is in `frontend-stack:angular` and the planned skill `angularjs`. The TypeScript snippets are not compiled: the check environment has no Angular packages.
+Angular 22 and AngularJS 1.8. Status on 2026-12-11: OWASP Top 10:2025, ASVS 5.0.0, and CWE Top 25:2025 are the current versions. CWE List 5.0 (2026-10-28) did not change CWE-79, the ID that the rules of this skill use. Component and service use is in `frontend-stack:angular` and the planned skill `angularjs`. The TypeScript snippets are not compiled: the check environment has no Angular packages.
 
 ## Contents
 

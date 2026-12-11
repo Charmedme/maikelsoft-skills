@@ -2,22 +2,22 @@
 name: webmcp
 description: WebMCP browser tools for AI agents (preview) - document.modelContext and registerTool in a web page, the feature check with isSecureContext, progressive enhancement, an AbortSignal for each registration, tools for the active view in a SPA, tool names and schemas, the annotations readOnlyHint, consequentialHint, and untrustedContentHint, a real user confirmation for a payment or a delete, the Angular 22 built-in WebMCP API, the W3C polyfill, and tests with Chrome DevTools. Use when a web page or a front-end app must expose tools to a browser agent, or code or a review touches document.modelContext, navigator.modelContext, registerTool, provideContext, unregisterTool, provideExperimentalWebMcpTools, or a WebMCP polyfill. Not for MCP servers (dev-stack:dotnet-mcp), CSP and Permissions-Policy headers (frontend-stack:web-security), general HTML, CSS, and JavaScript work (frontend-stack:modern-web), or Angular component code without tools (frontend-stack:angular).
 metadata:
-  verified: "2026-11-19"
+  verified: "2026-12-11"
   label: "preview"
-  spec-date: "2026-11-13"
-  versions: "WebMCP Community Group draft (index.bs, last commit 2026-11-13), Chrome origin trial 149 to 162, Edge 150 origin trial, @w3c/webmcp-polyfill 0.1.1, webmcp-types 0.1.11, Angular 22"
+  spec-date: "2026-12-08"
+  versions: "WebMCP Community Group draft (index.bs, last commit 2026-12-08), Chrome origin trial 149 to 162 (Chrome stable 160), Edge 150 origin trial (Edge stable 159), @w3c/webmcp-polyfill 0.2.2, webmcp-types 0.2.1, Angular 22.3.3"
 ---
 
 # WebMCP
 
 Label: preview. WebMCP lets a web page give tools to an AI agent in the browser. The page registers each tool with a name, a schema, and a function. The agent calls the tool instead of a click on the screen.
 
-The specification is a Community Group draft of the Web Machine Learning Community Group, not a W3C Standard. This skill follows the draft of 2026-11-13. Chrome and Edge have origin trials. Firefox and Safari have no implementation. Each API name in this skill can change.
+The specification is a Community Group draft of the Web Machine Learning Community Group, not a W3C Standard. This skill follows the draft of 2026-12-08. Chrome and Edge have origin trials. Firefox and Safari have no implementation. Each API name in this skill can change.
 
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Check the spec date: the date of the last commit of `index.bs` in github.com/webmachinelearning/webmcp. When it is newer than 2026-11-13, read the commit log. Find each change to the IDL before you write code (stack rule 2). Done when you can say "the API is the same as on 2026-11-13", or you can name each change.
+2. Check the spec date: the date of the last commit of `index.bs` in github.com/webmachinelearning/webmcp. When it is newer than 2026-12-08, read the commit log. Find each change to the IDL before you write code (stack rule 2). Done when you can say "the API is the same as on 2026-12-08", or you can name each change.
 3. Read the versions in `package.json`:
    - `@angular/core` 22 or later: use the built-in API (rule 15).
    - Angular 21 or earlier, another framework, or plain JavaScript: use `document.modelContext` directly.
@@ -49,7 +49,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 
 4. Call `registerTool(tool, { signal })` one time for each tool, and `await` it. The call returns a Promise. It rejects with `NotAllowedError` when a Permissions Policy blocks `tools`. It also rejects a duplicate name, an empty name or description, and an invalid schema. A `try` without `await` does not catch the rejection.
 5. Remove a tool with its `AbortController`: `controller.abort()`. The draft has no `unregisterTool()`, `provideContext()`, or `clearContext()`.
-6. Register a tool that needs one view when the view opens, and abort it when the view leaves. A tool for a view that is not on the screen does nothing and gives the agent no error.
+6. Register a tool that needs one view when the view opens, and abort it when the view leaves. A tool for a view that is not on the screen does nothing and gives the agent no error. Some views register their tools after an async step, for example a lazy route or a data load. Give the Promise of that step to `modelContext.waitForToolsUntil(promise)` when the method exists. The agent then waits for the tools (draft of 2026-11-24). Chrome support for this method is not verified.
 7. Register entry tools (search, navigation to a main area) for the whole app. An entry tool on one page only costs the agent a navigation turn.
 
 ```js
@@ -107,18 +107,18 @@ registerTodoTools(tools.signal);
 
 ### Angular 22
 
-15. In Angular 22, use the built-in API. Put `provideExperimentalWebMcpTools([...])` in the `providers` of the route of the view, and add the router option `withAutoCleanupInjectors()`. Angular then removes the tools when the route leaves. Use `declareExperimentalWebMcpTool(tool)` in an injection context for one tool. Put app-wide entry tools in `app.config.ts`. The API is experimental from Angular 22.0.0. Read the options at https://angular.dev/ai/webmcp before you write the code. This skill did not verify their exact shape.
+15. In Angular 22, use the built-in API. Put `provideExperimentalWebMcpTools([...])` in the `providers` of the route of the view, and add the router option `withAutoCleanupInjectors()`. Angular then removes the tools when the route leaves. Use `declareExperimentalWebMcpTool(tool)` in an injection context for one tool. Put app-wide entry tools in `app.config.ts`. The API is experimental from Angular 22.0.0. Read the options at https://angular.dev/ai/webmcp before you write the code. In `core.d.ts` of `@angular/core` 22.3.3, `provideExperimentalWebMcpTools` takes an array of tool descriptors, and `declareExperimentalWebMcpTool(tool, injector?)` returns a Promise.
 16. In Angular 21 and earlier, register in the component. Use an `AbortController`, `await registerTool` in the constructor or `ngOnInit`, and `abort()` in `DestroyRef.onDestroy`. The code is in `references/api.md`.
 
 ### Polyfill and tests
 
-17. Add no polyfill by default. When the human wants agents in browsers without WebMCP, use `@w3c/webmcp-polyfill` (W3C, 0.1.1), a new package (stack rule 5). Load it before the first registration. It does not replace a native `document.modelContext`. Replace `@mcp-b/webmcp-polyfill`: its authors deprecated it.
+17. Add no polyfill by default. When the human wants agents in browsers without WebMCP, use `@w3c/webmcp-polyfill` (W3C, 0.2.2), a new package (stack rule 5). Load it before the first registration. It does not replace a native `document.modelContext`. Replace `@mcp-b/webmcp-polyfill`: its authors deprecated it.
 18. Test with one of these tools:
     - the Chrome DevTools WebMCP pane (Application panel)
     - the Chrome DevTools MCP server with `--categoryExperimentalWebmcp` (`list_webmcp_tools`, `execute_webmcp_tool`)
     - the WebMCP evals CLI
 
-    Do not ask Gemini in Chrome to call the tool as a test. Gemini in Chrome 157 does not see page tools.
+    Do not ask Gemini in Chrome to call the tool as a test. Gemini in Chrome does not see page tools in the stable channel (Chrome 160 on 2026-12-11).
 19. In a unit test, stub `document.modelContext`, and also test that the page works when it is `undefined`. A stub that follows the draft does not prove Chrome: Chrome gives `inputSchema` from `getTools()` as a string.
 
 Detail, the Angular 21 code, TypeScript types, and the API history: `references/api.md`.
@@ -182,7 +182,7 @@ The full list is in `references/review-checklist.md`.
 End with the report of stack rule 8 (`references/stack-rules.md`). Also give:
 
 - Under "Changes": each tool with its name, view, annotations, and the application function that it calls.
-- Under "Assumptions": the spec date that the code follows (2026-11-13, or the newer date that you checked).
+- Under "Assumptions": the spec date that the code follows (2026-12-08, or the newer date that you checked).
 - Under "Open points": each consequential tool and its human step, and each tool that the human must test in Chrome.
 
 ## References

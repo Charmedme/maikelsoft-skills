@@ -29,7 +29,7 @@ Ask WMCP-01, WMCP-02, and WMCP-04 together as one "first tool" question.
 
 - Question: Does the app load a polyfill so that agents can use the tools in browsers without WebMCP?
 - Ask when: the first tool, or a request for agents in Firefox, Safari, or an older Chrome.
-- Options: No polyfill: the feature check skips the tools. `@w3c/webmcp-polyfill` 0.1.1 (W3C Open Source Program, first release 2026-11-03). `@mcp-b/global` or `@mcp-b/webmcp-polyfill` (community, its authors deprecated the polyfill package).
+- Options: No polyfill: the feature check skips the tools. `@w3c/webmcp-polyfill` 0.2.2 (W3C Open Source Program, first release 2026-11-03). `@mcp-b/global` or `@mcp-b/webmcp-polyfill` (community, its authors deprecated the polyfill package).
 - Recommended: No polyfill. An agent in a browser without WebMCP has no way to call the tools anyway, unless the human adds a bridge.
 - Choose another option when: the human wants agents in browsers without WebMCP. Then `@w3c/webmcp-polyfill`, loaded before the first registration, as a new package (stack rule 5). WebMCP outside Chromium can need the response header `Origin-Agent-Cluster: ?1` (open spec issue 318).
 - Depends on: WMCP-01.
@@ -77,7 +77,7 @@ Ask WMCP-01, WMCP-02, and WMCP-04 together as one "first tool" question.
 
 - Question: Where do the TypeScript types for `document.modelContext` come from?
 - Ask when: the first tool in a TypeScript project.
-- Options: A small declaration file in the project. The `webmcp-types` package (0.1.11). `any`.
+- Options: A small declaration file in the project. The `webmcp-types` package (0.2.1). `any`.
 - Recommended: A small declaration file (`references/api.md`). It has only what the code uses, needs no new package, and makes `document.modelContext` optional, so the compiler asks for the feature check.
 - Choose another option when: the code uses much of the API (`getTools`, `executeTool`, events). Then `webmcp-types`, as a new package (stack rule 5).
 - Depends on: WMCP-01.

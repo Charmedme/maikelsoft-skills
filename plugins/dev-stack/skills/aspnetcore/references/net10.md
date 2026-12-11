@@ -22,7 +22,7 @@ Read this file when the project targets `net10.0`. Read it also for `net9.0` and
 | Rule of `SKILL.md` | On `net10.0` |
 |------------------|--------------|
 | 6 | No async options validation: `IAsyncValidateOptions<T>` does not exist. Do an I/O check at the start in `StartAsync` of a hosted service, or in a readiness health check. |
-| 24 | `[ValidatableType]` and `[SkipValidation]` are experimental (ASP0029). Suppress ASP0029 at the attribute with a reason. No async validation attributes and no built-in localization of the messages. |
+| 24 | `[ValidatableType]` and `[SkipValidation]` of `Microsoft.Extensions.Validation` are experimental and give the error ASP0029: suppress it at the attribute with a reason (`#pragma warning disable ASP0029`). A project with `.razor` files is different for `[ValidatableType]`: the Razor SDK adds its own internal copy and a global using. There, write the attribute without `using Microsoft.Extensions.Validation;`. Then ASP0029 does not occur, and that extra using gives CS0104 (an ambiguous reference). `[SkipValidation]` needs the suppression in each project (tested on SDK 10.0.405). No async validation attributes and no built-in localization of the messages. |
 | 33 | No `[ShortCircuit]` attribute. Use `.ShortCircuit()` on the endpoint. |
 | 35 | When a `BackgroundService` fails, the host stops, but `RunAsync` returns normally (tested on runtime 10.0.16). The exit code can be 0. Set the exit code yourself when the orchestrator must see the failure. |
 | 41 | The `ConcurrencyLimiter` middleware is a separate package and obsolete (CS0618). Do not add it. Use the concurrency policy of the rate limiter, as on `net11.0` (`references/pipeline-wiring.md`). |

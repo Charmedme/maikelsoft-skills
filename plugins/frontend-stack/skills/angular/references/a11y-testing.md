@@ -1,6 +1,6 @@
 # Accessibility, tests, and the browser check
 
-The code compiles with Angular 22.2, `@angular/cdk` 22.2, and TypeScript 6. It belongs to rules 17 to 22 and 26 to 29 of `SKILL.md`. It also belongs to step 5 of the check.
+The dialog and focus code compiles with Angular 22.3.3, `@angular/cdk` 22.3.3, and TypeScript 6.0.3 (checked 2026-12-11). It belongs to rules 17 to 22 and 26 to 29 of `SKILL.md`. It also belongs to step 5 of the check.
 
 ## Contents
 

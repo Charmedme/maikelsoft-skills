@@ -1,16 +1,16 @@
 # Figma MCP call budget
 
-Status on 2026-10-25. Figma can change the limits. Source: the Figma page "Plans, access, and permissions" of the MCP server, as reported on 2026-10-22.
+Status on 2026-12-11. Figma can change the limits. Source: the Figma page "Rate limits & access" of the MCP server (https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/), read on 2026-12-11.
 
 | Seat | Starter | Professional | Organization | Enterprise |
 |------|---------|--------------|--------------|------------|
 | View, Collab | 20 a month | 20 a month | 20 a month | 20 a month |
-| Dev, Full | 20 a month | 200 a day, 10 a minute | 200 a day, 15 a minute | 600 a day, 20 a minute |
+| Dev, Full | none (Starter users have 20 a month) | 200 a day, 10 a minute | 200 a day, 15 a minute | 600 a day, 20 a minute |
 
 - Education plans have the limits of a Dev or Full seat on Professional.
 - The limits count the tools that read: `get_metadata`, `get_design_context`, `get_variable_defs`, `get_screenshot`, and the other read tools.
-- The tools that write do not count: `use_figma`, `upload_assets`, `generate_figma_design`, `create_new_file`, `add_code_connect_map`. `whoami` does not count. `generate_image` uses Figma AI credits.
-- Write to canvas is free in the beta. Figma will make it a paid feature by usage.
+- The tools that write do not count. The Figma page names `add_code_connect_map`, `create_new_file`, `generate_figma_design`, and `whoami` as examples. `use_figma` and `upload_assets` write too.
+- Actions that use Figma AI credits do not count: `generate_image`, `generate_vector_illustration`, and `send_prompt`.
 - The remote server accepts only the clients in the Figma MCP Catalog. Claude Code is in the catalog.
 
 ## Limit for `figmamap.py count`
