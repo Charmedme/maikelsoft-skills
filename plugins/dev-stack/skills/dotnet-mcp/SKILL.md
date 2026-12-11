@@ -2,8 +2,8 @@
 name: dotnet-mcp
 description: MCP servers in .NET with the official C# SDK (ModelContextProtocol 2.x, MCP spec 2026-07-28). Covers stdio and Streamable HTTP, the stateless default, tools with DI, tool annotations, structured output, prompts and resources, progress, MRTR instead of ElicitAsync, a real user confirmation, OAuth resource metadata and the audience check, SSRF and input limits, dnx packages with server.json, in-memory tests, and the upgrade from SDK 0.x or 1.x. Use when code or a review touches ModelContextProtocol, AddMcpServer, WithStdioServerTransport, WithHttpTransport, MapMcp, McpServerTool, McpServerToolType, McpServerPrompt, McpServerResource, InputRequiredException, ElicitAsync, SampleAsync, .AddMcp resource metadata, PackageType McpServer, .mcp/server.json, or dotnet new mcpserver. Not for MCP servers in TypeScript or Python, MCP client settings of an editor or agent, WebMCP in a web page (frontend-stack:webmcp), or REST endpoints (dev-stack:api-design, dev-stack:aspnetcore).
 metadata:
-  verified: "2026-11-19"
-  versions: "ModelContextProtocol 2.4.0, ModelContextProtocol.AspNetCore 2.4.0, MCP specification 2026-07-28, server.json schema 2025-12-11, .NET 10 and .NET 11 SDK, MCP Inspector 2.16.0"
+  verified: "2026-12-11"
+  versions: "ModelContextProtocol 2.4.1, ModelContextProtocol.AspNetCore 2.4.1, MCP specification 2026-07-28, server.json schema 2025-12-11, .NET 11 (SDK 11.0.101) for a new server, .NET 10 (SDK 10.0.405) also verified, MCP Inspector 2.19.0"
 ---
 
 # MCP servers in .NET
@@ -18,7 +18,7 @@ Do not trust old guidance files for this SDK. The SDK's own old `.github/copilot
 2. Find the package versions of `ModelContextProtocol`, `ModelContextProtocol.AspNetCore`, and `ModelContextProtocol.Core` in `*.csproj` or `Directory.Packages.props`.
    - 2.x: use this file.
    - 0.x or 1.x: read "Existing code" first. Upgrade only when the task asks for it (stack rule 3).
-   - A new project from `dotnet new mcpserver`: the template of SDK 11 references 2.1.0, and the NuGet template 1.2.1 on SDK 10 references 1.2.0. Update each reference to 2.4.0 at once.
+   - A new project from `dotnet new mcpserver`: the template of SDK 11 (also 11.0.101) references 2.1.0, and the NuGet template 1.2.1 on SDK 10 references 1.2.0. Update each reference to 2.4.1 at once.
 3. Find the transport: `WithStdioServerTransport` (local process) or `WithHttpTransport` with `MapMcp` (remote). A new server needs decision MCP-01.
 4. List each tool, with what it reads or changes, and where the data lives (database, upstream API, file system).
 
@@ -57,8 +57,8 @@ New code that copies one of these patterns depends on the defect. Fix it, and na
 
 ### Package and project
 
-1. Reference `ModelContextProtocol` 2.4.0 (stdio) or `ModelContextProtocol.AspNetCore` 2.4.0 (HTTP) with an exact version. Use Central Package Management when the repo has it. Not `0.*-*`, `1.*`, or `--prerelease`. Models write 0.x and 1.x from their training data.
-2. A server runs on .NET 10 or .NET 11. Package 2.4.0 has `net8.0`, `net9.0`, `net10.0`, and `netstandard2.0` assets. A build on `net11.0` passed.
+1. Reference `ModelContextProtocol` 2.4.1 (stdio) or `ModelContextProtocol.AspNetCore` 2.4.1 (HTTP) with an exact version. Move a server on 2.4.0 to 2.4.1: in 2.4.0, a tool result with `Annotations` or `Icons` fails with `InvalidOperationException`. Use Central Package Management when the repo has it. Not `0.*-*`, `1.*`, or `--prerelease`. Models write 0.x and 1.x from their training data.
+2. A new server targets `net11.0`. A server on `net10.0` stays on it. Package 2.4.1 has `net8.0`, `net9.0`, `net10.0`, and `netstandard2.0` assets, and a `net11.0` project uses the `net10.0` assets. Builds and in-memory tests passed on `net11.0` (SDK 11.0.101) and `net10.0` (SDK 10.0.405). A server on `net8.0` or `net9.0`: both are out of support since 2026-11-10. Tell the human, and advise the move to .NET 11 (`dev-stack:dotnet-11`).
 
 ### stdio
 
@@ -103,7 +103,7 @@ public sealed class OrderTools(IOrderStore store)
 }
 ```
 
-11. For data that a program reads, set `UseStructuredContent = true` (MCP-07). The SDK sends an output schema. The serializer drops a `null` property that the schema marks as required, so a strict client rejects the result. Put `[property: JsonIgnore(Condition = JsonIgnoreCondition.Never)]` on each nullable property of the result type.
+11. For data that a program reads, set `UseStructuredContent = true` (MCP-07). The SDK sends an output schema that marks each property as required. Since 2.4.1, the SDK writes a `null` property as `null`, so the result matches the schema. On 2.4.0 and earlier, the serializer drops it, and a strict client rejects the result. There, put `[property: JsonIgnore(Condition = JsonIgnoreCondition.Never)]` on each nullable property of the result type.
 12. Throw `McpException` for an error that the model can act on ("Order 9 not found."). Other exceptions reach the client as a generic message, so no stack trace or SQL text leaks.
 13. Take a `CancellationToken` in each async tool and pass it on. For long work, take `IProgress<ProgressNotificationValue>` and report progress. Both work in stdio and in stateless HTTP.
 
@@ -131,7 +131,7 @@ Detail and examples: `references/tools.md`, `references/http-auth.md`, and `refe
 | Wrong | Correct |
 |-------|---------|
 | A project or namespace that ends in `McpServer`, for example `Orders.McpServer`, with a tool parameter of type `McpServer` | A name such as `Orders.Mcp`. Else `McpServer` resolves to the namespace, and the build fails with CS0118 |
-| `<PackageReference Include="ModelContextProtocol" Version="0.4.0-preview.3" />`, `Version="1.*"`, `dotnet add package ModelContextProtocol --prerelease` | `Version="2.4.0"` |
+| `<PackageReference Include="ModelContextProtocol" Version="0.4.0-preview.3" />`, `Version="1.*"`, `dotnet add package ModelContextProtocol --prerelease` | `Version="2.4.1"` |
 | `Console.WriteLine(...)` in a stdio server | `ILogger` with `LogToStandardErrorThreshold = LogLevel.Trace` |
 | `o.Stateless = false;` and sticky sessions on `Mcp-Session-Id` | The stateless default and a handle argument |
 | `EnableLegacySse = true`, `app.MapGet("/sse", ...)` | `app.MapMcp("/mcp")` |
@@ -163,7 +163,7 @@ Detail and examples: `references/tools.md`, `references/http-auth.md`, and `refe
    Pass: 0 errors. For each warning, fix it or add `// stackcheck: ignore <RULE-ID> <reason>`.
 
 3. Run the tests. Each tool has a test through an in-memory client (`references/packaging-testing.md`). Pass: all tests green.
-4. Optional: to test by hand, start the MCP Inspector with `npx @modelcontextprotocol/inspector`. Check `tools/list` (annotations, schemas), each tool call, and for HTTP the 401 with `resource_metadata`.
+4. Optional: to test by hand, start the MCP Inspector 2.19.0 or later with `npx @modelcontextprotocol/inspector@2.19.0`. Versions before 2.19.0 have open security advisories. Check `tools/list` (annotations, schemas), each tool call, and for HTTP the 401 with `resource_metadata`.
 
 ## Review checklist
 
@@ -185,7 +185,7 @@ The full list is in `references/review-checklist.md`.
 End with the report of stack rule 8 (`references/stack-rules.md`). Also give:
 
 - Under "Changes": a table row for each tool with its annotations (ReadOnly, Destructive, Idempotent, OpenWorld) and its confirmation step.
-- Under "Packages": the SDK version before and after. After `dotnet new mcpserver`, name the template version (2.1.0 or 1.2.0) and the update to 2.4.0.
+- Under "Packages": the SDK version before and after. After `dotnet new mcpserver`, name the template version (2.1.0 or 1.2.0) and the update to 2.4.1.
 - Under "Decisions": at least MCP-01, and MCP-02 to MCP-04 for an HTTP server. Mark each one accepted or assumed.
 
 ## References

@@ -27,7 +27,7 @@
 | Setting | Value | Reason |
 |---|---|---|
 | `Nullable` | `enable` | Null bugs become compiler warnings (CS86xx). |
-| `AnalysisLevel` | `latest-recommended` | 145 CA rules as warnings. The SDK default (`latest`, minimum mode) has 92. `latest-all` has 280 and gives noise. Pin `10-recommended` when an SDK update must not add warnings. |
+| `AnalysisLevel` | `latest-recommended` | 151 CA rules as warnings on SDK 11 (145 on SDK 10). The SDK default (`latest`, minimum mode) has 98 (92). `latest-all` has 286 (280) and gives noise. Pin `11-recommended` (on SDK 10: `10-recommended`) when an SDK update must not add warnings. |
 | `EnforceCodeStyleInBuild` | `true` | IDE rules with severity `warning` run in `dotnet build`. Without it, only the IDE shows them. |
 | `GenerateDocumentationFile` | `true` | IDE0005 (unused using) runs on build only with a documentation file. |
 | `NoWarn` | `$(NoWarn);CS1591` | Apps do not need XML docs on each public member (QUAL-06). Remove CS1591 from `NoWarn` in package projects. |
@@ -41,11 +41,11 @@
 
 ## Directory.Packages.props
 
-| Package | Version (2026-10-27) | License | Reason |
+| Package | Version (2026-12-11) | License | Reason |
 |---|---|---|---|
 | Roslynator.Analyzers | 5.0.1 | Apache-2.0 | Readability and correctness rules that the SDK does not have (RCS1075, RCS1155, RCS1210, RCS1229). |
-| Meziantou.Analyzer | 3.0.317 | MIT | Async, culture, and design rules (MA0016, MA0040, MA0042, MA0048). |
-| Microsoft.VisualStudio.Threading.Analyzers | 18.12.1 | MIT | Async bugs: VSTHRD002 (sync over async), VSTHRD100 (async void), VSTHRD103 (blocking call in async code), VSTHRD110 (unobserved task). |
+| Meziantou.Analyzer | 3.0.353 | MIT | Async, culture, and design rules (MA0016, MA0040, MA0042, MA0048). |
+| Microsoft.VisualStudio.Threading.Analyzers | 18.13.4 | MIT | Async bugs: VSTHRD002 (sync over async), VSTHRD100 (async void), VSTHRD103 (blocking call in async code), VSTHRD110 (unobserved task). |
 | Microsoft.CodeAnalysis.BannedApiAnalyzers | 5.6.0 | MIT | Project API rules as build errors (RS0030). |
 
 The four packages set `developmentDependency`, and a `GlobalPackageReference` is private by default, so the analyzers do not flow to the consumers of a library.
@@ -69,7 +69,7 @@ A repo without CPM uses `PackageReference` items with `PrivateAssets="all"` in `
 | IDE1006 and the naming rules | The SDK has no default naming rule that the build reports. Interfaces `IName`, types and members `PascalCase`, constants `PascalCase`, private and internal fields `_camelCase`, parameters and locals `camelCase`. |
 | CA1848 `none` | It asks for `LoggerMessage` delegates in each log call. CA2254 (constant template) stays on. |
 | CA1716 `none` | It flags namespace names such as `Shared` or `Global`. |
-| CA1873 `suggestion` | On the .NET 10 SDK it flags property access in log arguments. Remove the line on SDK 11. |
+| CA1873 `suggestion` | On SDK 10 and SDK 11 it flags each `LogInformation`, `LogDebug`, or `LogTrace` call with arguments, because the `params object[]` call makes an array. SDK 11 no longer flags property access, but the array stays. |
 | RCS1059, RCS1075, RCS1155, RCS1169, RCS1202, RCS1210, RCS1215, RCS1229 at `warning` | Correctness rules with little noise. |
 | RCS1044 `none` | Duplicate of CA2200 (`throw ex;`). |
 | RCS1251 `none` | Conflicts with the common record style. |
@@ -95,6 +95,21 @@ Format: one entry per line, `<documentation comment ID>;<message>`. `P:` is a pr
 ```
 
 ## Test result
+
+Tested on 2026-12-11 on Linux with SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`), by the steps of "How to test the baseline again". The test used the four files of `assets/` (Meziantou.Analyzer 3.0.353, VS Threading 18.13.4) and MSTest 4.5.3.
+
+| Test | SDK 11.0.101 | SDK 10.0.405 |
+|---|---|---|
+| Clean solution, `-warnaserror --no-incremental` | Exit 0, 0 warnings | Exit 0, 0 warnings |
+| Clean solution, `CI=true` | 0 warnings | 0 warnings |
+| `dotnet format --verify-no-changes` after `dotnet format` | Exit 0 | Exit 0 |
+| `dotnet test` | 1 passed | 1 passed |
+| Bad file with the new SDK 11 patterns | CA1876, CA1877, CA2026, CA2027, CA2028, and the IDs of SDK 10 | CA1822, IDE0005, MA0009, MA0016, MA0048, RS0030, VSTHRD003, VSTHRD100 |
+| CA1873 without the `.editorconfig` line | `LogInformation("Name {Name}", name)` flagged "(array creation)". `LogWarning`, an `IsEnabled` check, and `[LoggerMessage]` not flagged. | The same calls flagged, with no reason in the message |
+
+On `net11.0`, a `PackageReference` to `Microsoft.Extensions.Logging.Abstractions` gives NU1510 (the package is in the shared framework).
+
+The test of 2026-10-16 on SDK 10.0.402:
 
 Tested on 2026-10-16 with .NET SDK 10.0.402 on Linux, with the four files of `assets/` (then with Meziantou.Analyzer 3.0.303) and MSTest 4.0.2. The release notes of Meziantou.Analyzer 3.0.304 to 3.0.317 add no rules, only fixes. The test was not run again with 3.0.317.
 

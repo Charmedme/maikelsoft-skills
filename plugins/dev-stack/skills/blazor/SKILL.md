@@ -1,14 +1,14 @@
 ---
 name: blazor
-description: Blazor code on ASP.NET Core 10 and 11. Covers render modes with a decision table (static SSR, Interactive Server, WebAssembly, Auto), prerendering and persisted state, forms and nested validation, enhanced navigation and not-found pages, the circuit, auth state in each mode, JS interop, QuickGrid, Virtualize, and error boundaries. Also existing Blazor Server apps with _Host.cshtml and hosted WebAssembly apps. Use when code or a review touches a .razor component, @rendermode, MapRazorComponents, PersistentState, EditForm, SupplyParameterFromForm, NavigationManager, IJSRuntime, QuickGrid, Virtualize, a circuit, AddServerSideBlazor, or a Blazor WebAssembly project. Not for Razor Pages or MVC views, Program.cs outside the Blazor parts (dev-stack:aspnetcore), FluentValidation (dev-stack:fluentvalidation), server auth (dev-stack:secure-coding), XSS, CSP, or tokens in the browser (frontend-stack:web-security), plain HTML and CSS (frontend-stack:modern-web), or bUnit and Playwright tests (test-stack:dotnet-testing).
+description: Blazor code on ASP.NET Core 11, with a reference for ASP.NET Core 10. Covers render modes with a decision table (static SSR, Interactive Server, WebAssembly, Auto), prerendering and persisted state, forms and nested validation, enhanced navigation and not-found pages, the circuit, auth state in each mode, JS interop, QuickGrid, Virtualize, and error boundaries. Also existing Blazor Server apps with _Host.cshtml and hosted WebAssembly apps. Use when code or a review touches a .razor component, @rendermode, MapRazorComponents, PersistentState, EditForm, SupplyParameterFromForm, NavigationManager, IJSRuntime, QuickGrid, Virtualize, a circuit, AddServerSideBlazor, or a Blazor WebAssembly project. Not for Razor Pages or MVC views, Program.cs outside the Blazor parts (dev-stack:aspnetcore), FluentValidation (dev-stack:fluentvalidation), server auth (dev-stack:secure-coding), XSS, CSP, or tokens in the browser (frontend-stack:web-security), plain HTML and CSS (frontend-stack:modern-web), the move of a project to .NET 11 (dev-stack:dotnet-11), or bUnit and Playwright tests (test-stack:dotnet-testing).
 metadata:
-  verified: "2026-11-19"
-  versions: "ASP.NET Core 10.0.15 and 11.0.0 (Blazor Web App), Microsoft.AspNetCore.Components.QuickGrid 11.0.0, examples built on SDK 11.0.100"
+  verified: "2026-12-11"
+  versions: "ASP.NET Core 11.0.1 (Blazor Web App), Microsoft.AspNetCore.Components.QuickGrid 11.0.1, examples built on SDK 11.0.101. Reference for ASP.NET Core 10.0.16 and QuickGrid 10.0.16 (SDK 10.0.405) in references/net10.md"
 ---
 
 # Blazor
 
-Razor components in a Blazor Web App on .NET 10 and .NET 11. The skill covers render modes, state, forms, and navigation. It also covers the circuit, auth state, JS interop, and the built-in UI components. Existing Blazor Server apps (`_Host.cshtml`) and hosted WebAssembly apps keep their form. The rest of `Program.cs` and the middleware order are in `dev-stack:aspnetcore`. HTML, CSS, and DOM patterns without Blazor are in `frontend-stack:modern-web`.
+Razor components in a Blazor Web App on .NET 11. The rules that are different on .NET 10 are in `references/net10.md`. The skill covers render modes, state, forms, and navigation. It also covers the circuit, auth state, JS interop, and the built-in UI components. Existing Blazor Server apps (`_Host.cshtml`) and hosted WebAssembly apps keep their form. The rest of `Program.cs` and the middleware order are in `dev-stack:aspnetcore`. HTML, CSS, and DOM patterns without Blazor are in `frontend-stack:modern-web`.
 
 ## First
 
@@ -18,9 +18,12 @@ Razor components in a Blazor Web App on .NET 10 and .NET 11. The skill covers re
    - `_Host.cshtml`, `AddServerSideBlazor()`, `MapBlazorHub()`, `blazor.server.js`: Blazor Server. Read `references/existing-code.md` first.
    - Client, Server, and Shared projects with `UseBlazorFrameworkFiles()`: hosted WebAssembly. Read `references/existing-code.md` first.
 3. Find the render mode of the change: `@rendermode` on the page, on `<Routes>` in `App.razor` (global), or none (static SSR). Find out if prerendering is on.
-4. On `net11.0`, read the column ".NET 11" of the version table in this file.
+4. Apply the version gate:
+   - `net11.0`: use this file. The app runs on runtime 11.0.1 or later, a security release of 2026-12-08. It fixes CVE-2026-133297: Blazor Server can show the data of one circuit to another user. It also fixes CVE-2026-133302 (memory use of cached component output) and CVE-2026-136572 (memory use of static SSR client validation). Check the base image tag or the runtime version in CI.
+   - `net10.0`: use this file, then `references/net10.md`. The app runs on runtime 10.0.16 or later (CVE-2026-133297). Tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11. Until the move, use `references/net10.md` and leave out the .NET 10 features (`NotFoundPage`, `[PersistentState]`, `AddValidation()`).
 
-Done when you can name the target framework, the hosting model, the render mode of each changed component, and the prerender state.
+Done when you can name the target framework, the runtime version, the hosting model, the render mode of each changed component, and the prerender state.
 
 ## Defaults for new code
 
@@ -137,7 +140,7 @@ The full order form and the .NET 11 detail: `references/forms.md`.
 ### Circuit, JS interop, and UI components
 
 16. In Interactive Server, each user holds a circuit in server memory, also after a disconnect for a time. Keep large data out of component fields. Keep the template `ReconnectModal` component. For more than one instance, see BLZ-08.
-17. Call JS interop in `OnAfterRenderAsync` when `firstRender` is true, or after a check of `RendererInfo.IsInteractive`. No analyzer finds a call in `OnInitializedAsync`. Use `InvokeVoidAsync` for a call without a result (BL0010). Wrap the call in `try`/`catch` for `JSDisconnectedException` (BL0016 on SDK 11). Do not discard a task with `_ = InvokeAsync(...)`: it hides the exception.
+17. Call JS interop in `OnAfterRenderAsync` when `firstRender` is true, or after a check of `RendererInfo.IsInteractive`. No analyzer finds a call in `OnInitializedAsync`. Use `InvokeVoidAsync` for a call without a result (BL0010). Wrap the call in `try`/`catch` for `JSDisconnectedException` (BL0016 on `net11.0`). Do not discard a task with `_ = InvokeAsync(...)`: it hides the exception.
 18. Use QuickGrid for tables and `Virtualize` for long lists. On .NET 11, QuickGrid sort and page controls are links with the state in the query string. So they work in static SSR. Give `Virtualize` items whole-pixel heights on .NET 11 (aspnetcore#70553).
 
 Detail of the circuit, JS interop, QuickGrid, and `Virtualize`: `references/render-modes.md` and `references/ui-components.md`.
@@ -153,26 +156,15 @@ builder.Services.AddValidation();
 
 var app = builder.Build();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
-app.UseAntiforgery(); // .NET 10 template. The .NET 11 template has no line here (BLZ-05).
+app.UseHttpsRedirection(); // no UseAntiforgery() in a new .NET 11 app (BLZ-05)
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 ```
 
-### .NET 10 and .NET 11
+### .NET 10
 
-| Area | .NET 10 | .NET 11 |
-|------|---------|---------|
-| Antiforgery in the template | `app.UseAntiforgery()`, token field in each form | No `UseAntiforgery()`. The CSRF middleware rejects a cross-site POST (400). Forms have no token field. |
-| Static SSR validation | Server only | `DataAnnotationsValidator` sends the rules to the browser. `DisableClientValidation` turns it off. |
-| Async validation | Own code in the submit handler | `EditContext.RegisterAsyncFieldValidator`, `IsValidationPending`, `IsValidationFaulted` |
-| `[ValidatableType]` | Experimental (ASP0029) | Stable. Remove the ASP0029 suppression. |
-| QuickGrid sort and paging | Buttons, interactive mode only | Links with the query string, also static SSR. `OnRowClick`. |
-| `Virtualize` | One item height, `OverscanCount` 3 | Different heights, `OverscanCount` 15, `ScrollToItemAsync` |
-| Circuit pause | `Blazor.pauseCircuit()` in JavaScript | Also `Circuit.RequestCircuitPauseAsync` and the AutoPause package |
-| Static SSR state | Cookies or query string | Also `[SupplyParameterFromTempData]` and `[SupplyParameterFromSession]` |
-| Removed APIs | - | `Router.PreferExactMatches`, `AddDataAnnotationsValidation(EditContext)`, `SignOutSessionStateManager`, and others |
+On `net10.0`, read `references/net10.md`. It lists the rules that are different: antiforgery in the template, validation, QuickGrid, `Virtualize`, and BL0016.
 
 ## Never write
 
@@ -230,6 +222,7 @@ The full list is in `references/review-checklist.md`.
 9. `MapStaticAssets()` in a Blazor Web App. tool (BLZ-STATIC-FILES)
 10. Antiforgery on .NET 11 follows BLZ-05. judge
 11. No new code in the old hosting model, and no move without BLZ-09. tool (BLZ-HOST-OLD), judge
+12. The app runs on runtime 11.0.1 or 10.0.16 or later. A project on `net10.0` or older: the report advises the move to .NET 11. judge
 
 ## Report
 
@@ -241,6 +234,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 
 ## References
 
+- `references/net10.md`: read when the project targets `net10.0`, `net9.0`, or `net8.0`. It lists what is different on ASP.NET Core 10.
 - `references/decisions.md`: read before new code needs a BLZ decision. It has the question, the options, and the recommendation.
 - `references/render-modes.md`: read when you select a render mode, persist state, or set up auth state for WebAssembly or Auto. Also read it for JS interop and for the circuit.
 - `references/forms.md`: read before you write or change a form, a validator, or the antiforgery setup.

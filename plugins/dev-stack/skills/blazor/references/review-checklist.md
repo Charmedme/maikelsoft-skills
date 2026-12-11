@@ -11,6 +11,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 - Circuit and JS interop
 - UI components
 - Pipeline and hosting model
+- Runtime version
 - Tests
 - Decisions
 - Severity
@@ -87,6 +88,13 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | 35 | No new `AddServerSideBlazor`, `MapBlazorHub`, or `_Host.cshtml` in a new app. An existing app keeps them (BLZ-09). | tool (BLZ-HOST-OLD), judge |
 | 36 | A move of the hosting model is its own task with an accepted BLZ-09. | judge |
 
+## Runtime version
+
+| # | Check | Type |
+|---|-------|------|
+| 40 | The app runs on runtime 11.0.1 or later (`net11.0`), or 10.0.16 or later (`net10.0`). Check the base image tag, the runtime in CI, or the runtime of a self-contained publish. Older runtimes have CVE-2026-133297 (data of one circuit to another user). | judge |
+| 41 | A project on `net10.0` or older: the report advises the move to .NET 11. On `net10.0`, the rules of `references/net10.md` apply. | judge |
+
 ## Tests
 
 | # | Check | Type |
@@ -102,7 +110,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 ## Severity
 
-- Blocking: a secret or the data of another user in persisted state (8). Overposting into an entity (15). Nested fields that do not validate where the data goes to the database (16, 17). `<NotFound>` with `NotFoundPage` (21): each request fails.
+- Blocking: a secret or the data of another user in persisted state (8). A Blazor Server app on a runtime before 11.0.1 or 10.0.16 (40). Overposting into an entity (15). Nested fields that do not validate where the data goes to the database (16, 17). `<NotFound>` with `NotFoundPage` (21): each request fails.
 - Major: a double load (4), JS interop during the prerender (27), `UseStaticFiles` in a Blazor Web App (34), no sticky sessions with more instances (26).
 - Minor: BL0010, a missing `ErrorBoundary`, style.
 

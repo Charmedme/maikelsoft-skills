@@ -2,15 +2,15 @@
 name: aspire
 description: Run first for each task that adds, changes, or tests an Aspire AppHost - a resource in it (PostgreSQL, Redis, RabbitMQ, Orleans), WithReference and WaitFor, a connection that comes from Aspire instead of appsettings.json, ServiceDefaults, or an integration test that starts the AppHost. Aspire 17 (2026-11-18) changed the AppHost form, so the form in training data is old. Covers the Aspire CLI, Microsoft.NET.Sdk with AddDotnetProject, parameters and secrets, client integrations, the dashboard, aspire agent mcp, aspire publish and deploy, and the upgrade of a 13.x AppHost. Signals: AppHost.cs, apphost.cs, Aspire.Hosting packages, Aspire.AppHost.Sdk, AddProject, AddServiceDefaults, DistributedApplicationTestingBuilder, an aspire command. Not for compose files or Kubernetes manifests by hand, OpenTelemetry without Aspire (dev-stack:dotnet-observability), health checks without Aspire (dev-stack:aspnetcore), or engine rules (dev-stack:postgresql, dev-stack:redis, dev-stack:rabbitmq, dev-stack:orleans).
 metadata:
-  verified: "2026-11-19"
-  versions: "Aspire 17.0.0 (Aspire.Hosting.*, Aspire.Hosting.Testing, client packages, Aspire CLI), Aspire 13.6.5 (the line before 17), .NET SDK 10.0.404 and 11.0.100"
+  verified: "2026-12-11"
+  versions: "Aspire 17.0.1 (Aspire.Hosting.*, Aspire.Hosting.Testing, client packages, Aspire CLI), Aspire 13.6.5 (the line before 17), .NET 11 (SDK 11.0.101) for a new AppHost, .NET 10 (SDK 10.0.405) also verified"
 ---
 
 # Aspire
 
 Aspire runs a set of .NET services and their resources (databases, caches, brokers) on a developer machine, in tests, and in a deployment. This skill owns the AppHost, the ServiceDefaults project, the client integrations in each service, the dashboard, the Aspire CLI, `Aspire.Hosting.Testing`, and `aspire publish` and `deploy`. The rules inside each engine stay in `dev-stack:postgresql`, `dev-stack:redis`, `dev-stack:rabbitmq`, and `dev-stack:orleans` (the silo side). The OpenTelemetry rules stay in `dev-stack:dotnet-observability`. The test framework is in `test-stack:dotnet-testing`.
 
-Aspire 17.0.0 came out on 2026-11-18. Models and old guidance write the 13.x form. For the project form, do not trust these sources:
+Aspire 17.0.0 came out on 2026-11-18. The current patch is 17.0.1 (2026-12-03). Models and old guidance write the 13.x form. For the project form, do not trust these sources:
 
 - Your memory.
 - Learn pages under `dotnet/aspire`.
@@ -25,11 +25,12 @@ To read a current API, run `aspire docs search <topic>`.
 2. Find the Aspire version and the AppHost form. Read the `Sdk` attribute of the AppHost project and the `Aspire.Hosting.*` versions. Also read the `#:sdk` or `#:package` lines of an `apphost.cs`, and run `aspire --version`.
    - `Microsoft.NET.Sdk` with `Aspire.Hosting.AppHost` 17.x: use this file.
    - `Aspire.AppHost.Sdk/13.x`, or `IsAspireHost`: an existing 13.x AppHost keeps its form (AHS-01). Write new resources in the 13.x form (`AddProject<Projects.X>`). The move to 17 is a decision for the human. After a "yes", follow `references/upgrade-17.md`.
-   - `Aspire.AppHost.Sdk/17.0.0`: somebody ran `aspire update`, and the move is half done (microsoft/aspire#22383). Tell the human, and finish it with `references/upgrade-17.md`.
+   - `Aspire.AppHost.Sdk/17.x`: somebody ran `aspire update`, and the move is half done (microsoft/aspire#22383). Tell the human, and finish it with `references/upgrade-17.md`.
    - No AppHost: make one only when the task asks for it.
 3. List each service project, each resource, and each test project that uses `Aspire.Hosting.Testing`.
+4. Read the target framework of the AppHost. A new AppHost targets `net11.0`. An AppHost on `net10.0` stays on it: Aspire 17 has `net10.0` and `net11.0` assets. An AppHost on `net8.0` or `net9.0` cannot use Aspire 17. Both are out of support since 2026-11-10. Tell the human, and advise the move to .NET 11 (`dev-stack:dotnet-11`).
 
-Done when you can name the Aspire version, the AppHost form, each resource with its name, and the answer to AHS-01.
+Done when you can name the Aspire version, the AppHost form and its target framework, each resource with its name, and the answer to AHS-01.
 
 ## Defaults for new code
 
@@ -37,7 +38,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 
 | Area | Default | ID |
 |------|---------|----|
-| Version and form | Aspire 17 with `Microsoft.NET.Sdk` for a new AppHost. A 13.x AppHost keeps its form. | AHS-01 |
+| Version and form | Aspire 17.0.1 with `Microsoft.NET.Sdk` on `net11.0` for a new AppHost. A 13.x AppHost keeps its form. | AHS-01 |
 | Health endpoints | `MapDefaultEndpoints()` only in Development. Production probes come from `dev-stack:aspnetcore` (API-16). | AHS-02 |
 | Local data | `WithDataVolume()` on each database and broker | AHS-03 |
 | Deployment | The AppHost is for local runs and tests. A deploy target only after a decision of the team. | AHS-04 |
@@ -63,28 +64,28 @@ In Aspire code, the defects of stack rule 3 include these. Each one runs on the 
 ### Install and project form
 
 1. Install the Aspire CLI: `curl -sSL https://aspire.dev/install.sh | bash`. Aspire does not use a .NET workload since version 9. The NuGet packages and the CLI replace it. Done when `aspire --version` shows 17.
-2. A new AppHost uses `Microsoft.NET.Sdk`, `OutputType` `Exe`, and two packages. It has no `ProjectReference` to the services. A build on SDK 11.0.100 proved this form:
+2. A new AppHost uses `Microsoft.NET.Sdk`, `OutputType` `Exe`, and two packages. It has no `ProjectReference` to the services. A build on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`) proved this form:
 
    ```xml
    <Project Sdk="Microsoft.NET.Sdk">
      <PropertyGroup>
        <OutputType>Exe</OutputType>
-       <TargetFramework>net10.0</TargetFramework>
+       <TargetFramework>net11.0</TargetFramework>
        <Nullable>enable</Nullable>
        <ImplicitUsings>enable</ImplicitUsings>
      </PropertyGroup>
      <ItemGroup>
-       <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
-       <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
-       <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
-       <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.0" />
+       <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+       <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+       <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+       <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.1" />
      </ItemGroup>
    </Project>
    ```
 
-   Use a fixed version for each `Aspire.*` package, in `Directory.Packages.props` when the repository has one. All `Aspire.*` packages have the same version. A single-file `apphost.cs` uses `#:package Aspire.Hosting.AppHost@17.0.0` and `#:package Aspire.Hosting.Dotnet@17.0.0`, not `#:sdk`.
+   Use a fixed version for each `Aspire.*` package, in `Directory.Packages.props` when the repository has one. All `Aspire.*` packages have the same version. A single-file `apphost.cs` uses `#:package Aspire.Hosting.AppHost@17.0.1` and `#:package Aspire.Hosting.Dotnet@17.0.1`, not `#:sdk`.
 3. Do not set `AspireUseCliBundle`. With `false`, the build stops with ASPIRE013. On a machine without the Aspire CLI, the build downloads a bundle of about 380 MB through `dnx` into `~/.aspire`. Without network access, it fails with ASPIRE009. So install the CLI in each CI job that builds the AppHost, or cache `~/.aspire`.
-4. Add each .NET service with `AddDotnetProject("name", "../Service/Service.csproj")`. On `Microsoft.NET.Sdk`, `AddProject<Projects.X>` does not compile (CS0234), because that SDK makes no `Projects` types. `AddCSharpApp` is obsolete (CS0618). Use a lowercase resource name. The service uses the same name for its connection.
+4. Add each .NET service with `AddDotnetProject("name", "../Service/Service.csproj")`. On `Microsoft.NET.Sdk`, `AddProject<Projects.X>` does not compile (CS0234), because that SDK makes no `Projects` types. `AddCSharpApp` is obsolete (CS0618). Use a lowercase resource name. The service uses the same name for its connection. The endpoints of the service come from its `Properties/launchSettings.json`. A service without a launch profile has no endpoint. Then `WithHttpHealthCheck` throws `DistributedApplicationException`: no `https` or `http` endpoint.
 
 ### Resources, references, and start order
 
@@ -139,7 +140,7 @@ In Aspire code, the defects of stack rule 3 include these. Each one runs on the 
 
 ### Tests
 
-13. Use `Aspire.Hosting.Testing` for a few smoke tests that start the whole AppHost (AHS-07). The tests need Docker. Give each wait a timeout with `WaitAsync`. Then a resource that never gets healthy fails the test, and the run does not hang. Do not wait with `Task.Delay`. A fixed wait is too short on a slow CI agent and wastes time on a fast one. The project setup (`MSTest.Sdk`, the runner) is in `test-stack:dotnet-testing`. Read `references/integrations.md`, section "Tests", for the full test.
+13. Use `Aspire.Hosting.Testing` for a few smoke tests that start the whole AppHost (AHS-07). The tests need Docker. Give each wait a timeout with `WaitAsync`. Then a resource that never gets healthy fails the test, and the run does not hang. Do not wait with `Task.Delay`. A fixed wait is too short on a slow CI agent and wastes time on a fast one. The project setup (`MSTest.Sdk`, the runner) is in `test-stack:dotnet-testing`. Since 17.0.1, `dotnet test` runs an AppHost test project through Microsoft.Testing.Platform, not through the Aspire CLI. On SDK 10 and 11, `global.json` needs `"test": { "runner": "Microsoft.Testing.Platform" }`. Read `references/integrations.md`, section "Tests", for the full test.
 
     ```csharp
     var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Orders_AppHost>();
@@ -155,17 +156,17 @@ In Aspire code, the defects of stack rule 3 include these. Each one runs on the 
 
 ### Upgrade from 13.x
 
-15. Upgrade only after the human said "yes" to AHS-01. Read `references/upgrade-17.md` before you start. `aspire update` changes the versions but writes `Sdk="Aspire.AppHost.Sdk/17.0.0"`, which is obsolete (ASPIRE012). The manual steps after it are in that file.
+15. Upgrade only after the human said "yes" to AHS-01. Read `references/upgrade-17.md` before you start. `aspire update` changes the versions but writes `Sdk="Aspire.AppHost.Sdk/17.x"`, which is obsolete (ASPIRE012). The Aspire team plans the fix for 17.1 (microsoft/aspire#22383, open on 2026-12-11). The manual steps after it are in that file.
 
 ## Never write
 
 | Wrong | Correct |
 |-------|---------|
 | `dotnet workload install aspire` | `curl -sSL https://aspire.dev/install.sh \| bash` |
-| `<Project Sdk="Aspire.AppHost.Sdk/13.0.0">` or `/17.0.0` in a new AppHost | `<Project Sdk="Microsoft.NET.Sdk">` with `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` |
+| `<Project Sdk="Aspire.AppHost.Sdk/13.0.0">` or `/17.0.1` in a new AppHost | `<Project Sdk="Microsoft.NET.Sdk">` with `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` |
 | `<Sdk Name="Aspire.AppHost.Sdk" Version="..." />` and `<IsAspireHost>true</IsAspireHost>` | The same `Microsoft.NET.Sdk` form |
 | `builder.AddProject<Projects.Orders_Api>("api")` with a `ProjectReference` in a 17 AppHost | `builder.AddDotnetProject("api", "../Orders.Api/Orders.Api.csproj")` and no `ProjectReference` |
-| `Version="13.0.0"` or `Version="*"` on an `Aspire.*` package of a new project | `Version="17.0.0"` on each `Aspire.*` package |
+| `Version="13.0.0"`, `Version="17.0.0"`, or `Version="*"` on an `Aspire.*` package of a new project | `Version="17.0.1"` on each `Aspire.*` package |
 | `.WithReference(db)` alone | `.WithReference(db).WaitFor(db)` |
 | An AppHost without `WithHttpHealthCheck` and services without `AddServiceDefaults()` | Rules 6 and 9 |
 | `"ConnectionStrings": { "orders": "Host=localhost;..." }` in a service | `WithReference(orders)` in the AppHost |
@@ -214,7 +215,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`). Also give:
 
 - `references/decisions.md`: read before new code needs an AHS decision.
 - `references/integrations.md`: read when you add RabbitMQ, Orleans, EF Core migrations, or another resource, or write an Aspire test.
-- `references/upgrade-17.md`: read before you move a 13.x AppHost to 17, or when an AppHost has `Aspire.AppHost.Sdk/17.0.0`.
+- `references/upgrade-17.md`: read before you move a 13.x AppHost to 17, or when an AppHost has `Aspire.AppHost.Sdk/17.x`.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources, the compile check, and the old guidance that agents read.
 - `references/stack-rules.md` and `references/language.md`: the common rules and the output language.

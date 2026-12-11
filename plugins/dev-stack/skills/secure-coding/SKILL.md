@@ -3,7 +3,7 @@ name: secure-coding
 description: Security rules for writing and reviewing server code in the .NET 11 and .NET 10, ASP.NET Core, and EF Core stack, with its integrations, supply chain, containers and Kubernetes config. Covers authentication, authorization and tenant isolation, injection, deserialization, SSRF, file upload, secrets, crypto, CSRF, CORS, headers, logging, dependencies and LLM calls, mapped to OWASP Top 10 2025, API Top 10 2023, ASVS 5.0 level 2 and CWE Top 25 2025. Use when code adds or changes an endpoint, sign-in, a permission check, input binding, SQL, a file or path, an outbound URL, a serializer, a secret or key, a cookie or token, a log of user data, a dependency, a Dockerfile, a manifest, a CI workflow or an LLM call, or when the user asks for a security review, a threat model, or "is this safe". Not for browser code (frontend-stack:web-security), general code review without a security question, pure styling or text changes, or token issuing inside the identity provider.
 metadata:
   verified: "2026-12-11"
-  versions: ".NET 11 (11.0.1, SDK 11.0.101) and .NET 10 (10.0.16, SDK 10.0.405), EF Core 11 and 10, FileSignatures 7.3.0, MailKit 4.18.2, PuppeteerSharp 25.15.0, Trivy 0.76.1, OWASP Top 10:2025, API Security Top 10:2023, ASVS 5.0.0, CWE Top 25:2025 (CWE List 5.0), OWASP LLM Top 10:2026"
+  versions: ".NET 11 (11.0.1, SDK 11.0.101) and .NET 10 (10.0.16, SDK 10.0.405), EF Core 11 and 10, FileSignatures 7.3.0, MailKit 5.1.0, PuppeteerSharp 26.1.0, Trivy 0.77.0, OWASP Top 10:2025, API Security Top 10:2023, ASVS 5.0.0, CWE Top 25:2025 (CWE List 5.0), OWASP LLM Top 10:2026"
 ---
 
 # Secure coding

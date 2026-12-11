@@ -2,8 +2,8 @@
 name: dotnet-analyzers
 description: Code quality tools for .NET and the agent loop that uses them. Covers SDK analyzers (AnalysisLevel), EnforceCodeStyleInBuild, warnings as errors, Roslynator, Meziantou, VS Threading analyzers, BannedApiAnalyzers, .editorconfig, Directory.Build.props, dotnet format, and SARIF. Use when C# code must be checked or cleaned before a commit, a build shows CA, IDE, RCS, MA, VSTHRD, RS, or MSTEST warnings, a task touches .editorconfig, Directory.Build.props, NoWarn, pragma warning, analyzer packages, or warnings as errors, or a repo needs an analyzer baseline. Not for the C# language rules (dev-stack:csharp), test code (test-stack:dotnet-testing), writing a new Roslyn analyzer, or linters for other languages.
 metadata:
-  verified: "2026-10-27"
-  versions: ".NET SDK 10.0.403 (tested on 10.0.402 with Roslyn 5.9), Roslynator.Analyzers 5.0.1, Roslynator CLI 1.0.1, Meziantou.Analyzer 3.0.317, Microsoft.VisualStudio.Threading.Analyzers 18.12.1, Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0, MSTest 4"
+  verified: "2026-12-11"
+  versions: ".NET SDK 11.0.101 (Roslyn 5.12, AnalysisLevel 11), reference for .NET SDK 10.0.405 (Roslyn 5.9, AnalysisLevel 10) in references/sdk10.md, Roslynator.Analyzers 5.0.1, Roslynator CLI 1.0.1, Meziantou.Analyzer 3.0.353, Microsoft.VisualStudio.Threading.Analyzers 18.13.4, Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0, MSTest 4.5.3"
 ---
 
 # .NET analyzers
@@ -15,8 +15,9 @@ This skill covers the tools that keep .NET code clean and the same in each run. 
 1. Read `references/stack-rules.md`.
 2. Read the SDK version in `global.json` (else `dotnet --version`) and the analyzer packages in `Directory.Packages.props` or `Directory.Build.props`. Done when you can name the SDK major and each analyzer version.
 3. Version gate:
-   - SDK 10: use this skill as written.
-   - SDK 11: `AnalysisLevel=latest` uses the .NET 11 rules (an earlier SDK bug used .NET 9 rules). CA1873 no longer flags property access, and by default it flags only log calls at level Information and lower: remove the CA1873 line from `.editorconfig`.
+   - SDK 11 (11.0.101 or later): use this skill as written. `latest-recommended` uses the .NET 11 rules: 151 CA warnings, with 6 new rules (CA1517, CA1876, CA1877, CA2026, CA2027, CA2028). An SDK 10 repo that moves to SDK 11 gets these warnings: fix them, or pin `10-recommended` until a separate change.
+   - SDK 10 (10.0.405 or later): use this skill, then `references/sdk10.md`. Tell the human that SDK 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - SDK 8 or 9: out of support since 2026-11-10. Tell the human, and advise the move to SDK 11.
    - Roslynator CLI 1.0.1 runs on Roslyn 5.0. It cannot load an analyzer built for a newer Roslyn, and it skips that analyzer without an error. Use the build as the gate, never the CLI.
 4. In an existing repo, read `references/adoption.md` before you change a severity or a build property.
 
@@ -26,7 +27,7 @@ This skill covers the tools that keep .NET code clean and the same in each run. 
 |---|---|---|
 | `.editorconfig`, line endings | `assets/.editorconfig`, `root = true`, `* text=auto eol=lf` | QUAL-04 |
 | Package versions | Central Package Management, analyzers as `GlobalPackageReference` | QUAL-11 |
-| Analysis level | `latest-recommended` (pin `10-recommended` in production repos), nullable as errors, all warnings as errors in CI | QUAL-01 |
+| Analysis level | `latest-recommended` (pin `11-recommended` in production repos), nullable as errors, all warnings as errors in CI | QUAL-01 |
 | Third-party analyzers | Roslynator, Meziantou, VS Threading, duplicates off | QUAL-02 |
 | C# formatter | `dotnet format` with `.editorconfig`, `--verify-no-changes` in CI | QUAL-03 |
 | Vulnerability audit | NuGetAudit NU1901 to NU1904 as errors in CI | QUAL-13 |
@@ -34,14 +35,14 @@ This skill covers the tools that keep .NET code clean and the same in each run. 
 | Banned APIs | BannedApiAnalyzers with `assets/BannedSymbols.txt` | QUAL-05 |
 | XML docs | Doc file in each project, CS1591 off in apps, on in packages | QUAL-06 |
 
-The baseline files are in `assets/`: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `BannedSymbols.txt`. The test on 2026-10-16 gave 0 warnings on a clean solution under `-warnaserror`, and 24 rule IDs on a bad file. Read `references/baseline.md` before you copy or merge them.
+The baseline files are in `assets/`: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `BannedSymbols.txt`. The test on 2026-12-11 on SDK 11.0.101 and 10.0.405 gave 0 warnings on a clean solution under `-warnaserror`. A bad file gave the new SDK 11 rules on SDK 11 only. Read `references/baseline.md` before you copy or merge them.
 
 ## Rules
 
 ### Setup
 
 1. Put the analyzer properties in one root `Directory.Build.props` and all severities in one root `.editorconfig`. One source stops drift between projects.
-2. Use `AnalysisLevel` `latest-recommended` (145 CA warnings). Do not use `latest-all` as the default. Its 280 rules (CA1062, CA2007, CA1515, CA2000, CA1031) give noise. Noise teaches people and agents to suppress.
+2. Use `AnalysisLevel` `latest-recommended` (151 CA warnings on SDK 11). Do not use `latest-all` as the default. Its 286 rules (CA1062, CA2007, CA1515, CA2000, CA1031) give noise. Noise teaches people and agents to suppress.
 3. Set `EnforceCodeStyleInBuild=true` and `GenerateDocumentationFile=true` with `NoWarn` CS1591. Without them, IDE rules and IDE0005 never reach the build log.
 4. Add `nullable` to `WarningsAsErrors` in each project. Set `TreatWarningsAsErrors` only when `CI=true`. Local work stays fast and the merge gate stays strict.
 5. Give each rule that the agent must obey the severity `warning` or `error`. The build log does not show `suggestion` (Info) or `silent` (Hidden) findings.
@@ -172,6 +173,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 
 ## References
 
+- `references/sdk10.md`: read when `global.json` pins SDK 10. The rule counts, the analysis level pin, and the move to SDK 11.
 - `references/decisions.md`: read when new code needs a QUAL decision. The question, options, and recommendation for each ID.
 - `references/baseline.md`: read before you copy or merge the files in `assets/`. The reason for each setting and the test result.
 - `references/agent-loop.md`: read when a build fails. SARIF fields, the fixer table, and the round limit.

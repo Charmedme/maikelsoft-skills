@@ -1,6 +1,6 @@
 # Tools, prompts, and resources
 
-The detail of rules 9 to 14a and 19 of `SKILL.md`. Each code block compiled and ran on SDK 11.0.100 with `ModelContextProtocol` 2.4.0.
+The detail of rules 9 to 14a and 19 of `SKILL.md`. Each code block compiled and ran on SDK 11.0.100 with `ModelContextProtocol` 2.4.0. The structured output and the annotated content ran again with 2.4.1 on SDK 11.0.101 and 10.0.405.
 
 ## Contents
 
@@ -40,14 +40,16 @@ An annotation is a hint for the client. It does not protect anything. The server
 
 With `UseStructuredContent = true`, the SDK sends an `outputSchema` in `tools/list` and the result in `structuredContent`. A client or a program can then read typed JSON.
 
-The SDK marks each property as required. Its serializer drops a property with a `null` value. The run gave this schema and this result:
+The SDK marks each property as required. Since 2.4.1, the SDK writes a `null` property, and the result matches the schema (csharp-sdk#2067). The 2.4.1 run gave `{"orderId":"1","status":"open","shippedAt":null}` with no attribute on the record.
+
+On 2.4.0 and earlier, the serializer drops a property with a `null` value. The 2.4.0 run gave this schema and this result:
 
 ```text
 outputSchema: {"type":"object","properties":{"orderId":...,"status":...,"shippedAt":{"type":["string","null"],...}},"required":["orderId","status","shippedAt"]}
 structured:   {"orderId":"1","status":"open"}
 ```
 
-A client that validates the result rejects it. Keep the `null` in the JSON:
+A client that validates the result rejects it. On 2.4.0 and earlier, keep the `null` in the JSON with this attribute:
 
 ```csharp
 public sealed record OrderStatus(
@@ -56,7 +58,7 @@ public sealed record OrderStatus(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] DateTimeOffset? ShippedAt);
 ```
 
-The result then has `"shippedAt":null`. From 2.0, a tool that returns a number or a string sends the value as is (`72`), not `{ "result": 72 }`. A client must read the value by the output schema.
+The result then has `"shippedAt":null`. The attribute does no harm on 2.4.1. Since 2.4.1, the tool arguments that a client sends also keep their `null` members. From 2.0, a tool that returns a number or a string sends the value as is (`72`), not `{ "result": 72 }`. A client must read the value by the output schema.
 
 ## Errors
 

@@ -2,8 +2,8 @@
 name: orleans
 description: Orleans 10 code in .NET - silo and client hosting, grains and grain interfaces, serialization and version-safe changes, persistent state, timers and reminders, streams, reentrancy, clustering and storage providers, placement, the Dashboard, Orleans metrics, and tests with InProcessTestCluster and MSTest. Also changes to existing grains on Orleans 7, 8, 9, or 3.x. Use when code or a review touches UseOrleans, UseOrleansClient, IGrainFactory, a grain or a grain interface (IGrainWithStringKey, Grain, IGrainBase), GenerateSerializer, Id or Alias attributes, IPersistentState, Grain of TState, RegisterGrainTimer, RegisterTimer, reminders, Orleans streams, Reentrant, a test cluster, or a Microsoft.Orleans package. Not for the Aspire AppHost side (dev-stack:aspire), the Redis, PostgreSQL, or EF Core store itself (dev-stack:redis, dev-stack:postgresql, dev-stack:efcore), the test framework (test-stack:dotnet-testing), OpenTelemetry setup (dev-stack:dotnet-observability), Akka.NET, or Dapr actors.
 metadata:
-  verified: "2026-11-19"
-  versions: "Microsoft.Orleans.* 10.4.2 (net8.0 and net10.0 assets), .NET 10 and .NET 11 (silo and test cluster verified by build on SDK 11.0.100), MSTest.Sdk 4.5.3"
+  verified: "2026-12-11"
+  versions: "Microsoft.Orleans.* 10.4.2 (net8.0 and net10.0 assets, no net11.0 asset), .NET 11 for a new silo (SDK 11.0.101), .NET 10 (SDK 10.0.405), silo and test cluster verified by build and test on both SDKs, MSTest.Sdk 4.5.3"
 ---
 
 # Orleans
@@ -22,6 +22,8 @@ The AppHost side (`AddOrleans`, `WithClustering`) is in `dev-stack:aspire`. The 
    - A floating version (`*`, `10.*`): rule 3.
 3. Find out if the cluster runs in production with stored state. Read the `ServiceId`, the provider names (`"store"`), and the grain storage serializer. When the cluster is live, rules 8 to 11 apply to each change.
 
+4. Read the target framework. `net11.0` and `net10.0`: use this file (ORL-10). `net8.0` or `net9.0`: both are out of support since 2026-11-10, and the next Orleans release drops `net8.0` (dotnet/orleans#11679). Tell the human, and advise the move to .NET 11 (`dev-stack:dotnet-11`).
+
 Done when you can name the Orleans version, the target framework, and each provider (clustering, storage, reminders, streams). You also know if the cluster has stored state in production.
 
 ## Defaults for new code
@@ -39,7 +41,7 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 | Streams | No streams until a need. Memory streams only in tests. Messages to other services go through a broker. | ORL-07 |
 | Dashboard | `Microsoft.Orleans.Dashboard` on an internal route with `RequireAuthorization()`. | ORL-08 |
 | Test cluster | One `InProcessTestCluster` for each test assembly, a new grain key for each test. | ORL-09 |
-| Target framework | `net10.0` (LTS). `net11.0` when the solution already targets it. | ORL-10 |
+| Target framework | `net11.0`, the same as the other projects of a new solution. `net10.0` (LTS) when the solution stays on .NET 10. | ORL-10 |
 
 ## Existing code
 
@@ -67,7 +69,7 @@ These are defects, not style. Fix them when the change calls, copies, or edits t
 1. Host the silo with `UseOrleans` on `WebApplicationBuilder` or `HostApplicationBuilder`. Host a client without a silo with `UseOrleansClient`. A co-hosted API injects `IGrainFactory` and needs no client.
 2. Set `ClusterOptions.ServiceId` one time and never change it. Providers use it in the keys of stored state, so a new value starts with empty state. `ClusterId` names one deployment of the cluster.
 3. Give all `Microsoft.Orleans.*` packages one fixed version in `Directory.Packages.props`, for example `10.4.2`. A floating version (`*`, `10.*`) changes the build without a commit. When you pin an existing floating version, use the version that restores today, not a newer one.
-4. A silo can target `net11.0` with Orleans 10.4.2. The package has only `net8.0` and `net10.0` assets, but a build and an `InProcessTestCluster` test passed on SDK 11.0.100.
+4. A silo can target `net11.0` with Orleans 10.4.2. The package has only `net8.0` and `net10.0` assets, and a `net11.0` project uses the `net10.0` assets. A build with `-warnaserror` and an `InProcessTestCluster` test passed on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`). The next Orleans release has `net10.0` and `net11.0` assets (dotnet/orleans#11679, merged, not released on 2026-12-11).
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);

@@ -42,7 +42,7 @@
     {"id": "MCP-PKG-OLD", "kind": "package", "ecosystem": "nuget",
      "package": "ModelContextProtocol*", "versions": "<2.0.0", "severity": "warning",
      "message": "ModelContextProtocol 0.x and 1.x predate spec 2026-07-28: no stateless default, no MRTR. The mcpserver template of SDK 10 references 1.2.0.",
-     "fix": "Reference 2.4.0 with an exact version. In existing code, upgrade only when the task asks for it (references/upgrade-2x.md)."},
+     "fix": "Reference 2.4.1 with an exact version. In existing code, upgrade only when the task asks for it (references/upgrade-2x.md)."},
 
     {"id": "DET-MCP-01", "kind": "detect", "decision": "MCP-01", "files": ["**/*.cs"],
      "pattern": "\\.\\s*With(?:Stdio|Http)ServerTransport\\s*\\(|\\.\\s*WithHttpTransport\\s*\\(",

@@ -1,13 +1,13 @@
 <Project>
   <!--
-    Analyzer baseline of the dev-stack:dotnet-analyzers skill (verified 2026-10-27, .NET SDK 10.0.403).
+    Analyzer baseline of the dev-stack:dotnet-analyzers skill (verified 2026-12-11, .NET SDK 11.0.101 and 10.0.405).
     Put this file in the repository root. Merge it into an existing Directory.Build.props.
     The analyzer packages are in Directory.Packages.props (GlobalPackageReference).
   -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
 
-    <!-- 145 CA rules as warnings. Pin "10-recommended" when an SDK update must not add warnings. -->
+    <!-- 151 CA rules as warnings on SDK 11 (145 on SDK 10). Pin "11-recommended" when an SDK update must not add warnings. -->
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <!-- IDE rules with severity warning run in "dotnet build". -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

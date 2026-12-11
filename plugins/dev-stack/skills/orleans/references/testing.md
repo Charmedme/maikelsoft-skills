@@ -1,6 +1,6 @@
 # Tests with the Orleans test cluster
 
-The test framework, the runner, and the assertion library are in `test-stack:dotnet-testing`. This file covers the Orleans test cluster. The examples ran on SDK 11.0.100 with `MSTest.Sdk/4.5.3` and `Microsoft.Orleans.TestingHost` 10.4.2: 3 tests passed in about 3 seconds.
+The test framework, the runner, and the assertion library are in `test-stack:dotnet-testing`. This file covers the Orleans test cluster. The examples ran on SDK 11.0.100 with `MSTest.Sdk/4.5.3` and `Microsoft.Orleans.TestingHost` 10.4.2: 3 tests passed in about 3 seconds. The assembly fixture of `SKILL.md` rule 26 passed again on 2026-12-11 on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`).
 
 ## Contents
 
@@ -15,7 +15,7 @@ The test framework, the runner, and the assertion library are in `test-stack:dot
 ```xml
 <Project Sdk="MSTest.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Orleans.TestingHost" />

@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-11-19. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months. The SDK and the spec change fast, so check the NuGet version and the spec changelog before each new server.
+Checked on 2026-12-11 (first check 2026-11-19). The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months. The SDK and the spec change fast, so check the NuGet version and the spec changelog before each new server.
 
 ## Contents
 
@@ -15,12 +15,12 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 | Item | Version on 2026-11-19 | Source |
 |------|-----------------------|--------|
-| `ModelContextProtocol`, `.AspNetCore`, `.Core` | 2.4.0 (2026-11-07). Servicing line 1.4.2. First stable 1.0.0 (2026-02-25). First 2.x 2.0.0 (2026-07-28) | [nuget.org](https://www.nuget.org/packages/ModelContextProtocol), [SDK releases](https://github.com/modelcontextprotocol/csharp-sdk/releases) |
-| Target frameworks of 2.4.0 | `net10.0`, `net9.0`, `net8.0`, `netstandard2.0` | nuget.org package metadata |
+| `ModelContextProtocol`, `.AspNetCore`, `.Core` | 2.4.1 (2026-12-04), a fix release for 2.4.0 (2026-11-07). Servicing line 1.4.2. First stable 1.0.0 (2026-02-25). First 2.x 2.0.0 (2026-07-28) | [nuget.org](https://www.nuget.org/packages/ModelContextProtocol), [SDK releases](https://github.com/modelcontextprotocol/csharp-sdk/releases) |
+| Target frameworks of 2.4.1 | `net10.0`, `net9.0`, `net8.0`, `netstandard2.0` | nuget.org package metadata |
 | MCP specification | 2026-07-28. Earlier: 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05 | [Specification changelog](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/changelog.mdx) |
 | server.json schema | 2025-12-11. The template and Learn still show 2025-10-17 | [server.json changelog](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/CHANGELOG.md) |
-| `mcpserver` template | SDK 11: template 11.0.0 in the SDK, references 2.1.0. SDK 10: `Microsoft.McpServer.ProjectTemplates` 1.2.1, references 1.2.0 | Compile check, nuget.org |
-| MCP Inspector | 2.16.0 (2026-11-18) | [npm @modelcontextprotocol/inspector](https://www.npmjs.com/package/@modelcontextprotocol/inspector) |
+| `mcpserver` template | SDK 11: template in the SDK, references 2.1.0 (also on SDK 11.0.101). SDK 10: `Microsoft.McpServer.ProjectTemplates` 1.2.1, references 1.2.0 | Compile check, nuget.org |
+| MCP Inspector | 2.19.0 (2026-12-11). 2.17.0 to 2.19.0 fix security advisories. The 1.x line (1.0.9) ends on 2027-01-01 | [npm @modelcontextprotocol/inspector](https://www.npmjs.com/package/@modelcontextprotocol/inspector) |
 
 ## Documentation
 
@@ -37,6 +37,19 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 ## Checked by compile and run
 
+On 2026-12-11 with `ModelContextProtocol` 2.4.1 and `MSTest.Sdk/4.5.3`, on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`):
+
+| Claim | Result |
+|-------|--------|
+| The in-memory test of `packaging-testing.md` | Pass on both SDKs |
+| A `null` property in `structuredContent` without `JsonIgnoreCondition.Never` | Written as `"shippedAt":null` |
+| A `TextContentBlock` with `Annotations` in a tool result | Pass. In 2.4.0 it failed (csharp-sdk#2039) |
+| The HTTP server of `http-auth.md` with `ModelContextProtocol.AspNetCore` 2.4.1 | Builds with `-warnaserror` after a pin of `Microsoft.Bcl.Cryptography` (NU1903 without it) |
+| The project file of `packaging-testing.md` on `net11.0` | Builds, and `dotnet pack` makes the package |
+| `dotnet new mcpserver` on SDK 11.0.101 | References `ModelContextProtocol` 2.1.0 and `Microsoft.Extensions.Hosting` 11.0.1 |
+
+The checks of 2026-11-19 with 2.4.0:
+
 On 2026-11-19, with SDK 11.0.100 on `net11.0`:
 
 | Claim | Result |
@@ -48,10 +61,10 @@ On 2026-11-19, with SDK 11.0.100 on `net11.0`:
 | `ProtectedResourceMetadata.Resource` and `AuthorizationServers` take `string` values | pass. A `Uri` gives CS0029 |
 | `SessionMode` default `Stateless`. `Stateless` not obsolete. `EnableLegacySse` gives MCP9004. `IdleTimeout` gives MCP9006 | pass |
 | In-memory client over two pipes: `tools/list`, a call, and an `McpException` call | pass |
-| `UseStructuredContent = true` drops a `null` property that the schema marks as required | pass (issue 1915). `JsonIgnoreCondition.Never` keeps it |
+| `UseStructuredContent = true` drops a `null` property that the schema marks as required | pass on 2.4.0 (issue 1915). `JsonIgnoreCondition.Never` keeps it. Fixed in 2.4.1 (#2067) |
 | MRTR: `InputRequiredException` with `InputRequest.ForElicitation`, the retry with `InputResponses` and `RequestState` | pass. The in-memory client with an `ElicitationHandler` cancelled the order |
 | Prompt and resource template with `[McpServerPrompt]` and `[McpServerResource(UriTemplate = ...)]` | pass (build) |
-| `IMcpServer`, `IMcpClient`, `McpClientFactory`, `McpServerFactory`, `SseClientTransport` do not exist in 2.4.0 | pass (XML docs of the package) |
+| `IMcpServer`, `IMcpClient`, `McpClientFactory`, `McpServerFactory`, `SseClientTransport` do not exist in 2.4.0 or 2.4.1 | pass (XML docs of the package) |
 
 ## Old guidance not to trust
 

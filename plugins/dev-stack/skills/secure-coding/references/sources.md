@@ -127,6 +127,7 @@ Primary sources for this skill. Checked on 2026-10-16 unless a line says otherwi
 - Checked: 8 ASP.NET Core advisories of 2026-10-13, fixed in 10.0.13, 9.0.21 and 8.0.32. Source: `gh api "/advisories?ecosystem=nuget&affects=Microsoft.AspNetCore.App.Runtime.linux-x64"`, 2026-10-27.
 - Checked: MailKit before 4.16.0 has CVE-2026-41319 (GHSA-9j88-vvj5-vhgr). Source: GitHub advisory database, 2026-10-27.
 - Checked: latest versions MailKit and MimeKit 4.18.2, PuppeteerSharp 25.15.0, Trivy 0.76.1 (fix for the eMudhra CA incident). Source: nuget.org and the Trivy release notes, 2026-10-27.
+- Checked again: MailKit and MimeKit 5.1.0 (only 5.x gets security fixes), PuppeteerSharp 26.1.0, Trivy 0.77.0. Source: nuget.org, the MailKit release notes and the Trivy releases, 2026-12-11.
 - Checked: .NET 10.0.16 (SDK 10.0.405 and 10.0.116) and .NET 11.0.1 (SDK 11.0.101), 2026-12-08, 26 CVEs with their CWE. Source: dotnet/core release notes 10.0.16 and 11.0.1, and the MSRC CVRF document 2026-Dec, 2026-12-11.
 - Checked: CVE-2026-136567 (NuGet client, package source mapping, CWE-73, CVSS 7.5) is fixed in SDK 10.0.116 and 10.0.405. The 11.0.1xx SDK is not affected. Source: dotnet/announcements issue 548, 2026-12-11.
 - Checked: CWE List 5.0 (2026-10-28, schema 8.0). No CWE id of this skill is deprecated. MITRE marks CWE-20, CWE-200, CWE-285, CWE-330 and CWE-345 as "Discouraged" for mappings, so the checklist uses CWE-1284, CWE-204, CWE-201, CWE-862, CWE-863, CWE-338 and CWE-347. Source: cwec_v5.0.xml and the diff reports v4.19.1 to v4.20 and v4.20 to v5.0, 2026-12-11.

@@ -57,11 +57,11 @@ Batch the questions: ask ORL-01, ORL-02, ORL-03, and ORL-10 together as one "fir
 
 - Question: Does the silo target `net10.0` or `net11.0`?
 - Ask when: the first silo, or a move of the solution to .NET 11.
-- Options: `net10.0`: LTS, the asset that Orleans 10.4.2 ships. `net11.0`: STS, uses the `net10.0` assets.
-- Recommended: `net10.0`. Use `net11.0` when the solution already targets it. A build and an `InProcessTestCluster` test passed on `net11.0` with Orleans 10.4.2 (SDK 11.0.100).
-- Choose another option when: the other projects of the solution target `net11.0`. Do not use `net8.0` or `net9.0`: both are out of support since 2026-11-10.
+- Options: `net11.0`: the current .NET version (STS, support until 2028-11-14). Orleans 10.4.2 has no `net11.0` asset, so the project uses the `net10.0` assets. `net10.0`: LTS, the same end of support, the asset that Orleans 10.4.2 ships.
+- Recommended: `net11.0`, the same as the other projects of the solution. A build and an `InProcessTestCluster` test passed on `net11.0` with Orleans 10.4.2 (SDK 11.0.101), and on `net10.0` (SDK 10.0.405).
+- Choose another option when: the solution stays on `net10.0`. Do not use `net8.0` or `net9.0`: both are out of support since 2026-11-10.
 - Depends on: none.
-- Revisit when: Orleans ships a `net11.0` asset.
+- Revisit when: Orleans ships a `net11.0` asset. The `main` branch has it since 2026-11-12 (dotnet/orleans#11679), with no release on 2026-12-11.
 - Check: tool (`dotnet build`, `dotnet test`).
 - Detect: none.
 

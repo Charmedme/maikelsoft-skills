@@ -13,7 +13,7 @@ The detail of rules 5 to 8 and 15 to 18 of `SKILL.md`. The host, the middleware 
 
 ## The server
 
-This code compiled on SDK 11.0.100 with `ModelContextProtocol.AspNetCore` 2.4.0 and `Microsoft.AspNetCore.Authentication.JwtBearer` 11.0.0:
+This code compiled on SDK 11.0.100 with `ModelContextProtocol.AspNetCore` 2.4.0 and `Microsoft.AspNetCore.Authentication.JwtBearer` 11.0.0. On 2026-12-11 it compiled with 2.4.1 and JwtBearer 11.0.1 (SDK 11.0.101, `net11.0`) and JwtBearer 10.0.16 (SDK 10.0.405, `net10.0`). On both, the restore gives NU1903 for the transitive `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145). Pin `Microsoft.Bcl.Cryptography` 11.0.1 on `net11.0` or 10.0.16 on `net10.0` (`dev-stack:aspnetcore`, rule 46). The file needs `using Microsoft.AspNetCore.Authentication.JwtBearer;` and `using ModelContextProtocol.AspNetCore.Authentication;`.
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);

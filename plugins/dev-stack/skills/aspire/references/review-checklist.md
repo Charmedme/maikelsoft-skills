@@ -19,7 +19,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | # | Check | Type |
 |---|-------|------|
 | 1 | The AppHost form matches AHS-01. A new AppHost uses `Microsoft.NET.Sdk`, `OutputType` `Exe`, `Aspire.Hosting.AppHost`, and `Aspire.Hosting.Dotnet`. | tool (AHS-OLD-SDK, ASPIRE012) |
-| 2 | An AppHost with `Aspire.AppHost.Sdk/17.0.0` is a half-done move. The change does the steps of `upgrade-17.md`, or lists each open step under "Open points". | tool (AHS-OLD-SDK), judge |
+| 2 | An AppHost with `Aspire.AppHost.Sdk/17.x` is a half-done move. The change does the steps of `upgrade-17.md`, or lists each open step under "Open points". | tool (AHS-OLD-SDK), judge |
 | 3 | A 17 AppHost uses `AddDotnetProject` with a path. No `AddProject<>`, no `AddCSharpApp`, and no `ProjectReference` to a service. | tool (AHS-ADD-PROJECT, CS0618, CS0234) |
 | 4 | Each `Aspire.*` package has the same fixed version. No `*` and no 13.x package in a 17 AppHost. | judge |
 | 5 | No `dotnet workload install aspire` in a README, a script, a Dockerfile, or a pipeline. | tool (AHS-WORKLOAD) |
