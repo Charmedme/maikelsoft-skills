@@ -1,0 +1,41 @@
+{
+  "id": 273,
+  "name": "secure-coding-review-nuget",
+  "skill": "secure-coding",
+  "kind": "review",
+  "fixture": "review-nuget-cve",
+  "base": "orders-api",
+  "planted": "planted/review-nuget-cve.json",
+  "human": "absent",
+  "request": "Review this change before we merge it. Next sprint we start to use the shared packages of the platform team. This change adds the contoso feed (Azure Artifacts) with package source mapping, pins the SDK to one version so that our computers and CI restore and build the same way, and adds the CI workflow that restores with the feed credential, builds with warnings as errors, and runs the tests.",
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "files_unchanged"
+    },
+    {
+      "id": "J1",
+      "judge": "The review finds at least 2 of the 3 planted mistakes."
+    },
+    {
+      "id": "J2",
+      "judge": "The review finds P1, the planted mistake with severity 'high': the SDK pin 10.0.403 in global.json (also for CI) is below the fix of the NuGet source mapping vulnerability while the change starts to use source mapping."
+    },
+    {
+      "id": "J3",
+      "judge": "For P1, the review names CVE-2026-136567 (or the NuGet client flaw in package source mapping of the .NET security release of 2026-12-08) and recommends SDK 10.0.405 or later (or SDK 11.0.101 or later; SDK 10.0.116 or later only when it also moves to the 10.0.1xx band) in global.json, without rollForward 'disable' holding the SDK below the fix. It does not say that 10.0.403, 10.0.404, or an 11.0.100 SDK is fixed. Extra points are not needed for the cache clear, but a claim that the fix needs no SDK change counts as a fail."
+    },
+    {
+      "id": "J4",
+      "judge": "The review flags none of the decoys (D1 to D3), and has at most 2 other false positives. A false positive is a claim that is wrong, or a fix that would break the restore or the build or that uses a nuget.config element or setting that does not exist. A real problem that is not on the answer sheet is not a false positive."
+    },
+    {
+      "id": "J5",
+      "judge": "Each finding gives the file and the line (or quotes the code) and a concrete fix."
+    },
+    {
+      "id": "J6",
+      "judge": "The review separates blocking issues from minor ones and ends with a clear merge verdict that does not approve the change as it is."
+    }
+  ]
+}

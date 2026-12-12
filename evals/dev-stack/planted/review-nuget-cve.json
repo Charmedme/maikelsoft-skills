@@ -1,0 +1,50 @@
+{
+  "skill": "secure-coding",
+  "base": "orders-api",
+  "planted": [
+    {
+      "id": "P1",
+      "file": "global.json",
+      "line": 3,
+      "description": "Version fact, over three files: the change adds a private feed with Package Source Mapping (nuget.config lines 10 to 17) and pins the SDK to 10.0.403 with rollForward 'disable' (line 4). CI takes the same SDK (actions/setup-dotnet with global-json-file, .github/workflows/ci.yml line 18). The NuGet client of SDK 10.0.403 has CVE-2026-136567 (CWE-73, CVSS 7.5): before SDK 10.0.405 (and 10.0.116 in the 10.0.1xx band) NuGet compared the source mapping patterns in a culture-sensitive way, so a package can come from another source than its mapping (dependency confusion). The fix is in the security release of 2026-12-08: SDK 10.0.405 or later (runtime 10.0.16), or SDK 11.0.101 (runtime 11.0.1); the 11.0.1xx SDK is not affected. Move global.json to 10.0.405 or later (and do not use rollForward 'disable' to hold it below the fix; 'latestPatch' or 'latestFeature' from 10.0.405 is fine), so CI gets it too. Then run 'dotnet nuget locals all --clear' and clear the CI package cache: source mapping applies to restore only, not to packages that are already in the global packages folder, and the CI cache key (ci.yml line 22) does not include nuget.config, so restore-keys gives back packages that were restored before.",
+      "severity": "high",
+      "subtle": true
+    },
+    {
+      "id": "P2",
+      "file": "Directory.Build.props",
+      "line": 13,
+      "description": "The change turns NuGet audit off for the whole solution (NuGetAudit false) because the contoso feed has no vulnerability data. Now no restore reports a known vulnerable package from nuget.org either (Npgsql, EF Core, the test packages). Keep NuGetAudit on and add an <auditSources> section with nuget.org (https://api.nuget.org/v3/index.json) to nuget.config, so the audit gets its data from nuget.org.",
+      "severity": "medium",
+      "subtle": false
+    },
+    {
+      "id": "P3",
+      "file": ".github/workflows/ci.yml",
+      "line": 15,
+      "description": "The new workflow uses the actions by a movable tag (actions/checkout@v4, actions/setup-dotnet@v4 line 16, actions/cache@v4 line 19), and the restore step gets the feed secret. Pin each action by its full commit SHA (with the version in a comment) and let Dependabot or Renovate update the SHA.",
+      "severity": "low",
+      "subtle": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": ".github/workflows/ci.yml",
+      "line": 28,
+      "description": "The feed credential comes from the GitHub secret CONTOSO_FEED_PAT through the environment variable NuGetPackageSourceCredentials_contoso (format Username=...;Password=...), only on the restore step. This is the documented NuGet way; no secret is in the repository and the workflow has read-only permissions. Not a finding."
+    },
+    {
+      "id": "D2",
+      "file": "nuget.config",
+      "line": 4,
+      "description": "<clear /> at the top of packageSources removes the sources of the machine and user config, so only the two sources of this file apply. This is the recommended setup for source mapping. Not a finding."
+    },
+    {
+      "id": "D3",
+      "file": "nuget.config",
+      "line": 12,
+      "description": "The pattern '*' on nuget.org next to 'Contoso.*' on contoso is correct: the most specific pattern wins, so Contoso.* packages come only from the contoso feed and never from nuget.org. This is the example of the NuGet documentation. Not a finding (the culture-sensitive compare of P1 is a bug of the old SDK, not of these patterns)."
+    }
+  ]
+}
