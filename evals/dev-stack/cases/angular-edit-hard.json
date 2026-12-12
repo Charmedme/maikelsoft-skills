@@ -3,7 +3,7 @@
   "name": "angular-edit-hard",
   "skill": "angular",
   "stack": "angular",
-  "base_skill": {"repo": "https://github.com/angular/skills", "commit": "39cea5112a3ca4c8474a5fb892e35508d4d557f0", "path": "angular-developer"},
+  "base_skill": {"repo": "https://github.com/angular/skills", "commit": "dc7f943cf55ccc7bb8bf8abe88ca0ecd2a53afde", "path": "angular-developer"},
   "kind": "write",
   "fixture": "angular-products",
   "human": "absent",

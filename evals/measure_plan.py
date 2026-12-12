@@ -88,6 +88,8 @@ def docker_ok():
 
 # The PDF cases of dev-stack (puppeteersharp) need the Chrome of the case. Without it, the probes fail for the
 # correct solution too, and the score of a run is too low (docs/work/dev-stack/hard-cases/results.md).
+# The version is Chrome.DefaultBuildId of PuppeteerSharp 25.14.0, the version of the fixtures. Do not move it to
+# the build of a newer PuppeteerSharp (26.1.0: 159.0.8154.59) unless the fixtures move too.
 CHROME_VERSION = "155.0.8059.79"
 CHROME = (pathlib.Path.home() / ".cache" / "maikelsoft-evals" / "chrome-headless-shell" / CHROME_VERSION
           / "chrome-headless-shell-linux64" / "chrome-headless-shell")
@@ -114,6 +116,19 @@ def chrome_check():
     return ["sh", "-c", script]
 
 
+# The .NET SDKs of the fixtures: 10.0.405 is the pin in their global.json, and 11.0.101 is for a run that moves
+# a fixture to .NET 11 (both are the security release of 2026-12-08). measure.py puts ~/.dotnet first on PATH.
+DOTNET_SDKS = ("10.0.405", "11.0.101")
+DOTNET_PLUGINS = ("dev-stack", "test-stack")
+
+
+def sdk_check():
+    """The verify command that checks the .NET SDKs of the fixtures. It prints what is missing."""
+    tests = " && ".join(f'dotnet --list-sdks | grep -q "^{v} "' for v in DOTNET_SDKS)
+    need = " and ".join(DOTNET_SDKS)
+    return ["sh", "-c", f'{{ {tests}; }} || {{ echo ".NET SDK {need} needed in ~/.dotnet (dotnet-install.sh --version)"; exit 1; }}']
+
+
 def verify_steps(names, quick=False):
     """The commands of verify: (name, command). None of them starts a model."""
     py = sys.executable
@@ -124,6 +139,8 @@ def verify_steps(names, quick=False):
     for n in names:
         if (ROOT / "plugins" / n / ".claude-plugin" / "plugin.json").is_file():
             steps.append((f"plugin validate {n}", ["claude", "plugin", "validate", "--strict", f"./plugins/{n}"]))
+    if any(n in DOTNET_PLUGINS for n in names):
+        steps.append(("dotnet sdks of the fixtures", sdk_check()))
     if "dev-stack" in names:
         steps.append(("chrome of the PDF cases", chrome_check()))
     if "dev-stack" in names and not quick:
