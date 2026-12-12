@@ -79,6 +79,14 @@ Entries for `dotnet-testing` and `migrate-fluentassertions` before test-stack 1.
 - Verdict: keep.
 - Evidence: the build folders in the scratchpad of the round.
 
+### E7: eval run of the stack-split scenarios after the maintenance round
+- Date and version: 2026-12-12, test-stack 1.2.0
+- Change: none. This entry gives the eval run that E6 did not have.
+- Test: scenarios S1 to S8 of `evals/stack-split/scenarios-p3.json`, 2 runs of the arm new each, on Sonnet 5.5.
+- Observed: S1 to S8 at 98% or 99%. The run did not repeat the baseline.
+- Verdict: keep.
+- Evidence: `docs/work/measure/2026-12-12-change/test-stack.md`.
+
 ## Lessons
 
 ### Round test-stack 1.1.0 (2026-11-21)

@@ -371,6 +371,23 @@ This log records each change to a skill or to an eval case, the test that measur
 - Verdict: helped.
 - Evidence: `docs/work/measure/2026-12-11-change/dev-stack.md`.
 
+### E41: follow-up eval runs of the maintenance round
+- Date and version: 2026-12-12, dev-stack 2.2.0 and frontend-stack 1.2.0 (no change to a skill)
+- Change: the 3 Angular cases use the official skill `angular-developer` at angular/skills commit dc7f943 (was 39cea51). That version adds `@boundary` and router resources, both from Angular 22.2. The verify step of `evals/measure.py` now checks SDK 10.0.405 and 11.0.101. The Chrome of the PDF cases stays 155.0.8059.79, because it is the build of PuppeteerSharp 25.14.0 in the fixtures.
+- Test: 2 runs each of angular-delete, angular-edit-hard, angular-review-hard and sqlserver-hard, and frontend-stack scenario S8, on Sonnet 5.5.
+- Observed: the 3 Angular cases 100%, S8 99%, and sqlserver-hard 94% and 100%. J4 of sqlserver-hard passed in 1 of 2 runs, so the miss in E36 was model spread.
+- Verdict: keep.
+- Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, `docs/work/measure/2026-12-12-change/frontend-stack.md`.
+
+### E42: new eval case for CVE-2026-136567
+- Date and version: 2026-12-12, dev-stack 2.2.0
+- Cue: rule SU-5 of secure-coding names CVE-2026-136567 (E38), and no case tested it.
+- Change: the planted review case `secure-coding-review-nuget`. The diff adds package source mapping and pins SDK 10.0.403 with `rollForward: disable`. It also turns NuGet audit off and pins the actions by tag. There are 3 decoys: the feed secret, `<clear />`, and the `*` pattern next to `Contoso.*`.
+- Test: 2 runs for each variant on Sonnet 5.5.
+- Observed: skill 100%. Baseline 4 of 6 judge checks in each run (J2 and J3 fail). It asks for 10.0.405 only because the pin goes back, and it never names the CVE.
+- Verdict: helped.
+- Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, baseline folder `/var/tmp/maikelsoft-evals/2026-12-12-nuget-baseline`.
+
 ## Lessons
 
 ### Round 1.1.0 (2026-10-21)
