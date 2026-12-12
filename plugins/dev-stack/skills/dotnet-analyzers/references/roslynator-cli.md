@@ -19,7 +19,9 @@ Version 1.0.1 (2026-10-04) runs on .NET 10 and uses Roslyn 5.0.0. It contains no
 
 ## The Roslyn limit
 
-The .NET SDK 10.0.402 has Roslyn 5.9. An analyzer package can ship builds for many Roslyn versions, and NuGet picks the newest build that the SDK supports. Meziantou.Analyzer 3.0.303 then gives its Roslyn 5.9 build. The CLI on Roslyn 5.0 cannot load it. It skips the analyzer without an error: only `-v diag` shows "Cannot load ... types". `roslynator analyze` then reports a false clean for those rules.
+The .NET SDK 10.0.402 and 10.0.405 have Roslyn 5.9. SDK 11.0.101 has Roslyn 5.12, so the gap is larger on SDK 11.
+
+An analyzer package can ship builds for many Roslyn versions, and NuGet picks the newest build that the SDK supports. Meziantou.Analyzer 3.0.303 then gives its Roslyn 5.9 build. The CLI on Roslyn 5.0 cannot load it. It skips the analyzer without an error: only `-v diag` shows "Cannot load ... types". `roslynator analyze` then reports a false clean for those rules.
 
 Rules:
 

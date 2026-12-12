@@ -34,7 +34,7 @@ return db.Orders
         .SetProperty(o => o.UpdatedAt, now), ct);
 ```
 
-EF 10 accepts a block lambda. Use it for conditional setters, not a built expression tree:
+EF 10 and later accept a block lambda. Use it for conditional setters, not a built expression tree:
 
 ```csharp
 db.Orders

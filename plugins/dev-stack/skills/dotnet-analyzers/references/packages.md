@@ -1,17 +1,17 @@
 # Analyzer packages
 
-Checked on nuget.org on 2026-10-27. Check the version again before you add a package (stack rules 2 and 5).
+Checked on nuget.org on 2026-12-11. Check the version again before you add a package (stack rules 2 and 5).
 
 ## In the baseline
 
 | Package | Version | License | Status |
 |---|---|---|---|
 | Roslynator.Analyzers | 5.0.1 (2026-10-04) | Apache-2.0 | Active. Since 5.0 the only way to get the analyzers. |
-| Meziantou.Analyzer | 3.0.317 (2026-10-25) | MIT | Active (frequent releases). About 239 rules. |
-| Microsoft.VisualStudio.Threading.Analyzers | 18.12.1 (2026-10-12) | MIT | Active. |
+| Meziantou.Analyzer | 3.0.353 (2026-12-11) | MIT | Active (frequent releases). 3.0.351 added MA0246 to MA0248 (nullable attributes that have no effect). |
+| Microsoft.VisualStudio.Threading.Analyzers | 18.13.4 (2026-12-09) | MIT | Active. |
 | Microsoft.CodeAnalysis.BannedApiAnalyzers | 5.6.0 (2026-07-02) | MIT | Active. Source is now in dotnet/roslyn. |
-| Microsoft.CodeAnalysis.NetAnalyzers | Ships in the SDK (10.0.403) | MIT | Do not add the package. Set `AnalysisLevel`. |
-| MSTest.Analyzers | 4.5.2 (2026-10-27) | MIT | Comes with MSTest. See `test-stack:dotnet-testing`. |
+| Microsoft.CodeAnalysis.NetAnalyzers | Ships in the SDK (11.0.101, and 10.0.405 in SDK 10) | MIT | Do not add the package. Set `AnalysisLevel`. |
+| MSTest.Analyzers | 4.5.3 | MIT | Comes with MSTest. See `test-stack:dotnet-testing`. |
 
 ## Optional
 

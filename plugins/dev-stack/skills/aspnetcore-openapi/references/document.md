@@ -1,6 +1,6 @@
 # The OpenAPI document
 
-Setup, response metadata, XML comments, transformers, and the schema. Each C# example compiled with SDK 10.0.402, Microsoft.AspNetCore.OpenApi 10.0.13, and `AnalysisLevel` `latest-recommended`.
+Setup, response metadata, XML comments, transformers, and the schema. On 2026-12-11, the setup, the metadata, the XML comments, and the transformers compiled with `AnalysisLevel` `latest-recommended` and `-warnaserror`. The builds used SDK 11.0.101 with Microsoft.AspNetCore.OpenApi 11.0.1, and SDK 10.0.405 with 10.0.16. The author checked the build-time document of each build. The rows of the metadata table were first tested with 10.0.13.
 
 ## Contents
 
@@ -52,13 +52,13 @@ The generator reads the return type and the metadata of the endpoint. It does no
 | `Results<Ok<T>, ProblemHttpResult>` with `TypedResults.Problem(statusCode: 404)` | 200 only | `.ProducesProblem(StatusCodes.Status404NotFound)` |
 | Any result, with `AddValidation` or a validation filter | No 400 | `.ProducesValidationProblem()` |
 | `IResult` | Nothing useful | A `Results<...>` union (`dev-stack:aspnetcore`) |
-| `IResult` file with `.Produces(200, contentType: "application/pdf")` | 200 with no content | `.Produces<Stream>(200, "application/pdf")` |
-| `TypedResults.File(...)` (`FileContentHttpResult`) | 200 with no content | `.Produces<Stream>(200, "application/pdf")` |
-| `Results<FileContentHttpResult, NotFound>` | 404 only, no 200 | `.Produces<Stream>(200, "application/pdf")` |
+| `IResult` file with `.Produces(200, contentType: "application/pdf")` | 200 with no content | `.Produces<FileContentHttpResult>(contentType: "application/pdf")` or `.Produces<Stream>(200, "application/pdf")` |
+| `TypedResults.File(...)` (`FileContentHttpResult`) | 200 with no content | The same |
+| `Results<FileContentHttpResult, NotFound>` | 404 only, no 200 | The same |
 
-Tested with Microsoft.AspNetCore.OpenApi 10.0.13 on 2026-10-25. `Produces<Stream>` and `Produces<IFormFile>` give `type: string, format: binary`. Do not use `Produces<byte[]>`: it gives `format: byte` (a base64 string), so a generator expects text. `Produces(200, typeof(FileContentHttpResult), ...)` gives the properties of the result class as an object schema.
+`Produces<Stream>` and `Produces<IFormFile>` give `type: string, format: binary` (tested with 10.0.13 and 11.0.1). On .NET 11, `Produces<FileContentHttpResult>(contentType: "application/pdf")` gives the same binary schema (tested with 11.0.1). On .NET 10, it gives the properties of the result class as an object schema. Do not use `Produces<byte[]>`: it gives `format: byte` (a base64 string), so a generator expects text.
 
-ASP.NET Core 11 changes this. `FileContentResult`, `FileContentHttpResult`, `FileStreamResult`, and `FileStreamHttpResult` get a `type: string, format: binary` schema. On `net11.0`, `.Produces<FileContentHttpResult>(contentType: "application/pdf")` documents a binary body (Microsoft Learn, ASP.NET Core 11 release notes). Keep `Produces<Stream>` on .NET 10.
+On .NET 11, an endpoint can have two `Produces` calls for one status code, for example `application/json` and `text/plain`. The document keeps both. On .NET 10, only the last one stays.
 
 The generator reads metadata, not the handler body. So a wrong status or a wrong `Required` value stays in the document without a warning. Compare the metadata with the handler and its filters. Find each status that the code returns (`Problems.X`, `TypedResults.X`). Find each header or parameter that a filter rejects when it is missing.
 
@@ -101,7 +101,7 @@ internal static async Task<Results<Ok<OrderResponse>, ProblemHttpResult>> GetAsy
 
 ## XML comments
 
-The .NET 10 source generator copies XML comments into the document. Tested behavior:
+The source generator of .NET 10 and .NET 11 copies XML comments into the document. Tested behavior:
 
 - It reads comments on `internal` and `public` methods and types.
 - It skips comments on `private` methods and on lambdas.
@@ -114,20 +114,25 @@ The .NET 10 source generator copies XML comments into the document. Tested behav
 </PropertyGroup>
 ```
 
-Use `.WithSummary("...")` and `.WithDescription("...")` when a method comment is not possible.
+Use `.WithSummary("...")` and `.WithDescription("...")` when a method comment is not possible. When the handler method has a comment too, the document shows the comment (tested with 10.0.16 and 11.0.1).
 
 ## Transformers
 
-Microsoft.AspNetCore.OpenApi 10 uses Microsoft.OpenApi 2.x. The 1.x code that most examples show does not compile.
+Microsoft.AspNetCore.OpenApi 11 uses Microsoft.OpenApi 3.x. Version 10 uses 2.x. The 1.x code that most examples show does not compile on either.
 
-| 1.x (does not compile) | 2.x |
-|---|---|
-| `using Microsoft.OpenApi.Models;` | `using Microsoft.OpenApi;` |
-| `new OpenApiString("x")` | `JsonValue.Create("x")` (`System.Text.Json.Nodes`) |
-| `schema.Type = "string"` | `schema.Type = JsonSchemaType.String` |
-| `schema.Nullable = true` | `schema.Type = type \| JsonSchemaType.Null` |
-| `schema.Example = ...` | `schema.Examples = [...]` (`Example` is obsolete, CS0618) |
-| `document.Components.SecuritySchemes["Bearer"] = ...` on a new `OpenApiComponents` | First `SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>()` |
+| 1.x (does not compile) | 2.x (.NET 10) | 3.x (.NET 11) |
+|---|---|---|
+| `using Microsoft.OpenApi.Models;` | `using Microsoft.OpenApi;` | The same as 2.x |
+| `new OpenApiString("x")` | `JsonValue.Create("x")` (`System.Text.Json.Nodes`) | The same as 2.x |
+| `schema.Type = "string"` | `schema.Type = JsonSchemaType.String` | The same as 2.x |
+| `schema.Nullable = true` | `schema.Type = type \| JsonSchemaType.Null` | The same as 2.x |
+| `schema.Example = ...` | `schema.Examples = [...]` (`Example` is obsolete, CS0618) | The same as 2.x |
+| `document.Components.SecuritySchemes["Bearer"] = ...` on a new `OpenApiComponents` | First `SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>()` | The same as 2.x |
+| `response.Content["application/json"]` | An `OpenApiMediaType` | An `IOpenApiMediaType`. Create an `OpenApiMediaType` to add one |
+| `new OpenApiXml { Attribute = true }` | `Attribute`, `Wrapped` | `NodeType = OpenApiXmlNodeType.Attribute` |
+| A visitor `Visit(OpenApiMediaType)` | `OpenApiMediaType` | `Visit(IOpenApiMediaType)` |
+
+The two transformers in the next code block compile on 2.x and 3.x without a change, and give the same document (tested).
 
 ```csharp
 using System.Text.Json.Nodes;
@@ -204,7 +209,12 @@ A change of the JSON options changes what the API accepts and returns. In an API
 
 ## Swashbuckle in an existing project
 
-Swashbuckle.AspNetCore 10 is maintained and uses Microsoft.OpenApi 2.x. Keep it in a project that has it (stack rule 3). Its filters (`IOperationFilter`, `ISchemaFilter`) need the 2.x types of the table above. The rules of response metadata, `WithName`, environment checks, and the build-time document apply in the same way. Move to the built-in generator only when the task asks for it.
+The Swashbuckle.AspNetCore team still makes releases. Keep it in a project that has it (stack rule 3).
+
+- Swashbuckle 11 targets `net10.0` and `net11.0` and uses Microsoft.OpenApi 3.x. It writes OpenAPI 3.0 by default. Set `OpenApiVersion` in `UseSwagger` for 3.1 or 3.2.
+- Swashbuckle 10 uses Microsoft.OpenApi 2.x. It is the last release for .NET 8 and 9.
+- An app cannot mix the two majors of Microsoft.OpenApi. Swashbuckle 11 next to `Microsoft.AspNetCore.OpenApi` 10 fails with NU1107 (tested).
+- The filters (`IOperationFilter`, `ISchemaFilter`) need the types of the table in the section "Transformers". The rules of response metadata, `WithName`, environment checks, and the build-time document apply in the same way. Move to the built-in generator only when the task asks for it.
 
 ## A test for the document
 

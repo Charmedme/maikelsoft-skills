@@ -67,7 +67,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | 21 | No removed field, new required field, or changed type in a published version. | tool (oasdiff, `dev-stack:aspnetcore-openapi`) |
 | 22 | A deprecated version sends `Deprecation: @<seconds>`, `Sunset`, and `Link` with `rel="deprecation"`. No `Deprecation: true`, no `Warning: 299`. | judge |
 | 23 | A rate limit answers 429 with `Retry-After`. | tool (lint with the OWASP ruleset), judge |
-| 24 | No `X-RateLimit-*` and no `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`. Draft -11 fields say "draft". | tool (APD-RATELIMIT-OLD) |
+| 24 | No `X-RateLimit-*` and no `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`. Draft -12 fields say "draft" and use `a` and `w`. | tool (APD-RATELIMIT-OLD) |
 
 ## OpenAPI file and webhooks
 

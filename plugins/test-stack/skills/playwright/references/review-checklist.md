@@ -23,7 +23,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | 4 | The browser install uses `playwright.ps1` with the target framework of the project. No `Microsoft.Playwright.CLI` tool. | tool (PW-DOTNET-CLI-TOOL), judge |
 | 5 | No `<Playwright>` section in `.runsettings` of a project on Microsoft.Testing.Platform. | tool (PW-RUNSETTINGS) |
 | 6 | `webServer` has `url` or `port`, not both. | judge |
-| 7 | Node.js 22 or later in CI. | judge |
+| 7 | Node.js 24 or later in CI. | judge |
 | 8 | `playwright/.auth/` is in `.gitignore`. | judge |
 
 ## Locators and assertions

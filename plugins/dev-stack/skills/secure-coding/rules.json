@@ -435,7 +435,7 @@
         "**/rules.json"
       ],
       "pattern": "(?i)\\w*(token|password|passwd|pwd|secret|otp|nonce|salt|code)\\w*\\b[^;\\n]*(new\\s+Random\\s*\\(|Random\\.Shared)|(new\\s+Random\\s*\\(|Random\\.Shared)[^;\\n]*\\w*(token|password|secret|otp|nonce|salt)\\w*",
-      "message": "System.Random is predictable. An attacker can guess the token, code or password (CWE-330, CA5394).",
+      "message": "System.Random is predictable. An attacker can guess the token, code or password (CWE-338, CA5394).",
       "fix": "Use RandomNumberGenerator.GetBytes, GetInt32, GetHexString or GetString.",
       "match": [
         "var code = new Random().Next(100000, 999999);",
@@ -767,16 +767,18 @@
         "**/azure-pipelines*.yml",
         "**/.gitlab-ci.yml"
       ],
-      "pattern": "(?m)^\\s*-?\\s*uses:\\s*['\\\"]?[\\w.-]+/[\\w./-]+@(?![0-9a-f]{40}\\b)[\\w.-]+",
+      "pattern": "(?m)^\\s*-?\\s*uses:\\s*['\\\"]?[\\w.-]+/[\\w./-]+@(?!(?:[0-9a-f]{64}|[0-9a-f]{40})\\b)[\\w.-]+",
       "message": "A tag can move. In March 2026 attackers force-pushed the tags of trivy-action to malware.",
-      "fix": "Pin the action to the full commit SHA and put the version in a comment: uses: owner/action@<40-hex-sha> # v4.2.1.",
+      "fix": "Pin the action to the full commit SHA and put the version in a comment: uses: owner/action@<full-sha> # v4.2.1. A full SHA has 40 hex characters (SHA-1) or 64 (SHA-256, the default object format of new repositories from Git 3.0).",
       "match": [
         "      - uses: actions/checkout@v4",
-        "  - uses: aquasecurity/trivy-action@0.28.0"
+        "  - uses: aquasecurity/trivy-action@0.28.0",
+        "      - uses: actions/checkout@08eba0b27e82"
       ],
       "nomatch": [
         "      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0",
-        "      - uses: ./.github/actions/build"
+        "      - uses: ./.github/actions/build",
+        "      - uses: example/action@5f2c0a1d9e8b7c6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a # v2.0.0"
       ]
     },
     {

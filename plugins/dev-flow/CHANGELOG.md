@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-11
+
+### Changed
+
+- The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
+
 ## [3.2.0] - 2026-11-17
 
 ### Changed
@@ -100,7 +106,8 @@ The hand-over to the team mode of dev-team 1.0.0.
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1). The format is fixed: Markdown.
 - An eval set with three evals, and the results of two test rounds against the six source skills.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v3.2.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v3.3.0...HEAD
+[3.3.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v3.2.0...dev-flow-v3.3.0
 [3.2.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v3.1.0...dev-flow-v3.2.0
 [3.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v3.0.0...dev-flow-v3.1.0
 [3.0.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-flow-v2.1.0...dev-flow-v3.0.0

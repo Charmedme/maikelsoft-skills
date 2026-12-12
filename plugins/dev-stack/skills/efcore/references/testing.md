@@ -32,7 +32,7 @@ Start one container with the production engine (image pinned to the production t
 public static class PgDatabase
 {
     // Pin the image tag of the production engine.
-    private static readonly PostgreSqlContainer Container = new PostgreSqlBuilder("postgres:18.6").Build();
+    private static readonly PostgreSqlContainer Container = new PostgreSqlBuilder("postgres:19.0").Build();
 
     public static PgContext CreateContext() => new(PgContext.Options(Container.GetConnectionString()));
 

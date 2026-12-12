@@ -15,7 +15,7 @@ Each grader goes through the shared harness (evals/harness.py): isolated, checke
 result goes to <run>/grade.json in the form of the dev-stack grader: {"results": [{"id", "pass", "evidence"}]}.
 An assertion without an "id" gets the id A<index>, the index in the assertions of the case.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import argparse
 import concurrent.futures

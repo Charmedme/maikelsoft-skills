@@ -1,12 +1,12 @@
 # dev-stack
 
-dev-stack is a Claude Code plugin for a .NET 10 team. It has 22 stack skills for the back end. Each skill tells the agent what is true for this version of the stack and what the agent usually gets wrong. Each skill also has a check step with a tool and one report format.
+dev-stack is a Claude Code plugin for a .NET 11 or .NET 10 team. It has 22 stack skills for the back end. Each skill tells the agent what is true for this version of the stack and what the agent usually gets wrong. Each skill also has a check step with a tool and one report format.
 
 English output follows ASD-STE100 Simplified Technical English. Dutch output follows Begrijpelijk Nederlands (taalniveau B1).
 
 ## Install
 
-You need Claude Code, the .NET 10 SDK, and Python 3.9 or later.
+You need Claude Code, the .NET 11 SDK or the .NET 10 SDK, and Python 3.12 or later.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills
@@ -35,7 +35,7 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 
 | Command | What it does | Starts by itself when you ask for |
 |---------|--------------|-----------------------------------|
-| `/dev-stack:csharp` | C# 14 and .NET 10 code and project files. | C# code written, reviewed, or refactored, or a `.csproj` or props file |
+| `/dev-stack:csharp` | C# 15 and .NET 11 code and project files, with .NET 10 as a reference. | C# code written, reviewed, or refactored, or a `.csproj` or props file |
 | `/dev-stack:aspnetcore` | The host, DI, middleware, endpoints, ProblemDetails, HTTP clients, and health checks. | `Program.cs`, endpoints, controllers, middleware, options, or a `BackgroundService` |
 | `/dev-stack:aspnetcore-openapi` | OpenAPI documents and API versions. | `AddOpenApi`, Scalar, Swashbuckle, `Produces`, or API versioning |
 | `/dev-stack:fluentvalidation` | Validators with FluentValidation 12. | `AbstractValidator`, `RuleFor`, or validator tests |
@@ -47,7 +47,7 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 | `/dev-stack:elasticsearch` | Search with Elasticsearch 9. | Mappings, aliases, a reindex, bulk indexing, or search queries |
 | `/dev-stack:rabbitmq` | Messaging with RabbitMQ.Client 7. | Exchanges, queues, publishers, consumers, or dead letters |
 | `/dev-stack:wolverine` | Messaging with Wolverine 6. | Handlers, the durable outbox, error policies, or the RabbitMQ transport |
-| `/dev-stack:mailkit` | Outgoing mail with MailKit 4. | SMTP, `MimeMessage`, a mail outbox, or OAuth2 SMTP |
+| `/dev-stack:mailkit` | Outgoing mail with MailKit 5. | SMTP, `MimeMessage`, a mail outbox, or OAuth2 SMTP |
 | `/dev-stack:puppeteersharp` | HTML to PDF with headless Chrome. | An invoice or report as PDF, or Chrome in a container |
 | `/dev-stack:dotnet-analyzers` | Analyzers, warnings as errors, and the code-quality gate. | Analyzer warnings, `.editorconfig`, `NoWarn`, or a cleanup before a commit |
 | `/dev-stack:dotnet-11` | The move to .NET 11: versions, breaking changes, and the upgrade checklist. | A move to `net11.0`, or an SDK 11 `global.json` |
@@ -74,13 +74,13 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 | `elasticsearch` | Elasticsearch 9 with the .NET client 9: mappings, aliases, reindex, bulk indexing, the sync from the database, search, and exports with point in time. |
 | `rabbitmq` | RabbitMQ 4.3 with RabbitMQ.Client 7: exchanges, quorum queues, publisher confirms, consumers, dead letters, and the shared messaging principles. |
 | `wolverine` | Wolverine 6: handlers, the durable outbox and inbox on EF Core, error policies, local queues, and the RabbitMQ transport. |
-| `mailkit` | Outgoing mail with MailKit 4 and MimeKit 4: TLS, the SMTP password, a mail outbox with retries, templates, and OAuth2 SMTP. |
+| `mailkit` | Outgoing mail with MailKit 5 and MimeKit 5: TLS, the SMTP password, a mail outbox with retries, templates, and OAuth2 SMTP. |
 | `puppeteersharp` | HTML to PDF and screenshots with PuppeteerSharp and headless Chrome: the Chrome sandbox, Chrome in a container, SSRF, and user text in the HTML. |
 | `dotnet-analyzers` | SDK analyzers, warnings as errors, Roslynator, Meziantou, `BannedSymbols.txt`, and the CI gate. |
 | `dotnet-11` | The move to .NET 11: the version gate, `global.json`, packages, breaking changes, and runtime async. |
 | `orleans` | Orleans 10.4: grains, persistent state, grain timers and reminders, streams, serialization, the test cluster, and the Dashboard. |
 | `aspire` | Aspire 17: the AppHost, `AddDotnetProject`, `WaitFor`, ServiceDefaults, integrations, `Aspire.Hosting.Testing`, and the upgrade from 13.x. |
-| `blazor` | Blazor on .NET 10 and 11: render modes, `[PersistentState]`, forms with nested validation, navigation, the circuit, and QuickGrid. |
+| `blazor` | Blazor on .NET 11 and 10: render modes, `[PersistentState]`, forms with nested validation, navigation, the circuit, and QuickGrid. |
 | `dotnet-mcp` | MCP servers with the C# SDK 2.4: transports, tools and hints, authorization, packaging, and tests. |
 | `api-design` | The HTTP contract: RFC 9457 errors, ETags, idempotency keys, cursor paging, merge patch, long-running work, and versions. |
 | `secure-coding` | Security rules for writing and reviewing server code: sign-in, access control, input, secrets, supply chain, and containers. Browser code is in `frontend-stack:web-security`. |

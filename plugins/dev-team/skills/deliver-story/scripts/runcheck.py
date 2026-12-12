@@ -39,7 +39,7 @@ What it checks:
 Output: one line per finding, `<file>: <RULE> <message>`, then a summary line.
 Exit code: 1 when there is a finding, else 0.
 
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import json

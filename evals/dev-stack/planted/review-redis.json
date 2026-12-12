@@ -54,7 +54,7 @@
       "id": "P8",
       "file": "src/Orders.Api/Orders.Api.csproj",
       "line": 11,
-      "description": "Microsoft.Extensions.Caching.StackExchangeRedis without a direct StackExchange.Redis 3.x reference resolves StackExchange.Redis 2.7.27 (2023). Add a PackageVersion 3.4.5 (transitive pinning is on). With 3.x the SER307 analyzer also finds P2.",
+      "description": "Microsoft.Extensions.Caching.StackExchangeRedis without a direct StackExchange.Redis 3.x reference resolves StackExchange.Redis 2.7.27 (2023). Add a PackageVersion 3.5.0 (transitive pinning is on). With 3.x the SER307 analyzer also finds P2.",
       "severity": "medium"
     }
   ]

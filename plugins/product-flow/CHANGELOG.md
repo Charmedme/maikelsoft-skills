@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-11
+
+### Changed
+
+- The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
+
 ## [2.0.0] - 2026-11-05
 
 ### Added
@@ -105,7 +111,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1).
 - Test results for each skill against a baseline without the skill.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v2.0.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v2.1.0...HEAD
+[2.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v2.0.0...product-flow-v2.1.0
 [2.0.0]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v1.4.0...product-flow-v2.0.0
 [1.4.0]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v1.3.0...product-flow-v1.4.0
 [1.3.0]: https://github.com/Charmedme/maikelsoft-skills/compare/product-flow-v1.2.0...product-flow-v1.3.0

@@ -1,31 +1,32 @@
 # Sources
 
-Checked on 2026-10-19, and again on 2026-10-25. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-10-19 and 2026-10-25, and again on 2026-12-11. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
 - Versions
 - Documentation
 - Checked by compile and run
+- Checked on 2026-12-11
 - Credits
 
 ## Versions
 
-| Item | Version on 2026-10-27 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| OpenTelemetry .NET (SDK, Hosting, OTLP, InMemory, ASP.NET Core and Http instrumentation) | 1.20.1 (2026-10-20) | [nuget.org OpenTelemetry](https://www.nuget.org/packages/OpenTelemetry) |
-| Microsoft.OpenTelemetry (Microsoft OpenTelemetry Distro) | 1.2.0 | [nuget.org](https://www.nuget.org/packages/Microsoft.OpenTelemetry) |
-| Azure.Monitor.OpenTelemetry.AspNetCore | 1.6.0 | [nuget.org](https://www.nuget.org/packages/Azure.Monitor.OpenTelemetry.AspNetCore) |
+| OpenTelemetry .NET (SDK, Hosting, OTLP, InMemory, ASP.NET Core and Http instrumentation) | 1.21.0 (2026-11-11). `OpenTelemetry.Api` 1.21.0 brings `System.Diagnostics.DiagnosticSource` 11.0.0 on all targets except `net11.0`. The OTLP exporter throws on a disk retry folder that other users can write (experimental feature) | [release core-1.21.0](https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.21.0), [nuget.org OpenTelemetry](https://www.nuget.org/packages/OpenTelemetry) |
+| Microsoft.OpenTelemetry (Microsoft OpenTelemetry Distro) | 1.2.0 (newest stable, 1.3.0-beta.1 is a prerelease). It declares OpenTelemetry 1.19.1 | [nuget.org](https://www.nuget.org/packages/Microsoft.OpenTelemetry) |
+| Azure.Monitor.OpenTelemetry.AspNetCore | 1.6.0 (newest stable) | [nuget.org](https://www.nuget.org/packages/Azure.Monitor.OpenTelemetry.AspNetCore) |
 | Azure.Monitor.OpenTelemetry.Exporter | 1.10.0 | [nuget.org](https://www.nuget.org/packages/Azure.Monitor.OpenTelemetry.Exporter) |
 | Microsoft.ApplicationInsights.AspNetCore | 3.2.0 | [nuget.org](https://www.nuget.org/packages/Microsoft.ApplicationInsights.AspNetCore) |
 | Microsoft.Extensions.Logging.ApplicationInsights | 2.23.0, the last version | [nuget.org](https://www.nuget.org/packages/Microsoft.Extensions.Logging.ApplicationInsights) |
-| Microsoft.Extensions.Telemetry, Compliance.Redaction, Diagnostics.Testing | 10.11.0 | [nuget.org](https://www.nuget.org/packages/Microsoft.Extensions.Telemetry) |
-| Serilog, Serilog.AspNetCore, Serilog.Settings.Configuration | 4.4.0, 10.0.0, 10.0.1 | [nuget.org](https://www.nuget.org/packages/Serilog.AspNetCore) |
-| Serilog.Sinks.OpenTelemetry | 4.2.0 | [nuget.org](https://www.nuget.org/packages/Serilog.Sinks.OpenTelemetry) |
+| Microsoft.Extensions.Telemetry, Compliance.Redaction, Diagnostics.Testing | 11.1.0 (2026-12-08, `net11.0`) and 10.11.1 (2026-11-20, `net10.0`). 11.1.0 adds an experimental Bottom-K log sampler (EXTEXP0003) | [dotnet/extensions release 11.1.0](https://github.com/dotnet/extensions/releases/tag/v11.1.0), [nuget.org](https://www.nuget.org/packages/Microsoft.Extensions.Telemetry) |
+| Serilog, Serilog.AspNetCore, Serilog.Settings.Configuration | 4.4.2, 11.0.1 (2026-12-04, `net10.0` and `net11.0` only), 11.0.1 | [release v11.0.0](https://github.com/serilog/serilog-aspnetcore/releases/tag/v11.0.0), [nuget.org](https://www.nuget.org/packages/Serilog.AspNetCore) |
+| Serilog.Sinks.OpenTelemetry | 4.3.1 | [nuget.org](https://www.nuget.org/packages/Serilog.Sinks.OpenTelemetry) |
 | Serilog.Sinks.ApplicationInsights | 5.0.1, needs Microsoft.ApplicationInsights below 3.0 | [nuget.org](https://www.nuget.org/packages/Serilog.Sinks.ApplicationInsights) |
-| .NET 10 runtime and SDK | 10.0.14 and SDK 10.0.403 (a security release of 2026-10-25) | [release metadata](https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json) |
+| .NET runtime and SDK | 11.0.1 (SDK 11.0.101) and 10.0.16 (SDK 10.0.405), security releases of 2026-12-08 | [release metadata](https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json) |
 
-All other versions in this table did not change between 2026-10-19 and 2026-10-27 (nuget.org flat container index, stable versions only).
+The other versions in this table did not change between 2026-10-27 and 2026-12-11 (nuget.org flat container index, stable versions only).
 
 OpenTelemetry.Exporter.OpenTelemetryProtocol before 1.15.3 has 3 moderate advisories (CVE-2026-42191, CVE-2026-40891, CVE-2026-40182). An existing project on an old OTLP exporter needs 1.15.3 or later. Source: `gh api "/advisories?ecosystem=nuget&affects=OpenTelemetry.Exporter.OpenTelemetryProtocol"`, checked 2026-10-27.
 
@@ -70,6 +71,16 @@ With SDK 10.0.402 on 2026-10-25:
 With SDK 10.0.113 on 2026-10-27, `AnalysisLevel` `latest-recommended`, CA1848 off:
 
 - CA1873 warned on `LogInformation` with a `string` argument, an `int` argument, a property, and a method call. It did not warn on `LogInformation` without arguments or on `LogWarning` with an `int` argument (compiled). Microsoft Learn says that the rule is for "potentially expensive" arguments, but the compiler flagged each argument in this lab.
+
+## Checked on 2026-12-11
+
+With SDK 11.0.101 (runtime 11.0.1) and SDK 10.0.405 (runtime 10.0.16), `AnalysisLevel` latest-recommended, warnings as errors (CA1848 off):
+
+- Compiled: each C# block of `SKILL.md`, `appinsights.md`, `serilog.md`, and `redaction.md`, with Microsoft.OpenTelemetry 1.2.0, Azure.Monitor.OpenTelemetry.AspNetCore 1.6.0, and OpenTelemetry 1.21.0 in one project. Telemetry and Compliance.Redaction 11.1.0 on `net11.0`, 10.11.1 on `net10.0`.
+- Passed: the `FakeLogger`, `MetricCollector`, and in-memory span tests of `testing.md` (MSTest 4.5.3) on both targets.
+- Run on both targets: `UseMicrosoftOpenTelemetry` without a connection string threw `InvalidOperationException` at start. With `UseAzureMonitor` and `UseMicrosoftOpenTelemetry` in one app, the start threw `NotSupportedException` ("Multiple calls to UseAzureMonitorExporter"). The guarded setup of `SKILL.md`, the OTLP setup, the Serilog setup, and the redaction setup started.
+- Restore on `net10.0`: `Serilog.AspNetCore` 11.0.1 brought `System.Text.Json` 11.0.0 through `Microsoft.Extensions.DependencyModel` 11.0.0, and the restore failed with NU1903 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). A pin to 11.0.1 fixed it. `net11.0` had no warning.
+- Advisories: no new GitHub advisory for the OpenTelemetry, Serilog, or Azure Monitor packages after 2026-10-27.
 
 ## Credits
 

@@ -2,8 +2,8 @@
 name: rabbitmq
 description: Messaging code on RabbitMQ 4.3 and 4.4 with RabbitMQ.Client 7, and the messaging principles that all message flows share (at-least-once delivery, idempotent consumers, outbox, contracts, names, dead letters). Use when code or a review touches a broker, an exchange, a queue, a routing key, a publisher or a consumer, IChannel, ConnectionFactory, BasicPublishAsync, BasicConsumeAsync, acks, prefetch, publisher confirms, quorum queues, dead-letter exchanges, an outbox table with a background publisher, EasyNetQ, or a RabbitMQ test container. Not for Wolverine handlers, its outbox, or its transport settings (dev-stack:wolverine), Kafka or Azure Service Bus, or broker users, vhosts and TLS (dev-stack:secure-coding).
 metadata:
-  verified: "2026-10-27"
-  versions: "RabbitMQ 4.4.0 and 4.3.7, RabbitMQ.Client 7.2.2, EasyNetQ 8.1.11, Testcontainers.RabbitMq 4.16.0, .NET 10.0.14"
+  verified: "2026-12-11"
+  versions: "RabbitMQ 4.4.1 and 4.3.8, RabbitMQ.Client 7.3.0, EasyNetQ 8.1.11 (with RabbitMQ.Client 7.3.0 pinned), Testcontainers.RabbitMq 4.17.0, .NET 11 (11.0.1, SDK 11.0.101). Same packages and rules on .NET 10 (10.0.16, SDK 10.0.405)"
 ---
 
 # RabbitMQ
@@ -13,15 +13,19 @@ The messaging principles, the RabbitMQ 4.3 and 4.4 broker, and the raw RabbitMQ.
 ## First
 
 1. Read `references/stack-rules.md` and `references/messaging-principles.md`.
-2. Find the versions:
+2. Read the version gate. Read `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`.
+   - `net11.0` or `net10.0`: use this file. The packages and the rules are the same on both targets. On `net10.0`, tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11 (`dev-stack:dotnet-11`). The rules of this file apply.
+   - Do a move only when the task asks for it (stack rule 1).
+3. Find the versions:
    - Client: the `RabbitMQ.Client` or `EasyNetQ` package in `*.csproj` or `Directory.Packages.props`.
-     - RabbitMQ.Client 7: use this file.
+     - RabbitMQ.Client 7: use this file. Use 7.3.0 or later. 7.3.0 fixes five security advisories, among them the host name check of an `amqps://` URI. 7.2.x and 6.x are end of life and get no security fixes. The 7.3.0 changes are in `references/client.md`, section "Version 7.3".
      - RabbitMQ.Client 6 (`IModel`, `CreateModel`): read `references/client.md`, section "Version 6 to 7". Do not upgrade unless the task asks for it.
-     - EasyNetQ 8: read `references/easynetq.md`. Do not adopt EasyNetQ 9 (alpha).
+     - EasyNetQ 8: read `references/easynetq.md`. EasyNetQ 8.1.11 brings RabbitMQ.Client 7.2.2: pin 7.3.0 (rule 17). Do not adopt EasyNetQ 9 (beta).
    - Broker: the image tag in `compose*.yml`, the Helm values, or the test container. RabbitMQ 3.13 and older: read `references/broker.md`, section "From 3.13 to 4.x".
-3. Check `docs/dev-team/decisions.md` for MSG-01 (in process or broker) and MSG-04 (library). When the service uses Wolverine, switch to `dev-stack:wolverine`.
+4. Check `docs/dev-team/decisions.md` for MSG-01 (in process or broker) and MSG-04 (library). When the service uses Wolverine, switch to `dev-stack:wolverine`.
 
-Done when you can name the client version, the broker version, and the library decision.
+Done when you can name the target framework, the client version, the broker version, and the library decision.
 
 ## Defaults for new code
 
@@ -53,7 +57,7 @@ Existing code keeps its style (stack rule 3).
 ### Topology
 
 3. Declare each durable work queue with `x-queue-type: quorum`, and set `default_queue_type = quorum` on the vhost as a safety net (MSG-07). A classic queue lives on one node, so it does not survive the loss of that node.
-4. Do not send `x-queue-mode` (any value), `x-queue-version: 1`, or `ha-*` policies: RabbitMQ 4.3 rejects them (`x-queue-version: 2` is valid). Do not send `x-queue-master-locator`, and do not declare a queue that is not durable and not exclusive. From 4.3, both are deprecated features that the broker denies by default.
+4. Do not send `x-queue-mode` (any value), `x-queue-version: 1`, or `ha-*` policies. RabbitMQ 4.3 removed classic queues v1: `x-queue-version: 1` fails with `PRECONDITION_FAILED` (`x-queue-version: 2` is valid). `x-queue-mode` has no effect. 4.3.8 and 4.4.1 accept it without an error, although the 4.3.0 release notes say that it fails. Do not send `x-queue-master-locator`, and do not declare a queue that is not durable and not exclusive. From 4.3, both are deprecated features that the broker denies by default.
 5. Put dead-lettering, `delivery-limit`, and length limits in a policy when operations owns the broker. Queue arguments cannot change after the declaration, and a second declaration with other arguments fails with `PRECONDITION_FAILED`. Detail: `references/broker.md`.
 
 ### Publishing
@@ -86,10 +90,10 @@ await channel.BasicPublishAsync("orders.events", "order.placed.v1", mandatory: t
 ### Consuming
 
 10. Consume with `autoAck: false`. Ack after the work and the database commit. An early ack turns a crash into data loss.
-11. Set a prefetch per consumer: `BasicQosAsync(0, n, global: false)`. Start between 10 and 100 and measure. Without a `BasicQosAsync` call, the prefetch is 0 (no limit), and one consumer can hold the full backlog unacked. Global QoS is a deprecated feature (`global_qos`), and quorum queues do not support it. Do not depend on an error: on 4.3.6 the call with `global: true` did not fail.
+11. Set a prefetch per consumer: `BasicQosAsync(0, n, global: false)`. Start between 10 and 100 and measure. Without a `BasicQosAsync` call, the prefetch is 0 (no limit), and one consumer can hold the full backlog unacked. Global QoS is a deprecated feature (`global_qos`), and quorum queues do not support it. Do not depend on an error: on 4.3.8 and 4.4.1 the call with `global: true` did not fail.
 12. Deserialize or copy `ea.Body` inside `ReceivedAsync`. The client reuses that memory after the handler returns.
 13. Classify failures (principle 7). Permanent (validation, unknown type): `BasicNackAsync(requeue: false)`, so that the dead-letter exchange takes it. Transient: retry with a delay (DLX plus TTL, or the quorum delayed retry of 4.3). Keep `delivery-limit` at 20. On 4.3 and later, `BasicNackAsync(requeue: true)` does not count toward it: requeue with `BasicRejectAsync(requeue: true)`. Use `dead-letter-strategy=at-least-once` with `overflow=reject-publish` for a queue whose dead letters must not get lost (MSG-08).
-14. Expect no global order. For order with failover, use `x-single-active-consumer`. Raise `ConsumerDispatchConcurrency` above 1 (the default) only when order does not matter. Keep a handler shorter than the consumer timeout (30 minutes, enforced on quorum queues). On 4.3 and later, the broker then cancels the consumer. RabbitMQ.Client 7 does not consume again by itself: handle `UnregisteredAsync`. The timeout does not count toward the `delivery-limit`. Send a reference instead of a body above 16 MiB.
+14. Expect no global order. For order with failover, use `x-single-active-consumer`. Raise `ConsumerDispatchConcurrency` above 1 (the default) only when order does not matter. Keep a handler shorter than the consumer timeout (30 minutes, enforced on quorum queues). On 4.3 and later, the broker then cancels the consumer and returns the message to the queue. The channel stays open. RabbitMQ.Client 7 does not consume again by itself: handle `UnregisteredAsync`. The timeout does not count toward the `delivery-limit`. Send a reference instead of a body above 16 MiB.
 15. Do not wait with `Task.Delay` inside `ReceivedAsync` before a retry. With `ConsumerDispatchConcurrency` 1, the client awaits each handler, so the wait stops all other deliveries of the channel. Let the broker delay the message (rule 13, `references/broker.md`, section "Delayed retry").
 
 The full consumer and the topology code are in `references/client.md`.
@@ -106,11 +110,11 @@ The full consumer and the topology code are in `references/client.md`.
 
 ### EasyNetQ
 
-17. EasyNetQ 8: register with `services.AddEasyNetQ("host=...;publisherConfirms=true;consumerDispatcherConcurrency=1")`. Set both values. By default, the dispatch concurrency follows `prefetchCount` (50). Then 50 messages run in parallel and out of order. Use `WithQueueType(QueueType.Quorum)`. EasyNetQ has no built-in retry. Detail: `references/easynetq.md`.
+17. EasyNetQ 8: pin `RabbitMQ.Client` 7.3.0 with a direct reference, or a `PackageVersion` with transitive pinning. EasyNetQ 8.1.11 declares 7.2.2, which gets no security fixes, and `dotnet package list --vulnerable` does not flag it. EasyNetQ 8.1.11 ran with 7.3.0 in the lab. Register with `services.AddEasyNetQ("host=...;publisherConfirms=true;consumerDispatcherConcurrency=1")`. Set both values. By default, the dispatch concurrency follows `prefetchCount` (50). Then 50 messages run in parallel and out of order. Use `WithQueueType(QueueType.Quorum)`. EasyNetQ has no built-in retry. Detail: `references/easynetq.md`.
 
 ### Tests
 
-18. Test against a real broker of the production minor version, for example `new RabbitMqBuilder("rabbitmq:4.3-management-alpine")`. Wait for a message with a `TaskCompletionSource` and a timeout, not with `Task.Delay`. Do not mock `IChannel`. Test the broker-down path: stop the container, act, start it again, and assert that the event arrives. Detail: `references/testing.md`.
+18. Test against a real broker of the production minor version, for example `new RabbitMqBuilder("rabbitmq:4.4-management-alpine")`. Wait for a message with a `TaskCompletionSource` and a timeout, not with `Task.Delay`. Do not mock `IChannel`. Test the broker-down path: stop the container, act, start it again, and assert that the event arrives. Detail: `references/testing.md`.
 
 ## Never write
 
@@ -127,7 +131,8 @@ The full consumer and the topology code are in `references/client.md`.
 | `catch { await ch.BasicNackAsync(tag, false, requeue: true); }` for each error | Classify. `requeue: false` for permanent errors, plus a dead-letter policy. On 4.3 and later this nack never reaches the `delivery-limit` |
 | `RabbitHutch.CreateBus("host=...")` | `services.AddEasyNetQ("host=...;publisherConfirms=true")` |
 | `UseDelayedExchangeScheduler()`, `"x-delayed-type"` | The default DLX plus TTL scheduler, or the quorum delayed retry |
-| `new RabbitMqBuilder().Build()` | `new RabbitMqBuilder("rabbitmq:4.3-management-alpine").Build()` |
+| `new RabbitMqBuilder().Build()` | `new RabbitMqBuilder("rabbitmq:4.4-management-alpine").Build()` |
+| `<PackageVersion Include="RabbitMQ.Client" Version="7.2.2" />`, or EasyNetQ 8 without a client pin | `Version="7.3.0"`: 7.2.x is end of life |
 
 ## Check
 
@@ -145,7 +150,7 @@ The full consumer and the topology code are in `references/client.md`.
    dotnet list package --vulnerable --include-transitive
    ```
 
-   Pass: no vulnerable package.
+   Pass: no vulnerable package. This check does not flag RabbitMQ.Client 7.2.2. Also check that `dotnet package list --include-transitive` shows `RabbitMQ.Client` 7.3.0 or later.
 
 3. Run the rules of this skill:
 

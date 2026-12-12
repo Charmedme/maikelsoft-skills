@@ -192,7 +192,7 @@ An async validator runs in an interactive component. In static SSR there is no `
 | .NET 10 | `app.UseAntiforgery()` after `UseHttpsRedirection()` | `EditForm` writes a token field. A POST without a valid token gets 400. |
 | .NET 11 | No `UseAntiforgery()` | The CSRF middleware checks the `Origin` and `Sec-Fetch-Site` headers. A cross-site POST gets 400. A same-origin POST without a token gets 200. Forms have no token field. |
 
-- The compile check on SDK 11.0.100 showed each row of the .NET 11 line.
+- The compile check on SDK 11.0.100 showed each row of the .NET 11 line. The template of SDK 11.0.101 still has no `UseAntiforgery()` (checked 2026-12-11).
 - When you upgrade an app to .NET 11, keep `app.UseAntiforgery()` in the upgrade (BLZ-05).
 - The rules for cookies, sign-in, and CSRF of API endpoints are in `dev-stack:secure-coding`.
 

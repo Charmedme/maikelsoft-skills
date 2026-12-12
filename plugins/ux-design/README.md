@@ -10,7 +10,7 @@ Read the test results below before you use it on real work.
 
 ## Install
 
-You need Claude Code, Python 3.9 or later, and Python Playwright for the mockup checks.
+You need Claude Code, Python 3.12 or later, and Python Playwright for the mockup checks.
 
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills

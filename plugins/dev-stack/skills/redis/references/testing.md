@@ -14,7 +14,7 @@ Test cached code against a real Valkey container. A fake `IDistributedCache` is 
 Use `Testcontainers.Redis` with an explicit image. The default image of the module is old.
 
 ```csharp
-s_valkey = new RedisBuilder("valkey/valkey:9.1").Build();
+s_valkey = new RedisBuilder("valkey/valkey:9.2").Build();
 await s_valkey.StartAsync(context.CancellationToken);
 var cacheConnectionString = s_valkey.GetConnectionString();
 ```

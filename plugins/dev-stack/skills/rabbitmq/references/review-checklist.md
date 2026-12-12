@@ -78,7 +78,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | # | Check | Type |
 |---|-------|------|
 | 30 | New code follows the accepted MSG decisions, or the report marks them as assumed. | judge |
-| 31 | EasyNetQ only where it exists (MSG-04). No EasyNetQ 9 alpha. | tool (RMQ-PKG-EASYNETQ-ALPHA), judge |
+| 31 | EasyNetQ only where it exists (MSG-04). No EasyNetQ 9 prerelease. EasyNetQ 8 has `RabbitMQ.Client` 7.3.0 pinned. | tool (RMQ-PKG-EASYNETQ-ALPHA, RMQ-PKG-CLIENT-EOL, `dotnet package list --include-transitive`), judge |
 
 ## Correct patterns that are not defects
 

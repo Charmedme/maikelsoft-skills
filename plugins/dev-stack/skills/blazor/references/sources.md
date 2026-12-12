@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-11-19. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-12-11 (first check 2026-11-19). The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -12,11 +12,14 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 ## Versions
 
-| Item | Version on 2026-11-19 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| ASP.NET Core and Blazor | 11.0.0 (2026-11-10, STS) and 10.0.15 (LTS). Both end support on 2028-11-14. | .NET release metadata |
-| .NET SDK | 11.0.100 and 10.0.404 | .NET release metadata |
-| Microsoft.AspNetCore.Components.QuickGrid | 11.0.0 | [nuget.org](https://www.nuget.org/packages/Microsoft.AspNetCore.Components.QuickGrid) |
+| ASP.NET Core and Blazor | 11.0.1 (STS) and 10.0.16 (LTS), security release of 2026-12-08. Both end support on 2028-11-14. | [.NET 11.0.1 release notes](https://github.com/dotnet/core/blob/main/release-notes/11.0/11.0.1/11.0.1.md) |
+| .NET SDK | 11.0.101 and 10.0.405 | .NET release metadata |
+| Microsoft.AspNetCore.Components.QuickGrid | 11.0.1 (`net11.0`) and 10.0.16 (`net10.0`), 2026-12-08 | [nuget.org](https://www.nuget.org/packages/Microsoft.AspNetCore.Components.QuickGrid) |
+| CVE-2026-133297 | Blazor Server render buffer race: data of another circuit. Affects 10.0.0 to 10.0.15 and 11.0.0. Fixed in 10.0.16 and 11.0.1. | [dotnet/announcements#541](https://github.com/dotnet/announcements/issues/541) |
+| CVE-2026-133302 | Cached component output under-counts its size: memory exhaustion. Affects 11.0.0. Fixed in 11.0.1. | [dotnet/announcements#543](https://github.com/dotnet/announcements/issues/543) |
+| CVE-2026-136572 | Static SSR client validation keeps data for attacker field names: memory exhaustion. Affects 11.0.0. Fixed in 11.0.1. | [dotnet/announcements#545](https://github.com/dotnet/announcements/issues/545) |
 | Microsoft.AspNetCore.Components.Server.AutoPause | .NET 11 package, opt-in | [What's new in ASP.NET Core 11](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11) |
 | bUnit | 2.15.2 | [bUnit 1 to 2 migration](https://bunit.dev/docs/migrations/1to2.html), NuGet |
 
@@ -40,7 +43,17 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 ## Checked by build and run
 
-On 2026-11-19 with the .NET SDK 11.0.100, `dotnet new blazor --interactivity Server`, target `net11.0`:
+On 2026-12-11 with SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`), with `dotnet new blazor --interactivity Server` and QuickGrid 11.0.1 and 10.0.16. The test app had the examples of `SKILL.md`. These are a persisted product list in a QuickGrid with a `Paginator`, the order form with `AddValidation()`, and JS interop.
+
+| Fact | Result |
+|------|--------|
+| Both projects build with `-warnaserror`. | pass |
+| The template of SDK 11.0.101 has no `UseAntiforgery()`. The template of SDK 10.0.405 has `app.UseAntiforgery()` after `UseHttpsRedirection()`. Both have `NotFoundPage` and `ReconnectModal`. | pass |
+| On `net10.0`, `[ValidatableType]` with `using Microsoft.Extensions.Validation;` gives CS0104 (the SDK adds `global using Microsoft.Extensions.Validation.Embedded;`). Without the using, the model builds with 0 warnings and no ASP0029. | observed |
+| A JS interop call without `try`/`catch` gives BL0016 on `net11.0`. On `net10.0` it gives no BL0016, also with SDK 11.0.101. | observed |
+| A page file `Products.razor` with a property `Products` gives CS0542. Name the file and the property differently. | observed |
+
+The checks of 2026-11-19, with the .NET SDK 11.0.100, `dotnet new blazor --interactivity Server`, target `net11.0`:
 
 | Fact | Result |
 |------|--------|

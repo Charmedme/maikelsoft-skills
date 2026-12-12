@@ -1,9 +1,9 @@
 ---
 name: playwright
-description: End-to-end browser tests with Playwright 1.65, and browser checks by a coding agent. Routes to 3 guides. TypeScript - Playwright Test with webServer, a setup project with storageState, fixtures, role locators, web-first assertions, aria snapshots, clock, route mocks, traces, CI, and test agents. .NET - Microsoft.Playwright with MSTest 4 (.MSTest.v4, PageTest) or xUnit v3 (.Xunit.v3), playwright.ps1, settings on Microsoft.Testing.Platform, and the app under test with WebApplicationFactory UseKestrel. Agent - Playwright MCP or playwright-cli, pinned, with the security limits. Use when code or a review touches playwright.config.ts, @playwright/test, e2e spec files, Microsoft.Playwright packages, PageTest, playwright.ps1, @playwright/mcp, @playwright/cli, or Playwright in .mcp.json. Not for Gherkin features and step bindings (test-stack:reqnroll), .NET unit and API tests (test-stack:dotnet-testing), Angular component tests (frontend-stack:angular), or HTML to PDF (dev-stack:puppeteersharp).
+description: End-to-end browser tests with Playwright 1.66 (.NET 1.65), and browser checks by a coding agent. Routes to 3 guides. TypeScript - Playwright Test with webServer, a setup project with storageState, fixtures, role locators, web-first assertions, aria snapshots, clock, route mocks, traces, CI, and test agents. .NET - Microsoft.Playwright with MSTest 4 (.MSTest.v4, PageTest) or xUnit v3 (.Xunit.v3), playwright.ps1, settings on Microsoft.Testing.Platform, and the app under test with WebApplicationFactory UseKestrel. Agent - Playwright MCP or playwright-cli, pinned, with the security limits. Use when code or a review touches playwright.config.ts, @playwright/test, e2e spec files, Microsoft.Playwright packages, PageTest, playwright.ps1, @playwright/mcp, @playwright/cli, or Playwright in .mcp.json. Not for Gherkin features and step bindings (test-stack:reqnroll), .NET unit and API tests (test-stack:dotnet-testing), Angular component tests (frontend-stack:angular), or HTML to PDF (dev-stack:puppeteersharp).
 metadata:
-  verified: "2026-11-20"
-  versions: "Playwright 1.65.1 (npm @playwright/test and NuGet Microsoft.Playwright), Microsoft.Playwright.MSTest.v4 1.65.1, Microsoft.Playwright.Xunit.v3 1.65.1, MSTest 4.5.3, xunit.v3 4.0.3, @playwright/mcp 0.0.86, @playwright/cli 0.1.25, Node.js 22 or later, .NET 10 and .NET 11"
+  verified: "2026-12-11"
+  versions: "Playwright 1.66.0 (npm @playwright/test), Microsoft.Playwright 1.65.2 (NuGet), Microsoft.Playwright.MSTest.v4 1.65.2, Microsoft.Playwright.Xunit.v3 1.65.2, MSTest 4.5.3, xunit.v3 4.0.4, @playwright/mcp 0.0.87, @playwright/cli 0.1.26, Node.js 24 or later, .NET 11 and .NET 10"
 ---
 
 # Playwright
@@ -30,15 +30,15 @@ Other skills own the parts around the browser:
    | `@playwright/mcp`, `@playwright/cli`, `playwright-cli`, Playwright in `.mcp.json`, or a task "look at the page", "take a screenshot", "check it in the browser" | `references/agent-browser.md` |
 
 3. Find the versions. Done when you can name each one that the task touches:
-   - Playwright: `@playwright/test` in `package.json`, or `Microsoft.Playwright*` in the .NET project. 1.65 is current. For an older version, read "Version gate".
-   - .NET test framework: `MSTest.Sdk` or `MSTest*` 4.x, or `xunit.v3` 4.x. MSTest 4 needs the `.v4` adapter (rule 10).
-   - Node.js: 22, 24, or 26. Playwright 1.65 does not test on Node.js 20.
+   - Playwright: `@playwright/test` in `package.json`, or `Microsoft.Playwright*` in the .NET project. 1.66 is current on npm, and 1.65.2 on NuGet. For an older version, read "Version gate".
+   - .NET: the target framework (`net11.0` or `net10.0`) and the test framework, `MSTest.Sdk` or `MSTest*` 4.x, or `xunit.v3` 4.x. MSTest 4 needs the `.v4` adapter (rule 10). On `net10.0`, `net9.0`, or `net8.0`, tell the human that .NET 11 is the current version (`test-stack:dotnet-testing`).
+   - Node.js: 24 or 26. Playwright 1.66 does not test on Node.js 20. Node.js 22 gets no updates after April 2027.
    - MCP server or CLI: the version in `.mcp.json` or the install command.
 4. Find the app under test: the start command and its URL (TypeScript), or the project that the test starts (.NET). Done when you know how the test gets a running app.
 
 ## Version gate
 
-Existing code keeps its Playwright version until the task asks for an upgrade (stack rule 3). On an upgrade to 1.65, check these breaks first. Each one fails at run time, not at compile time:
+Existing code keeps its Playwright version until the task asks for an upgrade (stack rule 3). On an upgrade to 1.66, check these breaks first. Each one fails at run time, not at compile time:
 
 - Page objects with a field initializer that reads a constructor parameter property (`readonly submit = this.page.getByRole(...)`) fail. Set the field in the constructor.
 - Actions wait until the element is not `inert`.
@@ -46,6 +46,9 @@ Existing code keeps its Playwright version until the task asks for an upgrade (s
 - Cookie matching follows RFC 6265. Proxy credentials go only to the proxy. Use `httpCredentials` for a site.
 - Since 1.64: device descriptors set `screen`, and Playwright treats elements in a hidden iframe as hidden.
 - Since 1.65: a sharded run that has no tests fails, unless `--pass-with-no-tests`.
+- Since 1.66: `locator.waitForFunction()` waits for a promise that the predicate returns. An async predicate that gives `false` waits on. A rejected promise fails the call.
+- Since 1.66: aria snapshots show `[required]`, and `<option>` names come from the `label` attribute. Update the expected snapshots.
+- Since 1.66: a cookie added with a `url` gets the RFC 6265 default path without the last slash (`/api`, not `/api/`). Set `path` when the test needs a specific path.
 
 ## Defaults for new code
 
@@ -77,16 +80,17 @@ Ask the human before you apply a default that has no accepted decision (stack ru
 8. Read `references/typescript.md` before you write a config, a fixture, a page object, or a CI job. The main traps:
    - `webServer` takes `url` or `port`, not both. With both, the runner stops at start with an error. Use `url`.
    - A page object sets its locator fields in the constructor (1.65).
+   - A `retries` rule list (1.66) is only for a crash of the infrastructure, not for an assertion error.
    - Use `locator.visible()`, not the CSS `:visible` in a selector (1.63).
    - Do not start new component tests on `@playwright/experimental-ct-react` or `-vue`. They get no updates since 1.63.
-9. Use Node.js 22 or later in CI and in the local setup.
+9. Use Node.js 24 or later in CI and in the local setup. Node.js 26 is the current LTS.
 
 ### .NET
 
 10. With MSTest 4, reference `Microsoft.Playwright.MSTest.v4`. The package `Microsoft.Playwright.MSTest` is for the older MSTest versions (2 and 3). With MSTest 4 the build passes with warnings MSTEST0082, and then the run finds 0 tests. A green build does not prove the package. The `.v4` package keeps the namespace `Microsoft.Playwright.MSTest`, so the test code does not change. The Playwright docs name only the old package. With xUnit v3, reference `Microsoft.Playwright.Xunit.v3`.
 11. Use the base classes `PageTest`, `ContextTest`, or `BrowserTest` of the adapter. Do not write an own browser lifecycle. The base class gives each test a new context and page, and `Expect(...)`.
-12. Pin `Microsoft.Playwright*` to 1.65.1 in `Directory.Packages.props`. No `Version="*"` or `1.*`.
-13. Install the browsers with `playwright.ps1` in the build output, after `dotnet build`. Use the target framework of the project in the path (`net10.0`, `net11.0`), not the `net8.0` of the docs. Microsoft deprecated the dotnet tool `Microsoft.Playwright.CLI`.
+12. Pin `Microsoft.Playwright*` to 1.65.2 in `Directory.Packages.props`. No `Version="*"` or `1.*`.
+13. Install the browsers with `playwright.ps1` in the build output, after `dotnet build`. Use the target framework of the project in the path (`net11.0`, `net10.0`), not the `net8.0` of the docs. Microsoft deprecated the dotnet tool `Microsoft.Playwright.CLI`.
 14. On Microsoft.Testing.Platform (`MSTest.Sdk`, xUnit v3), Playwright ignores the `<Playwright>` section of `.runsettings`, and nothing reports it. `dotnet test -- Playwright.BrowserName=...` is the VSTest form. Set `BROWSER`, `HEADED`, and `PWDEBUG` as environment variables, and set the base URL, the viewport, and the locale in `ContextOptions()`.
 15. Start the app under test with `WebApplicationFactory<Program>`, `UseKestrel(0)`, and `StartServer()` (PW-03). A browser cannot reach the in-memory `TestServer`. Do not override `CreateHost` to build a second host. On .NET 10 and later, remove `public partial class Program { }`: a source generator makes it.
 
@@ -94,7 +98,7 @@ Read `references/dotnet.md` for the project files, the base class, the app serve
 
 ### Agent browser
 
-16. Pin the version of `@playwright/mcp` and `@playwright/cli` in each shared file. This includes a permission rule in `.claude/settings.json`, such as `Bash(npx @playwright/cli@0.1.25:*)`. The 0.0.x line changes about each 2 weeks. `@latest` gives each person another tool set.
+16. Pin the version of `@playwright/mcp` and `@playwright/cli` in each shared file. This includes a permission rule in `.claude/settings.json`, such as `Bash(npx @playwright/cli@0.1.26:*)`. The 0.0.x line changes about each 2 weeks. `@latest` gives each person another tool set.
 17. Playwright MCP is not a security boundary. Write this sentence in the setup docs for the team. `--allowed-origins` does not stop redirects. `--secrets` only replaces text in the output. Give the agent a test account on a local or test app, never a real account or a production URL.
 18. Do not enable `browser_run_code_unsafe` for an agent on a page that you do not control. It runs any JavaScript in the server process.
 19. A check that must run again goes into a Playwright test (rule 1 to 7). Code from `--codegen` is a draft only.
@@ -107,7 +111,7 @@ Read `references/agent-browser.md` for the setup, the options, and the choice be
 |-------|---------|
 | `<PackageReference Include="Microsoft.Playwright.MSTest" />` with MSTest 4 | `Microsoft.Playwright.MSTest.v4` |
 | A manual `Playwright.CreateAsync()` lifecycle "because MSTest 4 support is not known" | `PageTest` from the `.v4` package |
-| `dotnet tool install --global Microsoft.Playwright.CLI` | `pwsh bin/Debug/net10.0/playwright.ps1 install --with-deps chromium` |
+| `dotnet tool install --global Microsoft.Playwright.CLI` | `pwsh bin/Debug/net11.0/playwright.ps1 install --with-deps chromium` |
 | `<Playwright><BrowserName>firefox</BrowserName></Playwright>` in `.runsettings` on MTP | `BROWSER=firefox` as an environment variable |
 | `protected override IHost CreateHost(...)` with a second Kestrel host | `factory.UseKestrel(0); factory.StartServer();` |
 | `page.locator('table#orders tbody tr')`, `td.status` | `page.getByRole('row').filter({ hasText: orderNumber })` |
@@ -116,7 +120,7 @@ Read `references/agent-browser.md` for the setup, the options, and the choice be
 | `webServer: { command, url, port }` | `webServer: { command, url, reuseExistingServer: !process.env.CI }` |
 | `readonly submit = this.page.getByRole('button')` in a page object | `this.submit = page.getByRole('button', { name: 'Save' })` in the constructor |
 | `page.locator('button:visible')` | `page.getByRole('button').visible()` |
-| `npx @playwright/mcp@latest` in `.mcp.json` | `npx @playwright/mcp@0.0.86` |
+| `npx @playwright/mcp@latest` in `.mcp.json` | `npx @playwright/mcp@0.0.87` |
 | `Bash(npx @playwright/mcp@latest:*)` in `.claude/settings.json` | The pinned version of `.mcp.json` in the permission rule too |
 | "`--allowed-origins` keeps the agent on our site" | A test account, a test app, and the permissions of the MCP client |
 | A healer `test.fixme()` or `test.skip()` merged without review | Classify the red test first (PW-04) |

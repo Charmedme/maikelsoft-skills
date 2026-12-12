@@ -11,11 +11,12 @@
     "**/*.cs"
    ],
    "pattern": "\\bSdk\\s*=\\s*\"Aspire\\.AppHost\\.Sdk|<Sdk\\s+Name\\s*=\\s*\"Aspire\\.AppHost\\.Sdk\"|<IsAspireHost>\\s*true|^#:sdk\\s+Aspire\\.AppHost\\.Sdk",
-   "message": "Aspire 17 deprecates Aspire.AppHost.Sdk (ASPIRE012). aspire update also writes Aspire.AppHost.Sdk/17.0.0, which is a half-done move (microsoft/aspire#22383).",
-   "fix": "A new AppHost: Sdk=\"Microsoft.NET.Sdk\", OutputType Exe, and PackageReference items for Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet 17.0.0. An existing 13.x AppHost keeps its form until the human decides AHS-01: suppress with a reason.",
+   "message": "Aspire 17 deprecates Aspire.AppHost.Sdk (ASPIRE012). aspire update also writes Aspire.AppHost.Sdk/17.x, which is a half-done move (microsoft/aspire#22383).",
+   "fix": "A new AppHost: Sdk=\"Microsoft.NET.Sdk\", OutputType Exe, and PackageReference items for Aspire.Hosting.AppHost and Aspire.Hosting.Dotnet 17.0.1. An existing 13.x AppHost keeps its form until the human decides AHS-01: suppress with a reason.",
    "match": [
     "<Project Sdk=\"Aspire.AppHost.Sdk/13.0.0\">",
     "<Project Sdk=\"Aspire.AppHost.Sdk/17.0.0\">",
+    "<Project Sdk=\"Aspire.AppHost.Sdk/17.0.1\">",
     "  <Sdk Name=\"Aspire.AppHost.Sdk\" Version=\"9.1.0\" />",
     "    <IsAspireHost>true</IsAspireHost>",
     "#:sdk Aspire.AppHost.Sdk@13.0.0"
@@ -23,7 +24,7 @@
    "nomatch": [
     "<Project Sdk=\"Microsoft.NET.Sdk\">",
     "    <PackageReference Include=\"Aspire.Hosting.AppHost\" Version=\"17.0.0\" />",
-    "#:package Aspire.Hosting.AppHost@17.0.0",
+    "#:package Aspire.Hosting.AppHost@17.0.1",
     "    <IsAspireSharedProject>true</IsAspireSharedProject>"
    ]
   },

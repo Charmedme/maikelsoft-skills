@@ -1,6 +1,6 @@
 # Outbound HTTP and resilience
 
-Detail for `IHttpClientFactory`, typed clients, and `Microsoft.Extensions.Http.Resilience` 10.11.0 (Polly 8). Each code block compiled with .NET SDK 10.0.402 and `-warnaserror`.
+Detail for `IHttpClientFactory`, typed clients, and `Microsoft.Extensions.Http.Resilience` (Polly 8). Use version 11.1.0 on `net11.0`. It has a `net10.0` asset too, and the 10.x line (10.11.1) also works on `net10.0`. The package has its own version line, not the runtime version 11.0.1. Each code block compiled with SDK 11.0.101 and 11.1.0 on `net11.0`, and with SDK 10.0.405 and 10.11.1 on `net10.0`, with `-warnaserror`.
 
 ## Contents
 
@@ -128,7 +128,7 @@ public static class ResilienceSetup
             client => client.BaseAddress = new Uri("https://shipping.example"));
 
         // Program.cs adds a standard handler to each client. A second handler stacks:
-        // 4 attempts become 16. Remove the default first. The API is experimental in 10.11.0.
+        // 4 attempts become 16. Remove the default first. The API is experimental in 11.1.0.
 #pragma warning disable EXTEXP0001 // RemoveAllResilienceHandlers: replace the default handler for this client only.
         shipping.RemoveAllResilienceHandlers();
 #pragma warning restore EXTEXP0001
@@ -146,7 +146,7 @@ public static class ResilienceSetup
 ```
 
 - `DisableForUnsafeHttpMethods()` excludes POST, PATCH, PUT, DELETE, and CONNECT. `DisableFor(HttpMethod.Post, HttpMethod.Patch)` keeps retries for idempotent PUT and DELETE.
-- The method is in the namespace `Microsoft.Extensions.Http.Resilience`. With version 10.11.0 it is stable: the build gave no EXTEXP0001 diagnostic (checked 2026-10-16).
+- The method is in the namespace `Microsoft.Extensions.Http.Resilience`. It is stable: the build gave no EXTEXP0001 diagnostic with 10.11.0 (2026-10-16), 10.11.1, and 11.1.0 (2026-12-11).
 - A POST with an idempotency key (decision APD-04) can keep its retries.
 
 ## Timeouts
@@ -166,7 +166,7 @@ Two cases:
 - No defaults in `ConfigureHttpClientDefaults`: pass options to the `AddStandardResilienceHandler(options => ...)` call of the client.
 - Defaults in `ConfigureHttpClientDefaults`: a second `AddStandardResilienceHandler` on the client stacks. A test with an always-failing server counted 16 attempts instead of 4. Call `RemoveAllResilienceHandlers()` first, as the example in "Unsafe methods" does.
 
-`RemoveAllResilienceHandlers()` is experimental in 10.11.0. The build reports EXTEXP0001 as an error. Suppress it around the one call with a reason. A `#pragma` inside a fluent chain does not cover the call, so call it as a separate statement.
+`RemoveAllResilienceHandlers()` is experimental in 11.1.0 and 10.11.1. The build reports EXTEXP0001 as an error. Suppress it around the one call with a reason. A `#pragma` inside a fluent chain does not cover the call, so call it as a separate statement.
 
 Keep the attempt timeout smaller than the total timeout. Keep the total timeout smaller than the time that the caller waits, for example the request timeout of your own endpoint.
 

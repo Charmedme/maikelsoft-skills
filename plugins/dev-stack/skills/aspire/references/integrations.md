@@ -1,6 +1,6 @@
 # Resources, integrations, and tests
 
-Detail for rules 7, 10, and 13 of `SKILL.md`. Each code block names its evidence: a build on SDK 11.0.100, the 17.0.0 source or template, or the docs only. Before you use a form from the docs only, run `aspire docs api search <name> --language csharp`.
+Detail for rules 7, 10, and 13 of `SKILL.md`. Each code block names its evidence: a build, the 17.0.0 source or template, or the docs only. The builds ran on SDK 11.0.100 with 17.0.0, and on SDK 11.0.101 and 10.0.405 with 17.0.1. Before you use a form from the docs only, run `aspire docs api search <name> --language csharp`.
 
 ## Contents
 
@@ -89,7 +89,7 @@ builder.AddDotnetProject("api", "../Orders.Api/Orders.Api.csproj")
 
 ## Tests
 
-The full form of an Aspire smoke test with MSTest 4. The 17.0.0 `aspire-mstest` template uses this form. It was not built.
+The full form of an Aspire smoke test with MSTest 4. The 17.0.0 `aspire-mstest` template uses this form. With Aspire 17.0.1 and `MSTest.Sdk/4.5.3`, it built on SDK 11.0.101 and 10.0.405, and it passed on SDK 11.0.101 against a `Microsoft.NET.Sdk` AppHost (2026-12-11). The file also needs `using System.Net;` and `using Aspire.Hosting.Testing;`.
 
 ```csharp
 [TestClass]
@@ -117,7 +117,9 @@ public sealed class OrdersSmokeTests
 }
 ```
 
-- The test project references the AppHost project with a `ProjectReference`. The type `Projects.Orders_AppHost` comes from that reference: the AppHost project `Orders.AppHost` gives `Orders_AppHost`.
+- The test project references the AppHost project with a `ProjectReference`. The type `Projects.Orders_AppHost` comes from that reference: the AppHost project `Orders.AppHost` gives `Orders_AppHost`. This also works when the AppHost uses `Microsoft.NET.Sdk`.
+- `dotnet test` on SDK 10 or 11 needs `"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`. Without it, the build stops with "Testing with VSTest target is no longer supported".
+- `WithDataVolume()` in the AppHost also makes a Docker volume in a test run. The volume stays after the run.
 - `TestContext` must be a property of the class. A probe answer used `TestContext` without the property, and it did not compile.
 - Use a timeout of 120 seconds or more for the start. The first run pulls the container images.
 - Start the AppHost one time for each test class, not for each test, when the tests do not change the data. A start takes seconds to minutes.

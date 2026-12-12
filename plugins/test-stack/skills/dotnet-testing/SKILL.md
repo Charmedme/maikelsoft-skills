@@ -1,9 +1,9 @@
 ---
 name: dotnet-testing
-description: .NET test code and test project setup with MSTest 4 (MSTest.Sdk, Microsoft.Testing.Platform) or xUnit v3 4.x, FluentAssertions 7.2.2 or AwesomeAssertions 9, NSubstitute, hand-written fakes, FakeTimeProvider, WebApplicationFactory, Testcontainers 4, and Respawn. Covers what to test, test names, data rows and theory data, equivalency traps, the FluentAssertions 7 bridge for MSTest 4, xUnit v3 fixtures and cancellation, the move from xUnit v2, integration test fixtures, parallel runs, coverage, and mutation testing. Use when writing, reviewing, or fixing .NET tests, setting up a test project or global.json for tests, choosing which tests a C# class or API needs, or when a test fails with "threw exception FluentAssertions.Execution.AssertionFailedException". Not for NUnit, Angular or TypeScript tests, Playwright end-to-end tests (test-stack:playwright), Gherkin features or Reqnroll (test-stack:reqnroll), load tests, or the move from FluentAssertions to AwesomeAssertions (test-stack:migrate-fluentassertions).
+description: .NET test code and test project setup for .NET 11, with a reference for .NET 10, with MSTest 4 (MSTest.Sdk, Microsoft.Testing.Platform) or xUnit v3 4.x, FluentAssertions 7.2.2 or AwesomeAssertions 9, NSubstitute, hand-written fakes, FakeTimeProvider, WebApplicationFactory, Testcontainers 4, and Respawn. Covers what to test, test names, data rows and theory data, equivalency traps, the FluentAssertions 7 bridge for MSTest 4, xUnit v3 fixtures and cancellation, the move from xUnit v2, integration test fixtures, parallel runs, coverage, and mutation testing. Use when writing, reviewing, or fixing .NET tests, setting up a test project or global.json for tests, choosing which tests a C# class or API needs, or when a test fails with "threw exception FluentAssertions.Execution.AssertionFailedException". Not for NUnit, Angular or TypeScript tests, Playwright end-to-end tests (test-stack:playwright), Gherkin features or Reqnroll (test-stack:reqnroll), load tests, or the move from FluentAssertions to AwesomeAssertions (test-stack:migrate-fluentassertions).
 metadata:
-  verified: "2026-11-21"
-  versions: ".NET 10 (SDK 10.0.403), MSTest 4.5.3, Microsoft.Testing.Platform 2.5.3, xunit.v3 4.0.3, FluentAssertions 7.2.2, AwesomeAssertions 9.6.0, NSubstitute 6.2.0, Microsoft.Extensions.TimeProvider.Testing 10.11.0, Microsoft.AspNetCore.Mvc.Testing 10.0.14, Testcontainers 4.17.0, Respawn 7.0.0, Stryker.NET 5.0.0"
+  verified: "2026-12-11"
+  versions: ".NET 11 (SDK 11.0.101), MSTest 4.5.3, Microsoft.Testing.Platform 2.5.3, xunit.v3 4.0.4, FluentAssertions 7.2.2, AwesomeAssertions 9.6.0, NSubstitute 6.2.0, Microsoft.Extensions.TimeProvider.Testing 11.1.0, Microsoft.AspNetCore.Mvc.Testing 11.0.1, Testcontainers 4.17.0, Respawn 7.0.0, Stryker.NET 5.2.0. Reference for .NET 10 (SDK 10.0.405, Microsoft.AspNetCore.Mvc.Testing 10.0.16, Microsoft.Extensions.TimeProvider.Testing 10.11.1)."
 ---
 
 # .NET testing
@@ -17,6 +17,7 @@ Rules for .NET tests: the test project, the test design, the assertions, the tes
 
    | Item | Where to look | Read |
    |------|---------------|------|
+   | Target framework and SDK | `TargetFramework` in the test project and in `Directory.Build.props`, `sdk.version` in `global.json` | `net11.0`: this file. `net10.0`: this file, then `references/net10.md`. `net8.0` or `net9.0`: this file and `references/net10.md`, and step 4. |
    | Test framework | `global.json` `msbuild-sdks`, the `MSTest*`, `xunit*`, or `NUnit` package in `*.csproj` or `Directory.Packages.props` | MSTest 4.x: this file and `references/mstest-4.md`. MSTest 3.x: tell the human (only the latest MSTest gets support). `xunit.v3`: this file and `references/xunit-v3.md`. `xunit` 2.x: tell the human, and move to v3 with the steps in `references/xunit-v3.md` only when the task asks (TEST-20). NUnit: tell the human that the skill does not cover the NUnit API, and apply only the rules for design, names, assertions, and fakes. Do not upgrade or change the framework unless the task asks. |
    | Runner | `global.json` `test.runner`, `UseVSTest`, `EnableMSTestRunner`, the `xunit.v3.mtp-off` package | `references/mstest-4.md` or `references/xunit-v3.md` |
    | Assertion library | `FluentAssertions` or `AwesomeAssertions` package, `using` lines | FA 7: `references/fluentassertions-7.md`. AwesomeAssertions: `references/awesomeassertions.md`. FA 8 or later: stop, see rule 6. |
@@ -24,6 +25,7 @@ Rules for .NET tests: the test project, the test design, the assertions, the tes
    | Containers | `Testcontainers.*` packages | `references/testcontainers.md` |
 
 3. Use the library that the project uses. Do not add a second assertion library or a second mock library. One style per repository keeps the tests easy to read.
+4. A test project on `net10.0`, `net9.0`, or `net8.0`: tell the human that .NET 11 is the current version. Advise the move (`dev-stack:dotnet-11`). `net8.0` and `net9.0` are out of support since 2026-11-10 and get no security fixes. Do the move only when the task asks for it (stack rule 1).
 
 ## Defaults for new code
 
@@ -31,6 +33,7 @@ Existing code keeps its style (stack rule 3). For new code, these are the recomm
 
 | Area | Default | Decision |
 |------|---------|----------|
+| Target and SDK | `net11.0`. `global.json`: SDK `11.0.101` with `rollForward: latestFeature`, the `MSTest.Sdk` version, and the MTP runner | SOL-05 in `dev-stack:csharp` |
 | Framework | MSTest 4 with `MSTest.Sdk`, version pinned in `global.json`. A repo on xUnit stays on xUnit (`xunit.v3` 4.x). | TEST-01 |
 | Runner | Microsoft.Testing.Platform, selected in `global.json`, one runner mode for each repository | TEST-19 |
 | Layout | `src/` and `tests/`, one `X.UnitTests` per project with logic, one `X.IntegrationTests` per host | TEST-04 |
@@ -111,7 +114,7 @@ Rules 1, 3, and 4 are for MSTest. For an xUnit v3 project, use the setup in `ref
 ### Integration tests
 
 26. Start one container per test assembly in `[AssemblyInitialize]` and dispose it in `[AssemblyCleanup]`. A container start costs seconds. xUnit: `[assembly: AssemblyFixture(typeof(DatabaseFixture))]` (`references/xunit-v3.md`).
-27. Give each builder a pinned image: `new PostgreSqlBuilder("postgres:18.6-alpine")`. Use the tag that production uses. Testcontainers 4.10 and later made the constructor without an image obsolete.
+27. Give each builder a pinned image: `new PostgreSqlBuilder("postgres:18.7-alpine")`. Use the tag that production uses. Testcontainers 4.10 and later made the constructor without an image obsolete.
 28. Reset the data with Respawn in `[TestInitialize]` and mark the database test classes `[DoNotParallelize]` (xUnit: `references/xunit-v3.md`). A reset takes milliseconds. A new container takes seconds.
 29. Read the address from the container: `GetConnectionString()`, `Hostname`, `GetMappedPublicPort()`. Fixed ports, `localhost`, and fixed container names collide on CI agents.
 30. Override the connection string in `ConfigureWebHost` with `builder.UseSetting("ConnectionStrings:Orders", connectionString)`. `Program.cs` reads configuration before `ConfigureAppConfiguration` runs.
@@ -129,7 +132,7 @@ Rules 1, 3, and 4 are for MSTest. For an xUnit v3 project, use the setup in `ref
 | `Assert.AreEqual(a, b, "Got {0}", x)` | `Assert.AreEqual(a, b, $"Got {x}")` |
 | `[DataRow(100.00)]` or `[DataRow(100)]` for a `decimal` parameter | `[DynamicData]` with `decimal` tuples |
 | New `StringAssert` or `CollectionAssert` code | `Assert` methods (MSTest 5 removes both classes) |
-| `<PackageReference Include="xunit" Version="2.9.3" />` | `<PackageReference Include="xunit.v3" Version="4.0.3" />` |
+| `<PackageReference Include="xunit" Version="2.9.3" />` | `<PackageReference Include="xunit.v3" Version="4.0.4" />` |
 | `using Xunit.Abstractions;` | `ITestOutputHelper` is in namespace `Xunit` |
 | `[assembly: CollectionBehavior(DisableTestParallelization = true)]` | `[assembly: Parallelization(Mode = ParallelMode.None)]` (CS0619 on xUnit 4) |
 | `IAsyncLifetime` with `Task InitializeAsync()` | `ValueTask InitializeAsync()` |
@@ -140,7 +143,7 @@ Rules 1, 3, and 4 are for MSTest. For an xUnit v3 project, use the setup in `ref
 | FA 7: `options.ExcludingMembersNamed("Id")` | `options.Excluding((IMemberInfo m) => m.Name == "Id")` |
 | FA 7: `PreferringRuntimeMemberTypes()` | `RespectingRuntimeTypes()` |
 | AwesomeAssertions: `response.Should().HaveStatusCode(...)` | `response.StatusCode.Should().Be(HttpStatusCode.OK);` |
-| `new PostgreSqlBuilder().WithImage("postgres:15")` | `new PostgreSqlBuilder("postgres:18.6-alpine")` |
+| `new PostgreSqlBuilder().WithImage("postgres:15")` | `new PostgreSqlBuilder("postgres:18.7-alpine")` |
 | `WithPortBinding(5432, 5432)` and `Host=localhost` | `container.GetConnectionString()` |
 | One container per test or per class | One per assembly, Respawn reset per test |
 | `UseInMemoryDatabase("test")` in `WebApplicationFactory` | Real database in a container |
@@ -188,6 +191,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 
 ## References
 
+- `references/net10.md`: read when the test project targets `net10.0`, `net9.0`, or `net8.0`.
 - `references/mstest-4.md`: read before you set up a test project, a runner, an analyzer setting, or fix MSTest 3 code.
 - `references/xunit-v3.md`: read before you set up, write, or fix tests in an xUnit project, or move a project from xUnit v2.
 - `references/fluentassertions-7.md`: read before you write assertions in a project with FluentAssertions 6 or 7.

@@ -1,6 +1,6 @@
 # Testcontainers, Respawn, and WebApplicationFactory
 
-Facts for Testcontainers 4.16.0, Respawn 7.0.0, and Microsoft.AspNetCore.Mvc.Testing 10.0.14 with MSTest 4.5.2. Checked on 2026-10-16, versions checked again on 2026-10-27. The code compiled and passed against a real Docker daemon: `examples/tests/Shop.IntegrationTests/` and `examples/tests/Shop.ContainerSamples/`.
+Facts for Testcontainers 4.17.0, Respawn 7.0.0, and Microsoft.AspNetCore.Mvc.Testing 11.0.1 (`net11.0`) and 10.0.16 (`net10.0`) with MSTest 4.5.3. Checked on 2026-10-16, versions checked again on 2026-12-11. The code compiled and passed against a real Docker daemon on SDK 11.0.101 and SDK 10.0.405: `examples/tests/Shop.IntegrationTests/` and `examples/tests/Shop.ContainerSamples/`.
 
 ## Contents
 
@@ -28,7 +28,7 @@ A container start costs seconds (the sample run: 8 s, mostly the start). Start i
 public static class TestHost
 {
     // Pin the tag that production uses.
-    private const string PostgresImage = "postgres:18.6-alpine";
+    private const string PostgresImage = "postgres:18.7-alpine";
     private static PostgreSqlContainer? s_database;
     private static Respawner? s_respawner;
 
@@ -92,10 +92,17 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
 ```
 
 - `UseSetting` works because the minimal hosting model reads it before `Program.cs` reads configuration. `ConfigureAppConfiguration` runs too late for values that `Program.cs` reads at the top.
-- On .NET 10 the test project can see the top-level `Program` class without `public partial class Program;` (verified). Older code still has the line. It does no harm.
+- On .NET 10 and .NET 11, the test project can see the top-level `Program` class without `public partial class Program;` (verified). Older code still has the line. It does no harm.
 - Create one `HttpClient` per test with `Factory.CreateClient()` and dispose it.
 - Replace an external service (payment provider, mail) in `ConfigureTestServices`. Do not replace the database.
-- .NET 11 adds `ConfigureWebApplicationBuilder`. Do not use it on .NET 10.
+- .NET 11 adds `ConfigureWebApplicationBuilder(IHostApplicationBuilder)`. It runs during `WebApplication.CreateBuilder`, so `Program.cs` sees a value that it sets. This override also passed the sample test on `net11.0`:
+
+  ```csharp
+  protected override void ConfigureWebApplicationBuilder(IHostApplicationBuilder hostApplicationBuilder)
+      => hostApplicationBuilder.Configuration["ConnectionStrings:Orders"] = connectionString;
+  ```
+
+  Keep `UseSetting` in a project that also builds on `net10.0`. Version 10 of the package does not have this method.
 
 A test (compiled: `examples/tests/Shop.IntegrationTests/OrdersEndpointTests.cs`):
 
@@ -136,7 +143,7 @@ Pass the image to the constructor. Keep the tags in one place and use the tags o
 public static class Images
 {
     // One place for the pinned tags. Use the tags that production uses.
-    public const string SqlServer = "mcr.microsoft.com/mssql/server:2025-CU10-ubuntu-24.04";
+    public const string SqlServer = "mcr.microsoft.com/mssql/server:2025-CU11-ubuntu-24.04";
     public const string Redis = "redis:8.2";
     public const string RabbitMq = "rabbitmq:4.3-management-alpine";
 }
@@ -180,7 +187,7 @@ Read the address with `Hostname` and `GetMappedPublicPort(port)`. Do not use `lo
 ## Traps
 
 - `WithReuse(true)` is experimental. It turns off the Resource Reaper, and a stopped reused container gets a new random port.
-- `new PostgreSqlBuilder().WithImage("postgres:15")` uses the obsolete constructor. Use `new PostgreSqlBuilder("postgres:18.6-alpine")`.
+- `new PostgreSqlBuilder().WithImage("postgres:15")` uses the obsolete constructor. Use `new PostgreSqlBuilder("postgres:18.7-alpine")`.
 - `WithPortBinding(5432, 5432)` collides when two runs share a machine.
 - `UseInMemoryDatabase` in the factory hides SQL, transaction, and constraint bugs.
 - A second `[AssemblyInitialize]` fails discovery (UTA013). Put all assembly setup in one method.

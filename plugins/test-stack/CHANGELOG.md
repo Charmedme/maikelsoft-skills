@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
+### Changed
+
+- The minimum Python version is now 3.12. Python 3.9 and 3.10 get no security updates. CI tests the scripts on Python 3.12 and 3.15.
+- `playwright`: use Node.js 24 or later. Node.js 22 gets no updates after April 2027. Node.js 26 is the current LTS.
+- `dotnet-testing`, `reqnroll`, `migrate-fluentassertions`: .NET 11 (SDK 11.0.101) is the default for new test projects. The new `dotnet-testing/references/net10.md` has the differences for .NET 10. xunit.v3 4.0.4, Microsoft.AspNetCore.Mvc.Testing 11.0.1, TimeProvider.Testing 11.1.0, Stryker.NET 5.2.0, and postgres:18.7-alpine.
+- `playwright`: Playwright 1.66.0 for TypeScript, with its three breaking changes. Microsoft.Playwright 1.65.2 for .NET, because NuGet has no 1.66 yet. @playwright/mcp 0.0.87 and @playwright/cli 0.1.26.
+
 ## [1.1.0] - 2026-11-21
 
 ### Added
@@ -28,6 +37,7 @@ The first version. The skills come from dev-stack 1.3.0.
 - `dotnet-testing`: moved from dev-stack 1.3.0 without a change to its rules.
 - `migrate-fluentassertions`: moved from dev-stack 1.3.0 without a change to its rules.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.1.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.2.0...HEAD
+[1.2.0]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.1.0...test-stack-v1.2.0
 [1.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.0.0...test-stack-v1.1.0
 [1.0.0]: https://github.com/Charmedme/maikelsoft-skills/releases/tag/test-stack-v1.0.0

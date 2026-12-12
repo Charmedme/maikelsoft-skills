@@ -34,7 +34,7 @@ protected override void ConfigureConventions(ModelConfigurationBuilder builder)
 
 ## Complex types (value objects and JSON)
 
-EF 10 maps value objects as complex types. A complex type has no key and no identity. Two objects with the same values are equal.
+EF 10 and later map value objects as complex types. A complex type has no key and no identity. Two objects with the same values are equal.
 
 ```csharp
 // Columns in the Orders table: Total_Amount, Total_Currency.
@@ -105,7 +105,7 @@ DATA-10 default:
 
 - Read "now" from `TimeProvider` (`clock.GetUtcNow()`). Tests then use `FakeTimeProvider`.
 - Do not write `DateTime.Now`. On PostgreSQL, Npgsql throws when a non-UTC value goes to `timestamptz`. Do not set `Npgsql.EnableLegacyTimestampBehavior` to hide it.
-- Npgsql 10 reads `date` as `DateOnly` and `time` as `TimeOnly` by default.
+- Npgsql 10 and later read `date` as `DateOnly` and `time` as `TimeOnly` by default.
 - NodaTime is the option for real calendar rules (DATA-10). It needs the provider plugin (`UseNodaTime()`).
 
 ## Interceptors and audit columns
@@ -159,7 +159,7 @@ services.AddDbContext<AppDbContext>((sp, options) => options
 
 ## Query filters: soft delete and multi-tenancy
 
-EF 10 named filters let a query switch off one filter and keep the others:
+Named filters (EF 10 and later) let a query switch off one filter and keep the others:
 
 ```csharp
 modelBuilder.Entity<Order>()

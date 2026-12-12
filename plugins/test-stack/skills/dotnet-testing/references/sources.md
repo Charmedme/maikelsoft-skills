@@ -6,6 +6,7 @@ On 2026-10-27, the author checked the versions again. The four test projects of 
 
 ## Contents
 
+- Versions, .NET 11, and .NET 10 (checked 2026-12-11)
 - MSTest and Microsoft.Testing.Platform
 - Versions and xUnit v3 (checked 2026-11-21)
 - FluentAssertions
@@ -15,6 +16,38 @@ On 2026-10-27, the author checked the versions again. The four test projects of 
 - Test doubles and time
 - Design and strategy
 - Credits
+
+## Versions, .NET 11, and .NET 10 (checked 2026-12-11)
+
+The author checked each version with the NuGet flat container API (`https://api.nuget.org/v3-flatcontainer/<id>/index.json`) and the publish dates with the registration API.
+
+| Package | Version | Published |
+|---------|---------|-----------|
+| `MSTest.Sdk`, `MSTest` | 4.5.3 (no change) | 2026-11-11 |
+| `Microsoft.Testing.Platform` | 2.5.3 (no change) | 2026-11-11 |
+| `xunit.v3` | 4.0.3 to 4.0.4, with xunit.analyzers 2.4.0 and `xunit.runner.visualstudio` 4.0.2 | 2026-12-04 |
+| `Microsoft.AspNetCore.Mvc.Testing` | 11.0.1 (`net11.0` asset only) and 10.0.16 | 2026-12-08 |
+| `Microsoft.Extensions.TimeProvider.Testing` | 11.1.0 (`net8.0` to `net11.0`) and 10.11.1 | 2026-12-08 and 2026-11-20 |
+| `dotnet-stryker` | 5.0.0 to 5.2.0 | 2026-11-29 |
+| `Microsoft.NET.Test.Sdk` | 18.13.0 (VSTest mode only) | 2026-12-08 |
+| FluentAssertions, AwesomeAssertions, NSubstitute, Testcontainers, Respawn | 7.2.2, 9.6.0, 6.2.0, 4.17.0, 7.0.0 (no change) | |
+
+On 2026-12-11, the author built and ran the projects of `examples/` with `-warnaserror` and a real Docker daemon. On SDK 11.0.101 (`net11.0`) and on SDK 10.0.405 (`net10.0`, the package versions of `net10.md`), all 54 tests passed. Other checks of the same day:
+
+- The `ConfigureWebApplicationBuilder` override in `testcontainers.md` passed the integration tests on `net11.0`.
+- `dotnet test --disable-build-servers` still stops with "Unknown option" (exit code 5) on SDK 11.0.101.
+- `DOTNET_TEST_RUNNER=VSTest` on SDK 11.0.101 overrides `global.json` and gives the VSTest error for an MTP project.
+- `Microsoft.AspNetCore.Mvc.Testing` 11.0.1 on `net10.0` fails the restore with NU1202.
+- An xUnit v3 4.0.4 project (assembly fixture, `TheoryData<decimal, decimal>`, `Parallelization(Mode = ParallelMode.None)`, `TestContext.Current.CancellationToken`) passed on both SDKs.
+- `dotnet new xunit --xunit-version v3` on SDK 11.0.101 references `xunit.v3.mtp-v2` 3.2.2.
+
+Sources:
+
+- What is new in the SDK and tooling for .NET 11 (test improvements): https://learn.microsoft.com/dotnet/core/whats-new/dotnet-11/sdk#test-improvements
+- `ConfigureWebApplicationBuilder`: https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.mvc.testing.webapplicationfactory-1.configurewebapplicationbuilder?view=aspnetcore-11.0
+- xUnit v3 4.0.4 release notes (JSON parse warning, .NET 11 SDK support, plan for version 5): https://xunit.net/releases/v3/4.0.4
+- Stryker.NET 5.2.0: https://github.com/stryker-mutator/stryker-net/releases/tag/dotnet-stryker%405.2.0
+- PostgreSQL image tags: https://hub.docker.com/_/postgres/tags
 
 ## MSTest and Microsoft.Testing.Platform
 
@@ -72,7 +105,7 @@ The author checked the versions on nuget.org (registration API): MSTest 4.5.3, M
 
 ## Testcontainers and Respawn
 
-- Releases (4.16.0 on 2026-10-09): https://github.com/testcontainers/testcontainers-dotnet/releases
+- Releases (4.17.0 on 2026-11-16): https://github.com/testcontainers/testcontainers-dotnet/releases
 - Documentation: https://dotnet.testcontainers.org/
 - Best practices: https://github.com/testcontainers/testcontainers-dotnet/blob/develop/docs/api/best_practices.md
 - Wait strategies: https://github.com/testcontainers/testcontainers-dotnet/blob/develop/docs/api/wait_strategies.md
@@ -101,7 +134,7 @@ The author checked the versions on nuget.org (registration API): MSTest 4.5.3, M
 - Unit testing best practices (names, AAA, coverage): https://learn.microsoft.com/dotnet/core/testing/unit-testing-best-practices
 - The testing trophy: https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications
 - Martin Fowler, testing guide: https://martinfowler.com/testing
-- Stryker.NET 5.0.0: https://github.com/stryker-mutator/stryker-net/releases/tag/dotnet-stryker%405.0.0
+- Stryker.NET 5.0.0 (.NET 10 runtime): https://github.com/stryker-mutator/stryker-net/releases/tag/dotnet-stryker%405.0.0
 - Stryker.NET configuration: https://stryker-mutator.io/docs/stryker-net/configuration/
 - DORA, trunk-based development: https://dora.dev/capabilities/trunk-based-development/
 

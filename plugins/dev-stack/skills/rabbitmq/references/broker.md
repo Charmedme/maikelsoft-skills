@@ -66,10 +66,11 @@ Wolverine and EasyNetQ have their own scheduling (`dev-stack:wolverine`, `easyne
 ## Limits and timeouts
 
 - Consumer timeout: 30 minutes by default. From 4.3, the quorum queue enforces it itself, and classic queues and streams have no consumer timeout. On a timeout, the broker returns the message to the queue and sends `basic.cancel` to a client with the `consumer_cancel_notify` capability (RabbitMQ.Client 7 has it). Other clients lose the channel. From 4.3.7, `consumer_timeout_response = close_channel` in `rabbitmq.conf` restores the old behavior. (docs)
+- The channel stays open after the cancel (tested on 4.4.1 with RabbitMQ.Client 7.3.0 and a consumer timeout of 5 seconds).
 - RabbitMQ.Client 7 does not register a cancelled consumer again: it calls `HandleBasicCancelAsync`, and `AsyncEventingBasicConsumer` raises `UnregisteredAsync`. Without code that consumes again, the consumer stops and the queue grows. Automatic recovery helps only after a connection failure.
 - A consumer timeout does not count toward the `delivery-limit` (it increments only `acquired-count`). A handler that always takes too long loops. Keep handlers short, or move long work to a job with its own state.
 - Message size: the default maximum is 16 MiB. Send a reference (a blob URL) for larger content.
-- Global QoS (`global: true`) is not supported on quorum queues. The deprecated feature `global_qos` is denied by default in 4.3. But on 4.3.6, `BasicQosAsync(0, 10, true)` did not fail, and the consumer got a prefetch of 10. Use `global: false`.
+- Global QoS (`global: true`) is not supported on quorum queues. The deprecated feature `global_qos` is denied by default in 4.3. But on 4.3.6, 4.3.8, and 4.4.1, `BasicQosAsync(0, 10, true)` did not fail. On 4.3.6 the consumer got a prefetch of 10. Use `global: false`.
 - Use a prefetch per consumer between 10 and 100. Measure. A large prefetch holds many unacked messages in one consumer.
 
 ## Order
@@ -83,8 +84,8 @@ Wolverine and EasyNetQ have their own scheduling (`dev-stack:wolverine`, `easyne
 | 3.13 and older | 4.x |
 |----------------|-----|
 | Classic mirrored queues (`ha-mode`, `ha-params`, `ha-sync-mode` policies) | Removed. Use quorum queues. |
-| `x-queue-mode` (any value) | Rejected from 4.3.0, which removed classic queues v1. 4.0 to 4.2 accepted it. Classic queues v2 always store on disk. |
-| `x-queue-version: 1` | Rejected from 4.3.0. `x-queue-version: 2` is still valid. |
+| `x-queue-mode` (any value) | No effect from 4.3.0, which removed classic queues v1. The 4.3.0 release notes say that a declaration with it fails, but 4.3.8 and 4.4.1 accepted `lazy` without an error. Do not send it. Classic queues v2 always store on disk. |
+| `x-queue-version: 1` | Rejected from 4.3.0 with `PRECONDITION_FAILED` (tested on 4.3.8 and 4.4.1). `x-queue-version: 2` is still valid. |
 | `x-queue-master-locator` | A deprecated feature, denied by default from 4.3.0. |
 | A queue that is not durable and not exclusive (transient) | A deprecated feature, denied by default from 4.3.0. |
 | `delivery-limit` unset (unlimited) on quorum queues | Default 20. |
@@ -95,13 +96,14 @@ Check the deprecated features of the target version before an upgrade: `rabbitmq
 
 ## From 4.3 to 4.4
 
-RabbitMQ 4.4.0 came out on 2026-10-20 (community support to 2027-07-31). 4.3 has community support to 2027-01-31. (docs)
+RabbitMQ 4.4.0 came out on 2026-10-20. The current patch releases are 4.4.1 and 4.3.8 (2026-11-16). 4.4 has community support to 2027-07-31, 4.3 to 2027-01-31. 4.2 and older have no community support. (docs)
 
 - No removed feature for an AMQP 0-9-1 app. The rules of this skill for 4.3 stay the same: `basic.nack` with requeue still does not count toward the `delivery-limit`.
 - A passive declaration needs one of the `configure`, `write`, or `read` permissions on the queue or exchange. On 4.3.x it needs `configure`: an app user with only `read` or `write` permission fails a passive declaration on 4.3 and succeeds on 4.4.
 - `GET /api/auth/hash_password/{password}` is replaced by `POST /api/auth/hash_password`.
 - A node with classic queue files in the new v2 format cannot go back to 4.3.
-- When you upgrade Erlang to 28 or later at the same time, upgrade to 4.3.7 or later first.
+- When you upgrade Erlang to 28 or later at the same time, upgrade to 4.3.7 or later first. 4.4 needs Erlang 27.0 or later.
+- 4.4.1 fixes a hang of the definition import at boot on Erlang 28. Use 4.4.1 or later.
 
 ## Commands
 

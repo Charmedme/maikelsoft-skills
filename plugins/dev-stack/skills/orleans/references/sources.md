@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-11-19. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-12-11 (first check 2026-11-19). The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
@@ -11,14 +11,14 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 ## Versions
 
-| Item | Version on 2026-11-19 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| Microsoft.Orleans.* | 10.4.2 (2026-10-30), assets `net8.0` and `net10.0` | [Orleans releases](https://github.com/dotnet/orleans/releases), nuget.org |
+| Microsoft.Orleans.* | 10.4.2 (2026-10-30), assets `net8.0` and `net10.0`. No newer release on 2026-12-11. The `main` branch targets `net10.0` and `net11.0` and drops `net8.0` ([dotnet/orleans#11679](https://github.com/dotnet/orleans/pull/11679), merged 2026-11-12). | [Orleans releases](https://github.com/dotnet/orleans/releases), nuget.org |
 | `Microsoft.Orleans.DurableJobs`, `Microsoft.Orleans.Journaling`, `Microsoft.Orleans.Streaming.NATS` | 10.4.2-alpha.1 | nuget.org |
 | Microsoft.Orleans.Dashboard | 10.4.2, no preview tag. The docs say preview. | nuget.org, [Orleans Dashboard](https://learn.microsoft.com/dotnet/orleans/dashboard/) |
 | OrleansDashboard (OrleansContrib) | 8.2.0, the last release | nuget.org |
 | MSTest.Sdk | 4.5.3 | nuget.org |
-| .NET SDK | 11.0.100 (.NET 11 GA on 2026-11-10) | [.NET 11 release metadata](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/11.0/releases.json) |
+| .NET SDK | 11.0.101 and 10.0.405 (security release of 2026-12-08) | [.NET 11 release metadata](https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/11.0/releases.json) |
 
 ## Documentation
 
@@ -37,7 +37,17 @@ Checked on 2026-11-19. The facts of this skill come from these primary sources. 
 
 ## Checked by build and test
 
-On 2026-11-19 with SDK 11.0.100, Orleans 10.4.2, and `net11.0`. The phase 2 compile check (`docs/work/stack-split/compile-check.md` in the source repository) and a second check for this skill:
+On 2026-12-11 with Orleans 10.4.2 and `MSTest.Sdk/4.5.3`, on SDK 11.0.101 (`net11.0`) and SDK 10.0.405 (`net10.0`). The test solution had a silo with `UseOrleans`, memory storage, and the Dashboard. It also had a grain with `[PersistentState]`, `RegisterGrainTimer`, `[Alias]`, `[GenerateSerializer]`, and the assembly fixture of `SKILL.md` rule 26.
+
+| Fact | Result |
+|------|--------|
+| Build with `-warnaserror` on both SDKs | Pass, 0 warnings |
+| The `InProcessTestCluster` test on both SDKs | Pass |
+| The `RegisterGrainTimer` callback takes one `CancellationToken` (`Func<CancellationToken, Task>`). A lambda with two parameters gives CS1593. | Observed |
+
+The checks of 2026-11-19:
+
+With SDK 11.0.100, Orleans 10.4.2, and `net11.0`. The phase 2 compile check (`docs/work/stack-split/compile-check.md` in the source repository) and a second check for this skill:
 
 | Fact | Result |
 |------|--------|

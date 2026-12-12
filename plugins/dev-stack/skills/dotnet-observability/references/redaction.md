@@ -47,7 +47,7 @@ Put the attribute on the parameter of a `[LoggerMessage]` method (`[PersonalData
 
 ## Redaction setup
 
-Packages: `Microsoft.Extensions.Telemetry` (`EnableRedaction`) and `Microsoft.Extensions.Compliance.Redaction` (`AddRedaction`), both 10.11.
+Packages: `Microsoft.Extensions.Telemetry` (`EnableRedaction`) and `Microsoft.Extensions.Compliance.Redaction` (`AddRedaction`), both 11.1.0 on `net11.0` and 10.11.1 on `net10.0`.
 
 ```csharp
 builder.Logging.EnableRedaction();

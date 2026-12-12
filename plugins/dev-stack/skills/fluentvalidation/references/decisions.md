@@ -13,9 +13,9 @@ The team decisions that this skill owns. The order is the order in which a proje
 - Ask when: the first request type with a rule, or the first rule that DataAnnotations cannot express (async, cross-field, a rule from options).
 - Options: Built-in `AddValidation` with DataAnnotations and `IValidatableObject`. FluentValidation with one generic endpoint filter (minimal APIs) or an explicit `ValidateAsync` call (controllers, workers). FluentValidation with an auto-validation package (`FluentValidation.AspNetCore`, deprecated; SharpGrip.FluentValidation.AutoValidation, MIT). Manual checks in the handler.
 - Recommended: FluentValidation when the project uses it, with an own endpoint filter and no auto-validation package. Else the built-in `AddValidation` for shape rules. One library per request type. The filter has about 15 lines and no extra dependency, and one library per type gives one error style.
-- Choose another option when: a small API with simple shape rules and no FluentValidation yet (built-in `AddValidation`). Native AOT (the built-in validation is source-generated).
+- Choose another option when: a small API with simple shape rules and no FluentValidation yet (built-in `AddValidation`). Native AOT (the built-in validation is source-generated). On `net11.0`, the built-in validation also has async rules (`AsyncValidationAttribute`, `IAsyncValidatableObject`) and localized messages (`dev-stack:aspnetcore`). A new project on .NET 11 then needs FluentValidation only for rules that attributes cannot express well. Examples are rules from options and long cross-field rules.
 - Depends on: API-01, API-04.
-- Revisit when: .NET 11 (async and localized built-in validation), or FluentValidation changes its license.
+- Revisit when: FluentValidation changes its license or stops its releases (12.2.0 on 2026-10-10 is the newest on 2026-12-11). Reviewed on 2026-12-11 for .NET 11: the recommendation stays.
 - Check: tool (FV-PKG-ASPNETCORE, FV-AUTOVALIDATION, FV-SYNC-VALIDATE) and judge (one library per request type).
 - Detect: DET-API-08
 

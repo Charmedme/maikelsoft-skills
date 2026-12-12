@@ -13,7 +13,7 @@ Each runner of evals/<plugin>/ builds its prompt and its run folder, then calls 
 - writes `meta.json` with the full model ID, the claude version, the repository commit, the attempts,
   the cost, and the outcome, so that a measure run can be repeated and compared.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import datetime
 import json

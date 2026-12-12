@@ -67,7 +67,7 @@ Moved to `dev-stack:api-design` as APD-01. A project that accepted API-17 keeps 
 - Recommended: Web defaults plus `JsonStringEnumConverter` and `NumberHandling = Strict`, and `DateTimeOffset` for instants. String enums are readable, and strict numbers give `"type": "integer"` in the OpenAPI schema.
 - Choose another option when: the clients expect snake case (Python or Ruby). An existing API keeps its settings, because a change breaks clients.
 - Depends on: API-01.
-- Revisit when: .NET 11 (`JsonSerializerDefaults.Strict`).
+- Revisit when: a new major version of System.Text.Json changes the web defaults. `JsonSerializerDefaults.Strict` exists since .NET 10 (checked by compile on 10.0.405 and 11.0.101), but it is not the web preset.
 - Check: judge.
 - Detect: ASP-DET-API-11
 
@@ -79,11 +79,11 @@ Moved to `dev-stack:api-design` as APD-02. A project that accepted API-04 keeps 
 
 - Question: For expected failures (not found, conflict, rule broken), do we return result values or throw exceptions, and do we use a result library?
 - Ask when: the first handler that can fail for a business reason.
-- Options: `TypedResults` unions at the endpoint and a small own result (or `null`, or a closed record set) from the handler. Custom exceptions mapped in one `IExceptionHandler`. ErrorOr. FluentResults, Ardalis.Result, or OneOf.
-- Recommended: No library. Endpoints return `Results<...>` unions, handlers return a small own result, and exceptions are only for bugs and infrastructure failures. Plain status results with pattern matching cover most cases in idiomatic C#.
+- Options: `TypedResults` unions at the endpoint and a small own result from the handler (a C# `union` on `net11.0`, `null`, or a closed record set). Custom exceptions mapped in one `IExceptionHandler`. ErrorOr. FluentResults, Ardalis.Result, or OneOf.
+- Recommended: No library. Endpoints return `Results<...>` unions, and handlers return a small own result. On `net11.0`, that result is a C# `union` of case records (`dev-stack:csharp`). Exceptions are only for bugs and infrastructure failures. Plain status results with pattern matching cover most cases in idiomatic C#.
 - Choose another option when: many layers pass errors up (ErrorOr, the only one of the four libraries with a release in the last 12 months). An existing code base that uses exceptions for flow keeps them, with one `IExceptionHandler` map.
 - Depends on: APD-02.
-- Revisit when: the project targets a framework with C# union types (`net11.0` or later).
+- Revisit when: ASP.NET Core maps a C# `union` to `Results<...>` without code.
 - Check: judge.
 - Detect: ASP-DET-API-05
 
@@ -95,7 +95,7 @@ Moved to `dev-stack:api-design` as APD-02. A project that accepted API-04 keeps 
 - Recommended: FluentValidation when the project already uses it. Else the built-in `AddValidation` for shape rules (required, length, range, format). It is source-generated, needs no package, and writes a ProblemDetails 400.
 - Choose another option when: many conditional or cross-field rules (FluentValidation). Controllers: the built-in validation does not apply, so use `[ApiController]` model validation or FluentValidation.
 - Depends on: API-01, APD-02.
-- Revisit when: .NET 11 (async and localized built-in validation).
+- Revisit when: the built-in validation gets a feature that the project needs. Since ASP.NET Core 11, it has async rules and localized messages.
 - Check: tool (ASP-FV-AUTOVALIDATION, ASP-PKG-FV-ASPNETCORE) and judge (one library per contract).
 - Detect: ASP-DET-API-08
 
@@ -143,7 +143,7 @@ Moved to `dev-stack:api-design` as APD-02. A project that accepted API-04 keeps 
 - Recommended: Typed options with DataAnnotations and `ValidateOnStart`. Bad configuration then stops the start, not the first request.
 - Choose another option when: native AOT or trimming (`[OptionsValidator]`). Complex cross-field option rules and FluentValidation already in the project.
 - Depends on: none.
-- Revisit when: .NET 11 (async startup validation).
+- Revisit when: a check needs I/O at the start (use `IAsyncValidateOptions<T>` on `net11.0`, `references/hosting-di-options.md`).
 - Check: tool (ASP-OPTIONS-NO-VALIDATE, ASP-OPTIONS-CONFIGURE-SECTION).
 - Detect: ASP-DET-CFG-01
 
@@ -206,7 +206,7 @@ Moved to `dev-stack:api-design` as APD-03. A project that accepted API-12 keeps 
 - Ask when: the first outbound HTTP call.
 - Options: `ConfigureHttpClientDefaults(b => b.AddStandardResilienceHandler())` with `DisableForUnsafeHttpMethods` where needed. The standard handler per client only. Polly 7 policies through Microsoft.Extensions.Http.Polly. None.
 - Recommended: The standard handler on all clients through `ConfigureHttpClientDefaults`, and no retry for POST or PATCH unless the call is idempotent (APD-04). One handler gives retries with jitter, a circuit breaker, and timeouts.
-- Choose another option when: a client needs other timeouts (replace it per client with `RemoveAllResilienceHandlers`, which is experimental in 10.11.0).
+- Choose another option when: a client needs other timeouts (replace it per client with `RemoveAllResilienceHandlers`, which is experimental in 11.1.0 and 10.11.1).
 - Depends on: none.
 - Revisit when: never.
 - Check: tool (ASP-PKG-HTTP-POLLY, ASP-POLLY-POLICY) and judge.
@@ -285,6 +285,6 @@ Moved to `dev-stack:api-design` as APD-04. A project that accepted API-13 keeps 
 - Recommended: A stable `code` in ProblemDetails (APD-02) plus an English `detail`. Localize on the server only text that the server renders (mail, PDF), or when no own UI exists.
 - Choose another option when: third-party clients show the API text to end users directly (server localization with a supported culture list).
 - Depends on: APD-02.
-- Revisit when: .NET 11 (localized built-in validation).
+- Revisit when: third-party clients show API text to end users. Since ASP.NET Core 11, `AddValidation` can localize its messages.
 - Check: judge.
 - Detect: none

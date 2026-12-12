@@ -1,24 +1,25 @@
 # Sources: fluentvalidation
 
-The author checked all facts on 2026-10-19, unless a line says otherwise. The author checked the versions and the cascade facts again on 2026-10-25, and the versions and the async fact of `FluentValidation.AspNetCore` on 2026-10-27. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+The author checked all facts on 2026-10-19, unless a line says otherwise. The author checked the versions and the cascade facts again on 2026-10-25, and the versions and the async fact of `FluentValidation.AspNetCore` on 2026-10-27. The author checked the versions, the .NET 11 build, and the call-site facts again on 2026-12-11. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
 - Versions
 - Documentation
 - Checked by compile and run
+- Checked on 2026-12-11
 - Credits
 
 ## Versions
 
-| Item | Version on 2026-10-27 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| FluentValidation | 12.2.0 (2026-10-10, still the newest on 2026-10-27), target `net8.0`, Apache-2.0 | https://www.nuget.org/packages/FluentValidation |
+| FluentValidation | 12.2.0 (2026-10-10, still the newest on 2026-12-11), one `net8.0` build, Apache-2.0. No `net11.0` build: a `net11.0` app uses the `net8.0` build | https://www.nuget.org/packages/FluentValidation |
 | FluentValidation.DependencyInjectionExtensions | 12.2.0 | https://www.nuget.org/packages/FluentValidation.DependencyInjectionExtensions |
 | FluentValidation.AspNetCore | 11.3.1, deprecated on NuGet (reason "Legacy") | https://www.nuget.org/packages/FluentValidation.AspNetCore |
 | SharpGrip.FluentValidation.AutoValidation.Endpoints | 2.0.0, MIT (not used, decision API-08) | https://www.nuget.org/packages/SharpGrip.FluentValidation.AutoValidation.Endpoints |
-| Microsoft.Extensions.Validation (built-in `AddValidation`) | 10.0.14 (11.0.0 is at rc.3 only) | https://www.nuget.org/packages/Microsoft.Extensions.Validation |
-| .NET 10 | runtime 10.0.14 (a security release of 2026-10-25), SDK 10.0.403 | https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json |
+| Microsoft.Extensions.Validation (built-in `AddValidation`) | 11.0.1 (newest), part of ASP.NET Core 11. 10.0.16 for .NET 10 | https://www.nuget.org/packages/Microsoft.Extensions.Validation |
+| .NET | 11.0.1 (SDK 11.0.101) and 10.0.16 (SDK 10.0.405), security releases of 2026-12-08 | https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json |
 
 ## Documentation
 
@@ -49,6 +50,17 @@ The author compiled and ran these on 2026-10-19 with SDK 10.0.402 and FluentVali
 - `RuleForEach(...).SetValidator(...)` with a null item gave no error. `.NotNull()` before it gave `Lines[0]` `NotNullValidator` (2026-10-25).
 - `RuleForEach` with `RuleLevelCascadeMode = CascadeMode.Stop` stopped at the first bad item: `[null, {Sku: ""}]` gave only the `Lines[0]` error. Without `Stop`, both items had an error (2026-10-25). Source: `CollectionPropertyRule.cs` jumps out of the item loop, https://github.com/FluentValidation/FluentValidation/blob/main/src/FluentValidation/Internal/CollectionPropertyRule.cs
 - `FluentValidation.AspNetCore` 11.3.1 restores and runs next to FluentValidation 12.2.0, and gives no build warning. Only `dotnet list package --deprecated` shows it.
+
+## Checked on 2026-12-11
+
+With SDK 11.0.101 (runtime 11.0.1) and SDK 10.0.405 (runtime 10.0.16), FluentValidation 12.2.0, `AnalysisLevel` latest-recommended, warnings as errors:
+
+- Compiled: each C# block of `call-sites.md` and `validators.md`. The tests of `testing.md` passed with MSTest 4.5.3 on both targets.
+- Run, Production, both targets: a JSON `null` body reached the filter, and the null check gave 400 `request.body_missing`. An unknown SKU (async rule) gave 400 with `errorCodes`.
+- Run, Development: the same `null` body gave `BadHttpRequestException` before the filter. .NET 10: a 500 from `UseExceptionHandler`. .NET 11: a 400 ProblemDetails "Bad Request" without `code`.
+- Run, both targets: a type with DataAnnotations, a validator, and `AddValidation()` got the 400 of the built-in filter. The validator did not run.
+- Run, both targets: a controller with `[ApiController]` and a `null` body answered 400 from model validation before the action.
+- nuget.org: FluentValidation 12.2.0 is still the newest. ASP.NET Core 11 has async rules and localized messages in `AddValidation` (`dev-stack:aspnetcore`), so decision API-08 was reviewed.
 
 ## Credits
 

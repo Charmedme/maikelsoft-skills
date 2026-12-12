@@ -11,7 +11,7 @@
      "fix": "Remove the package. Add a static ToDto method or a Mapperly mapper."},
     {"id": "CS-PKG-LINQ-ASYNC", "kind": "package", "ecosystem": "nuget", "package": "System.Linq.Async", "versions": "*",
      "severity": "warning",
-     "message": "On net10.0 the core libraries give LINQ for IAsyncEnumerable (System.Linq.AsyncEnumerable). Versions before 7 conflict with it.",
+     "message": "Since net10.0 the core libraries give LINQ for IAsyncEnumerable (System.Linq.AsyncEnumerable). Versions before 7 conflict with it.",
      "fix": "Remove the package when the project targets net10.0 or later only."},
 
     {"id": "CS-ASYNC-VOID", "kind": "regex", "severity": "error",

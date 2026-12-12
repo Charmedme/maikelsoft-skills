@@ -1,6 +1,6 @@
 # Own outbox without Wolverine
 
-The outbox for a service that uses the raw client (MSG-09). The service writes the event as a row in the same `SaveChangesAsync` as the business change. A `BackgroundService` sends the rows with publisher confirms and marks each row sent after the confirm. The code compiles with RabbitMQ.Client 7.2.2 and EF Core 10. It passed a test that stops the broker, accepts an order, restarts the service, starts the broker, and reads the event from the queue.
+The outbox for a service that uses the raw client (MSG-09). The service writes the event as a row in the same `SaveChangesAsync` as the business change. A `BackgroundService` sends the rows with publisher confirms and marks each row sent after the confirm. The code compiles with RabbitMQ.Client 7.3.0 and EF Core 11 and 10, on SDK 11.0.101 and 10.0.405. It passed a test that stops the broker, accepts an order, restarts the service, starts the broker, and reads the event from the queue.
 
 ## Contents
 

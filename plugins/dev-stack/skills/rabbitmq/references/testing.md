@@ -1,6 +1,6 @@
 # Tests against RabbitMQ
 
-How to test publishers and consumers against a real broker. The general Testcontainers rules (one container per assembly, image pins, Docker in CI) are in `test-stack:dotnet-testing`. The code compiles with Testcontainers.RabbitMq 4.16.0, RabbitMQ.Client 7.2.2, and MSTest 4.
+How to test publishers and consumers against a real broker. The general Testcontainers rules (one container per assembly, image pins, Docker in CI) are in `test-stack:dotnet-testing`. The code compiled with Testcontainers.RabbitMq 4.16.0, RabbitMQ.Client 7.2.2, and MSTest 4 (2026-10-19). Use Testcontainers.RabbitMq 4.17.0 and RabbitMQ.Client 7.3.0 for new tests: the client calls in the examples ran with 7.3.0.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Do not mock `IChannel` or `IConnection`. A mock proves nothing about acks, confi
 
 ## The broker
 
-- Pin the production major version: `new RabbitMqBuilder("rabbitmq:4.3-management-alpine")`. The parameterless constructor is obsolete (CS0618) and starts `rabbitmq:3.11`.
+- Pin the production minor version: `new RabbitMqBuilder("rabbitmq:4.4-management-alpine")`. The parameterless constructor is obsolete (CS0618) and starts `rabbitmq:3.11`.
 - `GetConnectionString()` returns an `amqp://` URI for the mapped port.
 
 ## Wait with a signal
@@ -33,7 +33,7 @@ Do not mock `IChannel` or `IConnection`. A mock proves nothing about acks, confi
 public async Task PublishedEvent_ReachesTheQueue()
 {
     var ct = TestContext.CancellationToken;
-    await using var broker = new RabbitMqBuilder("rabbitmq:4.3-management-alpine").Build();
+    await using var broker = new RabbitMqBuilder("rabbitmq:4.4-management-alpine").Build();
     await broker.StartAsync(ct);
 
     var factory = new ConnectionFactory { Uri = new Uri(broker.GetConnectionString()) };
@@ -64,7 +64,7 @@ public async Task PublishedEvent_ReachesTheQueue()
 
 To test "no event lost while the broker is down", the broker must come back on the same address:
 
-1. Pick two free host ports and bind them: `new ContainerBuilder("rabbitmq:4.3-management-alpine").WithPortBinding(amqpPort, 5672).WithPortBinding(httpPort, 15672)`. A random mapping changes after a restart.
+1. Pick two free host ports and bind them: `new ContainerBuilder("rabbitmq:4.4-management-alpine").WithPortBinding(amqpPort, 5672).WithPortBinding(httpPort, 15672)`. A random mapping changes after a restart.
 2. Start the app (for example with `WebApplicationFactory`) with the fixed AMQP URI.
 3. `await container.StopAsync(ct)`, call the API, and expect a success.
 4. Dispose the app and start a new one. This proves that the event was in the database, not only in memory.

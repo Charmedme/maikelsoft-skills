@@ -16,9 +16,9 @@ The team decisions that Aspire code needs. The order is the order in which a pro
 
 - Question: Does the AppHost use Aspire 17 with `Microsoft.NET.Sdk` and `AddDotnetProject`, or does it stay on 13.x with `Aspire.AppHost.Sdk` and `AddProject<>`?
 - Ask when: a new AppHost, or the first change to an existing 13.x AppHost after 2026-11-18.
-- Options: Aspire 17 with `Microsoft.NET.Sdk`: the current form, no obsolete warnings. Stay on 13.6.5: no change, but each later update gets more work. `Aspire.AppHost.Sdk/17.0.0` (the result of `aspire update`): obsolete (ASPIRE012), only a step in a move.
+- Options: Aspire 17 with `Microsoft.NET.Sdk`: the current form, no obsolete warnings. Stay on 13.6.5: no change, but each later update gets more work. `Aspire.AppHost.Sdk/17.x` (the result of `aspire update`): obsolete (ASPIRE012), only a step in a move.
 - Recommended: Aspire 17 with `Microsoft.NET.Sdk` for a new AppHost. An existing 13.x AppHost keeps its form until the human decides on the move. Then do the move as one change with `upgrade-17.md`.
-- Choose another option when: a package that the AppHost needs has no 17.0.0 release, or the team must release before it can test the move.
+- Choose another option when: a package that the AppHost needs has no 17.x release, or the team must release before it can test the move.
 - Depends on: none.
 - Revisit when: Aspire 17.1 ships, or Aspire removes `Aspire.AppHost.Sdk`.
 - Check: tool (AHS-OLD-SDK, AHS-ADD-PROJECT, ASPIRE012).

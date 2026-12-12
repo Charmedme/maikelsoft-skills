@@ -4,8 +4,10 @@ test_measure play the eval scripts, so the tests need no API access.
 """
 import io
 import json
+import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -141,6 +143,24 @@ class Chrome(Base):
         self.assertLess(names.index("chrome of the PDF cases"), names.index("dev-stack self test"))
         self.assertIn("chrome of the PDF cases", [n for n, _ in measure_plan.verify_steps(["dev-stack"], quick=True)])
         self.assertNotIn("chrome of the PDF cases", [n for n, _ in measure_plan.verify_steps(["dev-team"])])
+
+    def test_verify_checks_the_dotnet_sdks_for_the_dotnet_plugins(self):
+        for plugin in ("dev-stack", "test-stack"):
+            self.assertIn("dotnet sdks of the fixtures", [n for n, _ in measure_plan.verify_steps([plugin], quick=True)])
+        self.assertNotIn("dotnet sdks of the fixtures", [n for n, _ in measure_plan.verify_steps(["dev-team"])])
+
+    def test_sdk_check_fails_when_an_sdk_is_missing(self):
+        fake = self.tmp / "bin"
+        fake.mkdir()
+        dotnet = fake / "dotnet"
+        env = dict(os.environ)
+        for listed, want in ((["10.0.405", "11.0.101"], 0), (["10.0.405"], 1)):
+            lines = "".join(f"echo '{v} [/sdk]'; " for v in listed)
+            dotnet.write_text(f"#!/bin/sh\n{lines}\n", encoding="utf-8")
+            dotnet.chmod(0o755)
+            env["PATH"] = f"{fake}{os.pathsep}{os.environ['PATH']}"
+            code = subprocess.run(measure_plan.sdk_check(), env=env, capture_output=True).returncode
+            self.assertEqual(code, want, listed)
 
 
 class Plan(Base):

@@ -1,6 +1,6 @@
 # Breaking changes for app code
 
-The changes of .NET 11, ASP.NET Core 11, and EF Core 11 that can change app code at the move from `net10.0`. Each row says what to do. Status: GA on 2026-11-10. Microsoft keeps the full lists on Microsoft Learn.
+The changes of .NET 11, ASP.NET Core 11, and EF Core 11 that can change app code at the move from `net10.0`. A move from `net8.0` or `net9.0` also gets the changes of the section "From .NET 8 or 9". Each row says what to do. Status: GA on 2026-11-10, current version 11.0.1 (2026-12-08). Microsoft keeps the full lists on Microsoft Learn.
 
 ## Contents
 
@@ -9,6 +9,7 @@ The changes of .NET 11, ASP.NET Core 11, and EF Core 11 that can change app code
 - ASP.NET Core 11
 - EF Core 11
 - Compiler and SDK
+- From .NET 8 or 9
 
 ## Runtime and libraries
 
@@ -59,7 +60,7 @@ A project that targets only `net11.0` and references one of them gets NU1510. Re
 
 ## EF Core 11
 
-EF Core 11 needs `net11.0`. A project on `net10.0` stays on EF Core 10. The rules for queries and mapping are in `dev-stack:efcore` (`references/ef11.md`).
+EF Core 11 needs `net11.0`. A project on `net10.0` stays on EF Core 10. The rules for queries and mapping are in `dev-stack:efcore`: its SKILL.md covers EF Core 11, and `references/ef10.md` covers EF Core 10 and the move.
 
 | Change | Effect | What to do |
 |--------|--------|------------|
@@ -70,7 +71,7 @@ EF Core 11 needs `net11.0`. A project on `net10.0` stays on EF Core 10. The rule
 | Split queries throw `DbQueryConcurrencyException` | Before, they returned empty collections when the data changed. | Retry, use a snapshot transaction, or use a single query. |
 | `SqlVector<T>` not in `SELECT` by default | Vector properties are `null`. | Project them when you need them. |
 | Microsoft.Data.SqlClient 7 | `ActiveDirectoryPassword` is obsolete. | Use `ActiveDirectoryDefault` or a managed identity. |
-| EFCore.PG 11 | 11.0.0-rc.3 is the latest on 2026-11-19. No GA. | Keep EF Core 10 with EFCore.PG 10, or wait (`SKILL.md`, table in "First"). |
+| EFCore.PG 11 | 11.0.0 is GA since 2026-11-20. It needs EF Core 11.0.0 or later. | Move `Npgsql.EntityFrameworkCore.PostgreSQL` to 11.0.0 in the same change as EF Core. |
 
 ## Compiler and SDK
 
@@ -80,3 +81,28 @@ EF Core 11 needs `net11.0`. A project on `net10.0` stays on EF Core 10. The rule
 | `(X.Y) when` and `nameof(this.P)` in attributes | The parser reads some forms in a different way. | Fix the errors that the build shows. |
 | `DOTNET_TEST_RUNNER` | The variable overrides the test runner of `global.json`. | Keep the runner in `global.json`. Do not set the variable in CI. |
 | C# 15 missing case in a `switch` | Warning CS8509, not an error | Make CS8509 an error (`SKILL.md`, rule 1). |
+
+## From .NET 8 or 9
+
+A move from `net8.0` or `net9.0` to `net11.0` is one change. It also gets the breaking changes of .NET 9 (from 8 only) and .NET 10. These are the changes that most often break app code. The full lists: [Breaking changes in .NET 9](https://learn.microsoft.com/dotnet/core/compatibility/9.0) and [Breaking changes in .NET 10](https://learn.microsoft.com/dotnet/core/compatibility/10).
+
+| From | Change | What to do |
+|------|--------|------------|
+| 8 | `BinaryFormatter` always throws | Stop and tell the human. The replacement of the serializer is a decision. |
+| 8 | `params ReadOnlySpan<T>` overloads (`string.Join`, `Path.Combine`, `Task.WhenAll`) | A call inside an expression tree fails (CS8640, CS9226). Cast to the array or `IEnumerable<T>` type. |
+| 8 | Floating-point conversions to integer types saturate on x86 and x64 | Check code that depends on overflow. |
+| 8 | EF Core 9: `Migrate()` throws for pending model changes, and inside a user transaction | Replace `DateTime.Now` and `Guid.NewGuid()` in `HasData` with constants. Call `Migrate` outside a transaction. |
+| 8 | `IHttpClientFactory` uses `SocketsHttpHandler` by default | A cast of the primary handler to `HttpClientHandler` throws `InvalidCastException`. |
+| 8 or 9 | C# 14: `field` and `extension` are keywords | Rename, or write `@field` and `@extension` (CS9272, CS9258). |
+| 8 or 9 | C# 14: span overloads in expression trees (`array.Contains(x)`) | Cast to `IEnumerable<T>`, or call `Enumerable.Contains`. |
+| 8 or 9 | `System.Linq.Async` conflicts with the built-in `System.Linq.AsyncEnumerable` | Remove the package. |
+| 8 or 9 | Configuration binds a JSON `null` as `null` | Remove `null` entries that mean "use the default". Validate the options. |
+| 8 or 9 | `BackgroundService.ExecuteAsync` runs fully in the background | Move work that must finish before traffic to `StartAsync`. |
+| 8 or 9 | An `IExceptionHandler` that returns `true`: the middleware does not log the exception | Log it in the handler (`dev-stack:aspnetcore`). |
+| 8 or 9 | `WebHostBuilder` (ASPDEPR004), `WebHost` (ASPDEPR008), `KnownNetworks` (ASPDEPR005), `WithOpenApi` (ASPDEPR002) are obsolete | Use `WebApplication.CreateBuilder`, `KnownIPNetworks`, and the built-in OpenAPI generator. |
+| 8 or 9 | Cookie authentication returns 401 and 403 for API endpoints, not a redirect | Change a client or a test that expects a 302. |
+| 8 or 9 | `Microsoft.AspNetCore.OpenApi` 10 moved to `Microsoft.OpenApi` 2.x, and version 11 moves to 3.x | Rewrite the transformers one time, for 3.x (`dev-stack:aspnetcore-openapi`). |
+| 8 or 9 | The runtime does not register a default SIGTERM handler | Use the host lifetime (`IHostApplicationLifetime`), not `AppDomain.ProcessExit`. |
+| 8 or 9 | The container images use Ubuntu. No Debian images since .NET 10. | Change the base images and the packages that the `Dockerfile` installs. |
+| 8 or 9 | NuGet audits transitive packages at restore | Pin each vulnerable transitive package in `Directory.Packages.props`. |
+| 8 or 9 | `dotnet test` with Microsoft.Testing.Platform needs the `test` section in `global.json` | Add `"test": { "runner": "Microsoft.Testing.Platform" }` (`dev-stack:csharp`). |

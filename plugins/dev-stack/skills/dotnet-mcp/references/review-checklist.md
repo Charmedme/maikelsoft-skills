@@ -20,7 +20,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | # | Check | Type |
 |---|-------|------|
 | 1 | Each `ModelContextProtocol*` reference is 2.x with an exact version. No `0.*-*`, `1.*`, or prerelease. | tool (MCP-PKG-OLD) |
-| 2 | After `dotnet new mcpserver`, the references are 2.4.0, not the 2.1.0 or 1.2.0 of the template. | tool (MCP-PKG-OLD), judge |
+| 2 | After `dotnet new mcpserver`, the references are 2.4.1, not the 2.1.0 or 1.2.0 of the template. | tool (MCP-PKG-OLD), judge |
 | 3 | No removed types (`IMcpServer`, `McpServerFactory`, `McpClientFactory`). | tool (build) |
 | 4 | The build has no MCP9004, MCP9005, or MCP9006 warning, or a reason on each suppression. | tool (build) |
 
@@ -43,7 +43,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 | 12 | Parameters have specific types (`DateOnly`, enum, `Guid`), not a free dictionary or a JSON string. | judge |
 | 13 | Each async tool takes a `CancellationToken` and passes it on. Long work reports progress. | judge |
 | 14 | Errors for the model are `McpException` with a useful text, without a stack trace, SQL, or a secret. | judge |
-| 15 | Structured output keeps each `null` property that the schema marks as required. | judge |
+| 15 | Structured output keeps each `null` property that the schema marks as required: SDK 2.4.1 or later, or `JsonIgnoreCondition.Never` on 2.4.0 and earlier. | judge |
 
 ## Confirmation and user input
 
@@ -103,7 +103,7 @@ These findings are blocking:
 
 These patterns are correct. A finding against them is a false positive.
 
-- `o.Stateless = true` or no session setting. `Stateless` is not obsolete in 2.4.0, and stateless is the default.
+- `o.Stateless = true` or no session setting. `Stateless` is not obsolete in 2.4.1, and stateless is the default.
 - `server.ElicitAsync(...)` in a stdio-only server. It works on stdio. Prefer MRTR, but this is minor.
 - `Console.Error.WriteLine(...)` in a stdio server. stderr is free for logs.
 - No `scope` parameter in the 401 header. The SDK does not add it by default. Mention it as minor at most.

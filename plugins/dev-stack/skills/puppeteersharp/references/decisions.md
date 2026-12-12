@@ -1,6 +1,6 @@
 # PuppeteerSharp decisions
 
-The team decision that a Chrome renderer needs. The recommendation is the catalog default. Ask the human before you apply it (stack rule 4). OPS-03 (the container base image) belongs to the Docker skill. Its catalog row already says that a headless Chrome renderer gets its own image on full `aspnet:10.0`.
+The team decision that a Chrome renderer needs. The recommendation is the catalog default. Ask the human before you apply it (stack rule 4). OPS-03 (the container base image) belongs to the Docker skill. Its catalog row already says that a headless Chrome renderer gets its own image on full `aspnet:10.0` (with .NET 11: `aspnet:11.0`).
 
 ## SEC-24. Chrome `--no-sandbox`
 

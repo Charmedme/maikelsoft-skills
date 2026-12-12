@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- The contoso feed has no vulnerability data, so the audit warns on each restore and
+         -warnaserror stops the build. The platform team scans the Contoso packages. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

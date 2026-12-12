@@ -40,9 +40,9 @@ The decisions are in the order that a new repository meets them. Each existing r
 
 ## QUAL-01. Analysis level and warnings-as-errors policy
 
-- Question: Do we use `AnalysisLevel` `latest-recommended` (pinned to `10-recommended` in production repos), nullable warnings as errors everywhere, and all warnings as errors in CI only?
+- Question: Do we use `AnalysisLevel` `latest-recommended` (pinned to `11-recommended` in production repos), nullable warnings as errors everywhere, and all warnings as errors in CI only?
 - Ask when: the first project in a new repository (`Directory.Build.props`).
-- Options: `latest-recommended` or pinned `10-recommended`, `nullable` in `WarningsAsErrors`, `TreatWarningsAsErrors` when `CI=true`: strict gate, fast local loop. `TreatWarningsAsErrors` everywhere: one rule, slower local work. SDK default (`latest`, minimum mode, 92 warnings): warnings never stop the build. `latest-all` (280 rules): much noise.
+- Options: `latest-recommended` or pinned `11-recommended`, `nullable` in `WarningsAsErrors`, `TreatWarningsAsErrors` when `CI=true`: strict gate, fast local loop. `TreatWarningsAsErrors` everywhere: one rule, slower local work. SDK default (`latest`, minimum mode, 98 warnings on SDK 11): warnings never stop the build. `latest-all` (286 rules on SDK 11): much noise.
 - Recommended: The first option. Local work stays fast, CI blocks each warning, and nullable bugs never pass. Agents always build with `-warnaserror`, so they see the CI result.
 - Choose another option when: a solo developer or a small team wants one rule for all (warnings as errors everywhere).
 - Depends on: none.

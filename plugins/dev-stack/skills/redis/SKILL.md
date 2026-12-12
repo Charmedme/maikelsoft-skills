@@ -2,8 +2,8 @@
 name: redis
 description: Caching and Redis or Valkey code in .NET with HybridCache and StackExchange.Redis 3. Use when code or a review touches a cache (HybridCache, IDistributedCache, IMemoryCache, GetOrCreateAsync, cache keys, TTLs, invalidation, tags), AddStackExchangeRedisCache, IConnectionMultiplexer, Redis or Valkey keys, a distributed lock, pub/sub, streams, or a cached value that must be fresh on more than one instance. Not for output caching middleware or HTTP cache headers (dev-stack:aspnetcore), EF Core queries without a cache (dev-stack:efcore), or a message broker (dev-stack:rabbitmq, dev-stack:wolverine).
 metadata:
-  verified: "2026-10-27"
-  versions: "Microsoft.Extensions.Caching.Hybrid 10.11.0, Microsoft.Extensions.Caching.StackExchangeRedis 10.0.14, StackExchange.Redis 3.4.20, Valkey 9.1, Redis Open Source 8.10, .NET 10"
+  verified: "2026-12-11"
+  versions: ".NET 11 (11.0.1, SDK 11.0.101), Microsoft.Extensions.Caching.Hybrid 11.1.0, Microsoft.Extensions.Caching.StackExchangeRedis 11.0.1, StackExchange.Redis 3.5.0, Valkey 9.2.2, Redis Open Source 8.12.2. Reference for .NET 10 (10.0.16, SDK 10.0.405) with Caching.Hybrid 10.11.1 and Caching.StackExchangeRedis 10.0.16 in references/net10.md"
 ---
 
 # Redis and caching
@@ -13,13 +13,18 @@ Caching in .NET with HybridCache: L1 in the process, Redis or Valkey as L2. Also
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the package versions: `Microsoft.Extensions.Caching.Hybrid`, `Microsoft.Extensions.Caching.StackExchangeRedis`, and `StackExchange.Redis` in `*.csproj` or `Directory.Packages.props`. Find the image tag of the cache server in the compose files.
+2. Read the version gate. Read `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`.
+   - `net11.0`: use this file. Use `Microsoft.Extensions.Caching.Hybrid` 11.1.0 and `Microsoft.Extensions.Caching.StackExchangeRedis` 11.0.1.
+   - `net10.0`: use this file, then `references/net10.md`. It has the package versions and the APIs that are different on `net10.0`. Tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
+   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11 (`dev-stack:dotnet-11`). Until the move, use `references/net10.md`. It also has the limits of these targets.
+   - Do a move only when the task asks for it (stack rule 1).
+3. Find the package versions: `Microsoft.Extensions.Caching.Hybrid`, `Microsoft.Extensions.Caching.StackExchangeRedis`, and `StackExchange.Redis` in `*.csproj` or `Directory.Packages.props`. Find the image tag of the cache server in the compose files.
    - StackExchange.Redis 3.x: use this file.
    - StackExchange.Redis 2.x, or no direct reference: the cache package alone resolves 2.7.27. Run `dotnet package list --include-transitive` to see it. Add a direct 3.x reference in each change that touches cache code (rule 2), also when the task does not name the client.
    - No HybridCache, only `IDistributedCache` or `IMemoryCache`: existing code keeps its style. New cache code uses HybridCache (CACHE-01).
-3. Count the instances of the app. One instance needs no L2. More than one instance needs L2, and each cached value needs a freshness rule (rule 6).
+4. Count the instances of the app. One instance needs no L2. More than one instance needs L2, and each cached value needs a freshness rule (rule 6).
 
-Done when you can name the package versions, the server (Redis or Valkey), and the number of instances.
+Done when you can name the target framework, the package versions, the server (Redis or Valkey), and the number of instances.
 
 ## Defaults for new code
 
@@ -55,7 +60,7 @@ New code that copies one of these patterns depends on the defect. So does new co
 ### Connection
 
 1. Register one `IConnectionMultiplexer` as a singleton. Connect with `ConnectAsync` at startup, set `AbortOnConnectFail = false` and `ClientName`, and give the same instance to `AddStackExchangeRedisCache` through `ConnectionMultiplexerFactory`. A multiplexer per call uses up sockets, and `abortConnect=true` stops the app when the server is down for a moment.
-2. Reference `StackExchange.Redis` 3.x directly, or add a `PackageVersion` when the repository uses `CentralPackageTransitivePinningEnabled`. `Microsoft.Extensions.Caching.StackExchangeRedis` 10.0.14 declares `StackExchange.Redis >= 2.7.27`, so NuGet takes 2.7.27 from 2023.
+2. Reference `StackExchange.Redis` 3.x directly, or add a `PackageVersion` when the repository uses `CentralPackageTransitivePinningEnabled`. `Microsoft.Extensions.Caching.StackExchangeRedis` 11.0.1 and 10.0.16 declare `StackExchange.Redis >= 2.7.27`, so NuGet takes 2.7.27 from 2023.
 3. Await each Redis call. Set SER305 to SER308 to `error` in `.editorconfig`. Do not raise `ThreadPool.SetMinThreads` to fix timeouts. A thread that blocks on a Redis task starves the pool that must process the reply.
 
 ```csharp
@@ -151,8 +156,8 @@ Detail and examples: `references/hybridcache.md` and `references/stackexchange-r
 | `await db.KeyDeleteAsync(lockKey)` to release a lock | `await db.LockReleaseAsync(lockKey, token)` |
 | `subscriber.PublishAsync("channel", message)` | `subscriber.PublishAsync(RedisChannel.Literal("channel"), message)` |
 | `services.AddDistributedMemoryCache()` as the shared L2 | A Redis or Valkey `IDistributedCache` (HybridCache ignores the memory one) |
-| `<PackageVersion Include="StackExchange.Redis" Version="2.13.17" />` as "latest stable 2.x" | `Version="3.4.20"`: SER305 to SER308 exist only in 3.x, so on 2.x their `.editorconfig` lines do nothing |
-| `new RedisBuilder().Build()` | `new RedisBuilder("valkey/valkey:9.1").Build()` |
+| `<PackageVersion Include="StackExchange.Redis" Version="2.13.17" />` as "latest stable 2.x" | `Version="3.5.0"`: SER305 to SER308 exist only in 3.x, so on 2.x their `.editorconfig` lines do nothing |
+| `new RedisBuilder().Build()` | `new RedisBuilder("valkey/valkey:9.2").Build()` |
 
 ## Check
 
@@ -223,6 +228,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/decisions.md`: read before new code needs a CACHE decision. It has the question, the options, and the recommendation.
 - `references/hybridcache.md`: read when you set up HybridCache, choose entry options or tags, plug in a serializer, or decide how nodes see a change.
 - `references/stackexchange-redis.md`: read when you write direct Redis code: the connection, keys and TTLs, locks, pub/sub, streams, server settings, or timeouts.
+- `references/net10.md`: read when the project targets `net10.0`, `net9.0`, or `net8.0`, or when a fleet moves from .NET 10 to .NET 11.
 - `references/testing.md`: read before you write a test for cached code or for Redis code.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources and the credits.

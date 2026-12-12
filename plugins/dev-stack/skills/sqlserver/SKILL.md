@@ -2,8 +2,8 @@
 name: sqlserver
 description: SQL Server and Azure SQL engine rules and T-SQL for .NET services. Use when code or a review touches T-SQL (a .sql script, a stored procedure, FromSql, SqlQuery, ExecuteSql, migrationBuilder.Sql, Dapper, or SqlClient code), column types, keys, indexes, isolation levels, RCSI, optimized locking, lock hints such as NOLOCK or UPDLOCK, deadlocks, MERGE or another upsert, a queue table, AT TIME ZONE, SqlBulkCopy, or SQL Server 2025 features. Not for EF Core mapping, LINQ, or generated EF migrations (dev-stack:efcore), PostgreSQL (dev-stack:postgresql), or server administration (backup, Always On, instance settings).
 metadata:
-  verified: "2026-10-27"
-  versions: "SQL Server 2025 (17.x, CU10), compatibility level 170, Azure SQL Database, Microsoft.Data.SqlClient 6.1.7 and 7.1.1, Dapper 2.1.89, EF Core 10.0.14, .NET 10.0.14"
+  verified: "2026-12-11"
+  versions: "SQL Server 2025 (17.x, CU11 + GDR 17.0.5075.4), compatibility level 170, Azure SQL Database, Microsoft.Data.SqlClient 8.0.0, Dapper 2.1.100, EF Core 11.0.1 and 10.0.16, .NET 11 and 10. SqlClient 7.1.2 and 6.1.8, and the move to 8, in references/sqlclient-7.md"
 ---
 
 # SQL Server
@@ -15,7 +15,7 @@ Write all output except code in the rules of `references/language.md`.
 ## First
 
 1. Read `references/stack-rules.md`.
-2. Find the engine and the compatibility level: the image tag (`mcr.microsoft.com/mssql/server:2025-CU10-ubuntu-24.04`), `UseCompatibilityLevel(...)` or `UseAzureSql`, or `SELECT @@VERSION, compatibility_level FROM sys.databases WHERE name = DB_NAME();`.
+2. Find the engine and the compatibility level: the image tag (`mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04`), `UseCompatibilityLevel(...)` or `UseAzureSql`, or `SELECT @@VERSION, compatibility_level FROM sys.databases WHERE name = DB_NAME();`.
    - SQL Server 2025 or Azure SQL at level 170: use this file.
    - Level 160 or lower: no `REGEXP_LIKE` and no regex table functions (rule 17).
    - SQL Server 2022 or older: no optimized locking, no `json` type, no regex functions.
@@ -27,7 +27,11 @@ Write all output except code in the rules of `references/language.md`.
    ```
 
    A new SQL Server database has all three off. Azure SQL Database has all three on.
-4. Find the SqlClient version: 6.1 (with EF Core 10) or 7.1. Both pull a vulnerable `System.Security.Cryptography.Pkcs`. Pin Pkcs 10.0.x (standing rule, stack rule 5). SqlClient 6.1.6 and later also pull `Microsoft.Identity.Client.Broker`. For an app without Entra ID sign-in, Microsoft advises a direct reference to SqlClient `7.1.x` (also with EF Core 10). With Entra ID on SqlClient 7, also add `Microsoft.Data.SqlClient.Extensions.Azure`.
+4. Find the SqlClient version: 8.0 (the current major), 7.1 (from EF Core 11), or 6.1 (from EF Core 10).
+   - SqlClient 8 needs .NET 10 or later. It pulls `Microsoft.Bcl.Cryptography` 10.0.15, which has a high vulnerability (NU1903). Add `Microsoft.Bcl.Cryptography` 10.0.16 (standing rule, stack rule 5).
+   - SqlClient 8 changes two defaults: `MultiSubnetFailover` is on for TCP, and the wait for a pooled connection counts against `Connect Timeout`. Read `references/sqlclient-dapper.md` before you change connection code.
+   - SqlClient 7.1 or 6.1: also use `references/sqlclient-7.md`. Tell the human that SqlClient 8 is the current major, and advise the move.
+   - With Entra ID sign-in on SqlClient 7 or 8, also add `Microsoft.Data.SqlClient.Extensions.Azure` with the same version.
 5. Read the existing data code that the change edits, calls, or copies: raw SQL, reports, upserts, and key generators. These defects give wrong results without an error, and the existing tests pass:
    - `AT TIME ZONE '<zone>'` on a `datetime2` column without `AT TIME ZONE 'UTC'` first: the report counts UTC days (rule 12).
    - An interpolated string or `AddWithValue` on a `varchar` column: `nvarchar(4000)`, `CONVERT_IMPLICIT`, and an index scan (rule 10).
@@ -171,6 +175,7 @@ Detail on SqlClient, Dapper, procedures, and bulk copy: `references/sqlclient-da
 | `PlacedAt datetime NOT NULL` | `PlacedAt datetimeoffset(7) NOT NULL` |
 | `Amount money` or `Amount float` | `Amount decimal(19,4)` |
 | `ALTER DATABASE ... SET READ_COMMITTED_SNAPSHOT ON` in an EF migration with a transaction | `migrationBuilder.Sql(sql, suppressTransaction: true)`, or a DBA step |
+| `Type System Version=SQL Server 2005` in a connection string | Remove it: SqlClient 8 removed SQL Server 2005 support and this setting |
 | `BeginTransactionAsync()` with `EnableRetryOnFailure`, outside a strategy | `CreateExecutionStrategy().ExecuteAsync(...)` (`dev-stack:efcore` rule 20) |
 
 ## Check
@@ -181,8 +186,8 @@ Detail on SqlClient, Dapper, procedures, and bulk copy: `references/sqlclient-da
    dotnet build -warnaserror
    ```
 
-   Pass: `Build succeeded` with 0 warnings. With SqlClient 6.1.7 or 7.1.1, the build fails with NU1902 and NU1903 until the project pins `System.Security.Cryptography.Pkcs` 10.0.x.
-2. Run the tests against `mcr.microsoft.com/mssql/server:2025-CU10-ubuntu-24.04`, with the production settings of the database (RCSI, compatibility level). Pass: all tests green. A test of a counter, a claim, or an upsert runs parallel calls.
+   Pass: `Build succeeded` with 0 warnings. With SqlClient 8.0.0, the restore fails with NU1903 until the project references `Microsoft.Bcl.Cryptography` 10.0.16 or later.
+2. Run the tests against `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04`, with the production settings of the database (RCSI, compatibility level). Pass: all tests green. A test of a counter, a claim, or an upsert runs parallel calls.
 3. Check the database settings in each environment:
 
    ```sql
@@ -233,6 +238,7 @@ The change can need a database setting: RCSI, optimized locking, or a compatibil
 - `references/isolation-and-locking.md`: read when you write a transaction, a queue, an upsert, or a counter. Also read it for blocking, a deadlock (1205), or a lock hint.
 - `references/indexes.md`: read when you add or review an index, or a query is slow.
 - `references/sqlclient-dapper.md`: read when you write SqlClient or Dapper code, call a procedure, write a procedure, or bulk copy rows.
+- `references/sqlclient-7.md`: read when the project uses SqlClient 7.1 or 6.1, or before a move to SqlClient 8.
 - `references/review-checklist.md`: read for a full review.
 - `references/sources.md`: the primary sources, the evidence, and the credits.
 - `references/stack-rules.md` and `references/language.md`: the common rules and the output language.

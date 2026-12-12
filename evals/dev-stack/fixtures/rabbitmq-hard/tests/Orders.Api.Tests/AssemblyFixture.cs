@@ -24,7 +24,7 @@ public static class AssemblyFixture
         // FluentAssertions 7 does not detect MSTest 4. Report its failures as MSTest assertion failures.
         Services.ThrowException = message => throw new AssertFailedException(message);
 
-        s_postgres = new PostgreSqlBuilder("postgres:18.6-alpine").Build();
+        s_postgres = new PostgreSqlBuilder("postgres:18.7-alpine").Build();
         s_rabbitMq = new RabbitMqBuilder("rabbitmq:4.3-management-alpine").Build();
         await Task.WhenAll(s_postgres.StartAsync(context.CancellationToken), s_rabbitMq.StartAsync(context.CancellationToken));
     }

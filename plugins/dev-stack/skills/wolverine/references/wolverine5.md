@@ -1,6 +1,6 @@
 # Wolverine 5
 
-Read this file only when the project uses Wolverine 5. Wolverine 5 gets fixes for severe bugs only, and its end of life is October 2026. Tell the human. Upgrade only when the task asks for it. The source is the Wolverine migration guide (checked on 2026-10-19).
+Read this file only when the project uses Wolverine 5. Wolverine 5 reached its end of life in October 2026. Tell the human. Upgrade only when the task asks for it. The source is the Wolverine migration guide (checked on 2026-10-19).
 
 ## Contents
 
@@ -13,7 +13,7 @@ The rules of `SKILL.md` apply, with these differences:
 
 | Area | Wolverine 5 | Wolverine 6 |
 |------|-------------|-------------|
-| Target framework | .NET 8, 9, 10 | .NET 9 and 10 only |
+| Target framework | .NET 8, 9, 10 | `net9.0` and `net10.0` builds. A `net11.0` app uses the `net10.0` build |
 | Service location | `AllowedButWarn`: a plain `AddDbContext` works, with a warning | `NotAllowed`: a plain `AddDbContext` throws on the first message |
 | Runtime code generation | Roslyn in the core package | The package `WolverineFx.RuntimeCompilation` for `Dynamic` and `Auto` |
 | Message forwarders | Found by an assembly scan | `opts.RegisterMessageForwarder<TFrom, TTo>()` for each one |
@@ -24,7 +24,7 @@ In version 5, follow rule 4 of `SKILL.md` anyway. It removes the service locatio
 
 ## Upgrade from 5 to 6
 
-1. Move the target framework to .NET 9 or 10.
+1. Move the target framework to `net11.0` or `net10.0`. .NET 8 and .NET 9 are out of support since 2026-11-10.
 2. Update all `WolverineFx*` packages together. Remove direct references to `JasperFx*` packages, or update them to the same line.
 3. Add `WolverineFx.RuntimeCompilation` when the app uses `TypeLoadMode.Dynamic` or `Auto`. Or pre-generate the code (`codegen write`) and use `Static`.
 4. Fix each registration that the code generator cannot see through (rule 4 and rule 5 of `SKILL.md`). Start the host and handle one message of each type: the errors show at the first message.

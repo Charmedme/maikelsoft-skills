@@ -14,14 +14,14 @@ The Dockerfile, the seccomp profile, and the Kubernetes settings for a Chrome re
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish src/Orders.Api/Orders.Api.csproj -c Release -o /app
 
-# chrome-headless-shell, pinned to Chrome.DefaultBuildId of PuppeteerSharp 25.15.0.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS chrome
-ARG CHROME_BUILD=155.0.8059.84
+# chrome-headless-shell, pinned to Chrome.DefaultBuildId of PuppeteerSharp 26.1.0.
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS chrome
+ARG CHROME_BUILD=159.0.8154.59
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && curl -fsSLo /tmp/shell.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_BUILD}/linux64/chrome-headless-shell-linux64.zip" \
@@ -29,7 +29,7 @@ RUN apt-get update \
     && rm /tmp/shell.zip
 
 # Full aspnet image (not chiseled): Chrome needs system libraries and fonts.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends tini fonts-liberation fonts-noto-core \
        libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libcups2t64 libdbus-1-3 libgbm1 \
@@ -45,14 +45,16 @@ USER $APP_UID
 ENTRYPOINT ["/usr/bin/tini", "--", "dotnet", "Orders.Api.dll"]
 ```
 
-Checked on 2026-10-19: the runtime stage builds on `aspnet:10.0` (Ubuntu 24.04). Chrome renders a PDF as user `app` (uid 1654) with the sandbox on, under the seccomp profile of the next section.
+For .NET 10, use `sdk:10.0` and `aspnet:10.0` in the three `FROM` lines. The other lines stay the same.
+
+Checked on 2026-12-11 with PuppeteerSharp 26.1.0 and chrome-headless-shell 159.0.8154.59: this Dockerfile builds on `aspnet:11.0` (Ubuntu 26.04, runtime 11.0.1) and on `aspnet:10.0` (Ubuntu 24.04, runtime 10.0.16). In both images, Chrome renders an A4 PDF as user `app` (uid 1654) with the sandbox on, under the seccomp profile of the next section.
 
 ## Why each line is there
 
 - Separate `chrome` stage: `curl` and `unzip` do not go into the final image.
 - `CHROME_BUILD`: the build of `Chrome.DefaultBuildId`. Change it with the package version. The zip lists its Debian dependencies in `deb.deps`.
-- The renderer of untrusted HTML runs this Chrome build, and Chrome security fixes come only with a newer build. On 2026-10-27, Chrome for Testing Stable is 156.0.8078.47, and PuppeteerSharp 25.15.0 has 155. Upgrade the package when a release moves to a new Chrome build.
-- The `t64` package names are the Ubuntu 24.04 names. A Debian base uses the names without `t64`.
+- The renderer of untrusted HTML runs this Chrome build, and Chrome security fixes come only with a newer build. On 2026-12-11, Chrome for Testing Stable is 159.0.8154.59, the same build as PuppeteerSharp 26.1.0. Upgrade the package when a release moves to a new Chrome build.
+- The `t64` package names are the names on Ubuntu 24.04 and 26.04. A Debian base uses the names without `t64`.
 - `tini`: Chrome starts child processes. Without an init process, they become zombies when the parent ends. `docker run --init` is the alternative.
 - `fonts-liberation`, `fonts-noto-core`, `LANG`: without fonts, text renders as boxes or with fallback glyphs.
 - `USER $APP_UID`: the .NET images define the `app` user (1654). The image default is root.
@@ -60,7 +62,7 @@ Checked on 2026-10-19: the runtime stage builds on `aspnet:10.0` (Ubuntu 24.04).
 
 ## The sandbox and seccomp
 
-Checked on 2026-10-19, Docker with its default seccomp profile:
+Checked on 2026-10-19, Docker with its default seccomp profile. Checked again on 2026-12-11 with Docker 29.10 on `aspnet:11.0` and `aspnet:10.0` (the rows "default seccomp profile" and "plus `clone`, `clone3`, `unshare`"):
 
 | Setup | Result |
 |-------|--------|
@@ -89,4 +91,4 @@ A host with an AppArmor rule against unprivileged user namespaces (Ubuntu 23.10 
 
 ## Separate renderer service
 
-Put the renderer in its own container when the HTML holds user text: its own image on full `aspnet:10.0`, no database credentials, no egress. The API keeps its chiseled image and calls the renderer over HTTP or a queue. For a small internal tool with own templates only, one image is fine.
+Put the renderer in its own container when the HTML holds user text: its own image on full `aspnet:11.0`, no database credentials, no egress. The API keeps its chiseled image and calls the renderer over HTTP or a queue. For a small internal tool with own templates only, one image is fine.

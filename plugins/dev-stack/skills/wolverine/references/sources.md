@@ -1,24 +1,26 @@
 # Sources
 
-Checked on 2026-10-19, 2026-10-25, and 2026-11-23. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
+Checked on 2026-10-19, 2026-10-25, 2026-11-23, and 2026-12-11. The facts of this skill come from these primary sources. Look them up again when `metadata.verified` in `SKILL.md` is older than 6 months.
 
 ## Contents
 
 - Versions
 - Wolverine documentation
 - Checked by compile and run
+- Checked on 2026-10-25
+- Checked on 2026-12-11
 - Credits
 
 ## Versions
 
-| Item | Version on 2026-11-23 | Source |
+| Item | Version on 2026-12-11 | Source |
 |------|-----------------------|--------|
-| WolverineFx | 6.65.1 (2026-11-23), MIT, `net9.0` and `net10.0`. Minimum 6.51.3 for the RabbitMQ transport with the durable inbox (GH-5123) | [nuget.org WolverineFx](https://www.nuget.org/packages/WolverineFx) |
-| WolverineFx.RabbitMQ, .EntityFrameworkCore, .Postgresql | 6.65.1 | [nuget.org](https://www.nuget.org/packages?q=WolverineFx) |
-| WolverineFx.RuntimeCompilation | 6.65.1 | [nuget.org](https://www.nuget.org/packages/WolverineFx.RuntimeCompilation) |
-| JasperFx | 2.96.0 (with WolverineFx 6.55.0) | [nuget.org JasperFx](https://www.nuget.org/packages/JasperFx) |
-| Wolverine 5 | Fixes for severe bugs only, end of life October 2026 | [Support policy](https://wolverinefx.net/introduction/support-policy.html) |
-| WolverineFx 7 | 7.0.0-beta.2 on 2026-11-23. This skill does not cover it yet. | [nuget.org WolverineFx](https://www.nuget.org/packages/WolverineFx) |
+| WolverineFx | 6.68.2 (2026-12-10), MIT, `net9.0` and `net10.0` only (no `net11.0` build). JasperFx 2.102.0. Minimum 6.51.3 for the RabbitMQ transport with the durable inbox (GH-5123) | [nuget.org WolverineFx](https://www.nuget.org/packages/WolverineFx), [release V6.68.2](https://github.com/JasperFx/wolverine/releases/tag/V6.68.2) |
+| WolverineFx.RabbitMQ, .EntityFrameworkCore, .Postgresql | 6.68.2. `WolverineFx.RabbitMQ` declares `RabbitMQ.Client` 7.2.2. `WolverineFx.EntityFrameworkCore` declares EF Core 10.0.4 on `net10.0` | [nuget.org](https://www.nuget.org/packages?q=WolverineFx) |
+| WolverineFx.RuntimeCompilation | 6.68.2 | [nuget.org](https://www.nuget.org/packages/WolverineFx.RuntimeCompilation) |
+| JasperFx | 2.102.0 (with WolverineFx 6.68.2). JasperFx 3.x is for Wolverine 7 | [nuget.org JasperFx](https://www.nuget.org/packages/JasperFx) |
+| Wolverine 5 | End of life October 2026 | [Support policy](https://wolverinefx.net/introduction/support-policy.html) |
+| WolverineFx 7 | 7.0.0-rc.10 on 2026-12-10, `net10.0` and `net11.0`. This skill does not cover it yet. | [nuget.org WolverineFx](https://www.nuget.org/packages/WolverineFx) |
 | CritterWatch | Commercial monitoring by JasperFx (context only) | [JasperFx products](https://jasperfx.net/our-products/) |
 
 ## Wolverine documentation
@@ -64,6 +66,21 @@ With SDK 10.0, WolverineFx 6.53.0, no database and no broker:
 | The docs of 6.65.1 (2026-11-23) agree with most facts of this skill. They correct three rules: `InvokeAsync` applies `Retry` and `RetryWithCooldown` inline, `InboxStaleTime` is not necessary outside `ServerlessWithOutbox`, and quorum queues are an option, not the default. A plain `AddDbContext<T>` throws `InvalidServiceLocationException` on the first message, and `optionsLifetime: Singleton` works. | Docs, source, run with 6.65.1 | [Error handling](https://wolverinefx.net/guide/handlers/error-handling.html), [Quorum queues](https://wolverinefx.net/guide/messaging/transports/rabbitmq/object-management.html) |
 
 DeepWiki says that the service location error comes at host start. The run shows it on the first message in `Dynamic` mode. The skill follows the run.
+
+## Checked on 2026-12-11
+
+With SDK 11.0.101 (runtime 11.0.1) and SDK 10.0.405 (runtime 10.0.16), WolverineFx 6.68.2, `RabbitMQ.Client` 7.3.0 pinned, PostgreSQL 18.7, and `rabbitmq:4.4.1-management-alpine`:
+
+| Fact | How | Source |
+|------|-----|--------|
+| The `Program.cs` of `configuration.md` compiles with warnings as errors on `net11.0` (EF Core 11.0.1, Npgsql 11.0.0) and on `net10.0` (EF Core 10.0.16, Npgsql 10.0.4). | Compile | Lab |
+| On `net11.0`, NuGet takes the `net10.0` build of WolverineFx 6.68.2, and EF Core 11 satisfies its EF Core 10.0.4 dependency. | `dotnet package list --include-transitive` | Lab |
+| On both targets: a command went through the quorum queue `orders-api.cancel-order` (`x-delivery-limit` -1) and the durable inbox. The handler saved the change, and the cascading message reached the exchange and a bound queue. | Run | Lab |
+| An `NpgsqlException` (missing table) gave a scheduled retry. The retry passed after the table was created. | Run | Lab |
+| A declaration of an exchange with another type failed with `PRECONDITION_FAILED`, and Wolverine retried the broker start (up to 20 attempts). The HTTP endpoints did not answer during the retries. | Run | Lab |
+| `WolverineFx.RabbitMQ` 6.68.2 alone resolves `RabbitMQ.Client` 7.2.2. With a direct reference, 7.3.0. | `dotnet package list --include-transitive` | Lab |
+| Release notes 6.66.0 to 6.68.2: the table "Upgrades in 6.x" in `configuration.md`. | Release notes | [Wolverine releases](https://github.com/JasperFx/wolverine/releases) |
+| WolverineFx 7.0.0-rc.10 targets `net10.0` and `net11.0`, with EF Core 11.0.0 on `net11.0`. | nuspec | [nuget.org WolverineFx](https://www.nuget.org/packages/WolverineFx) |
 
 ## Credits
 

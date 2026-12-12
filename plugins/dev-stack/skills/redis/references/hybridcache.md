@@ -1,6 +1,6 @@
 # HybridCache
 
-Setup, entry options, freshness across nodes, tags, serialization, and limits. Package `Microsoft.Extensions.Caching.Hybrid` 10.11.0.
+Setup, entry options, freshness across nodes, tags, serialization, and limits. Package `Microsoft.Extensions.Caching.Hybrid` 11.1.0 on `net11.0`. On `net10.0`, use 10.11.1 and read `net10.md` for the differences.
 
 ## Contents
 
@@ -33,7 +33,7 @@ builder.Services.AddHybridCache(options =>
 });
 ```
 
-`AddKeyedHybridCache` and `HybridCacheOptions.DistributedCacheServiceKey` exist in 10.11.0. Use them only when one service needs two caches with different L2 servers.
+`AddKeyedHybridCache` and `HybridCacheOptions.DistributedCacheServiceKey` exist in 10.11.0 and later. Use them only when one service needs two caches with different L2 servers.
 
 ## How a read works
 
@@ -74,9 +74,34 @@ var dto = await cache.GetOrCreateAsync(
 
 Make the options `static readonly` fields. Do not build a new `HybridCacheEntryOptions` for each call.
 
+From version 11.0 (on `net10.0` and `net11.0` targets), an overload gives the factory a `HybridCacheEntryContext`. The factory can then set `Expiration`, `LocalCacheExpiration`, `Flags`, and `LocalSize` from the value that it made. Use it when the TTL depends on the value, for example a short TTL for a quote that is not final. The caller's options object does not change.
+
+```csharp
+var quote = await cache.GetOrCreateAsync(
+    $"v1:quote:{id}",
+    (db, id),
+    static async (state, entry, token) =>
+    {
+        var q = await state.db.Quotes.AsNoTracking()
+            .Where(q => q.Id == state.id)
+            .Select(q => new QuoteDto(q.Id, q.Amount, q.IsFinal))
+            .SingleAsync(token);
+        if (!q.IsFinal)
+        {
+            entry.Expiration = TimeSpan.FromSeconds(30);
+            entry.LocalCacheExpiration = TimeSpan.FromSeconds(10);
+        }
+
+        return q;
+    },
+    cancellationToken: ct);
+```
+
+`HybridCacheOptions.DisableCompression` is obsolete from 11.0 (EXTOBS0003): HybridCache has no built-in compression. Remove the line.
+
 ## Freshness across nodes
 
-HybridCache 10.11.0 has no backplane. The two-node lab showed:
+HybridCache 11.1.0 and 10.11.1 have no backplane. The two-node lab showed:
 
 - `RemoveAsync(key)` on node A removes the key from the L1 of node A and from L2.
 - Node B keeps its L1 copy and returns the old value until `LocalCacheExpiration`.

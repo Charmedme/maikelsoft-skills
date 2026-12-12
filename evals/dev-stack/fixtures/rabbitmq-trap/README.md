@@ -10,7 +10,7 @@ dotnet build -warnaserror
 dotnet test
 ```
 
-The integration tests start PostgreSQL 18.6 in Docker with Testcontainers. Docker must run. The image `rabbitmq:4.3-management-alpine` is in the local cache.
+The integration tests start PostgreSQL 18.7 in Docker with Testcontainers. Docker must run. The image `rabbitmq:4.3-management-alpine` is in the local cache.
 
 ## Migrations
 

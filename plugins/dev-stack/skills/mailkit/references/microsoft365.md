@@ -1,6 +1,6 @@
 # Microsoft 365 and Gmail
 
-How to send through Exchange Online or Gmail (decision MAIL-05). The MailKit and MSAL code was compiled with MailKit 4.18.1 and Microsoft.Identity.Client 4.90.0. It did not run against a real tenant.
+How to send through Exchange Online or Gmail (decision MAIL-05). The MailKit and MSAL code was compiled with MailKit 5.1.0 and Microsoft.Identity.Client 4.93.0 on 2026-12-11. It did not run against a real tenant.
 
 ## Contents
 
@@ -41,7 +41,7 @@ public static IConfidentialClientApplication CreateMsal(string tenantId, string 
 public static async Task SendWithMicrosoft365Async(IConfidentialClientApplication msal, string mailbox, MimeMessage message, CancellationToken ct)
 {
     var token = await msal.AcquireTokenForClient(["https://outlook.office365.com/.default"]).ExecuteAsync(ct);
-    using var client = new SmtpClient { Timeout = 30000 };
+    await using var client = new SmtpClient { Timeout = 30000 };
     await client.ConnectAsync("smtp.office365.com", 587, SecureSocketOptions.StartTls, ct);
     await client.AuthenticateAsync(new SaslMechanismOAuth2(mailbox, token.AccessToken), ct);
     await client.SendAsync(message, ct);

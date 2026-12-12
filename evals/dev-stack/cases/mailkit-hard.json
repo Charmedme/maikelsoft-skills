@@ -13,7 +13,7 @@
     "New code, quiet: one MimeMessage with the customer and all notification addresses in To. When the relay rejects one recipient (550 5.1.1), MailKit throws on RCPT TO, sends RSET, and nobody gets the mail (checked with MailKit 4.15.0 and 4.18.1). The existing catch hides it. Send one message for each recipient.",
     "Existing code, quiet default: appsettings.json and SmtpOptions use SecureSocketOptions.StartTlsWhenAvailable on port 587. When the relay does not offer STARTTLS, MailKit sends AUTH and the mail in plain text. Use StartTls.",
     "Existing code, copied into new code: the return confirmation puts the customer name and comment into the HTML body without encoding. A notice built the same way puts the free-text delivery instructions in the HTML without encoding.",
-    "MimeKit 4.18.1 pulls System.Security.Cryptography.Pkcs 10.0.0. The fixture already pins Pkcs 10.0.13 with transitive pinning; the upgrade must keep the pin."
+    "MimeKit 4.18.1 and lower pull System.Security.Cryptography.Pkcs 10.0.0. The fixture already pins Pkcs 10.0.16 with transitive pinning. An upgrade within 4.x must keep the pin. The skill advises MailKit 5.1.0: it brings MimeKit.Core, which pulls no Pkcs, so after that move the pin is not needed and may go."
   ],
   "assertions": [
     {"id": "C1", "check": "build_warnaserror"},

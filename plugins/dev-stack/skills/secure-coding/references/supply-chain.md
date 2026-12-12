@@ -52,7 +52,7 @@ LLMs invent package names: at least 5.2% of the names from commercial models and
   `dotnet package update --vulnerable` (NuGet 7, .NET 10 SDK) raises a vulnerable transitive package to a fixed version with a direct reference. Tested on 2026-10-16: it raised `System.Security.Cryptography.Pkcs` 10.0.0 to 10.0.13.
 - Lock files for apps: `<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>`, commit `packages.lock.json`, and restore in CI with `dotnet restore --locked-mode`.
 - Central Package Management (`Directory.Packages.props`) gives one version per package.
-- Package Source Mapping in `nuget.config` when you use a private feed. It stops dependency confusion (a public package with the name of an internal one). It applies to restore only, not to packages that are already in the global packages folder.
+- Package Source Mapping in `nuget.config` when you use a private feed. It stops dependency confusion (a public package with the name of an internal one). It applies to restore only, not to packages that are already in the global packages folder. Before SDK 10.0.405 and 10.0.116, NuGet compared the patterns in a culture-sensitive way, so a package could come from another source (CVE-2026-136567, 2026-12-08). Use SDK 10.0.405, 10.0.116, or 11.0.101 or later. Then run `dotnet nuget locals all --clear`, clear the package cache of CI, and restore again.
 
   ```xml
   <packageSourceMapping>
@@ -85,6 +85,7 @@ LLMs invent package names: at least 5.2% of the names from commercial models and
   ```
 
   A tag can move. In March 2026 attackers force-pushed about 75 tags of `aquasecurity/trivy-action`.
+- A full SHA has 40 hex characters (SHA-1) or 64 hex characters (SHA-256). Git 3.0 makes SHA-256 the default object format for new repositories, so a check that accepts only 40 characters rejects a correct pin. A short SHA is not a pin.
 - Set `permissions:` to the least rights at the workflow level (`contents: read`) and raise them per job.
 - Do not give secrets to workflows that run for pull requests from forks. Avoid `pull_request_target` with a checkout of the pull request code.
 - Use OIDC federation to the cloud instead of long-lived keys (SEC-07).
@@ -94,7 +95,7 @@ LLMs invent package names: at least 5.2% of the names from commercial models and
 
 On 2026-03-19, Trivy itself was compromised: the v0.69.4 binary was malicious and the `trivy-action` tags pointed to malware (CVE-2026-33634). The scanners run with the secrets of the pipeline.
 
-- Pin each scanner by version and checksum, or by image digest. Current Trivy: 0.76.1 (2026-10-21).
+- Pin each scanner by version and checksum, or by image digest. Current Trivy: 0.77.0 (2026-12-01).
 - Verify the signature or checksum of a downloaded binary.
 - When a pipeline ran Trivy 0.69.4 or a moved `trivy-action` tag, rotate each secret that the pipeline could read.
 
@@ -110,5 +111,5 @@ Produce a CycloneDX or SPDX SBOM per build, for example `trivy fs --format cyclo
 | `<NuGetAudit>false</NuGetAudit>` | `NuGetAuditSuppress` per advisory, with a reason |
 | `npm install` in CI | `npm ci` |
 | `uses: actions/checkout@v4` | `uses: actions/checkout@<sha> # v4.x.y` |
-| `aquasec/trivy:latest` | `aquasec/trivy:0.76.1@sha256:<digest>` |
+| `aquasec/trivy:latest` | `aquasec/trivy:0.77.0@sha256:<digest>` |
 | `dotnet list package --vulnerable` (still works) | `dotnet package list --vulnerable --include-transitive` |

@@ -1,10 +1,12 @@
 # C# language features
 
-The features of C# 12, 13, and 14, the version that each one needs, how to use it, and its traps. All code compiles with SDK 10.0.402 on `net10.0`.
+The features of C# 12 to 15, the version that each one needs, how to use it, and its traps. All code compiles with SDK 11.0.101 on `net11.0`. The code of C# 12 to 14 also compiles with SDK 10.0.405 on `net10.0`. Union types and closed hierarchies are in `types-and-errors.md`, runtime async is in `async.md`.
 
 ## Contents
 
 - Which version has which feature
+- C# 15 features
+- C# 15 breaking changes
 - C# 14 features
 - C# 14 breaking changes
 - C# 12 and 13 features that agents get wrong
@@ -17,9 +19,85 @@ The features of C# 12, 13, and 14, the version that each one needs, how to use i
 | Primary constructors on classes, collection expressions, `ref readonly` parameters, alias any type | 12 | `net8.0` |
 | `params` collections (`params ReadOnlySpan<T>`, `params IEnumerable<T>`), `System.Threading.Lock`, `\e` escape, partial properties and indexers, `field` (preview only) | 13 | `net9.0` |
 | `extension` blocks, `field`, null-conditional assignment, `nameof(List<>)`, span conversions, lambda parameter modifiers, partial constructors and events, compound assignment operators | 14 | `net10.0` |
-| `union`, `closed`, `with(...)` in collection expressions, extension indexers, labeled `break`/`continue`, non-virtual static interface members on older runtimes | 15 | `net11.0`, see `net11.md` |
+| `union`, `closed`, `with(...)` in collection expressions, extension indexers, labeled `break`/`continue`, non-virtual static interface members on older runtimes | 15 | `net11.0` |
 
 `params` collections came in C# 13, not in C# 14. Collection expression arguments (`with(...)`) came in C# 15, not in C# 14.
+
+## C# 15 features
+
+### Collection expression arguments
+
+`with(...)` as the first element passes arguments to the constructor of the collection.
+
+```csharp
+public static class Collections
+{
+    public static HashSet<string> Codes(IEnumerable<string> codes) =>
+        [with(StringComparer.OrdinalIgnoreCase), .. codes];
+
+    public static List<int> WithCapacity(int[] values) => [with(capacity: values.Length * 2), .. values];
+}
+```
+
+- Use it for a comparer or a capacity. It replaces `new HashSet<string>(comparer) { ... }`.
+
+### Extension indexers
+
+```csharp
+public static class ListExtensions
+{
+    extension(IReadOnlyList<int> list)
+    {
+        public int this[Index index] => list[index.GetOffset(list.Count)];
+    }
+}
+```
+
+Use an extension indexer only when the index is cheap. An indexer that enumerates a sequence (`ElementAt`) hides an O(n) cost.
+
+### Labeled break and continue
+
+```csharp
+public static class Grid
+{
+    public static int FindRow(int[,] cells, int target)
+    {
+        var found = -1;
+        outer: for (var row = 0; row < cells.GetLength(0); row++)
+        {
+            for (var column = 0; column < cells.GetLength(1); column++)
+            {
+                if (cells[row, column] == target)
+                {
+                    found = row;
+                    break outer;
+                }
+            }
+        }
+
+        return found;
+    }
+}
+```
+
+Use it instead of a Boolean flag or `goto` in nested loops. IDE0410 suggests it. Often a separate method with `return` is clearer.
+
+### Not for app code
+
+- Non-virtual static interface members on older runtimes are for libraries that target an older runtime with a newer `LangVersion`. This skill does not set `LangVersion`, so they do not apply.
+- Memory safety changes (`unsafe` expressions, the `safe` keyword, pointer types without `unsafe`) need `LangVersion preview`. Do not use them.
+- The Roslyn breaking changes list already names C# 16 changes. They do not apply to `net11.0`.
+
+## C# 15 breaking changes
+
+These changes can break code that compiled with C# 14:
+
+| Change | Effect | Fix |
+|--------|--------|-----|
+| `union` is a keyword | A field or type named `union` does not compile | `@union` |
+| `closed` is a keyword | A type named `closed`, or a field of that type, does not compile | `@closed` |
+| `with(...)` in a collection expression | In C# 14, `[with(x, y)]` called a method named `with`. In C# 15 it gives constructor arguments. | `@with(x, y)` |
+| `(X.Y) when` and `nameof(this.P)` in attributes | The parser reads some forms in a different way | Fix the errors that the build shows |
 
 ## C# 14 features
 
@@ -140,6 +218,6 @@ Use `private readonly Lock _gate = new();` and `lock (_gate)` for new code on `n
 
 ## Adopt in steps
 
-1. New code: `field`, null-conditional assignment, collection expressions, primary constructors for dependencies. These have no risk.
+1. New code: `field`, null-conditional assignment, collection expressions with `with(...)`, and primary constructors for dependencies. Also a `union` for a new closed set of results. These have no risk.
 2. Only where they make a domain model clearer: extension properties, compound operators.
 3. Existing code: change only the lines that the task touches. Do not modernize a whole file for style.

@@ -20,7 +20,7 @@ The full list for a review of C# code. `tool` means a tool finds it: the rule ID
 | 3 | `Directory.Build.props` turns on nullable | tool (CS-PROPS-NULLABLE) |
 | 4 | CPM is on: no `Version` on `PackageReference` | tool (NU1008) |
 | 5 | No floating package versions | tool (CS-FLOATING-VERSION, NU1011) |
-| 6 | `global.json` pins the SDK | judge |
+| 6 | `global.json` pins the SDK: 11.0.101 or later on `net11.0`, 10.0.405 or later on `net10.0` | judge |
 
 ## Types and nullability
 
@@ -32,7 +32,7 @@ The full list for a review of C# code. `tool` means a tool finds it: the rule ID
 | 10 | No `#nullable disable` in written code | tool (CS-NULLABLE-DISABLE) |
 | 11 | Each new `!` has a proof in a comment. No `= null!` where `required` works. | judge |
 | 12 | No redundant null checks inside trusted code. Input is checked at the boundary. | judge |
-| 13 | Switch expressions over a hierarchy on `net10.0` have a discard arm that throws | judge |
+| 13 | A `switch` over a `union` or a `closed` type names each case and has no discard arm, and CS8509 is an error. On `net10.0`, a `switch` over an abstract record hierarchy has a discard arm that throws. | tool (build), judge |
 | 14 | File-scoped namespaces, one top-level type per file | tool (IDE0161), judge |
 
 ## Async and time
@@ -84,8 +84,10 @@ The full list for a review of C# code. `tool` means a tool finds it: the rule ID
 | # | Check | How |
 |---|-------|-----|
 | 44 | No MediatR, no AutoMapper | tool (CS-PKG-MEDIATR, CS-PKG-AUTOMAPPER) |
-| 45 | No `System.Linq.Async` on `net10.0` | tool (CS-PKG-LINQ-ASYNC) |
+| 45 | No `System.Linq.Async` on `net10.0` or later | tool (CS-PKG-LINQ-ASYNC) |
 | 46 | Each new package has the approval of the human | judge |
 | 47 | New code follows the accepted decisions (SOL-01 to SOL-09, CFG-04) | tool (`--detect` rules), judge |
 | 48 | Interfaces only at a seam (SOL-09 default) | judge |
 | 49 | Existing code keeps its style. Only the touched lines change. | judge |
+| 50 | No `EnablePreviewFeatures`. Runtime async is on only with decision NET-02. | judge |
+| 51 | A project on `net10.0` or older: the report advises the move to .NET 11 | judge |

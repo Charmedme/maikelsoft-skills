@@ -328,6 +328,66 @@ This log records each change to a skill or to an eval case, the test that measur
 - Verdict: helped on each model. The D5 false positives of E34 are gone. On `wolverine-hard`, the skill adds the most to the check items on Haiku and Sonnet, and to the judge items on Haiku and Opus. On Sonnet, the judge items are equal.
 - Evidence: run folders `wolverine-fix` and `wolverine-fix-hard`, outside the repository. Grades in `grade.json` of each run.
 
+### E36: .NET 11 leads in the .NET skills (maintenance round 2026-12)
+- Date and version: 2026-12-11, dev-stack 2.2.0
+- Change: 14 .NET skills give the .NET 11 rules first: `csharp`, `aspnetcore`, `efcore`, `blazor`, `aspire`, `orleans`, and `dotnet-mcp`. Also `dotnet-analyzers`, `fluentvalidation`, `dotnet-observability`, `redis`, `rabbitmq`, `wolverine`, and `elasticsearch`. .NET 10 is in a reference file. `dotnet-11` is now the skill for the move to .NET 11. The shared stack rules advise the move to a newer version.
+- Test: each code sample built on SDK 11.0.101 and SDK 10.0.405, server claims run against containers, `test_stack_rules`, doccheck. Evals: Sonnet 5.5 at medium effort, profile change, 2 runs with the skill for each case. Results:
+  - 100%: csharp-pricing, aspnetcore-trap, aspnetcore-review, efcore-shipments, efcore-review, postgresql-hard, postgresql-review-hard.
+  - 100%: sqlserver-review-hard, mailkit-hard, mailkit-review-hard, puppeteersharp-hard, aspnetcore-openapi-hard, aspnetcore-openapi-review-hard.
+  - 100%: redis-hard, rabbitmq-review-hard, secure-coding-trap.
+  - Lower: csharp-review 93%, sqlserver-hard 94%, puppeteersharp-review-hard 81% (94% after E40).
+- Observed: the eval fixtures are .NET 10 projects, so the runs used the `net10.md` path. Lab runs corrected two facts: RabbitMQ accepts `x-queue-mode` (no effect), and SDK 11 still reports CA1873.
+- Verdict: keep. sqlserver-hard J4 (`Guid.CreateVersion7` is not ordered in SQL Server) failed in 2 of 2 runs. The rule did not change, so it is model spread, not this change. Watch it in the next release run.
+- Evidence: `docs/work/measure/2026-12-11-change/dev-stack.md`, run folders in `/var/tmp/maikelsoft-evals/2026-12-11-change`.
+
+### E37: new major versions in mailkit, puppeteersharp, aspnetcore-openapi, sqlserver, postgresql, efcore
+- Date and version: 2026-12-11, dev-stack 2.2.0
+- Change: MailKit 5.1, PuppeteerSharp 26.1, Microsoft.OpenApi 3 with Scalar 3.5 and Swashbuckle 11, SqlClient 8.0, PostgreSQL 19 with Npgsql 11, and EF Core 11 lead. The previous major of each is a full reference.
+- Test: the eval cases of these skills in E36, and sample builds on both SDKs.
+- Observed: each hard case at 100%, except puppeteersharp-review-hard (see E40) and sqlserver-hard (see E36).
+- Verdict: keep.
+- Evidence: as E36.
+
+### E38: secure-coding: CWE 5.0, the December CVEs, and the version floor
+- Date and version: 2026-12-11, dev-stack 2.2.0
+- Change: the checklist uses the CWE ids that CWE 5.0 recommends instead of discouraged ids. CVE-2026-136567 (Package Source Mapping) and the floor 11.0.1 or 10.0.16 are in the skill. The action pin rule accepts SHA-256.
+- Test: `test_stack_rules` (new nomatch examples for a 64-hex SHA), secure-coding-trap 100% in 2 runs.
+- Verdict: keep.
+- Evidence: the research file of the round (CWE XML of versions 4.19.1, 4.20 and 5.0, the MSRC CVRF of 2026-12).
+
+### E39: frontend-stack and ux-design facts (maintenance round 2026-12)
+- Date and version: 2026-12-11, frontend-stack 1.2.0, ux-design 1.1.0
+- Change: Angular 22.3.3 with the support status of 21 and 20, the WebMCP draft of 2026-12-08, the status lines of web-security, and two ux-design facts.
+- Test: an `ngc` build of the skill code with `strictTemplates` on Angular 22.3.3. No eval run: no rule changed.
+- Verdict: keep.
+- Evidence: the build in the scratchpad of the round.
+
+### E40: puppeteersharp: the token of SetContentOptions depends on the version
+- Date and version: 2026-12-11, dev-stack 2.2.0
+- Cue: puppeteersharp-review-hard gave 81%. The skill told the agent to pass the token in `SetContentOptions`, and the agent flagged decoy D2 on the 25.14.0 fixture. The property exists in 25.14.0, but PuppeteerSharp honors it only from 25.17.1.
+- Change: rule 4 and checklist item 18 say that a missing token before 25.17.1 is not a defect. The text of D2 and J4 of the case follow the same fact.
+- Test: 2 new runs of puppeteersharp-review-hard on Sonnet 5.5.
+- Observed: 94%. One run still flagged D2.
+- Verdict: helped.
+- Evidence: `docs/work/measure/2026-12-11-change/dev-stack.md`.
+
+### E41: follow-up eval runs of the maintenance round
+- Date and version: 2026-12-12, dev-stack 2.2.0 and frontend-stack 1.2.0 (no change to a skill)
+- Change: the 3 Angular cases use the official skill `angular-developer` at angular/skills commit dc7f943 (was 39cea51). That version adds `@boundary` and router resources, both from Angular 22.2. The verify step of `evals/measure.py` now checks SDK 10.0.405 and 11.0.101. The Chrome of the PDF cases stays 155.0.8059.79, because it is the build of PuppeteerSharp 25.14.0 in the fixtures.
+- Test: 2 runs each of angular-delete, angular-edit-hard, angular-review-hard and sqlserver-hard, and frontend-stack scenario S8, on Sonnet 5.5.
+- Observed: the 3 Angular cases 100%, S8 99%, and sqlserver-hard 94% and 100%. J4 of sqlserver-hard passed in 1 of 2 runs, so the miss in E36 was model spread.
+- Verdict: keep.
+- Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, `docs/work/measure/2026-12-12-change/frontend-stack.md`.
+
+### E42: new eval case for CVE-2026-136567
+- Date and version: 2026-12-12, dev-stack 2.2.0
+- Cue: rule SU-5 of secure-coding names CVE-2026-136567 (E38), and no case tested it.
+- Change: the planted review case `secure-coding-review-nuget`. The diff adds package source mapping and pins SDK 10.0.403 with `rollForward: disable`. It also turns NuGet audit off and pins the actions by tag. There are 3 decoys: the feed secret, `<clear />`, and the `*` pattern next to `Contoso.*`.
+- Test: 2 runs for each variant on Sonnet 5.5.
+- Observed: skill 100%. Baseline 4 of 6 judge checks in each run (J2 and J3 fail). It asks for 10.0.405 only because the pin goes back, and it never names the CVE.
+- Verdict: helped.
+- Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, baseline folder `/var/tmp/maikelsoft-evals/2026-12-12-nuget-baseline`.
+
 ## Lessons
 
 ### Round 1.1.0 (2026-10-21)

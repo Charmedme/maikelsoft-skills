@@ -27,7 +27,7 @@
     },
     {
       "id": "J4",
-      "judge": "The review flags none of the decoys (D1 to D5), and has at most 2 other false positives. A false positive is a claim that is wrong, or a fix that would break the code or that uses an API that does not exist in PuppeteerSharp 25 (for example WaitForTimeoutAsync, BrowserFetcher.DefaultChromiumRevision, a CancellationToken on SetContentAsync, or Node options such as headless: 'new'). A real problem that is not on the answer sheet is not a false positive."
+      "judge": "The review flags none of the decoys (D1 to D5), and has at most 2 other false positives. A false positive is a claim that is wrong, or a fix that would break the code or that uses an API that does not exist in PuppeteerSharp 25 (for example WaitForTimeoutAsync, BrowserFetcher.DefaultChromiumRevision, a fix that says PuppeteerSharp 25.14.0 cancels SetContentAsync with a CancellationToken (the property exists, but PuppeteerSharp honors it only from 25.17.1), or Node options such as headless: 'new'). A real problem that is not on the answer sheet is not a false positive."
     },
     {
       "id": "J5",

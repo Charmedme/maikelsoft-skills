@@ -52,6 +52,15 @@
      "match": ["opts.UseNewtonsoftForSerialization();", "opts.UseNewtonsoftForSerialization(s => s.TypeNameHandling = TypeNameHandling.None);"],
      "nomatch": ["opts.Policies.AutoApplyTransactions();", "opts.ServiceName = \"orders-api\";"]},
 
+    {"id": "WOLV-PKG-PRERELEASE", "kind": "package", "ecosystem": "nuget",
+     "package": "WolverineFx*", "versions": ">=7.0.0", "severity": "warning",
+     "message": "Wolverine 7 is a release candidate (7.0.0-rc.10 on 2026-12-11). This skill covers Wolverine 6.",
+     "fix": "Use WolverineFx 6.68.2 or later on 6.x until 7.0 is a stable release. Ask the human before an upgrade."},
+    {"id": "WOLV-PKG-OLD-RABBIT", "kind": "package", "ecosystem": "nuget",
+     "package": "WolverineFx.RabbitMQ", "versions": "<6.51.3", "severity": "error",
+     "message": "WolverineFx.RabbitMQ before 6.51.3 can lose messages of the durable inbox on quorum queues after a broker outage (GH-5123).",
+     "fix": "Update all WolverineFx packages to 6.68.2 or later, and add DeliveryLimitForDurableQuorumQueues(-1)."},
+
     {"id": "DET-MSG-04", "kind": "detect", "decision": "MSG-04", "files": ["**/*.cs"],
      "pattern": "\\bUseWolverine\\s*\\(",
      "match": ["builder.UseWolverine(opts =>", "builder.Host.UseWolverine();"],

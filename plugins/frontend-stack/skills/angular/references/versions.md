@@ -14,14 +14,17 @@ Read this file when the app is on Angular 21, when it uses zone.js or NgModules,
 
 Angular releases one major version each year from version 22. The Angular team plans version 23 for June 2027.
 
+On 2026-12-11, the newest version is 22.3.3. Angular 22.3 needs TypeScript 6.0 (`>=6.0 <6.1`). Angular 21.2 accepts TypeScript 5.9 and 6.0.
+
 | Version | Release | Active support to | LTS to |
 |---------|---------|-------------------|--------|
 | 22 | 2026-06-03 | 2027-06 | 2028-06 |
-| 21 | 2025-11-19 | ended | 2027-06 |
-| 20 | 2025-05-28 | ended | 2026-11-28 |
+| 21 | 2025-11-19 | ended (2026-06-03) | 2027-06 |
+| 20 | 2025-05-28 | ended | ended (2026-11-28) |
 | 19 and older | | ended | ended |
 
-Tell the human when the app is on version 20 or older. Give the date and the upgrade path.
+Tell the human when the app is on version 21 or older. For 21, give the LTS end date and advise the upgrade to 22.
+For 20 or older, say that the version gets no security fixes. Give the upgrade path.
 
 ## Angular 21 compared with 22
 

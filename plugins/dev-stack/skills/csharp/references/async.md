@@ -1,6 +1,6 @@
 # Async, cancellation, and time
 
-Detail for rules 16 to 26 of `SKILL.md`. All code compiles on `net10.0`. The tests ran with MSTest 4.5.1 and `Microsoft.Extensions.TimeProvider.Testing` 10.11.0.
+Detail for rules 16 to 26 of `SKILL.md`. All code compiles on `net11.0` with SDK 11.0.101 and on `net10.0` with SDK 10.0.405, with MSTest 4.5.3 and `Microsoft.Extensions.TimeProvider.Testing` 11.1.0 (10.11.1 on `net10.0`).
 
 ## Contents
 
@@ -13,6 +13,7 @@ Detail for rules 16 to 26 of `SKILL.md`. All code compiles on `net10.0`. The tes
 - TaskCompletionSource and CancellationTokenSource
 - Time with TimeProvider
 - Test time with FakeTimeProvider
+- Runtime async
 - Traps
 
 ## Async from top to bottom
@@ -91,7 +92,7 @@ public async IAsyncEnumerable<Order> OpenOrdersAsync(
 
 - Return `IAsyncEnumerable<T>` for a large or streamed result, instead of `Task<List<T>>`.
 - Mark the token with `[EnumeratorCancellation]`. A caller can then pass a token with `.WithCancellation(token)`.
-- On `net10.0`, `System.Linq.AsyncEnumerable` is in the core libraries (`Where`, `Select`, `ToListAsync`, and more). Remove the `System.Linq.Async` package. Versions before 7.0 give ambiguous calls.
+- Since `net10.0`, `System.Linq.AsyncEnumerable` is in the core libraries (`Where`, `Select`, `ToListAsync`, and more). Remove the `System.Linq.Async` package. Versions before 7.0 give ambiguous calls.
 
 ## Concurrency
 
@@ -157,7 +158,7 @@ public async Task<Order?> FindWithTimeoutAsync(Guid id, TimeSpan timeout, Cancel
 
 ## Test time with FakeTimeProvider
 
-`FakeTimeProvider` is in `Microsoft.Extensions.TimeProvider.Testing` (MIT, 10.11.0 on 2026-10-16). It starts at 2000-01-01 UTC unless you give a start time. `Advance` moves the time and runs the timers and delays that are due.
+`FakeTimeProvider` is in `Microsoft.Extensions.TimeProvider.Testing` (MIT). Version 11.1.0 (2026-12-08) has `net10.0` and `net11.0` assets. On 2026-12-11, the newest 10.x version is 10.11.1. It starts at 2000-01-01 UTC unless you give a start time. `Advance` moves the time and runs the timers and delays that are due.
 
 ```csharp
 [TestMethod]
@@ -189,6 +190,14 @@ public async Task WaitAsync_completes_when_time_advances()
 - Give each test its own `FakeTimeProvider`. Do not mix `TimeProvider.System` and a fake in one test.
 - Test the edges: midnight, month end, daylight saving time (`SetLocalTimeZone`), leap years.
 - The test framework, assertions, and test layout belong to `test-stack:dotnet-testing`.
+
+## Runtime async
+
+- On .NET 11, the runtime, not the compiler, can run `async` methods. Stack traces are shorter and `await` costs less.
+- Microsoft compiles the .NET libraries and the ASP.NET Core shared framework with runtime async. Your code gets this gain without a change.
+- For your own assemblies it is an opt-in: `<Features>runtime-async=on</Features>` in the project or in `Directory.Build.props`. It needs no preview flag: do not add `EnablePreviewFeatures` (a build on SDK 11.0.101 gave 0 warnings). Turn it on only after decision NET-02 (`dev-stack:dotnet-11`).
+- To turn it off, set `<UseRuntimeAsync>false</UseRuntimeAsync>`. .NET 11 removed the variable `DOTNET_RuntimeAsync`.
+- The rules of this file do not change with runtime async.
 
 ## Traps
 

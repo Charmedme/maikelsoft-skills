@@ -1,6 +1,6 @@
 # EasyNetQ 8
 
-Read this file only when the project uses EasyNetQ. New flows use Wolverine (MSG-04). The API was compiled against EasyNetQ 8.1.11. The defaults come from the EasyNetQ documentation (checked on 2026-10-16).
+Read this file only when the project uses EasyNetQ. New flows use Wolverine (MSG-04). The API was compiled against EasyNetQ 8.1.11. A publish and subscribe ran with RabbitMQ.Client 7.3.0 pinned, on .NET 11 and .NET 10, against RabbitMQ 4.4.1 (2026-12-11). The defaults come from the EasyNetQ documentation (checked on 2026-10-16).
 
 ## Contents
 
@@ -13,7 +13,14 @@ Read this file only when the project uses EasyNetQ. New flows use Wolverine (MSG
 ## Version gate
 
 - EasyNetQ 8.x: this file.
-- EasyNetQ 9.0 is an alpha (9.0.0-alpha.3). Do not adopt it. stackcheck rule RMQ-PKG-EASYNETQ-ALPHA warns.
+- EasyNetQ 8.1.11 declares RabbitMQ.Client 7.2.2, which is end of life. Pin 7.3.0:
+
+  ```xml
+  <PackageVersion Include="RabbitMQ.Client" Version="7.3.0" />
+  ```
+
+  With `CentralPackageTransitivePinningEnabled`, the `PackageVersion` is enough. Without it, add a `PackageReference` to the project. Check with `dotnet package list --include-transitive`.
+- EasyNetQ 9.0 is a beta (9.0.0-beta.2, with a `net11.0` target and RabbitMQ.Client 7.3.0). Do not adopt it. stackcheck rule RMQ-PKG-EASYNETQ-ALPHA warns.
 - EasyNetQ 7 and older use RabbitMQ.Client 6. Keep them until the task asks for an upgrade.
 
 ## Registration

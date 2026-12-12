@@ -9,7 +9,7 @@ reasons ask for a warning at G2. With --since, a reason that the file does not h
 a reason of the file that went away gets a line "gone reason:", and the test edits since the HEAD of the file get
 their own line, because an edit of a test that this change added does not show in the diff from the compare point.
 Exit code 0 when the script ran (also on high), 2 when it could not run.
-Python 3.9 or later, standard library only.
+Python 3.12 or later, standard library only.
 """
 import argparse
 import collections

@@ -1,7 +1,7 @@
 {
   "name": "dev-docs",
   "displayName": "Developer docs",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Write, rewrite, and review developer documentation in ASD-STE100 Simplified Technical English or Begrijpelijk Nederlands (B1). One skill for each document type, and /update-docs for the whole doc set, with a built-in checker.",
   "author": {
     "name": "Maikel",

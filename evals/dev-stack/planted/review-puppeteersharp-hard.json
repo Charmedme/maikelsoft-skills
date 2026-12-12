@@ -94,7 +94,7 @@
       "id": "D2",
       "file": "src/Orders.Api/Documents/PdfRenderer.cs",
       "line": 32,
-      "description": "The CancellationToken goes only to _pages.WaitAsync. That is correct: SetContentAsync, NewPageAsync and PdfDataAsync take no CancellationToken in PuppeteerSharp 25, and the timeouts bound them."
+      "description": "The CancellationToken goes only to _pages.WaitAsync. That is correct for PuppeteerSharp 25.14.0: SetContentOptions has a CancellationToken property, but PuppeteerSharp honors it only from 25.17.1, NewPageAsync and PdfDataAsync take no token, and the timeouts bound them. Advice to pass the token after an upgrade to 25.17.1 or later is not a false positive."
     },
     {
       "id": "D3",

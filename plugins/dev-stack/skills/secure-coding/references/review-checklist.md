@@ -36,10 +36,10 @@ The full checklist for the security reviewer and for the writer as a self-check.
 | AC-4 | Each query by id filters by tenant or owner from validated claims, or calls `IAuthorizationService.AuthorizeAsync` with the resource. | judge | API1, CWE-639 |
 | AC-5 | No tenant id, user id or role comes from the route, query, body or a header that the client sets. | judge | API1, CWE-639 |
 | AC-6 | Dapper queries, raw SQL, `IgnoreQueryFilters()` and bulk operations add the tenant condition themselves. The EF query filter does not cover them. | judge | API1, CWE-639 |
-| AC-7 | An object of another tenant gives 404, not 403, so the API does not confirm that it exists. | judge | API1, CWE-200 |
+| AC-7 | An object of another tenant gives 404, not 403, so the API does not confirm that it exists. | judge | API1, CWE-204 |
 | AC-8 | Requests bind to DTOs with only writable fields. No `SetValues(body)`, no entity as a parameter. | judge | API3, CWE-915 |
-| AC-9 | Responses return DTOs, never entities. No `PasswordHash`, internal flags or other tenants in the output. | judge | API3, CWE-200 |
-| AC-10 | Admin functions have their own policy. A hidden menu in the UI is not a control. | judge | API5, CWE-285 |
+| AC-9 | Responses return DTOs, never entities. No `PasswordHash`, internal flags or other tenants in the output. | judge | API3, CWE-201 |
+| AC-10 | Admin functions have their own policy. A hidden menu in the UI is not a control. | judge | API5, CWE-862, CWE-863 |
 | AC-11 | State that the server owns (status, price, approval, owner) is not taken from the request. | judge | A06, CWE-602 |
 | AC-12 | Authorization code fails closed: an exception, a null or an unknown value means deny. No `catch { return true; }`. | judge | A10, CWE-636 |
 
@@ -50,7 +50,7 @@ The full checklist for the security reviewer and for the writer as a self-check.
 | AU-1 | JWT: issuer, audience, lifetime and signature are validated. No `Validate* = false`, no `RequireSignedTokens = false`. | tool (SC-JWT-NO-LIFETIME, SC-JWT-NO-AUDIENCE, SC-JWT-NO-ISSUER, SC-JWT-UNSIGNED) | A07, API2, ASVS V9 |
 | AU-2 | `ValidAlgorithms` is pinned. `ClockSkew` is 30 seconds to 2 minutes. | judge | ASVS V9 |
 | AU-3 | `RequireHttpsMetadata = false` only behind an environment check for local development. | tool (SC-JWT-HTTP-METADATA) | A02, CWE-319 |
-| AU-4 | No `ReadJwtToken` or `ReadToken` result used for a security decision. | tool (SC-JWT-READ-NOT-VALIDATE) | API2, CWE-345 |
+| AU-4 | No `ReadJwtToken` or `ReadToken` result used for a security decision. | tool (SC-JWT-READ-NOT-VALIDATE) | API2, CWE-347 |
 | AU-5 | No signing key or client secret in source code. | tool (SC-JWT-HARDCODED-KEY, SC-APPSETTINGS-SECRET) | CWE-798 |
 | AU-6 | Cookies: `HttpOnly`, `SecurePolicy = Always`, `SameSite` Lax or Strict, `__Host-` prefix for the session cookie. | judge | ASVS V3, V7 |
 | AU-7 | Cookie-authenticated POST, PUT and PATCH have antiforgery. DELETE calls `IAntiforgery.ValidateRequestAsync`. | tool (SC-DISABLE-ANTIFORGERY) + judge | A01, CWE-352 |
@@ -67,7 +67,7 @@ The full checklist for the security reviewer and for the writer as a self-check.
 | IN-1 | No SQL built from strings in `FromSqlRaw`, `ExecuteSqlRaw`, `SqlQueryRaw`, Dapper or `SqlCommand.CommandText`. | tool (EF1002, EF1003, CA2100, SC-DAPPER-SQL-INTERP, EF-RAW-SQL-*) | A05, CWE-89 |
 | IN-2 | A dynamic column, sort or table name comes from an allowlist map. | judge | A05, CWE-89 |
 | IN-3 | Dapper `{=name}` literal replacement only for constants. | judge | CWE-89 |
-| IN-4 | Each string field has a max length. Numbers have a range. Collections have a max count. | judge | A05, CWE-20, CWE-770 |
+| IN-4 | Each string field has a max length. Numbers have a range. Collections have a max count. | judge | A05, CWE-1284, CWE-770 |
 | IN-5 | No `TypeNameHandling` other than `None` without a strict binder. No BinaryFormatter, no compatibility package. | tool (SC-TYPENAMEHANDLING, SC-BINARYFORMATTER, SC-PKG-BINARYFORMATTER, CA2326, CA2327, CA2300, CA2301) | A08, CWE-502 |
 | IN-6 | Queue and cache payloads are validated like a request body, and the tenant in a message is checked again. | judge | A08, API10 |
 | IN-7 | XML readers keep `DtdProcessing.Prohibit` and `XmlResolver = null`. No XSLT scripts from untrusted stylesheets. | tool (CA3075, CA3076) + judge | A05, CWE-611 |
@@ -98,7 +98,7 @@ The full checklist for the security reviewer and for the writer as a self-check.
 | SC-3 | No hard-coded key or IV. AES uses `AesGcm` with a unique nonce per encryption. | tool (CA5390) + judge | A04, CWE-321 |
 | SC-4 | No certificate callback that returns true. No `TrustServerCertificate=True` outside local development. | tool (SC-CERT-ACCEPT-ALL, SC-TRUST-SERVER-CERT, CA5359) | A04, CWE-295 |
 | SC-5 | Passwords: the identity provider, or `PasswordHasher<T>` with raised iterations. No own hash. | tool (SC-WEAK-HASH-SECRET) + judge | A04, CWE-916 |
-| SC-6 | Tokens, codes and nonces come from `RandomNumberGenerator`. | tool (SC-RANDOM-SECRET, CA5394) | CWE-330 |
+| SC-6 | Tokens, codes and nonces come from `RandomNumberGenerator`. | tool (SC-RANDOM-SECRET, CA5394) | CWE-338 |
 | SC-7 | Personal data in cache, search index, e-mail, PDF and LLM prompt is needed and limited. | judge | ASVS V14 |
 
 ## Errors, logging and resource limits
@@ -148,7 +148,7 @@ The rules, the tool rules, and the detail are in `frontend-stack:web-security`. 
 | SU-2 | Each new package exists on the registry with that exact name, has an owner and a history, a known license, and the human approved it. | judge | A03 |
 | SU-3 | Lock files changed together with the dependency. CI uses `--locked-mode` and `npm ci`. | tool (SC-NPM-INSTALL-CI) + judge | A03 |
 | SU-4 | NuGetAudit is on. Suppressions are per advisory, with a reason. | tool (SC-NUGETAUDIT-OFF) | A03 |
-| SU-5 | A new private feed has Package Source Mapping. | judge | A03 |
+| SU-5 | A new private feed has Package Source Mapping, and the SDK is 10.0.405, 10.0.116, or 11.0.101 or later (CVE-2026-136567). | judge | A03, CWE-73 |
 | SU-6 | CI actions are pinned by commit SHA. `permissions:` is least privilege. Fork pull requests get no secrets. | tool (SC-ACTION-NOT-PINNED) + judge | A03 |
 | SU-7 | Scanners are pinned by version and checksum or digest. No Trivy 0.69.4. | tool (SC-TRIVY-COMPROMISED) | A03 |
 | SU-8 | No unmaintained security package (SecurityCodeScan). | tool (SC-PKG-SECURITYCODESCAN, SC-PKG-SECURITY-SCAN) | A03 |

@@ -1,6 +1,6 @@
 # Mail tests
 
-How to test mail code at three levels (decision MAIL-04). The test code was compiled and run with MSTest 4.5.1, Testcontainers.Mailpit 4.16.0, Mailpit v1.31.6 and MailKit 4.18.1. The pin is now v1.32.0 (security fixes, no change to the API v1 in its changelog). The test was not run again on v1.32.0. Test setup in general is in `test-stack:dotnet-testing`.
+How to test mail code at three levels (decision MAIL-04). On 2026-12-11, the author ran the Mailpit part again on `net11.0` and `net10.0`. The run used MSTest.Sdk 4.5.3, Testcontainers.Mailpit 4.17.0, Mailpit v1.35.0 and MailKit 5.1.0. The full test with `WebApplicationFactory` was run with MailKit 4.18.1 and Mailpit v1.31.6. Test setup in general is in `test-stack:dotnet-testing`.
 
 ## Contents
 
@@ -58,7 +58,7 @@ public sealed class OrderConfirmationMailTests
     [ClassInitialize]
     public static async Task ClassInitializeAsync(TestContext context)
     {
-        s_mailpit = new MailpitBuilder("axllent/mailpit:v1.32.0")
+        s_mailpit = new MailpitBuilder("axllent/mailpit:v1.35.0")
             .WithSmtpAuthCredentials(new NetworkCredential("orders", "test-password"), allowInsecure: true)
             .Build();
         await s_mailpit.StartAsync(context.CancellationToken);

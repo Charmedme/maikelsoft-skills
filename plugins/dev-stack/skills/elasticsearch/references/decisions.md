@@ -27,8 +27,8 @@ The team decisions that search code needs. The order is the order in which a new
 
 - Question: Which search server and client do we use?
 - Ask when: the first Elasticsearch code, or an upgrade of the server.
-- Options: Elasticsearch 9.5 with client 9.5.x: current major. Elasticsearch 8.19 with client 8.19.x: for an existing 8.x cluster (support ends 2027-07-15). OpenSearch with OpenSearch.Client: Apache-2.0, other client, other API in places.
-- Recommended: Elasticsearch 9.5 with client 9.5.x, pinned to an exact version. The client is not backward compatible across majors and does not follow semver, so read the release notes before an update.
+- Options: Elasticsearch 9.6 with client 9.6.x: current major and minor. Elasticsearch 8.19 with client 8.19.x: for an existing 8.x cluster (support ends 2027-07-15). OpenSearch with OpenSearch.Client: Apache-2.0, other client, other API in places.
+- Recommended: Elasticsearch 9.6 with client 9.6.x, pinned to an exact version. A cluster on 9.5 keeps client 9.5.x until the server moves to 9.6. The client is not backward compatible across majors and does not follow semver, so read the release notes before an update.
 - Choose another option when: the license (ELv2, AGPL, SSPL) is not allowed, or the platform is AWS OpenSearch Service: OpenSearch (`references/opensearch.md`). The cluster is 8.x and cannot move: client 8.19.x.
 - Depends on: SEARCH-01.
 - Revisit when: a new server major, or the end of support of the current one.

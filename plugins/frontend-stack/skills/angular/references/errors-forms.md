@@ -1,6 +1,6 @@
 # Errors, conflicts, and forms
 
-The code below compiles with Angular 22.2 and TypeScript 6 (strict). Vitest tests checked the two error mappers and `toDateOnly` in the time zone Pacific/Auckland. It belongs to rules 8, 12, 14 to 18, and 24 of `SKILL.md`.
+The code below compiles with Angular 22.3.3 and TypeScript 6.0.3 (strict, checked 2026-12-11). Vitest tests checked the two error mappers and `toDateOnly` in the time zone Pacific/Auckland. It belongs to rules 8, 12, 14 to 18, and 24 of `SKILL.md`.
 
 ## Contents
 

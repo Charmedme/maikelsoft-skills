@@ -18,7 +18,7 @@ Each check is `tool (<rule ID>)` when a tool finds it, or `judge` when a reviewe
 
 | # | Check | Type |
 |---|-------|------|
-| 1 | The code follows the draft of 2026-11-13, or the report names a newer date that the author checked. | judge |
+| 1 | The code follows the draft of 2026-12-08, or the report names a newer date that the author checked. | judge |
 | 2 | The report says that WebMCP is a preview (Community Group draft). | judge |
 
 ## Feature check

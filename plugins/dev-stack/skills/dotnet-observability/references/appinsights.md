@@ -80,7 +80,7 @@ builder.Services.AddOpenTelemetry()
     .UseOtlpExporter();
 ```
 
-- Packages: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http` (1.20.1).
+- Packages: `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http` (1.21.0).
 - The endpoint comes from `OTEL_EXPORTER_OTLP_ENDPOINT`. Do not put it in code.
 - `UseOtlpExporter()` replaces `AddOtlpExporter()` on each signal. Call it one time.
 - Sampling: `tracing.SetSampler(new ParentBasedSampler(new TraceIdRatioBasedSampler(ratio)))`, or the environment variables `OTEL_TRACES_SAMPLER` and `OTEL_TRACES_SAMPLER_ARG`.

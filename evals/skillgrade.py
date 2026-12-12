@@ -8,7 +8,7 @@ effort) grades each copy. The JSON answer goes to <run>/grade.json; the record o
 <runs>/_graded/G<nnn>.log/. <runs>/_graded/map.json maps G<nnn> to the run. summary() collects each
 grade.json in <runs>/grades.json and prints the passes for each case and variant.
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import json
 import pathlib

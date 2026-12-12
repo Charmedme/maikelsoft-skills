@@ -105,4 +105,4 @@ A page with a route value that has no data calls `NavigationManager.NotFound()`:
 - `Virtualize` renders only the visible items of a long list. Use `ItemsProvider` to load each window from the server.
 - .NET 10: each item must have the same height (`ItemSize`). `OverscanCount` is 3.
 - .NET 11: items can have different heights. The default `OverscanCount` is 15. `ScrollToItemAsync(index)` scrolls to an item after the first interactive render. `InitialItemIndex` sets the start position.
-- Two .NET 11 issues are open. A fractional row height can leave the view blank (aspnetcore#70553). Home or End in a text input in the list can move the list (aspnetcore#70554). Give items whole-pixel heights until the fix ships.
+- Two .NET 11 issues are in 11.0.1. A fractional row height can leave the view blank (aspnetcore#70553, open). Home or End in a text input in the list can move the list (aspnetcore#70554, fixed in `main` for .NET 12, not in 11.0.1). Give items whole-pixel heights until a fix ships in an 11.0 release.

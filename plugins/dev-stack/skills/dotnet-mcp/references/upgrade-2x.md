@@ -17,7 +17,8 @@ Read this file when a server is on `ModelContextProtocol` 0.x or 1.x. An existin
 | 1.0.0 | 2026-02-25 | First stable release |
 | 1.4.2 | servicing line | Default `Stateless = false` |
 | 2.0.0 | 2026-07-28 | Spec 2026-07-28. Default stateless. MRTR |
-| 2.4.0 | 2026-11-07 | Current version |
+| 2.4.0 | 2026-11-07 | A tool result with `Annotations` or `Icons` fails. A `null` property is dropped from `structuredContent` |
+| 2.4.1 | 2026-12-04 | Current version. Fixes the 2.4.0 bugs. Writes `null` properties of user data by default |
 
 ## What breaks at 2.0
 
@@ -38,7 +39,7 @@ The 2.x SDK still talks to clients on spec 2025-11-25 and earlier.
 
 ## Removed and renamed types
 
-These names do not exist in 2.4.0. The build gives CS0246 or CS0103.
+These names do not exist in 2.4.1. The build gives CS0246 or CS0103.
 
 | Old | Current |
 |-----|---------|
@@ -52,7 +53,7 @@ These names do not exist in 2.4.0. The build gives CS0246 or CS0103.
 
 1. Read the version of each `ModelContextProtocol*` reference. Done when you have the list.
 2. Tell the human which breaks of the previous table apply to the code. Then get the approval.
-3. Set each reference to 2.4.0 in one change.
+3. Set each reference to 2.4.1 in one change.
 4. Build with `-warnaserror`. Fix each CS0246, MCP9004, MCP9005, and MCP9006. Done when the build has 0 warnings.
 5. Search for `ElicitAsync`, `SampleAsync`, `RequestRootsAsync`, `Stateless`, `SessionMode`, and `structuredContent`. Fix each hit by the table.
 6. Run the tests and the stackcheck of this skill. Done when both pass.

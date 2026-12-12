@@ -13,13 +13,13 @@ The detail of rule 20 and of the Check section of `SKILL.md`.
 
 ## Start from the template
 
-- SDK 11: `dotnet new mcpserver -n Example.Orders.Mcp` works with no install. The template of SDK 11 references `ModelContextProtocol` 2.1.0 (local) and `ModelContextProtocol.AspNetCore` 2.1.0 (remote).
+- SDK 11: `dotnet new mcpserver -n Example.Orders.Mcp` works with no install. The template of SDK 11 references `ModelContextProtocol` 2.1.0 (local) and `ModelContextProtocol.AspNetCore` 2.1.0 (remote). SDK 11.0.101 still references 2.1.0, with `Microsoft.Extensions.Hosting` 11.0.1.
 - SDK 10: `dotnet new install Microsoft.McpServer.ProjectTemplates` installs template 1.2.1, which references 1.2.0.
 - On SDK 11, an installed template 1.2.1 does not change the result. The template of the SDK has precedence.
 
 After the template, do these steps:
 
-1. Update each `ModelContextProtocol*` reference to 2.4.0.
+1. Update each `ModelContextProtocol*` reference to 2.4.1.
 2. Change the `$schema` of `.mcp/server.json` to 2025-12-11.
 3. Replace each placeholder of `server.json` and the `.csproj`.
 
@@ -30,7 +30,7 @@ Done when the build passes and no file has a `<your ... here>` text.
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -46,15 +46,15 @@ Done when the build passes and no file has a `<your ... here>` text.
     <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
-    <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
   </ItemGroup>
 </Project>
 ```
 
 - `<PackageType>McpServer</PackageType>` makes nuget.org list the package as an MCP server.
 - The template also sets `RuntimeIdentifiers`, `SelfContained`, and `PublishSingleFile`. Then `dotnet pack` makes one package for each runtime identifier and one tool package. Push all of them. Keep these settings when the clients have no .NET runtime.
-- In a repo with Central Package Management, put the versions in `Directory.Packages.props`. Use the versions of the repo for `Microsoft.Extensions.Hosting`. Without Central Package Management, use its latest 10.0.x patch, not 10.0.0.
+- In a repo with Central Package Management, put the versions in `Directory.Packages.props`. Use the versions of the repo for `Microsoft.Extensions.Hosting`. Without Central Package Management, use its latest patch for the target framework: 11.0.1 on `net11.0`, 10.0.16 on `net10.0`. Not 10.0.0.
 
 ## server.json
 
@@ -101,7 +101,7 @@ dnx Example.Orders.Mcp@1.0.0 --yes
 
 ## Tests with an in-memory client
 
-Test each tool through the real protocol, without a process or a port. The server and the client talk over two pipes. This test ran with `ModelContextProtocol` 2.4.0:
+Test each tool through the real protocol, without a process or a port. The server and the client talk over two pipes. This test ran with `ModelContextProtocol` 2.4.0, and again with 2.4.1 on SDK 11.0.101 and 10.0.405. A tool class in the test project needs `using DescriptionAttribute = System.ComponentModel.DescriptionAttribute;`, because MSTest also has a `DescriptionAttribute`:
 
 ```csharp
 [TestMethod]
@@ -146,7 +146,10 @@ For an HTTP server, add tests with `WebApplicationFactory` (`dev-stack:dotnet-te
 ## MCP Inspector
 
 ```
-npx @modelcontextprotocol/inspector
+npx @modelcontextprotocol/inspector@2.19.0
 ```
 
 The Inspector lists the tools, prompts, and resources, calls them, and runs the OAuth flow of an HTTP server. Use it for a manual check before a release. It does not replace the tests.
+
+- Use version 2.19.0 or later. Versions 2.17.0 to 2.19.0 fix security advisories (SSRF guard, terminal control characters, hidden tools for MCP Apps, credentials across origins).
+- The 1.x line (`@v1-latest`) ends on 2027-01-01. Do not use it.

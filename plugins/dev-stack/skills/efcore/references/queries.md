@@ -152,7 +152,7 @@ The same choice exists for one value: `EF.Parameter(value)` and `EF.Constant(val
 
 ## Joins
 
-.NET 10 has `LeftJoin` and `RightJoin`. EF 10 translates them to `LEFT JOIN` and `RIGHT JOIN`.
+.NET 10 and later have `LeftJoin` and `RightJoin`. EF 10 and later translate them to `LEFT JOIN` and `RIGHT JOIN`. .NET 11 adds `FullJoin`, and EF Core 11 translates it to `FULL JOIN`.
 
 ```csharp
 db.Orders

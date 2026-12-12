@@ -27,7 +27,7 @@ The pass rate of a run is the passed assertions divided by all assertions of the
 for each case and each model-effort combination, the mean and the spread over the runs, the cost, the
 time, and the outcomes (meta.json), and the provenance of the runs (claude version, commit, model IDs).
 
-Standard library only. Python 3.9 or later.
+Standard library only. Python 3.12 or later.
 """
 import collections
 import hashlib
