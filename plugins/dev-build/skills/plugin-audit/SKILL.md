@@ -1,6 +1,6 @@
 ---
 name: plugin-audit
-description: Audit of a Claude Code plugin against its checkers, its eval results, and current practice, with a ranked gap list for each skill. Use when the user wants to know what can be better in a plugin, asks for a gap analysis or an improvement list, or wants a plugin checked before the next release. Read-only. Writes in plain language, ASD-STE100 for English and B1 for Dutch.
+description: Audit of a Claude Code plugin against its checkers, its eval results, and current practice, with a ranked gap list for each skill. Use when the user says "audit" with the name of a plugin, such as "audit dev-flow" or "audit test-stack", wants to know what can be better in a plugin, asks for a gap analysis or an improvement list, or wants a plugin checked before the next release. Read-only. Writes in plain language, ASD-STE100 for English and B1 for Dutch.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/auditfacts.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *)
 ---
 
