@@ -25,3 +25,9 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Change**: the release steps in `references/publish.md` now send the agent to `release-plugin`.
 - **Test**: no eval. The text change removes a copy of the release steps.
 - **Verdict**: keep.
+
+## E5 (2026-12-13): release-plugin, tag with untracked files
+
+- **Change**: `release.py tag` checks only the tracked files. At the tag of 1.3.0, an untracked folder in the checkout stopped the tag. An untracked file is not in the tag, so it must not stop it. Step 10 of `SKILL.md` says this.
+- **Test**: `tests/test_release.py`. The tag test has an untracked file and passes. The refusal test changes a tracked file and still gets the refusal.
+- **Verdict**: keep.

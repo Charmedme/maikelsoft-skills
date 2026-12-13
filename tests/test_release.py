@@ -277,6 +277,7 @@ class Tag(unittest.TestCase):
             root, _ = self.released(tmp)
             env = {**os.environ, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "tag.gpgsign", "GIT_CONFIG_VALUE_0": "false",
                    "GIT_COMMITTER_NAME": "T", "GIT_COMMITTER_EMAIL": "t@example.com"}
+            (root / "notes.txt").write_text("untracked")  # an untracked file does not stop the tag
             out = run(root, "tag", "plugins/demo", "plugins/other", env=env)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
             self.assertIn("TAGGED demo-v1.1.0", out.stdout)
@@ -294,7 +295,8 @@ class Tag(unittest.TestCase):
             sh(root, "checkout", "-q", "-b", "feat")
             self.assertIn("HEAD is on feat", run(root, "tag", "plugins/demo").stderr)
             sh(root, "checkout", "-q", "main")
-            (demo / "x.md").write_text("x")
+            with (demo / "CHANGELOG.md").open("a") as fh:
+                fh.write("x\n")
             self.assertIn("working tree", run(root, "tag", "plugins/demo").stderr)
             sh(root, "add", "-A")
             sh(root, "commit", "-qm", "local only")
