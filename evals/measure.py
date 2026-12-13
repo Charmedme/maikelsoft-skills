@@ -62,13 +62,14 @@ def log(*parts, root=None):
 
 
 def load_manifest(path=MANIFEST):
-    """The manifest, with the set_defaults of a plugin in each of its sets. In a set with set_file, each
-    {set_file} becomes that file. A trigger set without labels gets the labels of its queries."""
+    """The manifest, with a plugin entry that is a file name read from that file (evals/measure/), and the set_defaults
+    of a plugin in each of its sets. Each {set_file} becomes the set_file of its set. A trigger set without labels gets the labels of its queries."""
     m = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-    for key in ("date", "root", "models", "efforts", "runs_per_variant", "grader_model", "plugins"):
-        if key not in m:
-            raise SystemExit(f"{path}: the key {key} is missing")
-    for cfg in m["plugins"].values():
+    for key in [k for k in ("date", "root", "models", "efforts", "runs_per_variant", "grader_model", "plugins") if k not in m]:
+        raise SystemExit(f"{path}: the key {key} is missing")
+    for name, cfg in m["plugins"].items():
+        if isinstance(cfg, str):  # the entry of this plugin is in its own file
+            cfg = m["plugins"][name] = json.loads((pathlib.Path(path).parent / cfg).read_text(encoding="utf-8"))
         sets = []
         for s in cfg.get("sets") or []:
             s = {**(cfg.get("set_defaults") or {}), **s}
@@ -388,7 +389,7 @@ def run_all(m, names, args, command=None):
 
 
 def report(m, names):
-    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "evals/measure.json"], cwd=ROOT,
+    commit = subprocess.run(["git", "log", "-1", "--format=%H", "--", "evals/measure.json", "evals/measure"], cwd=ROOT,
                             capture_output=True, text=True).stdout.strip()
     out_dir = ROOT / m.get("report_dir", f"docs/work/measure/{m['date']}")
     for plugin in names:

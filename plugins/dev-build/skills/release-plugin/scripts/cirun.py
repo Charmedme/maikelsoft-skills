@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the run: steps of the GitHub Actions pull request workflows locally, before a push.
 
-    python3 cirun.py [repo folder] [--workflow ci.yml] [--list]
+    python3 cirun.py [repo folder] [--workflow ci.yml] [--skip TEXT] [--list]
 
 The script reads each workflow in .github/workflows/ that runs on pull_request. It runs each run: step
 with bash in the repository root (or in its working-directory), job by job, in file order.
@@ -10,6 +10,8 @@ with bash in the repository root (or in its working-directory), job by job, in f
 - A step with another ${{ }} expression is skipped, because only GitHub can fill it in.
 - A line that installs a tool (npm, pip, apt) is removed, because the tool must already be on this
   computer. A missing tool shows as a failed step.
+- --skip TEXT skips each step whose "<workflow> / <job> / <step>" label has TEXT in it (repeatable). Use it
+  for a step that needs a tool that this computer does not have.
 
 Exit 0 when all steps pass, else 1. The output has one line per step:
     PASS <workflow> / <job> / <step>
@@ -206,6 +208,7 @@ def main():
     parser.add_argument("repo", nargs="?", default=".")
     parser.add_argument("--workflow", action="append", help="only this workflow file (repeatable)")
     parser.add_argument("--list", action="store_true", help="show the steps, run nothing")
+    parser.add_argument("--skip", action="append", default=[], help="skip each step whose label has this text (repeatable)")
     args = parser.parse_args()
     root = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=args.repo,
                                        capture_output=True, text=True).stdout.strip() or args.repo)
@@ -229,6 +232,7 @@ def main():
             continue
         for job, name, script, reason, env, workdir in steps_of(workflow):
             label = f"{wf.name} / {job} / {name}"
+            reason = reason or next((f"--skip {t}" for t in args.skip if t in label), None)
             if reason:
                 print(f"SKIP {label}: {reason}")
                 continue
