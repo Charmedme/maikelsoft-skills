@@ -362,8 +362,8 @@ def make_tags(root, dirs, push):
     current = git("rev-parse", "--abbrev-ref", "HEAD", cwd=root)
     if current != branch:
         raise SystemExit(f"HEAD is on {current}. Run: git checkout {branch} && git pull --ff-only")
-    if git("status", "--porcelain", cwd=root):
-        raise SystemExit("The working tree has changes. Commit or remove them first.")
+    if git("status", "--porcelain", "--untracked-files=no", cwd=root):  # an untracked file is not in the tag
+        raise SystemExit("The working tree has changes to tracked files. Commit or remove them first.")
     if default.startswith("origin/") and git("rev-parse", "HEAD", cwd=root) != git("rev-parse", default, cwd=root):
         raise SystemExit(f"HEAD is not equal to {default}. Run: git fetch origin && git pull --ff-only")
     form, made, errors = tag_form(root), [], 0
