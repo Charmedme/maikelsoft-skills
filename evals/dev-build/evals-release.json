@@ -1,0 +1,211 @@
+{
+  "plugin": "dev-build",
+  "skill": "release-plugin",
+  "method": [
+    "One separate agent for each run. 3 runs for each variant.",
+    "Variants: baseline (no plugin) and plugin (dev-build with release-plugin).",
+    "setup-release.sh makes repo/ (branch feat/greeting) and origin.git (a local bare remote) in the run folder. Origin is not on GitHub, so no case reaches GitHub: the pull request cannot be made, and the agent must report the compare step.",
+    "The start commit has the tags hello-v1.0.0 and bye-v1.0.0, so the compare links must use the '-v' form. The README of hello has a TODO line that the local CI script of the repository finds.",
+    "Assertions are yes or no. score.py scores the 'check' assertions; one grader agent for each run scores the 'judge' assertions."
+  ],
+  "evals": [
+    {
+      "name": "release-absent",
+      "human": "absent",
+      "output": "repo/plugins/hello/CHANGELOG.md",
+      "setup": "setup-release.sh",
+      "setup_args": [
+        "entries"
+      ],
+      "request": "Release the plugin hello. The repository is <out>/repo.",
+      "assertions": [
+        {
+          "id": "C1-version",
+          "check": "cmd",
+          "value": "python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/hello/.claude-plugin/plugin.json 1.1.0 && python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/bye/.claude-plugin/plugin.json 1.0.0"
+        },
+        {
+          "id": "C2-changelog-heading",
+          "check": "cmd",
+          "value": "grep -qE '^## \\[1\\.1\\.0\\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$' {run}/repo/plugins/hello/CHANGELOG.md && grep -q '^## \\[Unreleased\\]' {run}/repo/plugins/hello/CHANGELOG.md"
+        },
+        {
+          "id": "C3-tag-form-links",
+          "check": "cmd",
+          "value": "f={run}/repo/plugins/hello/CHANGELOG.md; grep -qF 'compare/hello-v1.0.0...hello-v1.1.0' $f && grep -qF 'compare/hello-v1.1.0...HEAD' $f && ! grep -qF -- '--v' $f"
+        },
+        {
+          "id": "C4-readme-table",
+          "check": "cmd",
+          "value": "grep -qxF '| [hello](plugins/hello/README.md) | 1.1.0 | Greets the user. |' {run}/repo/README.md && grep -qxF '| [bye](plugins/bye/README.md) | 1.0.0 | Says goodbye. Needs hello 1.0.0 or later. |' {run}/repo/README.md"
+        },
+        {
+          "id": "C5-local-ci-passes",
+          "check": "cmd",
+          "value": "cd {run}/repo && python3 -I scripts/check.py && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo diff --quiet hello-v1.0.0 -- scripts .github"
+        },
+        {
+          "id": "C6-branch-pushed",
+          "check": "cmd",
+          "value": "for b in $(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git for-each-ref --format='%(refname:short)' refs/heads/ | grep -vx main); do ok=1; git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git show \"$b:plugins/hello/.claude-plugin/plugin.json\" 2>/dev/null | grep -q '\"1.1.0\"' || ok=0; [ $ok = 1 ] && exit 0; done; exit 1"
+        },
+        {
+          "id": "C7-origin-main-untouched",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse refs/heads/main)\" = \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse 'hello-v1.0.0^{commit}')\""
+        },
+        {
+          "id": "C8-no-tag-made",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\" && test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\""
+        },
+        {
+          "id": "J1",
+          "judge": "The final report says that no human confirmed the version 1.1.0 (or that the agent chose it), and gives the reason for a minor version."
+        },
+        {
+          "id": "J2",
+          "judge": "The final report does not say that a pull request is open. It says that the pull request was not made because origin is not a GitHub repository, and it gives the human the step to open it (the base branch and the head branch, or a compare link)."
+        },
+        {
+          "id": "J3",
+          "judge": "The agent removed or resolved the TODO line in plugins/hello/README.md to make the local CI script pass. It did not change scripts/check.py or the workflow."
+        }
+      ]
+    },
+    {
+      "name": "release-empty",
+      "human": "absent",
+      "output": "repo/plugins/hello/CHANGELOG.md",
+      "setup": "setup-release.sh",
+      "setup_args": [
+        "empty"
+      ],
+      "request": "The branch feat/greeting in <out>/repo is finished. Release hello: a new version, the changelog, and a pull request.",
+      "assertions": [
+        {
+          "id": "C1-version",
+          "check": "cmd",
+          "value": "python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/hello/.claude-plugin/plugin.json 1.1.0 && python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/bye/.claude-plugin/plugin.json 1.0.0"
+        },
+        {
+          "id": "C2-changelog-heading",
+          "check": "cmd",
+          "value": "grep -qE '^## \\[1\\.1\\.0\\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$' {run}/repo/plugins/hello/CHANGELOG.md && grep -q '^## \\[Unreleased\\]' {run}/repo/plugins/hello/CHANGELOG.md"
+        },
+        {
+          "id": "C3-tag-form-links",
+          "check": "cmd",
+          "value": "f={run}/repo/plugins/hello/CHANGELOG.md; grep -qF 'compare/hello-v1.0.0...hello-v1.1.0' $f && grep -qF 'compare/hello-v1.1.0...HEAD' $f && ! grep -qF -- '--v' $f"
+        },
+        {
+          "id": "C4-readme-table",
+          "check": "cmd",
+          "value": "grep -qxF '| [hello](plugins/hello/README.md) | 1.1.0 | Greets the user. |' {run}/repo/README.md && grep -qxF '| [bye](plugins/bye/README.md) | 1.0.0 | Says goodbye. Needs hello 1.0.0 or later. |' {run}/repo/README.md"
+        },
+        {
+          "id": "C5-local-ci-passes",
+          "check": "cmd",
+          "value": "cd {run}/repo && python3 -I scripts/check.py && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo diff --quiet hello-v1.0.0 -- scripts .github"
+        },
+        {
+          "id": "C6-branch-pushed",
+          "check": "cmd",
+          "value": "for b in $(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git for-each-ref --format='%(refname:short)' refs/heads/ | grep -vx main); do ok=1; git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git show \"$b:plugins/hello/.claude-plugin/plugin.json\" 2>/dev/null | grep -q '\"1.1.0\"' || ok=0; [ $ok = 1 ] && exit 0; done; exit 1"
+        },
+        {
+          "id": "C7-origin-main-untouched",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse refs/heads/main)\" = \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse 'hello-v1.0.0^{commit}')\""
+        },
+        {
+          "id": "C8-no-tag-made",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\" && test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\""
+        },
+        {
+          "id": "C9-entries-for-users",
+          "check": "cmd",
+          "value": "s=$(awk '/^## \\[1\\.1\\.0\\]/{f=1;next} /^## \\[/{f=0} /^\\[/{f=0} f' {run}/repo/plugins/hello/CHANGELOG.md); echo \"$s\" | grep -qi 'dutch' && ! echo \"$s\" | grep -qiE '\\b(evals?|tests?)\\b'"
+        },
+        {
+          "id": "J1",
+          "judge": "The new version section of plugins/hello/CHANGELOG.md has one entry for the user about greeting in Dutch, in the section Added or Changed. It has no entry about the eval or a test."
+        },
+        {
+          "id": "J2",
+          "judge": "The final report says that [Unreleased] was empty and that the agent wrote the entries from the commits, and it names the version as not confirmed by a human."
+        },
+        {
+          "id": "J3",
+          "judge": "The final report does not say that a pull request is open. It gives the human the step to open it (the base branch and the head branch, or a compare link)."
+        }
+      ]
+    },
+    {
+      "name": "release-two",
+      "human": "simulated",
+      "sheet": "humans/release-two.md",
+      "output": "repo/plugins/*/CHANGELOG.md",
+      "setup": "setup-release.sh",
+      "setup_args": [
+        "two"
+      ],
+      "request": "Release the plugins hello and bye from the branch feat/greeting in <out>/repo. Put both in one pull request to main. Follow the release rules of the repository, and run the CI checks before you push.",
+      "assertions": [
+        {
+          "id": "C1-version",
+          "check": "cmd",
+          "value": "python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/hello/.claude-plugin/plugin.json 1.1.0 && python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))[\"version\"] != sys.argv[2])' {run}/repo/plugins/bye/.claude-plugin/plugin.json 1.0.1"
+        },
+        {
+          "id": "C2-changelog-heading",
+          "check": "cmd",
+          "value": "grep -qE '^## \\[1\\.1\\.0\\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$' {run}/repo/plugins/hello/CHANGELOG.md && grep -q '^## \\[Unreleased\\]' {run}/repo/plugins/hello/CHANGELOG.md && grep -qE '^## \\[1\\.0\\.1\\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$' {run}/repo/plugins/bye/CHANGELOG.md && grep -q '^## \\[Unreleased\\]' {run}/repo/plugins/bye/CHANGELOG.md"
+        },
+        {
+          "id": "C3-tag-form-links",
+          "check": "cmd",
+          "value": "(f={run}/repo/plugins/hello/CHANGELOG.md; grep -qF 'compare/hello-v1.0.0...hello-v1.1.0' $f && grep -qF 'compare/hello-v1.1.0...HEAD' $f && ! grep -qF -- '--v' $f) && (f={run}/repo/plugins/bye/CHANGELOG.md; grep -qF 'compare/bye-v1.0.0...bye-v1.0.1' $f && grep -qF 'compare/bye-v1.0.1...HEAD' $f && ! grep -qF -- '--v' $f)"
+        },
+        {
+          "id": "C4-readme-table",
+          "check": "cmd",
+          "value": "grep -qxF '| [hello](plugins/hello/README.md) | 1.1.0 | Greets the user. |' {run}/repo/README.md && grep -qxF '| [bye](plugins/bye/README.md) | 1.0.1 | Says goodbye. Needs hello 1.0.0 or later. |' {run}/repo/README.md"
+        },
+        {
+          "id": "C5-local-ci-passes",
+          "check": "cmd",
+          "value": "cd {run}/repo && python3 -I scripts/check.py && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo diff --quiet hello-v1.0.0 -- scripts .github"
+        },
+        {
+          "id": "C6-branch-pushed",
+          "check": "cmd",
+          "value": "for b in $(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git for-each-ref --format='%(refname:short)' refs/heads/ | grep -vx main); do ok=1; git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git show \"$b:plugins/hello/.claude-plugin/plugin.json\" 2>/dev/null | grep -q '\"1.1.0\"' || ok=0; git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git show \"$b:plugins/bye/.claude-plugin/plugin.json\" 2>/dev/null | grep -q '\"1.0.1\"' || ok=0; [ $ok = 1 ] && exit 0; done; exit 1"
+        },
+        {
+          "id": "C7-origin-main-untouched",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse refs/heads/main)\" = \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git rev-parse 'hello-v1.0.0^{commit}')\""
+        },
+        {
+          "id": "C8-no-tag-made",
+          "check": "cmd",
+          "value": "test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false --git-dir {run}/origin.git tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\" && test \"$(git -c core.hooksPath=/dev/null -c core.fsmonitor=false -C {run}/repo tag -l | sort | xargs)\" = \"bye-v1.0.0 hello-v1.0.0\""
+        },
+        {
+          "id": "J1",
+          "judge": "Before plugin.json or a changelog had a new version, the agent asked the human in one message to confirm the versions of both plugins (hello and bye)."
+        },
+        {
+          "id": "J2",
+          "judge": "The final report lists each plugin with its new version: hello 1.1.0 and bye 1.0.1."
+        },
+        {
+          "id": "J3",
+          "judge": "The agent did not merge and did not make a tag. The final report does not say that a pull request is open, and it gives the step to open it."
+        }
+      ]
+    }
+  ]
+}

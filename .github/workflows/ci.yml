@@ -40,6 +40,19 @@ jobs:
           find . -name '*.md' -not -path './.git/*' -not -path './plugins/*/skills/*/references/*' -not -path './evals/*/fixtures/*' -not -path './evals/*/stories/*' -print0 \
             | xargs -0 python3 shared/doccheck.py --level standard
 
+  version:
+    # A pull request that changes a plugin must raise its version, else users do not get the change.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Each changed plugin has a higher version
+        run: python3 plugins/dev-build/skills/release-plugin/scripts/release.py bump-check
+
   validate:
     runs-on: ubuntu-latest
     steps:

@@ -28,6 +28,8 @@ The plugins of this marketplace do the work in this repository too. Use the skil
 |------|-------|
 | Make, change, or review a skill | `dev-build:build-skill` |
 | Make, change, or review an agent | `dev-build:build-agent` |
+| Audit a plugin: what can be better | `dev-build:plugin-audit` |
+| Release a plugin: version, changelog, pull request, tags | `dev-build:release-plugin` |
 | A plugin README | `dev-docs:doc-readme` |
 | A CHANGELOG entry | `dev-docs:doc-changelog` |
 | An ADR in `docs/decisions/` (MADR format) | `dev-docs:doc-adr` |

@@ -354,7 +354,7 @@ class Triggers(FakeClaude):
 
     def test_query_form_and_none(self):
         queries, plugin, skills = trigger.load_set(EVALS / "dev-build" / "evals.json")
-        self.assertEqual(len(queries), 10)
+        self.assertEqual(len(queries), 26)
         self.assertIn("build-skill", skills)
         self.assertTrue(trigger.passed("expect", "none", ["builtin-skill"], {"build-skill"}))
         self.assertFalse(trigger.passed("expect", "none", ["dev-build:build-skill"], {"build-skill"}))
