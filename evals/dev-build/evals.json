@@ -82,7 +82,7 @@
     }
   ],
   "triggers": {
-    "skills": ["build-skill", "build-agent", "doc-readme", "doc-howto", "build", "plugin-audit", "release-plugin", "doc-changelog"],
+    "skills": ["build-skill", "build-agent", "doc-readme", "doc-howto", "build", "plugin-audit", "release-plugin", "doc-changelog", "update-docs"],
     "queries": [
       {"q": "Create a skill that reviews pull requests for our team", "expect": "build-skill"},
       {"q": "My skill never triggers when I ask for a changelog. Why?", "expect": "build-skill"},
@@ -109,7 +109,10 @@
       {"q": "Write the changelog entry for the new checker", "expect": "doc-changelog"},
       {"q": "Build a new skill that releases npm packages", "expect": "build-skill"},
       {"q": "Review this PR for bugs", "expect": "none"},
-      {"q": "Why does my plugin not show up after claude plugin install?", "expect": "none"}
+      {"q": "Why does my plugin not show up after claude plugin install?", "expect": "none"},
+      {"q": "audit test-stack", "expect": "plugin-audit"},
+      {"q": "Audit the docs of this repository: which pages are missing or out of date?", "expect": "update-docs"},
+      {"q": "Check our docs folder and update the pages that are stale", "expect": "update-docs"}
     ]
   }
 }

@@ -518,7 +518,7 @@
           "name": "dev-build",
           "set_file": "evals/dev-build/evals.json",
           "not_counted": {},
-          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q23", "q24", "q25", "q26"]
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q23", "q24", "q25", "q26", "q27", "q28", "q29"]
         }
       ],
       "set_defaults": {"runner": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "job_slots": 2, "variants": ["plugin"], "without": null, "layout": "runs/{case}-r{n}", "score": [{"cmd": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "slots": 2, "ai": true}], "adapter": "trigger", "judges": false, "budget": 0.5, "cost_guess": 0.05, "metric": "The queries of {set_file}. The case name is the query id. For a query with an expected skill, the name also gives the kind and the skill.", "source": {"kind": "triggers", "path": "{set_file}"}}

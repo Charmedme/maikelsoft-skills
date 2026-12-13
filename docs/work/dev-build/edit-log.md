@@ -31,3 +31,10 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Change**: `release.py tag` checks only the tracked files. At the tag of 1.3.0, an untracked folder in the checkout stopped the tag. An untracked file is not in the tag, so it must not stop it. Step 10 of `SKILL.md` says this.
 - **Test**: `tests/test_release.py`. The tag test has an untracked file and passes. The refusal test changes a tracked file and still gets the refusal.
 - **Verdict**: keep.
+
+## E6 (2026-12-13): plugin-audit, trigger for "audit" with a plugin name
+
+- **Change**: the description of `plugin-audit` says that "audit" with the name of a plugin starts it, with the examples "audit dev-flow" and "audit test-stack".
+- **Test**: a trigger set of 4 audit queries and 2 doc-set queries for `update-docs`.
+- **Result**: before the change, plugin-audit 7/12 ("audit dev-docs" 0/3, "audit test-stack" 1/3). A first version named "docs" in the description. It got plugin-audit 20/20, but "Check our docs folder and update the pages that are stale" fell from 5/5 to 0/5 for `update-docs`. The final version has no "docs" in it: plugin-audit 20/20 and update-docs 10/10. The full set of `evals.json` (29 queries, 3 runs): plugin-audit 18/18, release-plugin 15/15, update-docs 6/6, none 9/9. Results in `evals/dev-build/results-2026-12-13.md`.
+- **Verdict**: keep.
