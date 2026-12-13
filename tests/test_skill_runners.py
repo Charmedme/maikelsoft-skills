@@ -352,9 +352,22 @@ class Triggers(FakeClaude):
         trigger.main([str(self.runs), "--set", str(trig), "--runs-per-variant", "2"])
         self.assertEqual(len(self.calls()), 4)  # a finished query does not run again
 
+    def test_work_fixture_is_copied_into_the_work_folder(self):
+        trig = self.tmp / "dev-docs" / "triggers.json"
+        (self.tmp / "dev-docs" / "fx" / "docs").mkdir(parents=True)
+        (self.tmp / "dev-docs" / "fx" / "docs" / "a.md").write_text("# A\n", encoding="utf-8")
+        trig.write_text(json.dumps({"skills": ["doc-readme"], "work": "fx",
+                                    "queries": [{"q": "Write a README.", "expect": "doc-readme"}]}), encoding="utf-8")
+        with mock.patch.dict(os.environ, {"FAKE_SKILL": "dev-docs:doc-readme"}):
+            trigger.main([str(self.runs), "--set", str(trig), "--runs-per-variant", "1"])
+        self.assertTrue((self.runs / "work" / "docs" / "a.md").is_file())
+        trig.write_text(json.dumps({"work": "missing", "queries": []}), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            trigger.set_work(trig)
+
     def test_query_form_and_none(self):
         queries, plugin, skills = trigger.load_set(EVALS / "dev-build" / "evals.json")
-        self.assertEqual(len(queries), 29)
+        self.assertEqual(len(queries), 30)
         self.assertIn("build-skill", skills)
         self.assertTrue(trigger.passed("expect", "none", ["builtin-skill"], {"build-skill"}))
         self.assertFalse(trigger.passed("expect", "none", ["dev-build:build-skill"], {"build-skill"}))

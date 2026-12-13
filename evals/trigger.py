@@ -8,7 +8,8 @@
 Two set forms:
     {"<skill>": {"start": [query, ...], "skip": [query, ...]}, ...}
     {"plugin": ..., "skills": [...], "queries": [{"q": query, "expect": "<skill>" or "none"}, ...]}
-The second form can also be the key "triggers" of an evals.json (evals/dev-build/evals.json).
+The second form can also be the key "triggers" of an evals.json (evals/dev-build/evals.json). The key "work" of the
+second form names a fixture folder, relative to the set file. Each run starts in a copy of it.
 
 The plugins of a set: the "plugin" of the set, the plugin of each skill that the set names (the plugin whose
 SKILL.md is not a stub of an old name), the competing plugins of EXTRA, and the plugins that these depend on.
@@ -25,6 +26,7 @@ import concurrent.futures
 import json
 import pathlib
 import re
+import shutil
 import sys
 from collections import defaultdict
 
@@ -53,6 +55,20 @@ def load_set(path):
     queries = [(f"{skill}-{kind}-{i}", q, skill, kind) for skill, kinds in data.items() if isinstance(kinds, dict)
                for kind in ("start", "skip") for i, q in enumerate(kinds.get(kind) or [], 1)]
     return queries, None, [k for k, v in data.items() if isinstance(v, dict)]
+
+
+def set_work(path):
+    """The fixture folder of a set (its key "work", relative to the set file), or None. The runs start in a copy of it,
+    so a query about "this repository" or "our docs folder" finds files. Without it, the work folder is empty."""
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if isinstance(data.get("triggers"), dict):
+        data = data["triggers"]
+    if not data.get("work"):
+        return None
+    folder = (pathlib.Path(path).resolve().parent / data["work"]).resolve()
+    if not folder.is_dir():
+        raise SystemExit(f"the work folder of the set is not a folder: {folder}")
+    return folder
 
 
 def skill_plugin(name, root=ROOT):
@@ -140,6 +156,10 @@ def main(argv=None):
         queries = [q for q in queries if q[2] in args.skill]
     if args.id:
         queries = [q for q in queries if q[0] in args.id]
+    fixture = set_work(args.set)
+    if fixture:
+        shutil.copytree(fixture, args.runs / "work", dirs_exist_ok=True)
+        skillrun.log(f"work folder: a copy of {fixture}")
     jobs = [(*q, n) for q in queries for n in range(1, args.runs_per_variant + 1)]
     known = loaded_skills(dirs)
     with concurrent.futures.ThreadPoolExecutor(max(1, args.parallel)) as pool:

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-13
+
+### Fixed
+
+- `build-skill` now starts when a new skill must go into a plugin. Before, "Package my new skill pdf-merge into a new plugin" started no skill (0 of 3 runs).
+- `release-plugin` no longer starts for a new skill that must go into a plugin first. Its description sends that task to `build-skill`.
+
 ## [1.3.2] - 2026-12-13
 
 ### Fixed
@@ -73,7 +80,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1).
 - An eval set for both skills, and the results of the test rounds against a plain agent.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.2...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.3...HEAD
+[1.3.3]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.2...dev-build-v1.3.3
 [1.3.2]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.1...dev-build-v1.3.2
 [1.3.1]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.0...dev-build-v1.3.1
 [1.3.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.2.0...dev-build-v1.3.0

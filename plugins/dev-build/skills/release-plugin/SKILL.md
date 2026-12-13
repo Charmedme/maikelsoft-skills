@@ -1,6 +1,6 @@
 ---
 name: release-plugin
-description: Plugin release in a Claude Code plugin marketplace repository. Use when the user wants one or more plugins released or published, their versions raised, or the release pull request opened, or wants the release tags made after the merge. Runs the CI checks locally first. Writes in plain language, ASD-STE100 for English and B1 for Dutch.
+description: Plugin release in a Claude Code plugin marketplace repository. Use when the user wants one or more plugins released or published, their versions raised, or the release pull request opened, or wants the release tags made after the merge. Runs the CI checks locally first. Not for a new skill that must go into a plugin first (dev-build:build-skill). Writes in plain language, ASD-STE100 for English and B1 for Dutch.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/release.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/cirun.py *)
 ---
 

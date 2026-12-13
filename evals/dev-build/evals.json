@@ -82,18 +82,19 @@
     }
   ],
   "triggers": {
+    "work": "fixtures/trigger-repo",
     "skills": ["build-skill", "build-agent", "doc-readme", "doc-howto", "build", "plugin-audit", "release-plugin", "doc-changelog", "update-docs"],
     "queries": [
       {"q": "Create a skill that reviews pull requests for our team", "expect": "build-skill"},
       {"q": "My skill never triggers when I ask for a changelog. Why?", "expect": "build-skill"},
-      {"q": "Review this SKILL.md and tell me what is weak", "expect": "build-skill"},
-      {"q": "Turn this workflow I do each week into a skill", "expect": "build-skill"},
+      {"q": "Review this SKILL.md and tell me what is weak:\n\n---\nname: pr-review\ndescription: Reviews pull requests.\n---\n# PR review\nRead the diff and say what is wrong.", "expect": "build-skill"},
+      {"q": "Turn this workflow I do each week into a skill: I pull the open Dependabot PRs, run the tests on each, merge the green ones, and post a summary in Slack.", "expect": "build-skill"},
       {"q": "Package my skill into a plugin and publish it to our marketplace", "expect": "build-skill"},
       {"q": "Add a rule to my CLAUDE.md that tests must run before commit", "expect": "none"},
       {"q": "Write a README for this repository", "expect": "doc-readme"},
       {"q": "Make a subagent that only reads code and reports security issues", "expect": "build-agent"},
       {"q": "Plan and build a new login feature with tickets", "expect": "build"},
-      {"q": "Write step-by-step instructions to deploy the app", "expect": "doc-howto"},
+      {"q": "Write step-by-step instructions to deploy our Node.js API to Azure App Service with GitHub Actions", "expect": "doc-howto"},
       {"q": "audit dev-docs", "expect": "plugin-audit"},
       {"q": "What can be better in the ux-design plugin? Give me a ranked list.", "expect": "plugin-audit"},
       {"q": "Check the dev-flow plugin against current best practice before the next release.", "expect": "plugin-audit"},
@@ -112,7 +113,8 @@
       {"q": "Why does my plugin not show up after claude plugin install?", "expect": "none"},
       {"q": "audit test-stack", "expect": "plugin-audit"},
       {"q": "Audit the docs of this repository: which pages are missing or out of date?", "expect": "update-docs"},
-      {"q": "Check our docs folder and update the pages that are stale", "expect": "update-docs"}
+      {"q": "Check our docs folder and update the pages that are stale", "expect": "update-docs"},
+      {"q": "Package my new skill pdf-merge into a new plugin for our marketplace", "expect": "build-skill"}
     ]
   }
 }
