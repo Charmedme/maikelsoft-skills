@@ -22,7 +22,7 @@ claude plugin install <plugin>@maikelsoft-skills
 |--------|---------|--------------|
 | [dev-docs](plugins/dev-docs/README.md) | 2.1.0 | Writes, rewrites, and reviews developer documentation: README, tutorial, how-to, reference, explanation, ADR, changelog, code comments, and UI text. `/update-docs` checks and updates the whole doc set of a project. |
 | [dev-flow](plugins/dev-flow/README.md) | 3.3.0 | Builds one work item (story, bug, task, or chore) from its ticket to tested commits, spec first. Copies the Behaviour spec of the ticket and locks one test file for each rule. Builds one scenario at a time with TDD. Proves the result with held-back tests, a mutation check, and fresh reviews. Sets the size from the change and the risk. Also handles the review comments on a pull request. |
-| [dev-build](plugins/dev-build/README.md) | 1.2.0 | Builds agent skills and agents: research, concept, test, and build. Two skills, `build-skill` and `build-agent`, for Claude Code, the Agent SDK, Managed Agents, and OpenClaw. |
+| [dev-build](plugins/dev-build/README.md) | 1.3.0 | Builds agent skills and agents: research, concept, test, and build. `build-skill` and `build-agent` work for Claude Code, the Agent SDK, Managed Agents, and OpenClaw. `plugin-audit` finds the gaps in a plugin, and `release-plugin` releases plugins. |
 | [product-flow](plugins/product-flow/README.md) | 2.1.0 | Takes an idea, a request, or a bug to approved backlog items in the ticket system, for product owners and business analysts. One command for each phase: `/to-backlog`, `/epic`, `/feature`, `/user-story`, `/bug-item`, `/refine`, `/prototype`, and `/product-goal`. Each story and bug gets a Gherkin Behaviour spec. |
 | [dev-stack](plugins/dev-stack/README.md) | 2.2.0 | Stack skills for the .NET 11 and .NET 10 back end. They cover C#, the move to .NET 11, ASP.NET Core, API design, OpenAPI, validation, EF Core, SQL Server, PostgreSQL, and analyzers. Also Orleans, Aspire, Blazor, and MCP servers. Also observability, Redis, Elasticsearch, RabbitMQ, Wolverine, MailKit, PuppeteerSharp, and secure coding. Each skill has version-specific rules, a check step with a tool, and one report format. |
 | [frontend-stack](plugins/frontend-stack/README.md) | 1.2.0 | Front-end stack skills: Angular 22 and 21 next to the official Angular skill, security rules for browser code, and WebMCP tools (preview). A third skill sends HTML, CSS, and client-side JavaScript work to Modern Web Guidance of Google Chrome. |
@@ -42,7 +42,7 @@ claude plugin install <plugin>@maikelsoft-skills
 | An Angular front end, or HTML, CSS, and browser code | `frontend-stack` | The change has no browser code |
 | .NET tests, browser tests with Playwright, or Gherkin scenarios with Reqnroll | `test-stack` | The project has no tests of these types |
 | Docs to write or review | `dev-docs` | |
-| A skill or an agent to build | `dev-build` | |
+| A skill or an agent to build, or a plugin to audit or release | `dev-build` | |
 | Screens or a flow to design | `ux-design` | The story has no user interface, or you only want one quick visual idea |
 | A new person or a new project for the delivery flow | `dev-setup` | You use one plugin alone and its own questions are enough |
 

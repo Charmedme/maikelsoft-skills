@@ -82,7 +82,7 @@
     }
   ],
   "triggers": {
-    "skills": ["build-skill", "build-agent", "doc-readme", "doc-howto", "plan-and-build"],
+    "skills": ["build-skill", "build-agent", "doc-readme", "doc-howto", "build", "plugin-audit", "release-plugin", "doc-changelog"],
     "queries": [
       {"q": "Create a skill that reviews pull requests for our team", "expect": "build-skill"},
       {"q": "My skill never triggers when I ask for a changelog. Why?", "expect": "build-skill"},
@@ -92,8 +92,24 @@
       {"q": "Add a rule to my CLAUDE.md that tests must run before commit", "expect": "none"},
       {"q": "Write a README for this repository", "expect": "doc-readme"},
       {"q": "Make a subagent that only reads code and reports security issues", "expect": "build-agent"},
-      {"q": "Plan and build a new login feature with tickets", "expect": "plan-and-build"},
-      {"q": "Write step-by-step instructions to deploy the app", "expect": "doc-howto"}
+      {"q": "Plan and build a new login feature with tickets", "expect": "build"},
+      {"q": "Write step-by-step instructions to deploy the app", "expect": "doc-howto"},
+      {"q": "audit dev-docs", "expect": "plugin-audit"},
+      {"q": "What can be better in the ux-design plugin? Give me a ranked list.", "expect": "plugin-audit"},
+      {"q": "Check the dev-flow plugin against current best practice before the next release.", "expect": "plugin-audit"},
+      {"q": "Do a gap analysis of all skills in plugins/product-flow.", "expect": "plugin-audit"},
+      {"q": "Controleer de plugin dev-stack: wat moet er eerst beter?", "expect": "plugin-audit"},
+      {"q": "release dev-build", "expect": "release-plugin"},
+      {"q": "Bump the version of dev-docs and open the release PR", "expect": "release-plugin"},
+      {"q": "Publish the plugins dev-flow and dev-team in one pull request", "expect": "release-plugin"},
+      {"q": "The PR for test-stack 1.3.0 is merged, make the release tags and push them", "expect": "release-plugin"},
+      {"q": "Ship a new version of ux-design to the marketplace", "expect": "release-plugin"},
+      {"q": "Review this skill: plugins/dev-docs/skills/doc-readme", "expect": "build-skill"},
+      {"q": "My doc-howto skill does not trigger, fix its description", "expect": "build-skill"},
+      {"q": "Write the changelog entry for the new checker", "expect": "doc-changelog"},
+      {"q": "Build a new skill that releases npm packages", "expect": "build-skill"},
+      {"q": "Review this PR for bugs", "expect": "none"},
+      {"q": "Why does my plugin not show up after claude plugin install?", "expect": "none"}
     ]
   }
 }

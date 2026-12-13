@@ -12,7 +12,11 @@ import tempfile
 import json
 import pathlib
 import re
+import shlex
+import subprocess
 import sys
+
+CMD_TIMEOUT = 120  # seconds for one cmd check
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -31,6 +35,11 @@ def score(ev, run_dir):
         if "check" not in a:
             continue
         kind, value = a["check"], a["value"]
+        if kind == "cmd":  # a shell command on the run folder ({run}); it passes when it exits with 0
+            proc = subprocess.run(["bash", "-c", value.replace("{run}", shlex.quote(str(run_dir)))],
+                                  capture_output=True, text=True, timeout=CMD_TIMEOUT)
+            results.append({"id": a["id"], "pass": proc.returncode == 0, "got": (proc.stdout + proc.stderr).strip()[-200:]})
+            continue
         folder = out.parent
         m = re.search(r"(?m)^name:\s*(\S+)", out.read_text(encoding="utf-8")) if out.is_file() else None
         tmp = None

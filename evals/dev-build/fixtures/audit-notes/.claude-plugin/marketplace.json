@@ -1,0 +1,13 @@
+{
+  "name": "team-notes",
+  "owner": {
+    "name": "Team"
+  },
+  "plugins": [
+    {
+      "name": "notes",
+      "source": "./plugins/notes",
+      "description": "Write and summarize meeting notes."
+    }
+  ]
+}

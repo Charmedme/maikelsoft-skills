@@ -332,6 +332,44 @@
           "metric": "The cases of evals/dev-build/evals-agent.json. Each run counts the checks of evals/dev-build/score.py (scores-agent.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json).",
           "source": {"kind": "evals", "path": "evals/dev-build/evals-agent.json"},
           "cases": ["agent-create-available", "agent-create-absent", "agent-create-openclaw", "agent-review-bad"]
+        },
+        {
+          "name": "audit",
+          "runner": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "audit", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "12", "--no-grade"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "plugin"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-build/score.py", "{runs}", "evals-audit.json"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "audit", "--grade-only", "--runs-per-variant", "{n}", "--parallel", "2", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}],
+          "adapter": "keyed",
+          "score_file": "scores-audit.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 1,
+          "metric": "The cases of evals/dev-build/evals-audit.json. Each run counts the checks of evals/dev-build/score.py (scores-audit.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/dev-build/evals-audit.json"},
+          "cases": ["audit-short", "audit-dutch", "audit-injection"]
+        },
+        {
+          "name": "release",
+          "runner": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "release", "--runs-per-variant", "{n}", "--parallel", "1", "--model", "{model}", "--effort", "{effort}", "--budget", "3", "--max-turns", "12", "--no-grade"],
+          "case_flag": "--eval",
+          "variant_flag": "--variant",
+          "variants": ["baseline", "plugin"],
+          "without": "baseline",
+          "score": [{"cmd": ["python3", "evals/dev-build/score.py", "{runs}", "evals-release.json"]}],
+          "grade": [{"cmd": ["python3", "evals/dev-build/run.py", "{runs}", "--set", "release", "--grade-only", "--runs-per-variant", "{n}", "--parallel", "2", "--grader-model", "{grader_model}", "--grader-effort", "medium", "--grader-budget", "2"], "slots": 2, "ai": true}],
+          "adapter": "keyed",
+          "score_file": "scores-release.json",
+          "judges": true,
+          "grader_effort": "medium",
+          "budget": 3,
+          "cost_guess": 1,
+          "metric": "The cases of evals/dev-build/evals-release.json. Each run counts the checks of evals/dev-build/score.py (scores-release.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json).",
+          "source": {"kind": "evals", "path": "evals/dev-build/evals-release.json"},
+          "cases": ["release-absent", "release-empty", "release-two"]
         }
       ]
     },
@@ -480,7 +518,7 @@
           "name": "dev-build",
           "set_file": "evals/dev-build/evals.json",
           "not_counted": {},
-          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10"]
+          "cases": ["q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12", "q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", "q22", "q23", "q24", "q25", "q26"]
         }
       ],
       "set_defaults": {"runner": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "job_slots": 2, "variants": ["plugin"], "without": null, "layout": "runs/{case}-r{n}", "score": [{"cmd": ["python3", "evals/trigger.py", "{runs}", "--set", "{set_file}", "--runs-per-variant", "{n}", "--parallel", "2", "--model", "{model}", "--effort", "{effort}", "--budget", "0.5"], "slots": 2, "ai": true}], "adapter": "trigger", "judges": false, "budget": 0.5, "cost_guess": 0.05, "metric": "The queries of {set_file}. The case name is the query id. For a query with an expected skill, the name also gives the kind and the skill.", "source": {"kind": "triggers", "path": "{set_file}"}}

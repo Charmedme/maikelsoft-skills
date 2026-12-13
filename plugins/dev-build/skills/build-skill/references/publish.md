@@ -24,12 +24,9 @@ plugins/<plugin>/
 
 ## Release steps
 
-1. Run the unit tests of the repo.
-2. Copy the shared files into the skill (`python3 scripts/sync_shared.py`) and check (`--check`).
-3. Run `claude plugin validate --strict ./plugins/<plugin>` and `claude plugin validate .`.
-4. Raise the version in `plugin.json`. Add an entry to `CHANGELOG.md` (Keep a Changelog format). Add the plugin to the README table and to `marketplace.json`.
-5. Show the human the diff. Commit on a branch. Open a pull request. Merge after approval.
-6. Tag the release `<plugin>-v<version>`.
+Use the skill `release-plugin` of this plugin for the release. It raises the version and writes the changelog and the README table. It runs the CI checks locally, opens the pull request, and makes the tags after the merge.
+
+Before the release, add a new plugin to `marketplace.json` and to the README table of the repository. `release-plugin` changes only the entries that exist.
 
 Do not push to the main branch or tag without the human's approval.
 

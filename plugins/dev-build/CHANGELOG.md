@@ -6,6 +6,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
+### Added
+
+- The skill `plugin-audit`. It audits a whole plugin and writes `docs/audits/<plugin>-<date>.md`. The report has the checker results, the eval results, and one gap table for each skill. Each gap has a priority and a source. A gap without a source never gets the priority High. The skill changes no other file.
+- The skill `release-plugin`. It releases one or more plugins in one pull request. You confirm each version that it proposes from the `[Unreleased]` entries. It writes the release files and runs the CI steps locally before the push. It does not merge, and it makes the tags after the merge when you say so. The tag form follows the existing tags of the repository.
+- `release.py bump-check`: a CI step that fails a pull request when a changed plugin has no higher version.
+
+### Changed
+
+- The release steps in `build-skill` (`references/publish.md`) now send you to `release-plugin`.
+
 ## [1.2.0] - 2026-12-11
 
 ### Changed
@@ -49,7 +61,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1).
 - An eval set for both skills, and the results of the test rounds against a plain agent.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.2.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.0...HEAD
+[1.3.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.2.0...dev-build-v1.3.0
 [1.2.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.1.1...dev-build-v1.2.0
 [1.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.0.0...dev-build-v1.1.0
 [1.0.0]: https://github.com/Charmedme/maikelsoft-skills/releases/tag/dev-build-v1.0.0

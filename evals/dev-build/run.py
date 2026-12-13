@@ -8,7 +8,7 @@ harness, and grade the judge assertions.
 
 Each run gets <runs>/<eval>/<variant>/<n>/, the <out> of the request and the folder that score.py reads.
 A case with a fixture gets a copy of it first: a fixture folder goes to <out>/<first part of the output>,
-a fixture file to <out>/<output>. The human of a case:
+a fixture file to <out>/<output>. A case with "setup" then runs that script with <out> and "setup_args". The human of a case:
     available  the agent stops at its first question; one turn
     absent     nobody can answer; one turn
     simulated  a conversation with the answer sheet of the case (humans/), see evals/skillrun.py
@@ -23,6 +23,7 @@ import argparse
 import json
 import pathlib
 import shutil
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -30,7 +31,7 @@ sys.path.insert(0, str(HERE.parent))
 import skillgrade  # noqa: E402
 import skillrun  # noqa: E402
 
-SETS = {"skill": "evals.json", "agent": "evals-agent.json"}
+SETS = {"skill": "evals.json", "agent": "evals-agent.json", "audit": "evals-audit.json", "release": "evals-release.json"}
 PLUGINS = ["dev-build"]
 
 
@@ -50,6 +51,9 @@ def prepare(ev, run):
         else:
             (run / ev["output"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, run / ev["output"])
+    if ev.get("setup"):  # a script that builds the start state in the run folder, for example a git repository
+        subprocess.run(["bash", str(HERE / ev["setup"]), str(run), *ev.get("setup_args", [])], check=True,
+                       capture_output=True, text=True)
 
 
 def prompt_for(ev, run):
