@@ -38,3 +38,10 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Test**: a trigger set of 4 audit queries and 2 doc-set queries for `update-docs`.
 - **Result**: before the change, plugin-audit 7/12 ("audit dev-docs" 0/3, "audit test-stack" 1/3). A first version named "docs" in the description. It got plugin-audit 20/20, but "Check our docs folder and update the pages that are stale" fell from 5/5 to 0/5 for `update-docs`. The final version has no "docs" in it: plugin-audit 20/20 and update-docs 10/10. The full set of `evals.json` (29 queries, 3 runs): plugin-audit 18/18, release-plugin 15/15, update-docs 6/6, none 9/9. Results in `evals/dev-build/results-2026-12-13.md`.
 - **Verdict**: keep.
+
+## E7 (2026-12-13): trigger set, work folder, and the plugin step
+
+- **Change**: the trigger runs start in a copy of `evals/dev-build/fixtures/trigger-repo`, a small repository with docs and a skill. Before, the work folder was empty. Then a query about "this SKILL.md", "this workflow", or "the app" made the agent look for the files first and stop. The queries q03, q04, and q10 now hold the text that they talk about. The description of `build-skill` says "published in a plugin". The description of `release-plugin` sends a new skill to `build-skill`.
+- **Test**: before the change, build-skill 15/24 and doc-howto 0/3. The same misses came with the old text of `plugin-audit`, so E6 did not cause them. Probe "Package my new skill pdf-merge into a new plugin": 0/5 before, 5/5 after. Release queries: 15/15 before and after. A longer description of `build-skill` ("also a short one") did not help, so it is not in the skill.
+- **Result**: the full set (30 queries, 3 runs) with the work folder gave 88/90. Only "Review this skill: plugins/dev-docs/skills/doc-readme" got 1/3. In the 2 misses, the agent reviewed the short skill itself without `build-skill`.
+- **Verdict**: keep.

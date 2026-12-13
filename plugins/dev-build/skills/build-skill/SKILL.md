@@ -1,6 +1,6 @@
 ---
 name: build-skill
-description: Agent skill (SKILL.md folder). Use when the user wants a skill created, improved, reviewed, tested, or published, or asks why a skill does not trigger or works badly.
+description: Agent skill (SKILL.md folder). Use when the user wants a skill created, improved, reviewed, tested, or published in a plugin, or asks why a skill does not trigger or works badly.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/skillcheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *)
 ---
 
