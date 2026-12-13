@@ -135,6 +135,11 @@ class Run(unittest.TestCase):
             self.assertIn("FAIL ci.yml / a / bad", out.stdout)
             self.assertIn("broken", out.stdout)
             self.assertIn("2 step(s) run, 1 failed", out.stdout)
+            out = subprocess.run([sys.executable, str(SCRIPTS / "cirun.py"), str(root), "--skip", "/ bad"],
+                                 capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stdout)
+            self.assertIn("SKIP ci.yml / a / bad: --skip / bad", out.stdout)
+            self.assertIn("1 step(s) run, 0 failed", out.stdout)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-13
+
+### Added
+
+- `cirun.py --skip TEXT` skips each step whose label has the text. Use it for a step that needs a tool that this computer does not have. Step 5 of `release-plugin` says to use it and to write the step in the report as "not run locally".
+
 ## [1.3.3] - 2026-12-13
 
 ### Fixed
@@ -80,7 +86,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1).
 - An eval set for both skills, and the results of the test rounds against a plain agent.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.3...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.4...HEAD
+[1.3.4]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.3...dev-build-v1.3.4
 [1.3.3]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.2...dev-build-v1.3.3
 [1.3.2]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.1...dev-build-v1.3.2
 [1.3.1]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.0...dev-build-v1.3.1

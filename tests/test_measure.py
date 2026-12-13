@@ -131,6 +131,14 @@ class Driver(unittest.TestCase):
         m = measure.load_manifest(self.tmp / "measure.json")
         self.assertEqual(m["plugins"]["later"]["sets"][0]["runner"], ["python3", "t.py", "--set", "evals/x.json"])
 
+    def test_plugin_entry_in_its_own_file(self):
+        (self.tmp / "measure").mkdir()
+        (self.tmp / "measure" / "later.json").write_text(json.dumps({"sets": [{"name": "one", "variants": ["plugin"]}]}))
+        self.m["plugins"]["later"] = "measure/later.json"
+        (self.tmp / "measure.json").write_text(json.dumps(self.m), encoding="utf-8")
+        m = measure.load_manifest(self.tmp / "measure.json")
+        self.assertEqual(m["plugins"]["later"]["sets"][0]["name"], "one")
+
     def test_dry_run_lists_each_run_and_starts_nothing(self):
         code, out = self.main("run", "all", "--dry-run")
         self.assertEqual(code, 0)

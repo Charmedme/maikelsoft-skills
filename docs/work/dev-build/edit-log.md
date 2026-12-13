@@ -45,3 +45,9 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Test**: before the change, build-skill 15/24 and doc-howto 0/3. The same misses came with the old text of `plugin-audit`, so E6 did not cause them. Probe "Package my new skill pdf-merge into a new plugin": 0/5 before, 5/5 after. Release queries: 15/15 before and after. A longer description of `build-skill` ("also a short one") did not help, so it is not in the skill.
 - **Result**: the full set (30 queries, 3 runs) with the work folder gave 88/90. Only "Review this skill: plugins/dev-docs/skills/doc-readme" got 1/3. In the 2 misses, the agent reviewed the short skill itself without `build-skill`.
 - **Verdict**: keep.
+
+## E8 (2026-12-13): release-plugin, cirun --skip
+
+- **Change**: `cirun.py --skip TEXT` skips a step whose label has the text. Step 5 tells the agent to use it for a step that fails only because a tool is missing on this computer.
+- **Test**: `tests/test_cirun.py`. The run test skips the failing step with `--skip` and gets exit 0 and "SKIP ... --skip".
+- **Verdict**: keep.

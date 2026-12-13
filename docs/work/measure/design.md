@@ -48,7 +48,7 @@ High effort runs only in the profile `effort-sample`, and only when the records 
 
 ## Profiles
 
-The manifest `evals/measure.json` holds the profiles. The top level of the manifest describes the run of 2026-11-27. That run is the cost basis (`cost_basis_root`) and the source of the variants without the plugin.
+The manifest `evals/measure.json` holds the profiles. The entry of a large plugin can be a file name. Then the entry is in that file in `evals/measure/`, for example `evals/measure/dev-build.json`. The top level of the manifest describes the run of 2026-11-27. That run is the cost basis (`cost_basis_root`) and the source of the variants without the plugin.
 
 | Profile | Models and runs | Use |
 |---|---|---|
