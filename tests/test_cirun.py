@@ -141,6 +141,22 @@ class Run(unittest.TestCase):
             self.assertIn("SKIP ci.yml / a / bad: --skip / bad", out.stdout)
             self.assertIn("1 step(s) run, 0 failed", out.stdout)
 
+    def test_a_file_that_changes_during_the_run_fails_the_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / ".github/workflows").mkdir(parents=True)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".github/workflows/ci.yml").write_text(
+                "on: pull_request\njobs:\n  a:\n    steps:\n      - name: edit\n        run: echo x > new.txt\n")
+            out = subprocess.run([sys.executable, str(SCRIPTS / "cirun.py"), str(root)], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1, out.stdout)
+            self.assertIn("PASS ci.yml / a / edit", out.stdout)
+            self.assertIn("changed during the run", out.stdout)
+            (root / ".github/workflows/ci.yml").write_text(
+                "on: pull_request\njobs:\n  a:\n    steps:\n      - name: read\n        run: cat new.txt\n")
+            out = subprocess.run([sys.executable, str(SCRIPTS / "cirun.py"), str(root)], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stdout)  # a step that only reads changes nothing
+
 
 if __name__ == "__main__":
     unittest.main()

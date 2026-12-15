@@ -13,6 +13,10 @@ with bash in the repository root (or in its working-directory), job by job, in f
 - --skip TEXT skips each step whose "<workflow> / <job> / <step>" label has TEXT in it (repeatable). Use it
   for a step that needs a tool that this computer does not have.
 
+At the end, the script checks that no file of the repository changed during the run. A test that reads
+the files while someone edits them can see half an edit and fail once. Then the script fails the run and asks
+for a new run.
+
 Exit 0 when all steps pass, else 1. The output has one line per step:
     PASS <workflow> / <job> / <step>
     FAIL <workflow> / <job> / <step>   followed by the last lines of its output
@@ -20,6 +24,7 @@ Exit 0 when all steps pass, else 1. The output has one line per step:
 The script uses only the Python standard library, so it reads only the usual workflow form of YAML.
 """
 import argparse
+import hashlib
 import os
 import pathlib
 import re
@@ -203,6 +208,20 @@ def steps_of(workflow):
             yield job_id, name, script, reason, env, step.get("working-directory")
 
 
+def tree_state(root):
+    """A fingerprint of the changes to tracked files and of the untracked files (name, size, time)."""
+    diff = subprocess.run(["git", "diff", "HEAD", "--binary"], cwd=root, capture_output=True).stdout
+    others = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=root,
+                            capture_output=True).stdout
+    digest = hashlib.sha256(diff + others)
+    for name in filter(None, others.split(b"\0")):
+        path = root / os.fsdecode(name)
+        if path.is_file():
+            stat = path.stat()
+            digest.update(f"{stat.st_size}:{stat.st_mtime_ns}".encode())
+    return digest.hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("repo", nargs="?", default=".")
@@ -220,6 +239,7 @@ def main():
         print("No workflow found in .github/workflows/. Nothing to run.")
         return 0
     failed = ran = 0
+    before = None if args.list else tree_state(root)
     for wf in files:
         try:
             workflow = load(wf.read_text(encoding="utf-8"))
@@ -255,6 +275,10 @@ def main():
                 print("  " + "\n  ".join(tail))
     if not args.list:
         print(f"{ran} step(s) run, {failed} failed")
+        if tree_state(root) != before:
+            failed += 1
+            print("FAIL the files of the repository changed during the run, so a step can have read half an edit. "
+                  "Run cirun.py again when nobody edits the files.")
     return 1 if failed else 0
 
 

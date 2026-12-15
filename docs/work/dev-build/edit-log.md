@@ -51,3 +51,29 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Change**: `cirun.py --skip TEXT` skips a step whose label has the text. Step 5 tells the agent to use it for a step that fails only because a tool is missing on this computer.
 - **Test**: `tests/test_cirun.py`. The run test skips the failing step with `--skip` and gets exit 0 and "SKIP ... --skip".
 - **Verdict**: keep.
+
+## E9 (2026-12-15): build-skill and build-agent, facts of the current docs
+
+- **Change**: `anatomy.md`, `writing-rules.md` (W15, W19 to W23), `claude-code.md`, and the A rules A2, A3, A12, A13, and A18 follow the research of 2026-12-14. Each fact has a source in the Claude Code docs, agentskills.io, or the release notes of Claude Code and Superpowers.
+- **Test**: the 9 behaviour cases, 3 runs, on 1.4.0 and on main at the same time: 76/90 and 80/90. A rerun of the largest difference (agent-create-available J2, 6 runs each) gave 3/6 for both versions. Results in `evals/dev-build/results-2026-12-15.md`.
+- **Verdict**: keep. The text is correct for the current docs, and the behaviour is the same within chance. The rule "Do not repeat the steps of the skill in the description" has no source in the docs. It stays, because no test showed a problem with it.
+
+## E10 (2026-12-15): trigger test with a train set and a validation set
+
+- **Change**: `testing.md` of both skills has a new trigger method. It uses about 20 queries with near-misses, 60% in train and 40% in validation. A query passes when more than half of its runs pass. The grader gets the input files.
+- **Tooling**: `evals/trigger.py` reads the key "split" and has `--split`. The set of `evals.json` has 40 queries, 16 in validation. The fixture has a deploy skill for q32.
+- **Test**: `tests/test_skill_runners.py` (the split, the table, and a wrong split name).
+- **Verdict**: keep.
+
+## E11 (2026-12-15): descriptions of build-skill and build-agent
+
+- **Change**: `build-skill` names "shortened" and each change to an existing SKILL.md. `build-agent` names the case where Claude does not call a subagent.
+- **Test**: the trigger set of E10, 3 runs. Train 68/72 before and 72/72 after. Validation 45/48 before and 46/48 after, with no query worse. q21 3/3.
+- **Verdict**: keep.
+
+## E12 (2026-12-15): cirun.py and the flaky test
+
+- **Change**: `cirun.py` fails a run when a file of the repository changes during the run. The unit tests read the working tree. An edit during a run of 2 to 5 minutes gave a failure that went away on the next run. The process tests of `test_harness.py` now wait up to 10 s for a process to end, not a fixed 0.5 s.
+- **Test**: `tests/test_cirun.py` (a step that writes a file fails the run, a step that only reads does not). An agent ran the full suite about 22 times, also with 18 busy loops on 9 cores. Only an edit during the run gave a failure.
+- **Verdict**: keep.
+
