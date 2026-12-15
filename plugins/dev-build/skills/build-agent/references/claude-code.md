@@ -5,6 +5,9 @@ A subagent is a Markdown file. The frontmatter sets it up. The body is the syste
 ## Contents
 
 - File and fields
+- What the agent gets at start
+- Files that do not load
+- The final message
 - Where the file goes
 - Plugin rules
 - Template
@@ -17,19 +20,37 @@ You must set `name` and `description`. All other fields are optional. Field name
 |-------|-------|
 | `name` | Up to 256 chars. No leading `-`. No `:`. |
 | `description` | When to call the agent. |
-| `tools` | List, for example `Read, Grep, Glob`. Missing means all tools. |
-| `disallowedTools` | Tools to remove. |
-| `model` | `sonnet`, `opus`, `haiku`, `fable`, a full ID, or `inherit`. |
+| `tools` | List, for example `Read, Grep, Glob`. Missing means all tools. The list does not limit what Bash can do. |
+| `disallowedTools` | Tools to remove. An entry with a pattern, such as `Bash(git push *)`, removes the whole tool. To block one command only, use a deny rule in the permission settings. |
+| `model` | `sonnet`, `opus`, `haiku`, `fable`, a full ID, or `inherit`. An alias of the same family as the parent runs on the model of the parent. Give a full ID to set the version. |
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, `manual`. |
 | `maxTurns` | A number. At the limit, Claude Code marks the output as partial. |
-| `skills` | Skills to load into the agent at start. Use this, not the `Skill` tool. |
+| `skills` | Skills to load into the agent at start. Use this, not the `Skill` tool. Claude Code loads the first 32 names only. A skill with `disable-model-invocation: true` does not load. |
 | `mcpServers` | Server names or inline definitions. |
 | `hooks` | Hooks for this agent only. |
-| `memory` | `user`, `project`, or `local`. |
-| `background` | `true` keeps it in the background. |
+| `memory` | `user`, `project`, or `local`. It also adds Read, Write, and Edit to the tools, also outside the memory folder. Put a tool in `disallowedTools` to remove it. |
+| `background` | `true` keeps it in the background. A background agent has fewer tools. |
 | `effort` | `low`, `medium`, `high`, `xhigh`, `max`. |
 | `isolation` | `worktree` runs it in a temporary git worktree. |
 | `color` | A display color. |
+| `omitClaudeMd` | `true` starts the agent without the CLAUDE.md files of the user and the project. |
+| `autoCompactWindow` | The token count at which the context of the agent compacts, 100000 or more. |
+| `initialPrompt` | The first user turn, sent automatically, when the agent runs as the main session agent. |
+| `experimental` | `cacheTtl: 5m` or `1h` sets the prompt cache time. |
+
+## What the agent gets at start
+
+A subagent starts with its system prompt, the CLAUDE.md files, a snapshot of the git status, and the skills of its `skills` field. It does not see the conversation of the parent. The built-in agents Explore and Plan start without CLAUDE.md and the git status.
+
+## Files that do not load
+
+- No `name`: Claude Code treats the file as documentation.
+- A `name` but no `description`, or YAML that does not parse: Claude Code skips the file and writes the reason to the debug log (`claude --debug`).
+- Frontmatter larger than 64 KB: Claude Code does not load the file.
+
+## The final message
+
+Claude Code scans the final message of a subagent. Text that looks like a system tag or a line that starts with `Human:` gets a backslash. So the parent sees it as text, not as a message of the system.
 
 ## Where the file goes
 

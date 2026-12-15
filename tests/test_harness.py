@@ -213,8 +213,11 @@ class FakeClaudeRuns(unittest.TestCase):
         meta, _ = self.run_fake("child", limits={"max_minutes": 0.05}, retries=0)
         self.assertEqual(meta["outcome"], "stopped")
         pid = int((self.tmp / "child").read_text())
-        time.sleep(0.5)
-        alive = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        for _ in range(100):  # wait up to 10 s: a busy machine can be slow to end the process
+            alive = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+            if alive == "" or alive.startswith("Z"):
+                break
+            time.sleep(0.1)
         self.assertTrue(alive == "" or alive.startswith("Z"), f"child {pid} still runs: {alive}")
 
     def test_write_run(self):
@@ -247,7 +250,7 @@ class StopOnSignal(unittest.TestCase):
                 '''), encoding="utf-8")
             proc = subprocess.Popen([sys.executable, str(runner)])
             pids = []
-            for _ in range(50):
+            for _ in range(150):  # up to 30 s for the processes to start
                 files = [pathlib.Path(tmp, str(n), "pid") for n in (1, 2)]
                 if all(f.is_file() and f.read_text().strip() for f in files):
                     pids = [int(f.read_text()) for f in files]
@@ -256,8 +259,13 @@ class StopOnSignal(unittest.TestCase):
             self.assertEqual(len(pids), 2)
             proc.send_signal(signal.SIGTERM)
             proc.wait(30)
-            time.sleep(0.5)
             for pid in pids:
+                for _ in range(100):  # wait up to 10 s: a busy machine can be slow to end the process
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        break
+                    time.sleep(0.1)
                 with self.assertRaises(ProcessLookupError):
                     os.kill(pid, 0)
 
@@ -285,17 +293,22 @@ class DriverStop(unittest.TestCase):
                 [t.start() for t in ts]; [t.join() for t in ts]
                 '''), encoding="utf-8")
             proc = subprocess.Popen([sys.executable, str(driver)])
-            for _ in range(50):
+            for _ in range(150):  # up to 30 s for the processes to start
                 if pids.is_file() and len(pids.read_text().split()) == 2:
                     break
                 time.sleep(0.2)
             self.assertEqual(len(pids.read_text().split()), 2)
             proc.send_signal(signal.SIGTERM)
             proc.wait(40)
-            time.sleep(0.5)
             started = [int(p) for p in pids.read_text().split()]
             self.assertEqual(len(started), 2, "the driver started a runner after the stop")
             for pid in started:
+                for _ in range(100):  # wait up to 10 s: a busy machine can be slow to end the process
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        break
+                    time.sleep(0.1)
                 with self.assertRaises(ProcessLookupError):
                     os.kill(pid, 0)
 

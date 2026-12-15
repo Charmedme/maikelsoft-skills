@@ -9,7 +9,9 @@ Two set forms:
     {"<skill>": {"start": [query, ...], "skip": [query, ...]}, ...}
     {"plugin": ..., "skills": [...], "queries": [{"q": query, "expect": "<skill>" or "none"}, ...]}
 The second form can also be the key "triggers" of an evals.json (evals/dev-build/evals.json). The key "work" of the
-second form names a fixture folder, relative to the set file. Each run starts in a copy of it.
+second form names a fixture folder, relative to the set file. Each run starts in a copy of it. A query of the second
+form can have "split": "validation"; the other queries are in the train set. Change a description only for a miss
+in the train set, and keep the change only when the validation set does not get worse. --split runs one set only.
 
 The plugins of a set: the "plugin" of the set, the plugin of each skill that the set names (the plugin whose
 SKILL.md is not a stub of an old name), the competing plugins of EXTRA, and the plugins that these depend on.
@@ -55,6 +57,18 @@ def load_set(path):
     queries = [(f"{skill}-{kind}-{i}", q, skill, kind) for skill, kinds in data.items() if isinstance(kinds, dict)
                for kind in ("start", "skip") for i, q in enumerate(kinds.get(kind) or [], 1)]
     return queries, None, [k for k, v in data.items() if isinstance(v, dict)]
+
+
+def set_splits(path):
+    """The set (train or validation) of each query id of the second form. A query without "split" is in train."""
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if isinstance(data.get("triggers"), dict):
+        data = data["triggers"]
+    splits = {f"q{i:02d}": q.get("split", "train") for i, q in enumerate(data.get("queries") or [], 1)}
+    bad = sorted({s for s in splits.values() if s not in ("train", "validation")})
+    if bad:
+        raise SystemExit(f"unknown split {bad}: use train or validation")
+    return splits
 
 
 def set_work(path):
@@ -132,10 +146,16 @@ def run_query(job, args, dirs, known):
 def table(results):
     groups = defaultdict(lambda: [0, 0])
     for r in results:
-        groups[(r["skill"], r["kind"])][0] += r["ok"]
-        groups[(r["skill"], r["kind"])][1] += 1
-    lines = ["| Skill | Kind | Pass |", "|---|---|---|"]
-    lines += [f"| {s} | {k} | {p}/{t} |" for (s, k), (p, t) in sorted(groups.items())]
+        key = (r["skill"], r["kind"], r.get("split", "train"))
+        groups[key][0] += r["ok"]
+        groups[key][1] += 1
+    lines = ["| Skill | Kind | Set | Pass |", "|---|---|---|---|"]
+    lines += [f"| {s} | {k} | {x} | {p}/{t} |" for (s, k, x), (p, t) in sorted(groups.items())]
+    totals = defaultdict(lambda: [0, 0])
+    for (_, _, x), (p, t) in groups.items():
+        totals[x][0] += p
+        totals[x][1] += t
+    lines += [f"| all | all | {x} | {p}/{t} |" for x, (p, t) in sorted(totals.items())]
     lines += [f'MISS {r["id"]} run {r["run"]}: "{r["query"]}" called {r["called"]}' for r in results if not r["ok"]]
     return "\n".join(lines)
 
@@ -147,6 +167,7 @@ def main(argv=None):
     parser.add_argument("--plugin", nargs="*", help="load these plugins instead of the plugins of the set")
     parser.add_argument("--skill", nargs="*", help="test only the queries of these skills")
     parser.add_argument("--id", nargs="*", help="test only these queries (ids as in triggers-result.json)")
+    parser.add_argument("--split", choices=("train", "validation"), help="test only the queries of this set")
     args = skillrun.check_args(parser.parse_args(argv))
     queries, plugin, skills = load_set(args.set)
     names = skillrun.with_dependencies(args.plugin) if args.plugin else set_plugins(args.set, plugin, skills)
@@ -156,6 +177,9 @@ def main(argv=None):
         queries = [q for q in queries if q[2] in args.skill]
     if args.id:
         queries = [q for q in queries if q[0] in args.id]
+    splits = set_splits(args.set)
+    if args.split:
+        queries = [q for q in queries if splits.get(q[0], "train") == args.split]
     fixture = set_work(args.set)
     if fixture:
         shutil.copytree(fixture, args.runs / "work", dirs_exist_ok=True)
@@ -164,6 +188,8 @@ def main(argv=None):
     known = loaded_skills(dirs)
     with concurrent.futures.ThreadPoolExecutor(max(1, args.parallel)) as pool:
         results = list(pool.map(lambda job: run_query(job, args, dirs, known), jobs))
+    for r in results:
+        r["split"] = splits.get(r["id"], "train")
     out = {"set": str(args.set), "plugins": names, "model": harness.resolve_model(args.model), "effort": args.effort,
            "runs_per_query": args.runs_per_variant, "results": results}
     (args.runs / "triggers-result.json").write_text(json.dumps(out, indent=1), encoding="utf-8")

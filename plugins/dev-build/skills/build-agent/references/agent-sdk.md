@@ -65,7 +65,7 @@ const options = {
 ## Notes
 
 - The agent starts with a fresh context. It gets its own prompt and the prompt string of the `Agent` call. Put each needed fact in that string.
-- Set limits for a run: `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (default 3), `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default 20), and `max_budget_usd` or `maxBudgetUsd`.
+- Set limits for a run: `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (default 3), `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default at least 20), and `max_budget_usd` or `maxBudgetUsd`.
 - An agent in `agents` wins over a file agent with the same name.
 
 Source: `code.claude.com/docs/en/agent-sdk/subagents`.

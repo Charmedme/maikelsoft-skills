@@ -365,9 +365,29 @@ class Triggers(FakeClaude):
         with self.assertRaises(SystemExit):
             trigger.set_work(trig)
 
+    def test_split_runs_one_set_and_the_table_shows_each_set(self):
+        trig = self.tmp / "dev-docs" / "triggers.json"
+        trig.parent.mkdir()
+        trig.write_text(json.dumps({"skills": ["doc-readme"], "queries": [
+            {"q": "Write a README.", "expect": "doc-readme"},
+            {"q": "Rewrite the README.", "expect": "doc-readme", "split": "validation"}]}), encoding="utf-8")
+        with mock.patch.dict(os.environ, {"FAKE_SKILL": "dev-docs:doc-readme"}):
+            trigger.main([str(self.runs), "--set", str(trig), "--runs-per-variant", "1", "--split", "validation"])
+        result = json.loads((self.runs / "triggers-result.json").read_text(encoding="utf-8"))
+        self.assertEqual([(r["id"], r["split"]) for r in result["results"]], [("q02", "validation")])
+        table = trigger.table(result["results"] + [dict(result["results"][0], id="q01", split="train", ok=False)])
+        self.assertIn("| doc-readme | expect | validation | 1/1 |", table)
+        self.assertIn("| all | all | train | 0/1 |", table)
+        trig.write_text(json.dumps({"queries": [{"q": "x", "expect": "none", "split": "test"}]}), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            trigger.set_splits(trig)
+
     def test_query_form_and_none(self):
         queries, plugin, skills = trigger.load_set(EVALS / "dev-build" / "evals.json")
-        self.assertEqual(len(queries), 30)
+        self.assertEqual(len(queries), 40)
+        splits = trigger.set_splits(EVALS / "dev-build" / "evals.json")
+        self.assertEqual(len(splits), 40)
+        self.assertEqual(sum(s == "validation" for s in splits.values()), 16)
         self.assertIn("build-skill", skills)
         self.assertTrue(trigger.passed("expect", "none", ["builtin-skill"], {"build-skill"}))
         self.assertFalse(trigger.passed("expect", "none", ["dev-build:build-skill"], {"build-skill"}))

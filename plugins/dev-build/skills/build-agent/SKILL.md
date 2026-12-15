@@ -1,6 +1,6 @@
 ---
 name: build-agent
-description: Agent definition (Claude Code subagent, Agent SDK agent, Managed Agent, OpenClaw agent). Use when the user wants an agent with its own role, tools, or model created, improved, or reviewed.
+description: Agent definition (Claude Code subagent, Agent SDK agent, Managed Agent, OpenClaw agent). Use when the user wants an agent with its own role, tools, or model created, improved, or reviewed, or asks why Claude does not call a subagent.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/agentcheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *)
 ---
 
