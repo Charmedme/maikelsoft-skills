@@ -87,11 +87,11 @@ Entries for `dotnet-testing` and `migrate-fluentassertions` before test-stack 1.
 - Verdict: keep.
 - Evidence: `docs/work/measure/2026-12-12-change/test-stack.md`.
 
-### E8: a shorter SKILL.md for dotnet-testing (not kept)
-- Date and version: 2026-12-16, test-stack 1.2.0
-- Change: the defaults table moved to `references/decisions.md`. This was one change with `aspnetcore` and `wolverine`.
-- Test and observed: dev-stack E43. dotnet-testing-trap got 10/12 on main and 8/15 with the shorter text. The report then did not explain the FluentAssertions 7 problem with MSTest 4.
-- Verdict: not kept.
+### E8: a shorter SKILL.md for dotnet-testing
+- Date and version: 2026-12-16, test-stack 1.2.1
+- Change: the defaults table moved to `references/decisions.md`, section "Defaults". The review checklist stays in `SKILL.md`.
+- Test and observed: dev-stack E43. With SDK 10.0.405, dotnet-testing-trap got 6/9 judge assertions on main and 8/9 with the shorter text. The other 2 cases got the same score.
+- Verdict: keep.
 - Evidence: `docs/work/dev-stack/edit-log.md`, E43.
 
 ## Lessons

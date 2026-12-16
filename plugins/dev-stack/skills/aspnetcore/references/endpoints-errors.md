@@ -307,5 +307,6 @@ Short rules. The full rules are in `dev-stack:aspnetcore-openapi`.
 - Do not add Swashbuckle to a new project. Keep it where it exists.
 - Do not call `.WithOpenApi()`. Microsoft deprecated it (ASPDEPR002), and it does not feed the built-in generator.
 - Declare each status code: a `Results<...>` union, `.ProducesProblem(status)`, `.ProducesValidationProblem()`.
+- ASP.NET Core 11 writes OpenAPI 3.2 with `Microsoft.OpenApi` 3.x. `Asp.Versioning.OpenApi` 10.2.3 does not run with it yet (`references/net10.md`, "Status and advice").
 - With a fallback authorization policy, mark the document endpoint `AllowAnonymous()` or protect it on purpose.
 - Versioning (decision API-10): no versioning for an internal API with one consumer. Else ask, and use `dev-stack:aspnetcore-openapi`.

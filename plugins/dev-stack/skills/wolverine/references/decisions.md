@@ -9,6 +9,7 @@ The team decisions that Wolverine code needs. The order is the order in which a 
 - MSG-09. Outbox and inbox
 - MSG-08. Retry and dead-letter policy
 - MSG-13. Wolverine code generation
+- Defaults
 
 ## MSG-04. Messaging library
 
@@ -69,3 +70,17 @@ The team decisions that Wolverine code needs. The order is the order in which a 
 - Revisit when: start time or memory in production is a problem, or the team forgets `codegen write`.
 - Check: CI runs `codegen write` and `git diff --exit-code` on `Internal/Generated/`.
 - Detect: DET-MSG-13.
+
+## Defaults
+
+| Area | Default | ID |
+|------|---------|----|
+| Messaging library | Wolverine 6 for services that write to a database and publish. | MSG-04 |
+| Mediator | No mediator. Wolverine `InvokeAsync` only when Wolverine is already in the service. | MSG-02 |
+| Unit of work | `Policies.AutoApplyTransactions()` with the EF Core integration. | DATA-06 |
+| Outbox and inbox | `PersistMessagesWithPostgresql` (or SQL Server), durable outbox on all senders, durable inbox on business listeners. | MSG-09 |
+| Retries | `RetryWithCooldown(50ms, 250ms, 1s)`, then `ScheduleRetry(10s, 1min)` with jitter, then the error queue. Business and validation errors to the error queue at once. | MSG-08 |
+| Dead letters | One dead-letter queue per service, `{service}.dlq`, with `CustomizeDeadLetterQueueing`. | MSG-06 |
+| Code generation | `TypeLoadMode.Static` in production with `codegen write` in CI. `Dynamic` in development. `WolverineFx.RuntimeCompilation` in all builds. | MSG-13 |
+
+Existing code keeps its style (stack rule 3).

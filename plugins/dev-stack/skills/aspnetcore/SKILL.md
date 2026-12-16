@@ -8,7 +8,7 @@ metadata:
 
 # ASP.NET Core and the Generic Host
 
-This skill covers code that needs a host: `IServiceCollection`, `IHost`, `HttpContext`, or an endpoint. Code that compiles in a plain class library is `dev-stack:csharp`, and this skill does not repeat its rules. Security rules are in `dev-stack:secure-coding`. The HTTP contract (URLs, status codes, errors, paging, idempotency, versions) is in `dev-stack:api-design`. This skill wires it. This skill only shows where the security parts go in the pipeline.
+This skill covers code that needs a host: `IServiceCollection`, `IHost`, `HttpContext`, or an endpoint. Code for a plain class library is `dev-stack:csharp`. The security rules are in `dev-stack:secure-coding`. The HTTP contract (URLs, status codes, errors, paging) is in `dev-stack:api-design`. This skill wires them.
 
 ## First
 
@@ -16,8 +16,7 @@ This skill covers code that needs a host: `IServiceCollection`, `IHost`, `HttpCo
 2. Read the version gate:
    - Read `TargetFramework` in the `*.csproj` files and in `Directory.Build.props`, and the `Sdk` attribute.
    - `net11.0`: use this file. The app runs on runtime 11.0.1 or later, a security release of 2026-12-08. Check the base image tag or the runtime version in CI.
-   - `net10.0`: use this file, then `references/net10.md`. It lists the rules that are different on ASP.NET Core 10. The app runs on runtime 10.0.16 or later (security release of 2026-12-08). Tell the human in the report that .NET 11 is the current version, and advise the move (`dev-stack:dotnet-11`).
-   - `net8.0` or `net9.0`: both are out of support since 2026-11-10 and get no security fixes. Tell the human and advise the move to .NET 11 (`dev-stack:dotnet-11`). Until the move, use `references/net10.md`, without `AddValidation` (rule 24) and without the .NET 10 behavior of rules 9, 22, and 34.
+   - `net10.0`, `net9.0`, or `net8.0`: use this file, then `references/net10.md`. It lists the rules that are different, the runtime minimum, and the limits on `net8.0` and `net9.0`. It also gives the advice for the human: the move to .NET 11 (`dev-stack:dotnet-11`).
    - Do a move only when the task asks for it (stack rule 1).
    - A ServiceDefaults project (Aspire) exists: it already adds resilience, health checks, and OpenTelemetry. Do not add them a second time. Use the `aspire` skill for that project.
 3. Read `Program.cs` and one existing feature before you write. The project style wins in existing code (stack rule 3).
@@ -26,34 +25,7 @@ Done when you can name the target framework, the endpoint style (minimal APIs or
 
 ## Defaults for new code
 
-Existing code keeps its style. For new code, use the accepted decision in `docs/dev-team/decisions.md`. When a decision has no accepted answer, ask the human (stack rule 4). The detail of each decision is in `references/decisions.md`.
-
-| Area | Default | ID |
-|------|---------|----|
-| Endpoints | Minimal APIs | API-01 |
-| Organization | Static `MapX` per feature, `MapGroup`, named static handler methods | API-02 |
-| Contracts | `sealed record` per request and per response, no entities | API-03 |
-| Errors | ProblemDetails everywhere, extension `code`, `traceId` | APD-02 |
-| Expected failures | `TypedResults` union, no result library | API-05 |
-| Handlers | Direct handler class, no mediator (MediatR is not allowed) | API-06 |
-| Mapping | Manual, Mapperly for large mappings (AutoMapper is not allowed) | API-07 |
-| Validation | `AddValidation` for shape rules, FluentValidation when the project uses it | API-08 |
-| JSON | Web defaults, `JsonStringEnumConverter`, `NumberHandling.Strict`, `DateTimeOffset` | API-11 |
-| Paging | Offset with a maximum page size and a stable sort | APD-03 |
-| Idempotency | Natural (client id or unique key), key header only for external side effects | APD-04 |
-| Rate limiting | Built-in limiter, 429, named policies on sensitive endpoints | API-14 |
-| CORS | Same origin, else one named policy with exact origins | API-15 |
-| Health | `/healthz/live` and `/healthz/ready` | API-16 |
-| URLs | `/api/orders/{id}/line-items`, actions as `POST /api/orders/{id}/cancel` | APD-01 |
-| Options | Typed options, DataAnnotations, `ValidateOnStart` | CFG-01 |
-| Secrets | User-secrets in Development, environment or orchestrator secrets in production | CFG-02 |
-| Feature flags | Plain options, Microsoft.FeatureManagement for rollouts | CFG-03 |
-| Outbound HTTP | Typed client | CFG-05 |
-| Resilience | Standard handler on all clients, no retry for unsafe methods | CFG-06 |
-| Background work | `BackgroundService`, Hangfire when a job must survive a restart | CFG-07 |
-| Authentication | JWT bearer from the IdP of the organization, browser SPA through a BFF | CFG-08 |
-| Authorization | Fallback policy "authenticated user", named policies | CFG-09 |
-| Messages | Stable `code` plus English `detail`, the client translates | CFG-10 |
+Existing code keeps its style. For new code, use the accepted decision in `docs/dev-team/decisions.md`, else ask the human (stack rule 4). Before you write new code, read the default of each area in `references/decisions.md`, section "Defaults".
 
 ## Rules
 
@@ -67,7 +39,7 @@ Existing code keeps its style. For new code, use the accepted decision in `docs/
 
 ### Configuration and options
 
-6. Bind each settings section to an options class: `AddOptions<T>().BindConfiguration(section).ValidateDataAnnotations().ValidateOnStart()`. Bad configuration then stops the start, not the first request. For a check that needs I/O at the start (for example "the configured queue exists"), add an `IAsyncValidateOptions<T>` validator (`references/hosting-di-options.md`).
+6. Bind each settings section to an options class: `AddOptions<T>().BindConfiguration(section).ValidateDataAnnotations().ValidateOnStart()`. Bad configuration then stops the start, not the first request. For a check with I/O at the start, add an `IAsyncValidateOptions<T>` validator (`references/hosting-di-options.md`).
 7. Mark nested objects with `[ValidateObjectMembers]` and lists with `[ValidateEnumeratedItems]`. Without them, the validator skips the members. For trimming or native AOT, use a source-generated `[OptionsValidator]`.
 8. Read `IOptions<T>` for values that do not change, `IOptionsMonitor<T>` in a singleton that must see changes. Use `IOptionsSnapshot<T>` only in scoped services.
 9. A JSON `null` in configuration binds as `null` (or `default(T)` for a value type). It does not keep the default value of the class. An empty string in a later provider replaces the value of an earlier provider. Do not use `null` or an empty string for "use the default" or "not set", and validate required values.
@@ -120,23 +92,25 @@ Existing code keeps its style. For new code, use the accepted decision in `docs/
 
 ### Cross-cutting wiring
 
-The security rules for these parts are in `dev-stack:secure-coding`. This skill gives the place in the pipeline.
+The security rules for these parts are in `dev-stack:secure-coding`. This skill gives the place in the pipeline (rule 11). Read `references/pipeline-wiring.md` before you wire one of these parts: it has the code and the reasons.
 
 38. Behind a proxy, configure `KnownIPNetworks` or `KnownProxies` and call `UseForwardedHeaders` first. `KnownNetworks` is obsolete (ASPDEPR005).
 39. CORS: one named policy with exact origins from configuration. Call `UseCors` before `UseAuthorization`.
-40. Authorization: set a fallback policy `RequireAuthenticatedUser()`, use named policies, and mark public endpoints `AllowAnonymous()`. A forgotten attribute then fails closed.
-41. Rate limiting: `AddRateLimiter` with `RejectionStatusCode = 429` (the default is 503), and `RequireRateLimiting` on login, export, upload, and expensive endpoints. For a limit on parallel requests, use a concurrency policy in `AddRateLimiter`. ASP.NET Core 11 removed the `ConcurrencyLimiter` middleware: `UseConcurrencyLimiter()` gives CS1061.
-42. File uploads: follow `dev-stack:secure-coding` (file signatures, size limits, storage).
+40. Authorization: a fallback policy `RequireAuthenticatedUser()`, named policies, and `AllowAnonymous()` on public endpoints.
+41. Rate limiting: `RejectionStatusCode = 429` (the default is 503), and `RequireRateLimiting` on login, export, upload, and expensive endpoints. For a limit on parallel requests, use a concurrency policy: ASP.NET Core 11 removed `UseConcurrencyLimiter()` (CS1061).
+42. File uploads: follow `dev-stack:secure-coding`.
 
 ### OpenAPI and versioning
 
-43. Use `AddOpenApi()` and `MapOpenApi()` in Development. Do not add Swashbuckle to a new project (API-09). Do not call `.WithOpenApi()` (ASPDEPR002). Declare each status code with `Results<...>` and `.ProducesProblem(status)`. ASP.NET Core 11 writes OpenAPI 3.2 with `Microsoft.OpenApi` 3.x, and `Asp.Versioning.OpenApi` 10.2.3 does not run with it yet. Detail, Scalar, and versioning: `dev-stack:aspnetcore-openapi`.
+43. Use `AddOpenApi()` and `MapOpenApi()` in Development. Do not add Swashbuckle to a new project (API-09). Do not call `.WithOpenApi()` (ASPDEPR002). When you change the OpenAPI setup, read `references/endpoints-errors.md`, section "OpenAPI and versioning". It has the status code metadata and the OpenAPI 3.2 limit of `Asp.Versioning.OpenApi`. Detail, Scalar, and versioning: `dev-stack:aspnetcore-openapi`.
 
 ### Packages and telemetry
 
-44. On `net11.0`, do not reference the 9 `Microsoft.Extensions.*` libraries that are now in the shared framework (for example `Microsoft.Extensions.Options`). The restore gives NU1510. The list is in `references/hosting-di-options.md`.
-45. Keep the packages of `dotnet/extensions` (`Microsoft.Extensions.Http.Resilience`, `Microsoft.Extensions.TimeProvider.Testing`) on their own version line: 11.1.0 on `net11.0`. They do not follow the runtime version 11.0.1.
-46. Pin each vulnerable transitive package that the audit shows in `Directory.Packages.props` (`CentralPackageTransitivePinningEnabled`). Example: `Microsoft.AspNetCore.Authentication.JwtBearer` 11.0.1 brings `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145, NU1903). Pin `Microsoft.Bcl.Cryptography` 11.0.1.
+Read `references/hosting-di-options.md`, sections "Packages in the shared framework" and "Package versions", when you add, update, or pin a package.
+
+44. On `net11.0`, do not reference a `Microsoft.Extensions.*` library that is in the shared framework (for example `Microsoft.Extensions.Options`). The restore gives NU1510.
+45. Keep the packages of `dotnet/extensions` (`Microsoft.Extensions.Http.Resilience`, `Microsoft.Extensions.TimeProvider.Testing`) on their own version line: 11.1.0 on `net11.0`, not the runtime version 11.0.1.
+46. Pin each vulnerable transitive package that the audit shows in `Directory.Packages.props` (`CentralPackageTransitivePinningEnabled`).
 47. The hosting `Activity` has the OpenTelemetry HTTP server tags. Update `OpenTelemetry.Instrumentation.AspNetCore` to its latest version, else the tags come two times. Logging and tracing setup: `dev-stack:dotnet-observability`.
 
 ## Never write
@@ -173,35 +147,11 @@ The security rules for these parts are in `dev-stack:secure-coding`. This skill 
 
 Run the tools in this order. Fix each error. For each warning, fix it or give the reason.
 
-1. Build with the analyzers. Pass: 0 warnings and 0 errors.
-
-   ```
-   dotnet build -warnaserror
-   ```
-
-2. Check the format. Pass: exit code 0.
-
-   ```
-   dotnet format --verify-no-changes
-   ```
-
-3. Run the rule check of this skill. Pass: `stackcheck: 0 errors`. In an existing project, add `--changed <base branch>`.
-
-   ```
-   python3 <skill folder>/scripts/stackcheck.py --root <repo>
-   ```
-
-4. Find deprecated and vulnerable packages. Pass: no rows.
-
-   ```
-   dotnet list package --deprecated --vulnerable --include-transitive
-   ```
-
-5. Run the tests. Pass: all green, including one test that starts the host with `ValidateOnBuild` and one HTTP test per new endpoint (`test-stack:dotnet-testing`).
-
-   ```
-   dotnet test
-   ```
+1. To build with the analyzers, run `dotnet build -warnaserror`. Pass: 0 warnings and 0 errors.
+2. To check the format, run `dotnet format --verify-no-changes`. Pass: exit code 0.
+3. To run the rule check of this skill, run `python3 <skill folder>/scripts/stackcheck.py --root <repo>`. In an existing project, add `--changed <base branch>`. Pass: `stackcheck: 0 errors`.
+4. To find deprecated and vulnerable packages, run `dotnet list package --deprecated --vulnerable --include-transitive`. Pass: no rows.
+5. To run the tests, run `dotnet test`. Pass: all green, including one test that starts the host with `ValidateOnBuild` and one HTTP test per new endpoint (`test-stack:dotnet-testing`).
 
 ## Review checklist
 
@@ -235,9 +185,9 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/hosting-di-options.md`: read when you register services, bind options (also async validation), write a hosted service, or remove a package that the shared framework has.
 - `references/endpoints-errors.md`: read when you write an endpoint, a request or response type, error handling, validation, or JSON settings.
 - `references/http-resilience.md`: read when the code calls another HTTP API.
-- `references/pipeline-wiring.md`: read when you add forwarded headers, CORS, authentication, authorization, rate limiting, concurrency limits, health endpoints, or check Kestrel behind a proxy.
+- `references/pipeline-wiring.md`: read when you wire a part of "Cross-cutting wiring" or health endpoints, or check Kestrel behind a proxy.
 - `references/net10.md`: read when the project targets `net10.0`, `net9.0`, or `net8.0`. It lists what is different on ASP.NET Core 10.
-- `references/decisions.md`: read when new code needs a decision from the defaults table.
+- `references/decisions.md`: read before you write new code (section "Defaults"), and when new code needs a decision.
 - `references/review-checklist.md`: read when you review a change.
 - `references/sources.md`: the primary sources and the date of each check.
 - `references/stack-rules.md`: the common rules of each dev-stack skill.

@@ -9,12 +9,8 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MAX_LINES = 500  # the hard limit of the docs
 MAX_BYTES = 20_000  # about 5,000 tokens: the part of a skill that a compaction keeps
-# Skills that were larger than MAX_BYTES when this test came. Each may not grow; move detail to references/.
-KNOWN_LARGE = {
-    "dev-stack/aspnetcore": 22_581,
-    "test-stack/dotnet-testing": 20_899,
-    "dev-stack/wolverine": 20_576,
-}
+# A skill that is larger than MAX_BYTES, with its size: it may not grow. Move detail to references/.
+KNOWN_LARGE = {}
 
 
 class SkillSize(unittest.TestCase):

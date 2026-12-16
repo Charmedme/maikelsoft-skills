@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-16
+
+### Changed
+
+- `aspnetcore` and `wolverine`: `SKILL.md` is shorter, under 20,000 bytes. After a compaction, Claude Code keeps only the first 5,000 tokens of a skill. The defaults table moved to `references/decisions.md`, section "Defaults". `aspnetcore` also moved the version limits of `net8.0` and `net9.0` to `references/net10.md`. It moved the package details to `references/hosting-di-options.md`, section "Package versions". Each rule is still in the skill.
+
 ## [2.2.0] - 2026-12-11
 
 ### Changed

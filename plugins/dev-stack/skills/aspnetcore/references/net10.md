@@ -13,7 +13,7 @@ Read this file when the project targets `net10.0`. Read it also for `net9.0` and
 
 - .NET 10 is an LTS release. The current version is runtime 10.0.16 with SDK 10.0.405, a security release of 2026-12-08. The app must run on 10.0.16 or later: check the base image tag (`mcr.microsoft.com/dotnet/aspnet:10.0`) and the runtime in CI.
 - Support for .NET 10 ends on 2028-11-14, the same day as .NET 11.
-- .NET 8 and .NET 9 are out of support since 2026-11-10.
+- .NET 8 and .NET 9 are out of support since 2026-11-10 and get no security fixes. Tell the human, and advise the move to the current version. Until the move, use this file without `AddValidation` (rule 24). Also leave out the .NET 10 behavior of rules 9, 22, and 34.
 - Tell the human in the report that .NET 11 is the current version, and advise the move. The steps are in `dev-stack:dotnet-11`. Do the move only when the task asks for it (stack rule 1).
 - Stay on `net10.0` for now when the API uses `Asp.Versioning.OpenApi` with an OpenAPI document. Version 10.2.3 allows only `Microsoft.OpenApi` below 3.0, and ASP.NET Core 11 needs 3.x (`dev-stack:aspnetcore-openapi`).
 

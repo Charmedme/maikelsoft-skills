@@ -388,14 +388,14 @@ This log records each change to a skill or to an eval case, the test that measur
 - Verdict: helped.
 - Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, baseline folder `/var/tmp/maikelsoft-evals/2026-12-12-nuget-baseline`.
 
-### E43: a shorter SKILL.md for aspnetcore and wolverine (not kept)
-- Date and version: 2026-12-16, dev-stack 2.2.0
-- Cue: `tests/test_skill_size.py` allows 3 skills over 20,000 bytes. After a compaction, Claude Code keeps only the first 5,000 tokens of a skill.
-- Change: an agent moved the defaults table, the review checklist, and some detail of `aspnetcore`, `wolverine`, and `test-stack:dotnet-testing` to reference files. A second version put the review checklists back.
-- Test: the cases of the 3 skills, variant skill, Sonnet 5.5, judge assertions. The machine had SDK 10.0.404 and 11.0.101, and the fixtures need 10.0.405. So each build check failed in both versions, and only the judge assertions count.
-- Observed: main got aspnetcore-trap 12/12 and dotnet-testing-trap 10/12 (4 runs). The shorter text got 9/15 and 8/15 (5 runs). The misses are facts that the report must give. Examples are EXTEXP0001 and the log that `IExceptionHandler` suppresses. wolverine-outbox-trap got 3/4 on main and 10/10 with the shorter text. The review cases got the same score in both versions.
-- Verdict: not kept. The 3 skills stay in `KNOWN_LARGE`.
-- Evidence: `/var/tmp/maikelsoft-evals/ds-old`, `ds-old2`, `ds-new`, and `ds-new2`.
+### E43: a shorter SKILL.md for aspnetcore and wolverine
+- Date and version: 2026-12-16, dev-stack 2.2.1
+- Cue: `tests/test_skill_size.py` allowed 3 skills over 20,000 bytes. After a compaction, Claude Code keeps only the first 5,000 tokens of a skill.
+- Change: the defaults table moved to `references/decisions.md`, section "Defaults". `aspnetcore` also moved the limits of `net8.0` and `net9.0` to `references/net10.md`, and the package details to `references/hosting-di-options.md`. The review checklist stays in `SKILL.md`. The same change went into `test-stack:dotnet-testing` (test-stack E8).
+- Test: the 8 cases of the 3 skills, 3 runs for each version, variant skill, Sonnet 5.5, with SDK 10.0.405.
+- Observed: main got 88/93 judge assertions and 108/111 check assertions. The shorter text got 90/93 and 108/111. A first run gave a lower score for the shorter text: aspnetcore-trap 9/15 and dotnet-testing-trap 8/15. In that run, the machine had no SDK 10.0.405, so no run could build. In each run of the cases, the agent read `SKILL.md` and no reference file.
+- Verdict: keep. `KNOWN_LARGE` is now empty.
+- Evidence: `/var/tmp/maikelsoft-evals/ds3-old` and `ds3-new`. The first run: `ds-old`, `ds-old2`, `ds-new`, `ds-new2`.
 
 ## Lessons
 
