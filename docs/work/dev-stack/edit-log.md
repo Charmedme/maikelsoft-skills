@@ -388,6 +388,15 @@ This log records each change to a skill or to an eval case, the test that measur
 - Verdict: helped.
 - Evidence: `docs/work/measure/2026-12-12-dev-stack/dev-stack.md`, baseline folder `/var/tmp/maikelsoft-evals/2026-12-12-nuget-baseline`.
 
+### E43: a shorter SKILL.md for aspnetcore and wolverine (not kept)
+- Date and version: 2026-12-16, dev-stack 2.2.0
+- Cue: `tests/test_skill_size.py` allows 3 skills over 20,000 bytes. After a compaction, Claude Code keeps only the first 5,000 tokens of a skill.
+- Change: an agent moved the defaults table, the review checklist, and some detail of `aspnetcore`, `wolverine`, and `test-stack:dotnet-testing` to reference files. A second version put the review checklists back.
+- Test: the cases of the 3 skills, variant skill, Sonnet 5.5, judge assertions. The machine had SDK 10.0.404 and 11.0.101, and the fixtures need 10.0.405. So each build check failed in both versions, and only the judge assertions count.
+- Observed: main got aspnetcore-trap 12/12 and dotnet-testing-trap 10/12 (4 runs). The shorter text got 9/15 and 8/15 (5 runs). The misses are facts that the report must give. Examples are EXTEXP0001 and the log that `IExceptionHandler` suppresses. wolverine-outbox-trap got 3/4 on main and 10/10 with the shorter text. The review cases got the same score in both versions.
+- Verdict: not kept. The 3 skills stay in `KNOWN_LARGE`.
+- Evidence: `/var/tmp/maikelsoft-evals/ds-old`, `ds-old2`, `ds-new`, and `ds-new2`.
+
 ## Lessons
 
 ### Round 1.1.0 (2026-10-21)
