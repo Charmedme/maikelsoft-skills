@@ -6,6 +6,16 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-16
+
+### Fixed
+
+- `build-skill` started for no review of a skill folder ("Review the skill in <folder>"). The agent then did the review itself, and no finding had a rule ID. The description now names each review of a skill folder.
+- `build-skill` and `build-agent`, Review mode: each finding starts with its rule ID, or with the code that the checker gives.
+- `build-skill`, Improve mode: keep each fact and each check of the old skill. Merge repeated rules, or move them to `references/`. Delete a fact only when the human agrees.
+- `build-skill`: a new skill that writes text for people gets a copy of `references/language.md`.
+- `build-agent`: round 1 of the grill asks for the runtime (Claude Code, Agent SDK, Managed Agents, or OpenClaw). When the request names it, the agent says which runtime it takes and why.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
@@ -111,7 +121,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The shared language rules: English in ASD-STE100 Simplified Technical English, and Dutch in Begrijpelijk Nederlands (B1).
 - An eval set for both skills, and the results of the test rounds against a plain agent.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.4.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.4.1...HEAD
+[1.4.1]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.4.0...dev-build-v1.4.1
 [1.4.0]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.4...dev-build-v1.4.0
 [1.3.4]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.3...dev-build-v1.3.4
 [1.3.3]: https://github.com/Charmedme/maikelsoft-skills/compare/dev-build-v1.3.2...dev-build-v1.3.3

@@ -29,24 +29,7 @@ Rules for .NET tests: the test project, the test design, the assertions, the tes
 
 ## Defaults for new code
 
-Existing code keeps its style (stack rule 3). For new code, these are the recommendations. Ask the human when no accepted decision exists (stack rule 4).
-
-| Area | Default | Decision |
-|------|---------|----------|
-| Target and SDK | `net11.0`. `global.json`: SDK `11.0.101` with `rollForward: latestFeature`, the `MSTest.Sdk` version, and the MTP runner | SOL-05 in `dev-stack:csharp` |
-| Framework | MSTest 4 with `MSTest.Sdk`, version pinned in `global.json`. A repo on xUnit stays on xUnit (`xunit.v3` 4.x). | TEST-01 |
-| Runner | Microsoft.Testing.Platform, selected in `global.json`, one runner mode for each repository | TEST-19 |
-| Layout | `src/` and `tests/`, one `X.UnitTests` per project with logic, one `X.IntegrationTests` per host | TEST-04 |
-| Assertions | AwesomeAssertions 9 in a new repo. FluentAssertions `[7.2.2,8.0.0)` where FA exists. | TEST-02 |
-| Names | `Method_Scenario_ExpectedResult`, class `<ClassUnderTest>Tests` | TEST-05 |
-| Parallel runs | Unit tests `MethodLevel`. Integration tests `ClassLevel` plus `[DoNotParallelize]` on database classes. xUnit: `references/xunit-v3.md`. | TEST-17 |
-| Test doubles | Hand-written fakes and `FakeTimeProvider` first, NSubstitute 6 at boundaries | TEST-03 |
-| API tests | `WebApplicationFactory<Program>` plus Testcontainers, one container per test assembly | TEST-07 |
-| Test database | Production engine in a container, pinned tag, Respawn reset before each test | DATA-20, TEST-08 |
-| Coverage | `dotnet test --coverage`, report in the PR, no gate | TEST-11 |
-| CI | Unit and integration tests on each PR, no automatic retry | TEST-18 |
-| Test data | Inline `new`, a builder when the same setup appears twice | TEST-06 |
-| Other | No snapshot library (TEST-09), project references for layers (TEST-10), oasdiff for API contracts (TEST-13), Stryker.NET on demand (TEST-12) | |
+Existing code keeps its style (stack rule 3). Before you write a test or set up a test project, read `references/decisions.md`, section "Defaults". It gives the recommendation and the decision ID of each area for new code. Ask the human when no accepted decision exists (stack rule 4).
 
 ## Rules
 
@@ -199,7 +182,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 - `references/testcontainers.md`: read before you write an integration test with a container, Respawn, or `WebApplicationFactory`.
 - `references/test-design.md`: read when you decide which tests a class or an API needs, or for coverage and mutation testing.
 - `references/examples/`: compiled and passing sample projects. Copy from them.
-- `references/decisions.md`: read when new code needs a decision with an ID from the defaults table.
+- `references/decisions.md`: read before you write new code (section "Defaults"), and when new code needs a decision.
 - `references/review-checklist.md`: read before a code review of test code.
 - `references/sources.md`: the primary sources and the date of each check.
 - `references/language.md`: the rules for all text that is not code.

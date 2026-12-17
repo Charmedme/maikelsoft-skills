@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
+### Changed
+
+- `dotnet-testing`: `SKILL.md` is shorter, under 20,000 bytes. After a compaction, Claude Code keeps only the first 5,000 tokens of a skill. The defaults table moved to `references/decisions.md`, section "Defaults". Each rule is still in the skill.
+
 ## [1.2.0] - 2026-12-11
 
 ### Changed
@@ -37,7 +43,8 @@ The first version. The skills come from dev-stack 1.3.0.
 - `dotnet-testing`: moved from dev-stack 1.3.0 without a change to its rules.
 - `migrate-fluentassertions`: moved from dev-stack 1.3.0 without a change to its rules.
 
-[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.2.0...HEAD
+[Unreleased]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.2.1...HEAD
+[1.2.1]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.2.0...test-stack-v1.2.1
 [1.2.0]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.1.0...test-stack-v1.2.0
 [1.1.0]: https://github.com/Charmedme/maikelsoft-skills/compare/test-stack-v1.0.0...test-stack-v1.1.0
 [1.0.0]: https://github.com/Charmedme/maikelsoft-skills/releases/tag/test-stack-v1.0.0

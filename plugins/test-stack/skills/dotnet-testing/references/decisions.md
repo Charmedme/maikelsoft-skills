@@ -24,6 +24,7 @@ The team decisions of this skill, in the order that a project meets them. Each e
 - TEST-20. Move from xUnit v2 to xUnit v3
 
 Ask TEST-01, TEST-04, TEST-02, TEST-05, TEST-17, and TEST-19 together as one "test setup" question, with all recommendations filled in. Ask the others one by one when the work needs them.
+- Defaults
 
 ## TEST-01. Unit test framework
 
@@ -241,3 +242,22 @@ Ask TEST-01, TEST-04, TEST-02, TEST-05, TEST-17, and TEST-19 together as one "te
 - Revisit when: a package that the tests need drops xUnit v2.
 - Check: tool (TST-XUNIT-V2-PKG)
 - Detect: none
+
+## Defaults
+
+| Area | Default | Decision |
+|------|---------|----------|
+| Target and SDK | `net11.0`. `global.json`: SDK `11.0.101` with `rollForward: latestFeature`, the `MSTest.Sdk` version, and the MTP runner | SOL-05 in `dev-stack:csharp` |
+| Framework | MSTest 4 with `MSTest.Sdk`, version pinned in `global.json`. A repo on xUnit stays on xUnit (`xunit.v3` 4.x). | TEST-01 |
+| Runner | Microsoft.Testing.Platform, selected in `global.json`, one runner mode for each repository | TEST-19 |
+| Layout | `src/` and `tests/`, one `X.UnitTests` per project with logic, one `X.IntegrationTests` per host | TEST-04 |
+| Assertions | AwesomeAssertions 9 in a new repo. FluentAssertions `[7.2.2,8.0.0)` where FA exists. | TEST-02 |
+| Names | `Method_Scenario_ExpectedResult`, class `<ClassUnderTest>Tests` | TEST-05 |
+| Parallel runs | Unit tests `MethodLevel`. Integration tests `ClassLevel` plus `[DoNotParallelize]` on database classes. xUnit: `references/xunit-v3.md`. | TEST-17 |
+| Test doubles | Hand-written fakes and `FakeTimeProvider` first, NSubstitute 6 at boundaries | TEST-03 |
+| API tests | `WebApplicationFactory<Program>` plus Testcontainers, one container per test assembly | TEST-07 |
+| Test database | Production engine in a container, pinned tag, Respawn reset before each test | DATA-20, TEST-08 |
+| Coverage | `dotnet test --coverage`, report in the PR, no gate | TEST-11 |
+| CI | Unit and integration tests on each PR, no automatic retry | TEST-18 |
+| Test data | Inline `new`, a builder when the same setup appears twice | TEST-06 |
+| Other | No snapshot library (TEST-09), project references for layers (TEST-10), oasdiff for API contracts (TEST-13), Stryker.NET on demand (TEST-12) | |

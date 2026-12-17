@@ -77,3 +77,15 @@ Each change to a skill of dev-build, with its test and a verdict. Earlier change
 - **Test**: `tests/test_cirun.py` (a step that writes a file fails the run, a step that only reads does not). An agent ran the full suite about 22 times, also with 18 busy loops on 9 cores. Only an edit during the run gave a failure.
 - **Verdict**: keep.
 
+## E13 (2026-12-16): the weak spots of 1.4.0
+
+- **Change**: `build-agent` asks for the runtime in round 1 (`shared/grill.md`, topic 8 for an agent, and step 2). `build-skill` Improve mode keeps each fact and each check: merge or move, delete only when the human agrees. Create mode copies `references/language.md` into a skill that writes text for people. Review mode in both skills starts each finding with its rule ID or checker code.
+- **Test**: 6 runs each of the 4 weak cases, plugin variant, Sonnet 5.5. Before, with 1.4.0: agent-create-available J2 3/6 (6 extra runs), create-absent C4 failed in each version, improve-bad-skill J2 2/3, review-bad-skill J2 0/3 or 1/3. After: agent-create-available J2 6/6, create-absent C4 6/6, improve-bad-skill J2 6/6. review-bad-skill J2 stayed 0/6.
+- **Verdict**: keep. review-bad-skill went to E14.
+
+## E14 (2026-12-16): build-skill starts for "Review the skill in <folder>"
+
+- **Change**: the description of `build-skill` names each review of a skill folder.
+- **Cue**: in the 6 runs of review-bad-skill in E13, the agent did not start `build-skill`. It reviewed the skill itself, and no finding had a rule ID.
+- **Test**: review-bad-skill, 6 runs: the skill started in 6 of 6 runs, and the case got 18/18. Full behaviour set (9 cases, 3 runs): 87/90, with 1.4.0 at 76/90 and 1.3.4 at 80/90. Trigger set: train 72/72, validation 44/48. The misses q31 and q38 call no skill. 6 more runs of q31 and q38 gave 0/12 with this text and 1/12 with the 1.4.0 text. In each miss, the agent reads files and reaches the limit of 3 turns.
+- **Verdict**: keep.

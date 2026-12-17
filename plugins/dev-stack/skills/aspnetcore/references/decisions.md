@@ -30,6 +30,7 @@ Batch the questions: ask API-01, APD-01, API-03, API-11, APD-02, API-05, and API
 - CFG-07. Background jobs
 - CFG-03. Feature flags
 - CFG-10. Localization of backend messages
+- Defaults
 
 ## API-01. Minimal APIs or controllers
 
@@ -288,3 +289,32 @@ Moved to `dev-stack:api-design` as APD-04. A project that accepted API-13 keeps 
 - Revisit when: third-party clients show API text to end users. Since ASP.NET Core 11, `AddValidation` can localize its messages.
 - Check: judge.
 - Detect: none
+
+## Defaults
+
+| Area | Default | ID |
+|------|---------|----|
+| Endpoints | Minimal APIs | API-01 |
+| Organization | Static `MapX` per feature, `MapGroup`, named static handler methods | API-02 |
+| Contracts | `sealed record` per request and per response, no entities | API-03 |
+| Errors | ProblemDetails everywhere, extension `code`, `traceId` | APD-02 |
+| Expected failures | `TypedResults` union, no result library | API-05 |
+| Handlers | Direct handler class, no mediator (MediatR is not allowed) | API-06 |
+| Mapping | Manual, Mapperly for large mappings (AutoMapper is not allowed) | API-07 |
+| Validation | `AddValidation` for shape rules, FluentValidation when the project uses it | API-08 |
+| JSON | Web defaults, `JsonStringEnumConverter`, `NumberHandling.Strict`, `DateTimeOffset` | API-11 |
+| Paging | Offset with a maximum page size and a stable sort | APD-03 |
+| Idempotency | Natural (client id or unique key), key header only for external side effects | APD-04 |
+| Rate limiting | Built-in limiter, 429, named policies on sensitive endpoints | API-14 |
+| CORS | Same origin, else one named policy with exact origins | API-15 |
+| Health | `/healthz/live` and `/healthz/ready` | API-16 |
+| URLs | `/api/orders/{id}/line-items`, actions as `POST /api/orders/{id}/cancel` | APD-01 |
+| Options | Typed options, DataAnnotations, `ValidateOnStart` | CFG-01 |
+| Secrets | User-secrets in Development, environment or orchestrator secrets in production | CFG-02 |
+| Feature flags | Plain options, Microsoft.FeatureManagement for rollouts | CFG-03 |
+| Outbound HTTP | Typed client | CFG-05 |
+| Resilience | Standard handler on all clients, no retry for unsafe methods | CFG-06 |
+| Background work | `BackgroundService`, Hangfire when a job must survive a restart | CFG-07 |
+| Authentication | JWT bearer from the IdP of the organization, browser SPA through a BFF | CFG-08 |
+| Authorization | Fallback policy "authenticated user", named policies | CFG-09 |
+| Messages | Stable `code` plus English `detail`, the client translates | CFG-10 |

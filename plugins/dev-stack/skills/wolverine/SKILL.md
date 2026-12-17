@@ -28,19 +28,7 @@ Done when you can name the Wolverine version, the target framework, the message 
 
 ## Defaults for new code
 
-Ask the human before you apply a default that has no accepted decision (stack rule 4). The full entries are in `references/decisions.md`. Contracts, names, queue types, idempotency, wire format, and tracing (MSG-05, MSG-06, MSG-07, MSG-10, MSG-11, MSG-12) are in `dev-stack:rabbitmq`.
-
-| Area | Default | ID |
-|------|---------|----|
-| Messaging library | Wolverine 6 for services that write to a database and publish. | MSG-04 |
-| Mediator | No mediator. Wolverine `InvokeAsync` only when Wolverine is already in the service. | MSG-02 |
-| Unit of work | `Policies.AutoApplyTransactions()` with the EF Core integration. | DATA-06 |
-| Outbox and inbox | `PersistMessagesWithPostgresql` (or SQL Server), durable outbox on all senders, durable inbox on business listeners. | MSG-09 |
-| Retries | `RetryWithCooldown(50ms, 250ms, 1s)`, then `ScheduleRetry(10s, 1min)` with jitter, then the error queue. Business and validation errors to the error queue at once. | MSG-08 |
-| Dead letters | One dead-letter queue per service, `{service}.dlq`, with `CustomizeDeadLetterQueueing`. | MSG-06 |
-| Code generation | `TypeLoadMode.Static` in production with `codegen write` in CI. `Dynamic` in development. `WolverineFx.RuntimeCompilation` in all builds. | MSG-13 |
-
-Existing code keeps its style (stack rule 3).
+Existing code keeps its style (stack rule 3). Before you write a handler or the `UseWolverine` setup, read `references/decisions.md`, section "Defaults". It gives the default and the decision ID of each area for new code. Ask the human before you apply a default that has no accepted decision (stack rule 4). Contracts, names, queue types, idempotency, wire format, and tracing (MSG-05, MSG-06, MSG-07, MSG-10, MSG-11, MSG-12) are in `dev-stack:rabbitmq`.
 
 ## Rules
 
@@ -218,7 +206,7 @@ End with the report of stack rule 8 (`references/stack-rules.md`): the same head
 ## References
 
 - `references/messaging-principles.md`: read first. The principles that each message flow follows.
-- `references/decisions.md`: read before new code needs MSG-02, MSG-04, MSG-08, MSG-09, or MSG-13.
+- `references/decisions.md`: read before you write new code (section "Defaults"), and before new code needs MSG-02, MSG-04, MSG-08, MSG-09, or MSG-13.
 - `references/configuration.md`: read when you write or review `UseWolverine`: the full `Program.cs`, the transport, the listener modes, the durability settings, and the upgrade notes of 6.x.
 - `references/handlers.md`: read when you write a handler, a cascading message, a scheduled message, or a message forwarder.
 - `references/testing.md`: read before you write a test for a handler or a message flow.

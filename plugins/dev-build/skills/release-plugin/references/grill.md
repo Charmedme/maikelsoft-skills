@@ -65,6 +65,7 @@ Ask only the topics that the conversation and the files do not settle. Done when
 Use the topics for a skill, with these changes:
 
 - In topic 2, ask what the agent receives from its caller and what it returns.
+- In topic 8, ask the runtime: Claude Code, Agent SDK, Managed Agents, or OpenClaw. The runtime sets the reference file and the frontmatter. Ask it in round 1.
 - Add **tools**: which tools the job needs, and which it must not have.
 - Add **model**: start with the smallest model, unless the human has a reason.
 - Add **caller**: who starts the agent (a parent agent, a person, a schedule), and what the agent does when a fact is missing.

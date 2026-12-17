@@ -15,6 +15,7 @@ Detail for the host, the DI container, configuration, options, hosted services, 
 - Null values and empty strings in configuration
 - Async options validation
 - Packages in the shared framework
+- Package versions
 - Hosted services and BackgroundService
 - ExecuteAsync runs in the background
 - A failed background service stops the host
@@ -250,6 +251,11 @@ On `net11.0`, these 9 libraries are in the shared framework:
 - `Microsoft.Extensions.Primitives`
 
 A project that targets only `net11.0` and references one of them gets NU1510. Remove the `PackageReference`, and the `PackageVersion` in `Directory.Packages.props` when no other project needs it. A project with `<TargetFrameworks>net10.0;net11.0</TargetFrameworks>` gets no warning: keep the reference there.
+
+## Package versions
+
+- The packages of `dotnet/extensions` (`Microsoft.Extensions.Http.Resilience`, `Microsoft.Extensions.TimeProvider.Testing`) have their own version line: 11.1.0 on `net11.0`, and 10.11.1 on `net10.0`. They do not follow the runtime version 11.0.1.
+- Pin each vulnerable transitive package that the audit shows in `Directory.Packages.props`, with `CentralPackageTransitivePinningEnabled`. Example: `Microsoft.AspNetCore.Authentication.JwtBearer` 11.0.1 brings `Microsoft.Bcl.Cryptography` 10.0.2 (CVE-2026-128145, NU1903). Pin `Microsoft.Bcl.Cryptography` 11.0.1. The full file is in `references/program-template.md`.
 
 ## Hosted services and BackgroundService
 
