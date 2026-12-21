@@ -1,0 +1,20 @@
+---
+// The last entries of "Wat is er nieuw" or the changelog, newest first, with their dates.
+import { pageLang } from './route';
+interface Props {
+	entries: { date: string; title: string; href: string }[];
+}
+const { entries } = Astro.props;
+const lang = pageLang(Astro.locals as never);
+const format = (value: string) =>
+	new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
+---
+
+<ul class="ds-news not-content">
+	{entries.slice(0, 3).map((entry) => (
+		<li>
+			<time datetime={entry.date}>{format(entry.date)}</time>
+			<a href={entry.href}>{entry.title}</a>
+		</li>
+	))}
+</ul>

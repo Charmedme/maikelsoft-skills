@@ -1,0 +1,26 @@
+---
+// Breadcrumb: start page / group / page. The last item is text, not a link (design.md, section 6).
+const { sidebar, entry, locale } = Astro.locals.starlightRoute;
+type Entry = { type: string; label: string; isCurrent?: boolean; entries?: Entry[] };
+
+function trail(entries: Entry[], path: string[]): string[] | null {
+	for (const item of entries) {
+		if (item.type === 'link' && item.isCurrent) return path;
+		if (item.type === 'group' && item.entries) {
+			const found = trail(item.entries, [...path, item.label]);
+			if (found) return found;
+		}
+	}
+	return null;
+}
+const groups = trail(sidebar as Entry[], []) ?? [];
+const home = import.meta.env.BASE_URL.replace(/\/$/, '') + (locale ? `/${locale}/` : '/');
+---
+
+<nav class="ds-breadcrumb" aria-label={Astro.locals.t('ds.breadcrumb')}>
+	<ol>
+		<li><a href={home}>{Astro.locals.t('ds.start')}</a></li>
+		{groups.map((label) => <li>{label}</li>)}
+		<li aria-current="page">{entry.data.title}</li>
+	</ol>
+</nav>

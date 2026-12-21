@@ -87,7 +87,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py --profile end-user|developer --
 python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py --level standard <page>
 ```
 
-`pagecheck.py` needs `pagecheck_rules.py` in the same folder. Exit code 0 is a pass, 1 is errors, and 2 is bad usage or a missing file. Outside Claude Code, use the path of the `scripts` folder of this skill. The output format is Markdown, so this skill does not ask the format question.
+For an `.mdx` page, run `python3 ${CLAUDE_SKILL_DIR}/scripts/mdxstrip.py <page.mdx> | python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py --level standard` instead of doccheck on the file. `pagecheck.py` needs `pagecheck_rules.py` in the same folder. Exit code 0 is a pass, 1 is errors, and 2 is bad usage or a missing file. Outside Claude Code, use the path of the `scripts` folder of this skill. The output format is Markdown, so this skill does not ask the format question.
 
 ## Audit before G-release
 

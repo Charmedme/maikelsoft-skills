@@ -1,0 +1,55 @@
+---
+title: Items
+description: "The item resource of the @@PRODUCT@@ API: each field with its type, the calls to list, create, and change items, and an example of each call."
+type: reference
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+applies_to: API v1
+samples_tested: no
+---
+
+An item is one piece of work on a board.
+
+## Fields
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | The ID of the item, with the prefix `itm_`. Read only |
+| `board` | string | The ID of the board of the item. Required when you create an item |
+| `title` | string | The title, 1 to 200 characters. Required |
+| `status` | string | One of `todo`, `doing`, `blocked`, `done`. Default `todo` |
+| `owner` | string or null | The ID of the member who does the work |
+| `created_at` | string | The time of creation, in ISO 8601 (UTC). Read only |
+
+## Create an item
+
+`POST /v1/items` creates an item and returns `201 Created`.
+
+```bash
+curl https://api.planbord.example/v1/items \
+  --header "Authorization: Bearer $PLANBORD_KEY" \
+  --data '{"board": "brd_42", "title": "Write the release notes"}'
+```
+
+## Change the status
+
+`PATCH /v1/items/{id}` changes the fields in the body. Other fields keep their value.
+
+```js title="update-status.js"
+const response = await fetch('https://api.planbord.example/v1/items/itm_9f2c', {
+  method: 'PATCH',
+  headers: { Authorization: `Bearer ${process.env.PLANBORD_KEY}` },
+  body: JSON.stringify({ status: 'done' }),
+});
+console.log(response.status); // 200
+```
+
+## Errors
+
+| Status | Code | Cause |
+|---|---|---|
+| 400 | `title_missing` | The body has no `title` |
+| 404 | `board_not_found` | The board does not exist, or the key cannot see it |
+| 429 | `rate_limited` | More than 100 calls in 10 seconds. Wait for the time in `Retry-After` |

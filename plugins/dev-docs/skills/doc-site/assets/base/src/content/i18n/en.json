@@ -1,0 +1,18 @@
+{
+	"page.draft": "This page is a draft. A release build does not include it.",
+	"tableOfContents.overview": "Top of the page",
+	"ds.breadcrumb": "Breadcrumb",
+	"ds.start": "Start",
+	"ds.draft": "Draft",
+	"ds.checked": "Checked on",
+	"ds.updated": "Last updated",
+	"ds.edit": "Edit this page",
+	"ds.copy": "Copy as Markdown",
+	"ds.copied": "Copied",
+	"ds.owner": "Owner",
+	"ds.version": "Version",
+	"ds.report": "Report an error",
+	"ds.firstCall": "First call",
+	"ds.request": "Request",
+	"ds.response": "Response"
+}

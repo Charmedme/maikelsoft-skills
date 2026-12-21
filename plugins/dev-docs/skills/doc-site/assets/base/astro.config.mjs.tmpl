@@ -1,0 +1,42 @@
+// Astro and Starlight configuration. Made by scaffold.py (doc-site, profile @@PROFILE@@).
+// The pins are in package.json. Run the build with: npm run build
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
+@@PLUGIN_IMPORTS@@
+export default defineConfig({
+	site: '@@SITE_URL@@',
+	trailingSlash: 'always',
+	// An old path of plan.md (old_paths) goes to its new path, so that no link breaks (check A7).
+	redirects: @@REDIRECTS@@,
+	integrations: [
+		starlight({
+			title: @@TITLE@@,
+			defaultLocale: 'root',
+			locales: @@LOCALES@@,
+			favicon: '/favicon.svg',
+			customCss: [
+				'@fontsource-variable/inter/wght.css',
+				'@fontsource-variable/jetbrains-mono/wght.css',
+				'./src/styles/fonts.css',
+				'./src/styles/tokens.css',
+				'./src/styles/theme.css',
+				'./src/styles/content.css',
+				'./src/styles/components.css',
+				'./src/styles/print.css',
+			],
+			components: {
+				Head: './src/components/Head.astro',
+				Search: './src/components/Search.astro',
+				PageTitle: './src/components/PageTitle.astro',
+				Footer: './src/components/Footer.astro',
+			},
+			routeMiddleware: './src/route-data.ts',
+			tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+			lastUpdated: @@LAST_UPDATED@@,
+			@@EDIT_LINK@@credits: false,
+			sidebar: @@SIDEBAR@@,
+			plugins: [starlightLinksValidator({ errorOnRelativeLinks: false })@@PLUGINS@@],
+		}),
+	],
+});

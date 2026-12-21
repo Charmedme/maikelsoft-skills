@@ -1,0 +1,25 @@
+---
+// Manual start page hero: the h1, the lead line with the product name in the accent,
+// the first 3 steps of the task path, and at most one flat picture (design.md, section 8).
+import TaskPath from './TaskPath.astro';
+import Illustration from './Illustration.astro';
+
+interface Props {
+	title: string;
+	product: string;
+	lead: string;
+	pathLabel: string;
+	steps: { title: string; href?: string }[];
+	picture?: boolean;
+}
+const { title, product, lead, pathLabel, steps, picture = true } = Astro.props;
+---
+
+<section class="ds-start-hero not-content">
+	<div class="ds-start-hero__text">
+		<h1 id="_top">{title}</h1>
+		<p class="ds-start-lead"><span class="ds-start-lead__product">{product}</span> {lead}</p>
+		<TaskPath label={pathLabel} steps={steps} />
+	</div>
+	{picture && <Illustration />}
+</section>

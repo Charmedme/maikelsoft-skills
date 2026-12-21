@@ -1,0 +1,30 @@
+---
+title: Statuses of an item
+description: "Each status that an item in @@PRODUCT@@ can have, what the status means, and who can change it. With the format of an import file."
+type: reference
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+status: draft
+audience: end-user
+applies_to: @@PRODUCT@@ @@VERSION@@
+---
+
+An item always has exactly one status. The status sets the column of the item.
+
+| Status | Meaning | Who changes the status |
+|---|---|---|
+| **New** | The item exists, but nobody checked it yet | Each member of the project |
+| **To do** | The item is ready for work | Product owner |
+| **Doing** | A person works on the item | The owner of the item |
+| **Blocked** | A problem stops the work | The owner of the item |
+| **Done** | The work is complete and checked | Product owner |
+
+## Statuses in an import file
+
+Use the names of the table in the column `status` of an import file:
+
+```csv title="items.csv"
+title,status,owner,points
+Make the contact page,To do,Sanne,3
+Change the logo,Doing,Ahmed,2
+```

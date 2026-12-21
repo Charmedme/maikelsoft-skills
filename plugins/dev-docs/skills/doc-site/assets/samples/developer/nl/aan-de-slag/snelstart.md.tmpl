@@ -1,0 +1,54 @@
+---
+title: Snelstart
+description: "Doe in vijf minuten je eerste aanroep naar de API van @@PRODUCT@@: maak een API-sleutel, maak een item met curl en lees het antwoord."
+type: quickstart
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+status: draft
+audience: developer
+applies_to: API v1
+samples_tested: no
+---
+
+:::note[In het kort]
+**Doel:** één item, gemaakt met één aanroep.
+**Voor wie:** ontwikkelaars die hun eigen code aan @@PRODUCT@@ koppelen.
+**Wanneer:** voordat je de handleidingen leest.
+**Vooraf nodig:** een account met de rol **Beheerder**, en curl.
+:::
+
+## Authenticatie
+
+Elke aanroep heeft een API-sleutel nodig in de header `Authorization`.
+
+1. Ga in @@PRODUCT@@ naar **Instellingen** > **API-sleutels**.
+2. Kies **Sleutel maken** en geef de sleutel een naam.
+3. Kopieer de sleutel. @@PRODUCT@@ laat de sleutel maar één keer zien.
+
+## Eerste aanroep
+
+Deze aanroep maakt een item op het bord `brd_42`:
+
+```bash
+curl https://api.planbord.example/v1/items \
+  --header "Authorization: Bearer $PLANBORD_KEY" \
+  --data '{"board": "brd_42", "title": "Release notes schrijven"}'
+```
+
+## Antwoord
+
+De API geeft `201 Created` en het nieuwe item terug:
+
+```json
+{
+  "id": "itm_9f2c",
+  "board": "brd_42",
+  "title": "Release notes schrijven",
+  "status": "todo"
+}
+```
+
+## Volgende stappen
+
+- [Webhooks ontvangen](../../handleidingen/webhooks-ontvangen/) als een item verandert.
+- [Items](../../api-naslag/items/) in de API-naslag.

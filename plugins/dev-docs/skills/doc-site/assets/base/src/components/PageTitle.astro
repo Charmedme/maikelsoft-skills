@@ -1,0 +1,59 @@
+---
+// Title block: breadcrumb, status badge, h1, lead, and the meta row (design.md, section 6).
+// A start page renders its own h1 in its hero, so this block is empty there.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CalendarCheck from '@lucide/astro/icons/calendar-check';
+import Pencil from '@lucide/astro/icons/pencil';
+import Copy from '@lucide/astro/icons/copy';
+import site from '../site.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as Record<string, any>;
+const t = Astro.locals.t;
+const date = (value: unknown) => value instanceof Date
+	? new Intl.DateTimeFormat(route.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(value)
+	: '';
+const iso = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 10) : '');
+const developer = site.profile === 'developer';
+const updated = developer && route.lastUpdated ? route.lastUpdated : data.last_validated;
+---
+
+{data.type !== 'start' && (
+	<div class="ds-title-block">
+		<Breadcrumb />
+		<Default />
+		{data.description && <p class="ds-lead">{data.description}</p>}
+		<div class="ds-meta">
+			{data.status === 'draft' && <span class="ds-badge ds-badge--draft">{t('ds.draft')}</span>}
+			{updated && (
+				<span>
+					<CalendarCheck size={16} />
+					{developer ? t('ds.updated') : t('ds.checked')} <time datetime={iso(updated)}>{date(updated)}</time>
+				</span>
+			)}
+			{developer && route.editUrl && (
+				<a href={route.editUrl.href}><Pencil size={16} />{t('ds.edit')}</a>
+			)}
+			{developer && route.entry.body && (
+				<ds-copy-md data-md={route.entry.body}>
+					<button type="button" data-done={t('ds.copied')}><Copy size={16} /><span>{t('ds.copy')}</span></button>
+				</ds-copy-md>
+			)}
+		</div>
+	</div>
+)}
+
+<script>
+	class CopyMarkdown extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button');
+			const label = button?.querySelector('span');
+			button?.addEventListener('click', async () => {
+				await navigator.clipboard.writeText(this.dataset.md ?? '');
+				if (label) label.textContent = button.dataset.done ?? '';
+			});
+		}
+	}
+	customElements.define('ds-copy-md', CopyMarkdown);
+</script>

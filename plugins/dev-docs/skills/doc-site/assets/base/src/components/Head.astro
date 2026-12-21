@@ -1,0 +1,14 @@
+---
+// Head override: the Starlight head plus the meta tags that sitecheck.py reads (A18, A19).
+import Default from '@astrojs/starlight/components/Head.astro';
+
+const data = Astro.locals.starlightRoute.entry.data as Record<string, unknown>;
+const validated = data.last_validated instanceof Date
+	? data.last_validated.toISOString().slice(0, 10)
+	: (data.last_validated as string | undefined);
+---
+
+<Default />
+{data.type && <meta name="doc-type" content={String(data.type)} />}
+{data.status && <meta name="doc-status" content={String(data.status)} />}
+{validated && <meta name="last-validated" content={validated} />}

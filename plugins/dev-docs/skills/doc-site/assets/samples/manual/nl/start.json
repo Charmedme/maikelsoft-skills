@@ -1,0 +1,166 @@
+{
+  "nl": {
+    "steps": [
+      {
+        "title": "Een bord maken",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      },
+      {
+        "title": "Een item toevoegen",
+        "href": "aan-de-slag/je-eerste-bord-maken/#een-item-toevoegen"
+      },
+      {
+        "title": "Het item verplaatsen",
+        "href": "aan-de-slag/je-eerste-bord-maken/#het-item-verplaatsen"
+      }
+    ],
+    "cards": [
+      {
+        "title": "Teamlid",
+        "icon": "users",
+        "links": [
+          {
+            "label": "Je eerste bord maken",
+            "href": "aan-de-slag/je-eerste-bord-maken/"
+          },
+          {
+            "label": "Hoe het bord werkt",
+            "href": "zo-werkt-het/het-bord/"
+          },
+          {
+            "label": "Statussen van een item",
+            "href": "naslag/statussen-van-een-item/"
+          }
+        ]
+      },
+      {
+        "title": "Projectleider",
+        "icon": "kanban",
+        "links": [
+          {
+            "label": "Een project instellen",
+            "href": "taken/een-project-instellen/"
+          },
+          {
+            "label": "Een sprint plannen",
+            "href": "processen/een-sprint-plannen/"
+          },
+          {
+            "label": "Items importeren",
+            "href": "naslag/statussen-van-een-item/#statussen-in-een-importbestand"
+          }
+        ]
+      },
+      {
+        "title": "Beheerder",
+        "icon": "shield-check",
+        "links": [
+          {
+            "label": "Een project instellen",
+            "href": "taken/een-project-instellen/"
+          },
+          {
+            "label": "Statussen van een item",
+            "href": "naslag/statussen-van-een-item/"
+          },
+          {
+            "label": "Wat is er nieuw",
+            "href": "wat-is-er-nieuw/"
+          }
+        ]
+      }
+    ],
+    "news": [
+      {
+        "date": "2026-12-02",
+        "title": "Een item blokkeren met een reden",
+        "href": "wat-is-er-nieuw/#2-december-2026"
+      },
+      {
+        "date": "2026-11-18",
+        "title": "Het aantal items bij elke kolom",
+        "href": "wat-is-er-nieuw/#18-november-2026"
+      },
+      {
+        "date": "2026-11-04",
+        "title": "Items importeren uit een CSV-bestand",
+        "href": "wat-is-er-nieuw/#4-november-2026"
+      }
+    ],
+    "top": [
+      {
+        "label": "Je eerste bord maken",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      },
+      {
+        "label": "Een project instellen",
+        "href": "taken/een-project-instellen/"
+      },
+      {
+        "label": "Statussen van een item",
+        "href": "naslag/statussen-van-een-item/"
+      }
+    ]
+  },
+  "en": {
+    "steps": [
+      {
+        "title": "Create a board",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      },
+      {
+        "title": "Add an item",
+        "href": "aan-de-slag/je-eerste-bord-maken/#een-item-toevoegen"
+      },
+      {
+        "title": "Move the item",
+        "href": "aan-de-slag/je-eerste-bord-maken/#het-item-verplaatsen"
+      }
+    ],
+    "cards": [
+      {
+        "title": "Team member",
+        "icon": "users",
+        "links": [
+          {
+            "label": "Create your first board",
+            "href": "aan-de-slag/je-eerste-bord-maken/"
+          },
+          {
+            "label": "How the board works",
+            "href": "zo-werkt-het/het-bord/"
+          },
+          {
+            "label": "Statuses of an item",
+            "href": "naslag/statussen-van-een-item/"
+          }
+        ]
+      },
+      {
+        "title": "Project lead",
+        "icon": "kanban",
+        "links": [
+          {
+            "label": "Set up a project",
+            "href": "taken/een-project-instellen/"
+          },
+          {
+            "label": "Plan a sprint",
+            "href": "processen/een-sprint-plannen/"
+          },
+          {
+            "label": "Import items",
+            "href": "naslag/statussen-van-een-item/#statussen-in-een-importbestand"
+          }
+        ]
+      }
+    ],
+    "news": [],
+    "top": [
+      {
+        "label": "Create your first board",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      }
+    ]
+  }
+}

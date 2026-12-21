@@ -6,6 +6,22 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-21
+
+### Added
+
+- New skill `doc-site`. It sets up, checks, and upgrades the website of a user manual or of developer docs, in Dutch, English, or both. Start it with `/dev-docs:doc-site`. It has the modes Set up, Check, Visual review, and Upgrade. A check changes no file.
+- `doc-site` asks a fixed approval question before `npm install` (G-install), before it freezes the design (G-design), and before each package upgrade (G-upgrade). When nobody can answer, it does only the dry run of the scaffold. It does not deploy: it gives the commands.
+- The scaffold `scaffold.py` writes a Starlight site with exact package versions, for the profile `manual` or `developer`. The site has its own design system. The colours come from one brand accent, with checked contrast. The fonts Inter and JetBrains Mono come from the own host. The components include cards, steps, callouts, and a code theme.
+- The option `--dry-run` of `scaffold.py` shows the file list and writes nothing. The option `--pronoun u` gives the formal Dutch start page ("Waar begint u?").
+- Two site checks. `sitecheck.py` runs 28 checks on the built HTML with the Python standard library. `sitebrowse.py` runs 14 checks in Chromium with Playwright and axe-core: accessibility, contrast, keyboard, search, print, and speed.
+- A visual review: screenshots at 390, 820, and 1440 px, in the light and the dark theme. A fresh reviewer scores them with the `ux-design:ui-craft` rubric, or with the rubric of the skill. Each score must be 2 or more, and the average 2.5 or more.
+- `mdxstrip.py`, so that the checker reads `.mdx` pages.
+
+### Changed
+
+- Rule DR-10 of `doc-rules.md` applies to each page skill that has the file, also for a single page. A fact about another product comes from a live fetch and gets a fact marker or a source link. The report gives its URL and fetch date.
+
 ## [2.2.0] - 2026-12-21
 
 ### Added

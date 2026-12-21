@@ -2,7 +2,7 @@
 
 These rules add to `language.md` for pages of a doc set: a user manual, developer docs, and the pages of the page skills. Each rule has an ID, so that a review can cite it. "Check" names the `pagecheck.py` rule or the reviewer of `gates.md` that tests the rule.
 
-Read the section "All docs", and then the section of the audience: "End users" for `end-user`, "Developers" for `developer`. The default audience is `developer`. The decisions of a project (pronoun, UI verb, terms, domain rules) are in `docs/_meta/<set>/style.md`. A decision in `style.md` wins over a default in this file.
+Each skill that has this file applies the section "Facts" to each page that it writes, also a single page without a call contract. Read the section "All docs", and then the section of the audience: "End users" for `end-user`, "Developers" for `developer`. The default audience is `developer`. The decisions of a project (pronoun, UI verb, terms, domain rules) are in `docs/_meta/<set>/style.md`. A decision in `style.md` wins over a default in this file.
 
 ## Contents
 
@@ -35,7 +35,9 @@ Read the section "All docs", and then the section of the audience: "End users" f
 
 ### Facts
 
-- **DR-10 Live facts.** A fact about a host, an API, a plan, a price, or a version of another product comes from a live fetch. Write a row in `facts.md` with the URL and the fetch date. Check: PC-FACT and the source verifier.
+- **DR-10 Live facts.** Fetch each fact about another product live (`WebFetch`), not from memory. Such a fact is about a host, an API, a plan, a price, or a version. Check: PC-FACT and the source verifier.
+  - Mark the fact. In a doc set, write a row in `facts.md` with the URL and the fetch date, and put the marker of DR-11 after the sentence. Outside a doc set, link the source in the sentence.
+  - In the report, give the URL and the fetch date of each fact that you fetched.
 - **DR-11 Fact marker.** Put the marker after the sentence, on the same line: `<!-- fact:F12 -->` in a `.md` page, `{/* fact:F12 */}` in an `.mdx` page. The reader does not see the marker. The syntax is a one-way door, because the checkers find the facts by it.
 - **DR-12 Plan conditions.** A feature that depends on a plan gets the condition in the text: "On GitHub Team and higher, ...".
 - **DR-13 Open facts.** A fact that you cannot confirm gets a `TODO:` on the page, and the page gets `blocked_by` with the ID of an open decision. Check: PC-LEAK, PC-OPEN.

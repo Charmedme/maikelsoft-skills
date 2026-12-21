@@ -91,5 +91,29 @@
    "Document our API.",
    "Documenteer onze API."
   ]
+ },
+ "doc-site": {
+  "start": [
+   "Set up a documentation website for this manual.",
+   "Zet een documentatiesite op voor de handleiding, in het Nederlands en Engels.",
+   "Check our docs site for accessibility.",
+   "Make our docs site more readable on a phone.",
+   "Upgrade the Starlight version of the docs site.",
+   "Build a help site with search for our user manual.",
+   "Maak een helpsite voor de handleiding van onze app.",
+   "Review the design of our documentation site in light and dark mode.",
+   "Set up a docs site with search."
+  ],
+  "skip": [
+   "Write the content of the docs.",
+   "Review the UX of the checkout screen.",
+   "Write a README.",
+   "Check the accessibility of the checkout screen.",
+   "Add Scalar to the ASP.NET Core API.",
+   "Deploy the web app to production.",
+   "Write a how-to guide for the import of items.",
+   "Schrijf de handleiding voor de beheerders van Planbord.",
+   "Design the screens of the settings page."
+  ]
  }
 }

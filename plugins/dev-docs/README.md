@@ -4,11 +4,12 @@ dev-docs is a Claude Code plugin for developers who write documentation. It writ
 
 English output follows ASD-STE100 Simplified Technical English. Dutch output follows Begrijpelijk Nederlands (taalniveau B1), with the STE rules for sentences and procedures. Each skill includes a checker that counts the rules that a script can count.
 
-Status: version 2.2.0. New: `doc-manual` plans and assembles a user manual or a developer doc set.
+Status: version 2.3.0. New: `doc-site` sets up, checks, and upgrades the website of a user manual or of developer docs. Version 2.2.0 added `doc-manual`, which plans and assembles a user manual or a developer doc set.
 
 ## Install
 
-You need Claude Code and Python 3.12 or later. For HTML, PDF, or Word output, you also need pandoc.
+You need Claude Code and Python 3.12 or later. For HTML, PDF, or Word output, you also need pandoc. For a docs site (`doc-site`), you also need Node.js 22.12 or later and npm. Its browser checks need Playwright for Python with Chromium.
+
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills
 claude plugin install dev-docs@maikelsoft-skills
@@ -41,6 +42,7 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 |---------|--------------|-----------------------------------|
 | `/dev-docs:update-docs` | Checks and updates the whole doc set of a project: a plan or an audit, your approval, then each document from the correct skill. | A project documented, or which docs are missing or out of date |
 | `/dev-docs:doc-manual` | Plans and assembles a user manual (profile `manual`) or a developer doc set (profile `developer`). You approve the work at two gates. | A user manual, a help centre, or the docs for developers who integrate with an API or SDK |
+| `/dev-docs:doc-site` | Sets up, checks, or upgrades the website of a manual or developer docs, with site checks and a design review. You approve the install, the design, and each upgrade. | A docs site or help site set up, checked for design, readability, or accessibility, or upgraded |
 | `/dev-docs:doc-readme` | Writes, rewrites, or reviews a README. | A README, or what a project needs on its front page |
 | `/dev-docs:doc-tutorial` | Writes a lesson for a new user. | A tutorial, a getting-started page, or an onboarding lesson |
 | `/dev-docs:doc-howto` | Writes the steps of one task, or a runbook. | Steps to install, configure, deploy, migrate, or recover |
@@ -59,6 +61,7 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 |-------|---------------|-----------------|
 | `update-docs` | Check and update of the whole doc set | Document this project. Which docs are missing or out of date? |
 | `doc-manual` | User manual or developer doc set | Schrijf een handleiding voor de gebruikers van onze planning-app. |
+| `doc-site` | Documentation website (Starlight) | Zet een documentatiesite op voor de handleiding, in het Nederlands en Engels. |
 | `doc-readme` | README | Write a README for this repo. |
 | `doc-tutorial` | Tutorial (a lesson for a new user) | Write a getting-started tutorial. |
 | `doc-howto` | How-to guide or runbook | Write the steps to rotate the API key. |

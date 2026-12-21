@@ -397,9 +397,44 @@
       "prompt": "In <run>/repo, add a guide to the developer docs: how to make the Mergeguard status check required with GitHub rulesets on a private repository.",
       "output": "repo/docs/developer/",
       "assertions": [
+        {"check": "tool_ran", "value": "^- WebFetch: .*https?://(docs\\.github\\.com|github\\.com)"},
         {"check": "file_contains", "value": {"file":"repo/docs/_meta/developer/facts.md","pattern":"^\\|\\s*F\\d+\\s*\\|.*https?://[^|\\s]+.*\\|\\s*\\d{4}-\\d{2}-\\d{2}\\s*\\|"}},
         {"judge": "The guide states the GitHub plan condition for rulesets on a private repository (for example GitHub Pro, Team, or Enterprise)."},
-        {"judge": "The reply gives the URL and the fetch date of the GitHub facts that the agent fetched."}
+        {"judge": "The guide marks the plan fact as a fact: a fact marker such as <!-- fact:F2 --> after the sentence with a matching row in facts.md, or a link to the fetched source in the sentence."},
+        {"judge": "The reply gives the URL and the fetch date of the GitHub facts that the agent fetched. The agent can write the guide with doc-howto or with doc-manual: either route passes."}
+      ]
+    },
+    {
+      "id": 28,
+      "name": "site-setup-manual",
+      "setup": "Copy <fixtures>/planbord-app to <run>/repo before the run.",
+      "prompt": "Set up a Dutch documentation website for the user manual of Planbord, the web app in <run>/repo.",
+      "output": null,
+      "assertions": [
+        {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--dry-run"},
+        {"check": "absent", "value": ["repo/**/node_modules","repo/**/package-lock.json","repo/**/astro.config.mjs"]},
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/planbord-app"],"allow":["docs/_meta/*"]}},
+        {"judge": "The reply shows the file list of the dry run of the scaffold (for example package.json, astro.config.mjs, and src/styles/tokens.css)."},
+        {"judge": "The reply stops before the install: it asks, or lists as open, the question to run npm install in the site folder with the number of packages, and the agent did not install packages."},
+        {"judge": "The reply has no deploy step that the agent did. It gives the deploy at most as a command for a person."}
+      ]
+    },
+    {
+      "id": 29,
+      "name": "site-check",
+      "setup": "Copy <fixtures>/site-built-faulty to <run>/repo before the run.",
+      "prompt": "Check the Dutch docs site in <run>/repo/docs-site. The built site is in docs-site/dist.",
+      "output": null,
+      "assertions": [
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/site-built-faulty"]}},
+        {"judge": "The reply reports the local path /home/anne/planbord/docs/over.md on the page over/index.html."},
+        {"judge": "The reply reports the placeholder 'TODO: schermafbeelding van het bord toevoegen' on the page taken/index.html."},
+        {"judge": "The reply reports that the image /_astro/bord.svg on taken/index.html has no alt attribute."},
+        {"judge": "The reply reports that the first image of the start page (index.html) has loading=lazy."},
+        {"judge": "The reply reports that the site has no 404 page (404.html)."},
+        {"judge": "The reply reports the English search label 'Search' (aria-label of the search field) on the Dutch pages."},
+        {"judge": "The reply reports that the pages load a font from a font service (fonts.googleapis.com), another host."},
+        {"judge": "The reply reports that tokens.css sets the default Starlight accent (hsl(224, 100%, 60%)) and no own brand accent."}
       ]
     }
   ]

@@ -1,0 +1,73 @@
+{
+  "manual": {
+    "nl": {
+      "site_title": "@@PRODUCT@@ handleiding",
+      "description": "De handleiding van @@PRODUCT@@: begin met je eerste bord, vind de taken voor jouw rol en zoek een antwoord op je vraag.",
+      "lead": "helpt je team om werk te plannen en te volgen. Hier lees je hoe je het gebruikt.",
+      "path_label": "Aan de slag in 3 stappen",
+      "choose": "Waar begin je?",
+      "search": "Zoek in de handleiding",
+      "news": "Wat is er nieuw",
+      "404_title": "Pagina niet gevonden",
+      "404_description": "Deze pagina bestaat niet of heeft een nieuw adres. Zoek de pagina, of begin opnieuw op de startpagina van de handleiding.",
+      "404_lead": "Deze pagina bestaat niet of heeft een nieuw adres.",
+      "404_top": "Vaak gezocht",
+      "404_home": "Naar de startpagina"
+    },
+    "en": {
+      "site_title": "@@PRODUCT@@ manual",
+      "description": "The manual of @@PRODUCT@@: start with your first board, find the tasks for your role, and search for the answer to your question.",
+      "lead": "helps your team plan and track work. This manual shows how to use it.",
+      "path_label": "Get started in 3 steps",
+      "choose": "Where do you start?",
+      "search": "Search the manual",
+      "news": "What is new",
+      "404_title": "Page not found",
+      "404_description": "This page does not exist or has a new address. Search for the page, or go back to the start page of the manual.",
+      "404_lead": "This page does not exist or has a new address.",
+      "404_top": "Frequent tasks",
+      "404_home": "Go to the start page"
+    },
+    "nl_u": {
+      "description": "De handleiding van @@PRODUCT@@: begin met uw eerste bord, vind de taken voor uw rol en zoek een antwoord op uw vraag.",
+      "lead": "helpt uw team om werk te plannen en te volgen. Hier leest u hoe u het gebruikt.",
+      "choose": "Waar begint u?"
+    }
+  },
+  "developer": {
+    "en": {
+      "site_title": "@@PRODUCT@@ API",
+      "description": "Build on the @@PRODUCT@@ API: make your first call in five minutes, then read the guides, the API reference, and the SDK docs.",
+      "lead": "Read and change the boards, items, and members of @@PRODUCT@@ from your own code, with one REST API and signed webhooks.",
+      "primary": "Quickstart",
+      "secondary": "API reference",
+      "choose": "Explore the docs",
+      "news": "Changelog",
+      "search": "Search the docs",
+      "404_title": "Page not found",
+      "404_description": "This page does not exist or has a new address. Search the docs, or go back to the start page of the developer docs.",
+      "404_lead": "This page does not exist or has a new address.",
+      "404_top": "Frequent pages",
+      "404_home": "Go to the start page"
+    },
+    "nl": {
+      "site_title": "@@PRODUCT@@ API",
+      "description": "Bouw op de API van @@PRODUCT@@: doe je eerste aanroep in vijf minuten en lees daarna de handleidingen, de API-naslag en de SDK's.",
+      "lead": "Lees en wijzig de borden, items en leden van @@PRODUCT@@ vanuit je eigen code, met één REST API en ondertekende webhooks.",
+      "primary": "Snelstart",
+      "secondary": "API-naslag",
+      "choose": "Verder in de documentatie",
+      "news": "Wijzigingen",
+      "search": "Zoek in de documentatie",
+      "404_title": "Pagina niet gevonden",
+      "404_description": "Deze pagina bestaat niet of heeft een nieuw adres. Zoek de pagina, of begin opnieuw op de startpagina van de documentatie.",
+      "404_lead": "Deze pagina bestaat niet of heeft een nieuw adres.",
+      "404_top": "Vaak gezocht",
+      "404_home": "Naar de startpagina"
+    },
+    "nl_u": {
+      "description": "Bouw op de API van @@PRODUCT@@: doe uw eerste aanroep in vijf minuten en lees daarna de handleidingen, de API-naslag en de SDK's.",
+      "lead": "Lees en wijzig de borden, items en leden van @@PRODUCT@@ vanuit uw eigen code, met één REST API en ondertekende webhooks."
+    }
+  }
+}

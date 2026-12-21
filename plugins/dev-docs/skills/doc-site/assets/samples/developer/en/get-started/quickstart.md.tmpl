@@ -1,0 +1,65 @@
+---
+title: Quickstart
+description: "Make your first call to the @@PRODUCT@@ API in five minutes: get an API key, create an item with curl, and read the response."
+type: quickstart
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+applies_to: API v1
+samples_tested: no
+---
+
+:::note[In short]
+**Goal:** one item, created with one API call.
+**For:** developers who connect their own code to @@PRODUCT@@.
+**When:** before you read the guides.
+**Needs:** a @@PRODUCT@@ account with the role **Admin**, and curl.
+:::
+
+## Authentication
+
+Each call needs an API key in the header `Authorization`.
+
+1. In @@PRODUCT@@, go to **Settings** > **API keys**.
+2. Select **Create key** and give the key a name, for example **quickstart**.
+3. Copy the key. @@PRODUCT@@ shows the key one time only.
+
+Keep the key in an environment variable, not in your code:
+
+```bash
+export PLANBORD_KEY="pb_test_..."
+```
+
+## First request
+
+This call creates an item on the board `brd_42`:
+
+```bash title="Create an item"
+curl https://api.planbord.example/v1/items \
+  --header "Authorization: Bearer $PLANBORD_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{"board": "brd_42", "title": "Write the release notes"}'
+```
+
+## Response
+
+The API returns `201 Created` and the new item:
+
+```json title="201 Created"
+{
+  "id": "itm_9f2c",
+  "board": "brd_42",
+  "title": "Write the release notes",
+  "status": "todo",
+  "created_at": "2026-12-21T09:30:00Z"
+}
+```
+
+The item is on the board now, in the column **To do**.
+
+## Next steps
+
+- [How the API works](../../concepts/how-the-api-works/): resources, keys, and limits.
+- [Receive webhooks](../../guides/receive-webhooks/) when an item changes.
+- [Items](../../api-reference/items/) in the API reference.

@@ -1,0 +1,29 @@
+---
+// Footer: previous and next as cards, then owner, check date, version, and the error link.
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import site from '../site.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as Record<string, any>;
+const t = Astro.locals.t;
+const checked = data.last_validated instanceof Date
+	? new Intl.DateTimeFormat(route.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(data.last_validated)
+	: '';
+---
+
+<script>
+	// A code box that scrolls must be reachable with the keyboard (axe scrollable-region-focusable).
+	for (const box of document.querySelectorAll<HTMLElement>('.expressive-code pre')) box.tabIndex = 0;
+</script>
+
+<footer class="ds-footer-wrap">
+	{data.type !== 'start' && <Pagination />}
+	<div class="ds-site-footer">
+		<dl>
+			<div><dt>{t('ds.owner')}:</dt><dd>{data.owner ?? site.owner}</dd></div>
+			{checked && <div><dt>{t('ds.checked')}:</dt><dd>{checked}</dd></div>}
+			<div><dt>{t('ds.version')}:</dt><dd>{site.version}</dd></div>
+		</dl>
+		<a href={site.report_url}>{t('ds.report')}</a>
+	</div>
+</footer>

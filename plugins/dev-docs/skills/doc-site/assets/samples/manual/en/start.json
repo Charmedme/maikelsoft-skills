@@ -1,0 +1,106 @@
+{
+  "en": {
+    "steps": [
+      {
+        "title": "Create a board",
+        "href": "get-started/create-your-first-board/"
+      },
+      {
+        "title": "Add an item",
+        "href": "get-started/create-your-first-board/#add-an-item"
+      },
+      {
+        "title": "Plan a sprint",
+        "href": "processes/plan-a-sprint/"
+      }
+    ],
+    "cards": [
+      {
+        "title": "Team member",
+        "icon": "users",
+        "links": [
+          {
+            "label": "Create your first board",
+            "href": "get-started/create-your-first-board/"
+          },
+          {
+            "label": "Statuses of an item",
+            "href": "reference/statuses-of-an-item/"
+          },
+          {
+            "label": "Plan a sprint",
+            "href": "processes/plan-a-sprint/"
+          }
+        ]
+      },
+      {
+        "title": "Project lead",
+        "icon": "kanban",
+        "links": [
+          {
+            "label": "Set up a project",
+            "href": "tasks/set-up-a-project/"
+          },
+          {
+            "label": "Plan a sprint",
+            "href": "processes/plan-a-sprint/"
+          },
+          {
+            "label": "Import items",
+            "href": "reference/statuses-of-an-item/#statuses-in-an-import-file"
+          }
+        ]
+      }
+    ],
+    "news": [],
+    "top": [
+      {
+        "label": "Create your first board",
+        "href": "get-started/create-your-first-board/"
+      },
+      {
+        "label": "Set up a project",
+        "href": "tasks/set-up-a-project/"
+      }
+    ]
+  },
+  "nl": {
+    "steps": [
+      {
+        "title": "Een bord maken",
+        "href": "get-started/create-your-first-board/"
+      },
+      {
+        "title": "Een item toevoegen",
+        "href": "get-started/create-your-first-board/#add-an-item"
+      },
+      {
+        "title": "Een sprint plannen",
+        "href": "processes/plan-a-sprint/"
+      }
+    ],
+    "cards": [
+      {
+        "title": "Teamlid",
+        "icon": "users",
+        "links": [
+          {
+            "label": "Je eerste bord maken",
+            "href": "get-started/create-your-first-board/"
+          },
+          {
+            "label": "Statussen van een item",
+            "href": "reference/statuses-of-an-item/"
+          }
+        ]
+      }
+    ],
+    "news": [],
+    "top": [
+      {
+        "label": "Je eerste bord maken",
+        "href": "get-started/create-your-first-board/"
+      }
+    ]
+  }
+}

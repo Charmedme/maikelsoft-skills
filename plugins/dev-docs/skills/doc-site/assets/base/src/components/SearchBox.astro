@@ -1,0 +1,28 @@
+---
+// A full-width search box for the start page and the 404 page. It opens the site search.
+import Search from '@lucide/astro/icons/search';
+
+interface Props {
+	label: string;
+}
+const { label } = Astro.props;
+---
+
+<ds-search-box class="not-content">
+	<button type="button" class="ds-search-box">
+		<Search size={20} />
+		<span>{label}</span>
+		<kbd>/</kbd>
+	</button>
+</ds-search-box>
+
+<script>
+	class SearchBox extends HTMLElement {
+		connectedCallback() {
+			this.querySelector('button')?.addEventListener('click', () => {
+				document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+			});
+		}
+	}
+	customElements.define('ds-search-box', SearchBox);
+</script>

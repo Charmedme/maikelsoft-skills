@@ -1,0 +1,22 @@
+---
+// Figure (design.md, section 6): the image or diagram, a caption, and an optional long description.
+// Set first on the first image of a page, so that it does not load lazy (check A5).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	src: ImageMetadata;
+	alt: string;
+	caption: string;
+	long?: string;
+	longLabel?: string;
+	first?: boolean;
+}
+const { src, alt, caption, long, longLabel, first = false } = Astro.props;
+---
+
+<figure class="ds-figure">
+	<Image src={src} alt={alt} loading={first ? 'eager' : 'lazy'} />
+	<figcaption>{caption}</figcaption>
+	{long && <details><summary>{longLabel}</summary><p>{long}</p></details>}
+</figure>

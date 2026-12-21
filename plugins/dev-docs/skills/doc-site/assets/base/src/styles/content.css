@@ -1,0 +1,323 @@
+/* Content components of the design system (design.md, section 6): callouts, steps, code,
+   tables, figures, previous and next, and the site footer. The values come from tokens.css. */
+
+/* ---------- Callouts: note, tip, caution, danger ---------- */
+.starlight-aside {
+	--ds-callout: var(--ds-note);
+	--ds-callout-bg: var(--ds-note-bg);
+	border: 0;
+	border-inline-start: 4px solid var(--ds-callout);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-callout-bg);
+	padding: 1rem 1.25rem 1rem 1rem;
+	color: var(--ds-text);
+}
+.starlight-aside--tip { --ds-callout: var(--ds-tip); --ds-callout-bg: var(--ds-tip-bg); }
+.starlight-aside--caution { --ds-callout: var(--ds-caution); --ds-callout-bg: var(--ds-caution-bg); }
+.starlight-aside--danger { --ds-callout: var(--ds-danger); --ds-callout-bg: var(--ds-danger-bg); }
+.starlight-aside__title {
+	color: var(--ds-callout) !important;
+	font-weight: 650;
+	font-size: 0.9375em;
+	gap: 0.5rem;
+}
+.starlight-aside__icon {
+	width: 18px !important;
+	height: 18px !important;
+}
+.starlight-aside__content {
+	margin-top: 0.375rem;
+}
+/* The summary box ("In het kort", "In short") is the first note of a page. It is page
+   meta, not a callout: a neutral box that keeps its lines. So the one callout of a
+   screen stays free for a real note, tip, caution, or danger. */
+.sl-markdown-content > .starlight-aside--note:first-child {
+	--ds-callout: var(--ds-muted);
+	background: transparent;
+	border: 1px solid var(--ds-border);
+	padding: 1rem 1.25rem;
+}
+.sl-markdown-content > .starlight-aside--note:first-child .starlight-aside__title {
+	font-size: 0.8125rem;
+	letter-spacing: 0.01em;
+}
+.sl-markdown-content > .starlight-aside--note:first-child .starlight-aside__icon {
+	display: none;
+}
+.sl-markdown-content > .starlight-aside--note:first-child .starlight-aside__content > p:first-child {
+	white-space: pre-line;
+}
+.starlight-aside__content a {
+	color: inherit !important;
+}
+
+/* ---------- Steps: the task path ---------- */
+.sl-markdown-content > ol,
+.sl-markdown-content .sl-steps > ol,
+.ds-steps {
+	--ds-step: 1.75rem;
+	--ds-row: calc(var(--ds-text-body) * 1.7);
+	list-style: none;
+	counter-reset: ds-step;
+	padding-inline-start: 0;
+}
+.sl-markdown-content > ol > li,
+.sl-markdown-content .sl-steps > ol > li,
+.ds-steps > li {
+	counter-increment: ds-step;
+	position: relative;
+	padding-inline-start: calc(var(--ds-step) + 1rem);
+	padding-bottom: 1.25rem;
+	margin-top: 0 !important;
+}
+.sl-markdown-content > ol > li::before,
+.sl-markdown-content .sl-steps > ol > li::before,
+.ds-steps > li::before {
+	content: counter(ds-step);
+	position: absolute;
+	inset-inline-start: 0;
+	top: calc((var(--ds-row) - var(--ds-step)) / 2);
+	width: var(--ds-step);
+	height: var(--ds-step);
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent);
+	font-size: 0.875rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	box-shadow: none;
+	border: 0;
+}
+.sl-markdown-content > ol > li:not(:last-child)::after,
+.sl-markdown-content .sl-steps > ol > li:not(:last-child)::after,
+.ds-steps > li:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	inset-inline-start: calc(var(--ds-step) / 2 - 1px);
+	top: calc((var(--ds-row) + var(--ds-step)) / 2 + 0.25rem);
+	bottom: calc(0.25rem - (var(--ds-row) - var(--ds-step)) / 2);
+	width: 2px;
+	border-radius: 2px;
+	background: var(--ds-accent-soft);
+}
+.sl-markdown-content > ol > li > p:last-child:not(:first-child),
+.sl-markdown-content .sl-steps > ol > li > p:last-child:not(:first-child) {
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	margin-top: 0.25rem;
+}
+
+/* ---------- Code ---------- */
+.expressive-code .frame {
+	box-shadow: none !important;
+}
+.expressive-code {
+	margin-top: 1.25rem;
+}
+/* The copy button stays visible in the title bar, so it never covers the code. */
+.expressive-code .frame .copy {
+	inset-block-start: 0.1875rem !important;
+	inset-inline-end: 0.375rem !important;
+}
+.expressive-code .copy button {
+	opacity: 0.85 !important;
+	width: 1.75rem !important;
+	height: 1.75rem !important;
+}
+.expressive-code .frame.has-title > figcaption.header .title {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	font-family: var(--__sl-font);
+}
+.sl-markdown-content pre {
+	border-radius: var(--ds-radius-block);
+}
+/* A code block without a title gets a title bar with its language (design.md, section 6). */
+.expressive-code .frame:not(.has-title) > figcaption.header {
+	display: flex !important;
+	align-items: center;
+	min-height: 2.125rem;
+	padding: 0 1.125rem;
+	background: var(--ds-sunken);
+	border: 1px solid var(--ds-border);
+	border-bottom: 0;
+	border-radius: var(--ds-radius-block) var(--ds-radius-block) 0 0;
+}
+.expressive-code .frame:not(.has-title) > figcaption.header::before {
+	content: 'Code';
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--ds-muted);
+}
+.expressive-code .frame:has(> pre[data-language='bash']) > figcaption.header::before { content: 'Shell'; }
+.expressive-code .frame:has(> pre[data-language='sh']) > figcaption.header::before { content: 'Shell'; }
+.expressive-code .frame:has(> pre[data-language='shell']) > figcaption.header::before { content: 'Shell'; }
+.expressive-code .frame:has(> pre[data-language='zsh']) > figcaption.header::before { content: 'Shell'; }
+.expressive-code .frame:has(> pre[data-language='powershell']) > figcaption.header::before { content: 'PowerShell'; }
+.expressive-code .frame:has(> pre[data-language='json']) > figcaption.header::before { content: 'JSON'; }
+.expressive-code .frame:has(> pre[data-language='jsonc']) > figcaption.header::before { content: 'JSON'; }
+.expressive-code .frame:has(> pre[data-language='js']) > figcaption.header::before { content: 'JavaScript'; }
+.expressive-code .frame:has(> pre[data-language='javascript']) > figcaption.header::before { content: 'JavaScript'; }
+.expressive-code .frame:has(> pre[data-language='ts']) > figcaption.header::before { content: 'TypeScript'; }
+.expressive-code .frame:has(> pre[data-language='typescript']) > figcaption.header::before { content: 'TypeScript'; }
+.expressive-code .frame:has(> pre[data-language='csv']) > figcaption.header::before { content: 'CSV'; }
+.expressive-code .frame:has(> pre[data-language='yaml']) > figcaption.header::before { content: 'YAML'; }
+.expressive-code .frame:has(> pre[data-language='yml']) > figcaption.header::before { content: 'YAML'; }
+.expressive-code .frame:has(> pre[data-language='html']) > figcaption.header::before { content: 'HTML'; }
+.expressive-code .frame:has(> pre[data-language='css']) > figcaption.header::before { content: 'CSS'; }
+.expressive-code .frame:has(> pre[data-language='python']) > figcaption.header::before { content: 'Python'; }
+.expressive-code .frame:has(> pre[data-language='py']) > figcaption.header::before { content: 'Python'; }
+.expressive-code .frame:has(> pre[data-language='csharp']) > figcaption.header::before { content: 'C#'; }
+.expressive-code .frame:has(> pre[data-language='cs']) > figcaption.header::before { content: 'C#'; }
+.expressive-code .frame:has(> pre[data-language='http']) > figcaption.header::before { content: 'HTTP'; }
+.expressive-code .frame:has(> pre[data-language='xml']) > figcaption.header::before { content: 'XML'; }
+.expressive-code .frame:has(> pre[data-language='sql']) > figcaption.header::before { content: 'SQL'; }
+.expressive-code .frame:has(> pre[data-language='md']) > figcaption.header::before { content: 'Markdown'; }
+.expressive-code .frame:has(> pre[data-language='mdx']) > figcaption.header::before { content: 'MDX'; }
+.expressive-code .frame:has(> pre[data-language='toml']) > figcaption.header::before { content: 'TOML'; }
+.expressive-code .frame:has(> pre[data-language='go']) > figcaption.header::before { content: 'Go'; }
+.expressive-code .frame:has(> pre[data-language='java']) > figcaption.header::before { content: 'Java'; }
+.expressive-code .frame:has(> pre[data-language='diff']) > figcaption.header::before { content: 'Diff'; }
+.expressive-code .frame:not(.has-title) > pre {
+	border-top-left-radius: 0 !important;
+	border-top-right-radius: 0 !important;
+}
+.ds-call .expressive-code .frame > figcaption.header {
+	display: none !important;
+}
+.ds-call .expressive-code .frame > pre {
+	border: 0 !important;
+	border-radius: 0 !important;
+}
+
+/* ---------- Tables ---------- */
+.sl-markdown-content table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: var(--ds-text-table);
+	line-height: 1.5;
+	width: max-content;
+	max-width: 100%;
+	background:
+		linear-gradient(to right, var(--ds-bg) 30%, transparent) left / 2.5rem 100% no-repeat local,
+		linear-gradient(to left, var(--ds-bg) 30%, transparent) right / 2.5rem 100% no-repeat local,
+		linear-gradient(to right, color-mix(in srgb, var(--ds-text), transparent 88%), transparent) left / 0.75rem 100% no-repeat scroll,
+		linear-gradient(to left, color-mix(in srgb, var(--ds-text), transparent 88%), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+@media (min-width: 50rem) {
+	.sl-markdown-content table {
+		display: table;
+		width: 100%;
+		background: none;
+	}
+}
+.sl-markdown-content :is(th, td) {
+	border: 0;
+	border-bottom: 1px solid var(--ds-border);
+	padding: 0.625rem 1rem 0.625rem 0;
+	text-align: start;
+	vertical-align: top;
+}
+.sl-markdown-content :is(th, td):first-child {
+	padding-inline-start: 0.75rem;
+}
+.sl-markdown-content th {
+	background: var(--ds-surface);
+	font-weight: 600;
+	color: var(--ds-text);
+	border-bottom-color: var(--ds-border-strong);
+}
+.sl-markdown-content tr:nth-child(2n) {
+	background: none;
+}
+
+/* ---------- Figure ---------- */
+.ds-figure figcaption {
+	margin-top: 0.5rem;
+	font-size: 0.9375rem;
+	color: var(--ds-muted);
+}
+.ds-figure details {
+	margin-top: 0.5rem;
+	font-size: var(--ds-text-small);
+}
+
+/* ---------- Previous and next ---------- */
+.ds-footer-wrap {
+	margin-top: 3rem;
+}
+.pagination-links {
+	gap: 1rem !important;
+}
+@media (min-width: 51.25rem) {
+	.pagination-links {
+		grid-template-columns: 1fr 1fr !important;
+	}
+}
+.pagination-links a {
+	border: 1px solid var(--ds-border) !important;
+	border-radius: var(--ds-radius-card) !important;
+	box-shadow: none !important;
+	padding: 1rem 1.25rem !important;
+	font-size: 0.8125rem;
+	color: var(--ds-muted) !important;
+	transition: border-color var(--ds-motion), box-shadow var(--ds-motion);
+}
+.pagination-links a:hover {
+	border-color: var(--ds-accent) !important;
+	box-shadow: var(--ds-shadow-hover) !important;
+}
+.pagination-links .link-title {
+	font-size: 1rem !important;
+	font-weight: 600;
+	color: var(--ds-text) !important;
+	line-height: 1.4 !important;
+}
+.pagination-links svg {
+	color: var(--ds-accent);
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+/* ---------- Site footer ---------- */
+.ds-site-footer {
+	margin-top: 3rem;
+	padding: 1.25rem 0 0.5rem;
+	border-top: 1px solid var(--ds-border);
+	color: var(--ds-muted);
+	font-size: 0.875rem;
+	line-height: 1.6;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	justify-content: space-between;
+}
+.ds-site-footer dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin: 0;
+}
+.ds-site-footer dl div {
+	display: flex;
+	gap: 0.375rem;
+}
+.ds-site-footer dd {
+	margin: 0;
+	color: var(--ds-text);
+}
+.ds-site-footer a {
+	color: var(--ds-accent);
+	text-underline-offset: 0.2em;
+}
+
+@media (max-width: 24.375rem) {
+	:root {
+		--sl-content-pad-x: 1rem;
+	}
+}
