@@ -1,0 +1,303 @@
+# Verification report: Dutch manual and process designs (round 3)
+
+Date: 2026-12-20. Verifier: independent agent (fresh context). Nothing in the manual or the process files was changed.
+Scope: 44 pages in manual/nl (incl. nl/git/), built site manual/site, process designs, setup-wizard.md, decisions D1-D12.
+Evidence store: fetched sources in scratchpad/verify-fetch/ (46 pages, fetched 2026-12-20 with curl, converted to text); screenshots in scratchpad/verify-shots/.
+Paths below: `nl/...` = manual/nl/..., `P/...` = processes/..., `W` = P/setup/setup-wizard.md.
+
+## Verdict: NOT_READY
+
+Counts: 2 blocking, 8 major, 23 minor (33 findings).
+Reason: the manual contradicts the newest owner decisions D12 and D14 (decisions-round3.md:18, :20; added 2026-12-20 while this verification ran). The process files were updated for D12-D14 at 23:28 local time during this run (autonomous/process.md, the 5 git.md files); the manual pages were not (no nl/*.md changed). Eight major points remain: one contradiction of D11 in a role page, an unconditional security claim about release branches that is false on some hosts and for Release Flow names, a wrong GitLab API call in the wizard, 8 of 12 illustrations still on the old agent sign, one wrong number basis, one role-count contradiction, and git how-tos without a roll-back part.
+Also: the rubric says one "no" in groups A-D blocks release; 9 checks in A-D are "no" (section 5).
+What is good: the git and Claude Code facts in the manual hold up against their sources (46 claims: 45 SUPPORTED, 6 of them with a citation or wording nuance; 0 WRONG; 1 NO SOURCE, declared as a design rule on the page). The wizard part written from memory has 1 WRONG item (GitLab PATCH) and 4 gaps; all numbers in the board tables match the process files except one basis; doccheck is clean on 43 of 44 pages; all 30 diagrams render with text >= 14 px at 1440/768/390/320 and no page overflows.
+
+## Findings
+
+### Blocking
+
+1. **D12 (and D13) are not in the manual.** Evidence: D12 (decisions-round3.md:18) says the agent in the autonomous process picks up a hotfix report at once, unattended runs are allowed for a hotfix, there are two human check moments (approval of the investigation result; approval of the final fix = Go on the sha), and in every process a hotfix restores existing function and adds no new function. The manual says the opposite: nl/werkprocessen/autonoom.md:148 "De proceseigenaar bouwt de fix met de agent, in een sessie met toezicht", :165 "Alleen een hotfix bouwt de proceseigenaar met de agent, onder toezicht"; nl/git/bug-en-hotfix.md:87 "niet in een run zonder toezicht"; nl/howto/hotfix.md:67 "onder toezicht". No page has the investigation approval or the "no new function" rule (grep "nieuwe functi", "herstelt": 0 hits in hotfix context). Design status: when I read them first (22:19), P/autonomous/process.md and P/autonomous/git.md:16 still had the attended-only hotfix; at 23:28 (file times) they were rewritten for D12-D14 (autonomous/git.md:16 now "A hotfix restores existing functionality ... The agent starts at once, also unattended"; the 4 team git.md files row "Hotfix, route A" now carry the D12 rule). D13 (the bot account pushes all hotfix commits, so the person giving the Go is a non-author) is also absent from the manual. Fix: rewrite autonoom.md "Bug en hotfix", bug-en-hotfix.md:83-87 table row and text, howto/hotfix.md (card, steps, "Hotfix in het autonome proces"), and the hotfix diagram (specs/hotfix.json) with the investigation approval as a gate.
+
+2. **The manual contradicts D14 (no hand-over).** D14 (decisions-round3.md:20): work the agent cannot do alone stays in the autonomous repository and is built in an attended session; no hand-over; applies to T2, T2b, T11, T17. The design was changed during this run (P/autonomous/process.md now: T2 "Backlog -> Backlog ... marked 'Build: attended'", T2b "attended pull", git.md:22). The manual still sends such items to "Handed over": nl/05-kies-je-werkproces.md:35, nl/werkprocessen/autonoom.md:60, :94, :123, :144, :165, :167, nl/git/bug-en-hotfix.md:83, nl/rollen/security-engineer.md:31, nl/specs/autonoom-bord.json and autonoom-item.json (board legend). P/_common/common.md:167 (I4) still said "autonomous hands it over (T2)" at 22:19 and was updated during this run. This was the open point "hand-over destination under D11" of the brief; D14 settles it. Severity blocking (with finding 1): the autonomous page describes a path the owner removed. Fix: replace "Handed over" by "gebouwd in een sessie met toezicht in deze repository" on all listed lines; remove Handed over from the board legend and statussen.md; update 05:35.
+
+### Major
+
+3. **A role page contradicts D11.** nl/rollen/sre.md:88 "Het autonome proces geeft een incident over aan het teamproces." D11 (decisions-round3.md:11) and nl/werkprocessen/autonoom.md:146 say the hotfix stays in the autonomous process. Stale design text with the same error: manual/research/roles-per-process.md:31 "NVT (incident gaat naar het teamproces)". (P/autonomous/process.md had "Hotfix, epic: 0 acts here (handed over)" at line 183 when first read; that line is gone after the 23:28 update.) Fix: sre.md:88 -> "In het autonome proces is de Release Manager de incident-eigenaar; de hotfix blijft in dat proces." Correct roles-per-process.md:31.
+
+4. **"The server enforces review on release/*" is stated without its conditions.** nl/git/overzicht.md:60, nl/git/werkwijzen.md:116, nl/git/bug-en-hotfix.md:37, nl/howto/hotfix.md:49 ("dus de git-server dwingt de review af"), nl/howto/project-inrichten.md:75, nl/howto/harde-checks-aanzetten.md:46. Counter-evidence: (a) nl/naslag/harde-checks.md:55 lists "Samenvoegen" under "Aangeboden" for Kanban, so the merge rule is optional and W:165 (C29) applies "with C12" only; (b) GitHub about-rulesets: "Rulesets are available in public repositories with GitHub Free ..., and in public and private repositories with GitHub Pro, GitHub Team, and GitHub Enterprise Cloud" (no rulesets on a Free private repo); (c) GitLab approval rules need Premium (W:370 says so itself), so a required approval on release/* is not available on GitLab Free; (d) Release Flow names (finding 5). D11b (decisions-round3.md:12) has the same absolute wording. Fix: "De wizard biedt dezelfde serverregels aan voor elke releasebranch. Staan ze aan en kan je abonnement het, dan eist de server ook daar een review." Same condition in D11b and the 5 git.md files ("HARD (enforced by the server)").
+
+5. **Release Flow branch names do not match the protected pattern.** nl/git/werkwijzen.md:73-75 (diagram and text) use "releases-M130" (Microsoft: "releases/M130", source G15 checked); the naming table nl/git/werkwijzen.md:111 says `release/<tag in productie>`. The wizard ruleset protects only `refs/heads/release/*` (W:356), while P/git/git-flows.md:19, :235, :338 name Release Flow branches `releases/M<n>` and ask for "ruleset on releases/* or release/*". P/scrum-ai/git.md:18 makes the Sprint release branch the route-B branch, so with Microsoft naming the cherry-pick PR would land on an unprotected branch. Fix: decide one name. Recommended: keep `release/<tag>` for all processes, relabel the diagram row "release-M130" (or "release-v1.4") with a note "Microsoft noemt hem releases/M130", and add `refs/heads/releases/*` to W:356 only if the Microsoft name is allowed.
+
+6. **Wizard GitLab command uses attributes that PATCH does not accept** (W:370, written from memory). W:370: `glab api --method PATCH projects/<id>/protected_branches/main -f push_access_level=0 -f merge_access_level=30 -f allow_force_push=false`. GitLab API page (docs.gitlab.com/api/protected_branches/), "Update a protected branch", lists only `allow_force_push`, `allowed_to_merge`, `allowed_to_push`, `allowed_to_unprotect`, `code_owner_approval_required`; access levels go in arrays such as `{"allowed_to_push": [{"id": 12, "access_level": 0}]}`, and `access_level` in these arrays is "Premium and Ultimate only". `push_access_level`/`merge_access_level` are attributes of POST (protect a branch). "Protect release/* ... the same way" is ambiguous: release/* is not protected yet, so it needs POST `name=release/*` (wildcards are supported: "Name of the branch or wildcard"). Verdict WRONG. Fix: Free tier: unprotect + POST with push_access_level/merge_access_level; Premium: PATCH with allowed_to_push/allowed_to_merge arrays (ids read first); POST for release/*.
+
+7. **Owner point 1 (agent sign) is only partly met.** D1 (decisions-round3.md:5) asks V2 images (robot) for all illustrations except 04. Only 01-04 have a V2 result (codex-jobs/ has 01-04 *V2Result folders; 05-12 have a V2 brief but no result), so 8 of 12 illustrations still show the grey block (screenshot verify-shots/werkprocessen-kanban-1440-top.png, caption "Het kleine grijze blok met de blauwe stip is de AI-agent. Het zwarte achthoekige teken op een kaart heeft geen betekenis."). nl/00-start.md:79 says "In een paar oude illustraties" (it is 8 of 12). A picture with a sign that "has no meaning" breaks S4. Fix: finish the V2 jobs 05-12 (round 2 of 2), or treat 05-12 as decorative (no meaning-bearing signs) per S4; correct 00-start.md:79 to the real number.
+
+8. **Kanban verfijnstop has the wrong basis.** nl/02-de-backlog.md:106 "Verfijnstop: maximum in Ready | 3 items (aantal teamleden)". Design: Ready maximum is a fixed 3 (P/kanban/process.md:23, :165, :173, :374 "Ready for development maximum 3"); "= members" is the rule for Next (:173 "Next = members"). nl/werkprocessen/kanban.md:54 and the board legend say "verfijnstop van 3 items" (correct). Design-side inconsistency too: P/kanban/process.md:166 gives Next WIP "3" in the state table while :173 says "Next = members". Settlement: Ready max = 3, fixed; Next = number of members (3 for the example team). Fix: 02:106 -> "3 items"; process.md:166 -> "members (example: 3)".
+
+9. **Autonomous human roles: "three" vs four required.** nl/werkprocessen/autonoom.md:78 "Dit ontwerp heeft drie rollen voor mensen: de aanvrager, de Release Manager en de proceseigenaar", :104 "Je combineert de drie rollen voor mensen", but the table (:85) and nl/05-kies-je-werkproces.md:48 also make DevOps Engineer required (source roles-per-process.md:29 VERPLICHT). Fix: "vier rollen voor mensen" and add DevOps Engineer to the solo sentence, or mark DevOps as the one-time setup role and change the table.
+
+10. **Git how-tos have no roll-back part (rubric B5) and an incomplete card (A7).** nl/git/branch-bijwerken.md, worktrees.md, forks.md, integratiemethode.md change repository state but have no "Terugdraaien" section (the 4 howto/ pages all have one). Examples of what is missing: `git merge --abort` / `git rebase --abort`, ORIG_HEAD or `git reflog` after a wrong rebase, `git worktree remove --force`. Cards lack "Wat je nodig hebt"; no how-to has a time line (rework-log.md:139 removed times for lack of a source). Fix: add "Terugdraaien" to the 4 git how-tos with sourced commands (git-merge, git-rebase pages); add "Wat je nodig hebt".
+
+### Minor
+
+11. Alt texts over 155 characters (rubric E1) on 10 git diagrams: branch-bijwerken.md:31 (174), :45 (175), bug-en-hotfix.md:39 (203), forks.md:30 (228), integratiemethode.md:50 (164), terugdraaien.md:33 (181), werkwijzen.md:37 (166), :54 (163), :73 (181), :91 (168). Fix: shorten; the long text is already below each diagram.
+12. Contrast, colour-blind and keyboard evidence predates the git section: review-shots/contrast.json, cvd-*.png, kbd.json are dated 2026-12-19 17:00; the 11 git diagrams (2026-12-20) were not measured (rubric E3, D12, E6). Fix: rerun the contrast and CVD scripts on git/*.html.
+13. D5 force push case is unclear. nl/git/branch-bijwerken.md:15 and :25 allow rebase only on an unpushed branch, followed by "Een gewone push"; :61 "Moet je als persoon toch een herschreven eigen branch pushen?" never says when this is allowed. D5 (decisions-round3.md:9) and the 5 git.md files have the same gap. Fix: name the case (own branch, pushed, no pull request yet, nobody builds on it) or state that it is an exception outside the rule.
+14. nl/howto/hotfix.md:27 "De agent bouwt de fix op main" contradicts step 4 (:39 "op een eigen branch vanaf main") and nl/git/overzicht.md:35 (agent never pushes to main). Fix: "vanaf main, op een eigen branch".
+15. Route B second pull request: who merges is not stated (nl/howto/hotfix.md:43, nl/git/bug-en-hotfix.md:35). hotfix.md:43 says "Een reviewer", bug-en-hotfix.md:35 "De reviewer van de eerste pull request" (design P/kanban/git.md:18: "the reviewer of T9 ... in the same sitting"). Fix: one wording, plus "en voegt hem samen".
+16. Hotfix diagram nl/specs/hotfix.json: decider labelled "SRE (incident)" though in Scrum met AI, Standaard Agile and Autonoom the incident owner is the Release Manager; the diagram has no route B. nl/howto/hotfix.md:18 says Kanban/Scrumban incident owner is "de persoon met de rol SRE / Operations", but SRE is optional there and P/kanban/process.md names the incident owner "named per incident; default the on-call member". Fix: label "Incident-eigenaar"; add route B as an optional step; reword :18.
+17. nl/04-rollen.md:81 "Incident | Incident-eigenaar (de rol SRE / Operations)" conflicts with Scrum met AI/Agile/Autonoom (Release Manager). Fix: "Incident-eigenaar (per werkproces: SRE / Operations of de Release Manager)".
+18. Parallel form: nl/werkprocessen/scrum-ai.md:69 "De reviewer keurt de pull request goed. Het item gaat naar Done." omits who merges; kanban.md:67, scrumban.md:67, agile.md:64 say "keurt goed en voegt samen" (C2, owner point 4).
+19. One term for one thing (C4): "teamleden" in nl/werkprocessen/kanban.md:48-49 and nl/02-de-backlog.md:106 while nl/naslag/begrippen.md:34 bans "teamlid"; "terugrollen" in nl/04-rollen.md:56-57 and nl/werkprocessen/autonoom.md:24 while begrippen.md:106 bans "terugrol"; the blocked flag is "blocked" (nl/03-de-overdracht.md:50, nl/rollen/flow-lead.md:58) and "Geblokkeerd" (kanban.md:44, scrumban.md:43) and has no glossary entry; begrippen.md:34 says the role list calls the role "Software Engineer" but nl/04-rollen.md:28 says "Developer"; begrippen.md:100 lists 4 integration methods, nl/git/integratiemethode.md:22-29 lists 6.
+20. Glossary gaps (J7): no entry for trunk-based, GitHub flow, Release Flow, git flow, main, commit, CI, DORA (used undefined at nl/git/werkwijzen.md:47), feature flag (nl/rollen/release-manager.md:62, rework-log J20 open), lint-check (nl/howto/project-inrichten.md:58), Handed over, proceseigenaar, aanvrager, bezorg-agent, review-agent.
+21. Titles (T4, D2): "Werken met een fork" (nl/git/forks.md:9) breaks the sibling form of the git how-tos ("Een branch bijwerken", "Een wijziging terugdraaien"); proposal "Bijdragen vanuit een fork". nl/05-kies-je-werkproces.md has type "uitleg" with a task title (type and title disagree).
+22. Version lines: all 36 non-git pages say "ontwerp van de werkprocessen (19 december 2026)" (front matter line 5) and nl/00-start.md:46 "ontwerp van 19 december 2026", though they carry 20-December decisions (hotfix.md, autonoom.md, project-inrichten.md, harde-checks-aanzetten.md). Fix: 20 december 2026 on changed pages.
+23. Citation precision: nl/git/werkwijzen.md:35 "hooguit een paar dagen" and :45 (fix on main with a test) are not on the cited S23 home page; the quotes are on trunkbaseddevelopment.com/short-lived-feature-branches/ ("the branch should only last a couple of days") and /branch-for-release/ ("fix it there with a test ... then cherry-pick"). werkwijzen.md:83 "Microsoft gebruikt het met meer dan 200 pull requests per dag": source says the VSTS team, 2018 ("build, review and merge over 200 pull requests a day").
+24. nl/git/worktrees.md:64 "Je kiest de naam van de branch niet zelf": the doc says "By default ... on a new branch named worktree-<name>" (you choose <name>; a WorktreeCreate hook can replace creation). Fix: "De branch heet altijd worktree-<naam>; een naam als fix/SHOP-20-... kan niet."
+25. nl/git/terugdraaien.md:27 "Zolang de vlag op het item staat, komt er geen andere Go" is stricter than P/_common/common.md:62 (D6: a Go is refused only for a release without the merged fix or revert).
+26. nl/naslag/statussen.md: doccheck with automatic language detection reports lang=en and 11 errors (STE-4.2 "Won't", tracker names); with --lang nl: 0 errors. Fix: put tracker names in code or give the page a language hint, so CI with --lang auto passes.
+27. Diagram width: at 1440 px 6 figures need horizontal scroll (git/forks, git/terugdraaien, 3 on git/werkwijzen, scrum-ai bord); at 390 px all 30 scroll (hint shown). Example: verify-shots/fig-git-werkwijzen-2-1440.png cuts the label "cherry-pick, pull request 2" at the right edge.
+28. W:146 (C10) says "ruleset: Restrict updates, ...", but the JSON at W:355-361 has no "update" rule (correctly, because "update" would also block merges). Fix the C10 text.
+29. W:370 Azure: "add the same Azure DevOps policies for the release/ prefix" does not name `--branch-match-type prefix --branch release/` (az repos policy approver-count; Learn branch-policies page: "Use prefix only when you want the policy to apply across a branch folder such as release/").
+30. P/kanban/process.md:143 still explains the count as "so 7 when each is given for one item"; P/_common/common.md:174 (J3) notes "kanban 7". The substance agrees with J4 (5 per item; P4 and P11 batched) and the manual says 5 everywhere (nl/05-kies-je-werkproces.md:49, nl/01-hoe-het-werkt.md:62). Settlement: 5. Fix: reword process.md:143 in the J4 form; drop "kanban 7" from J3 or mark it historical.
+31. Git links from role and process pages: nl/rollen/developer.md "Lees verder" (:118-122) has no link to branch-bijwerken.md or worktrees.md; process pages link only bug-en-hotfix.md (owner point 7).
+32. nl/git/forks.md:25 "Microsoft noemt een fork dan vaak niet nodig"; source S19: "a forking workflow might not be necessary". Fix: "misschien niet nodig".
+33. Hotfix "Wat je nodig hebt" (nl/howto/hotfix.md:15) says "een melding of een alert"; D12 says a hotfix starts from a user report taken in by the service desk or another person. Align with D12 when finding 1 is fixed.
+
+## 1. Facts (source opened and quote confirmed)
+
+Source text fetched 2026-12-20; "quote" = text found in the fetched page.
+
+| # | Claim (file:line) | Source | Quote found | Verdict |
+|---|---|---|---|---|
+| 1 | --no-ff always makes a merge commit (integratiemethode.md:55) | git-merge S1 | "With --no-ff, create a merge commit in all cases" | SUPPORTED |
+| 2 | Fast-forward only if target did not diverge (integratiemethode.md:71, begrippen.md:96) | git-merge S1 | "--ff-only ... When not possible, refuse to merge" | SUPPORTED |
+| 3 | Rebase gives new commits; never rewrite what others build on (branch-bijwerken.md:27) | git-rebase S2 | "Rebasing ... a branch that others have based work on is a bad idea: anyone downstream ... forced to manually fix their history" | SUPPORTED |
+| 4 | Rebase before push, never after (branch-bijwerken.md:15) | Pro Git S21; GitHub S22 | "never rebase anything that you've pushed somewhere"; "bad practice to rebase commits when you've already pushed" | SUPPORTED |
+| 5 | Open PR: merge main, not rebase (branch-bijwerken.md:15, forks.md:51) | Atlassian S20 | "avoid using git rebase after creating the pull request ... incorporated with git merge" | SUPPORTED |
+| 6 | --force-with-lease fails if someone changed the branch (branch-bijwerken.md:62) | git-push S3 | "if the current value of the remote ref is the expected value. git push fails otherwise" | SUPPORTED |
+| 7 | Background fetch defeats the lease; --force-if-includes (branch-bijwerken.md:63) | git-push S3 | "trivially defeated if some background process is updating refs" | SUPPORTED |
+| 8 | Force push can lose commits (overzicht.md:36) | git-push S3 | "can cause the remote repository to lose commits" | SUPPORTED |
+| 9 | GitHub "Update branch" = merge (branch-bijwerken.md:41) | GitHub S13 | "Click Update branch to perform a traditional merge" | SUPPORTED |
+| 10 | Cherry-pick copies commit as new commit; -x for backports (integratiemethode.md:66) | git-cherry-pick S4 | "recording a new commit for each"; "-x ... backporting a fix to a maintenance branch" | SUPPORTED |
+| 11 | Revert = new commit; merge needs -m (terugdraaien.md:18, :43) | git-revert S5 | "record some new commits"; "you do not know which side of the merge should be considered the mainline" | SUPPORTED |
+| 12 | Revert of merge: re-merge brings only new commits (terugdraaien.md:47) | git-revert S5 | "later merges will only bring in tree changes introduced by commits that are not ancestors" | SUPPORTED |
+| 13 | Do not revert-of-revert blindly (terugdraaien.md:51) | revert-a-faulty-merge S8 | "do not 'revert of revert' blindly without thinking" | SUPPORTED |
+| 14 | GitHub revert of a merged PR makes a new PR (terugdraaien.md:39) | GitHub S38 | "Reverting a merged pull request creates a new pull request" | SUPPORTED |
+| 15 | Squash loses author and time (integratiemethode.md:44) | GitHub S9 | "You lose information about when specific changes were originally made and who authored" | SUPPORTED |
+| 16 | Do not continue on a branch after squash (integratiemethode.md:45) | GitHub S9 | "If you continue working on the head branch ... commits that you previously squashed ... conflicts" | SUPPORTED |
+| 17 | No squash for long-lived branches (integratiemethode.md:46) | GitLab S15 | "You should not squash and merge long-running branches" | SUPPORTED |
+| 18 | Squash = one commit per item on main (integratiemethode.md:43) | Microsoft S16 | "has one commit for each merged branch" | SUPPORTED |
+| 19 | Merge commit on GitHub uses --no-ff (integratiemethode.md:55) | GitHub S10 | "merged using the --no-ff option" | SUPPORTED |
+| 20 | Rebase-and-merge: new ids and new committer (integratiemethode.md:70) | GitHub S9 | "Always updates the committer information and creates new commit SHAs" | SUPPORTED |
+| 21 | Signed commits rule out rebase-and-merge (integratiemethode.md:78) | GitHub S11, S9 | "GitHub doesn't have access to the committer's private signing keys" | SUPPORTED |
+| 22 | GitHub signs the squash commit itself (integratiemethode.md:78) | GitHub S11 | "GitHub will automatically use GPG to sign commits you make using the web interface" | SUPPORTED (squash via web UI only) |
+| 23 | Linear history blocks merge commits (integratiemethode.md:72) | GitHub S12 | "prevents collaborators from pushing merge commits ... must use a squash merge or a rebase merge" | SUPPORTED |
+| 24 | Fix on main, cherry-pick to release; release branch not merged back (werkwijzen.md:71, :81) | Microsoft S18 | "Use cherry-picking instead of merging"; "isn't merged back into the main branch" | SUPPORTED |
+| 25 | Release Flow: hotfix starts in main, cherry-pick to release branch, PR on release branch (werkwijzen.md:81, bug-en-hotfix.md:37) | Thomson G15 | "we cherry-pick those changes from master into the release branch"; "pull request template for our release branches" | SUPPORTED |
+| 26 | "Microsoft ... meer dan 200 pull requests per dag" (werkwijzen.md:83) | Thomson G15 | "build, review and merge over 200 pull requests a day" (VSTS team, 2018) | SUPPORTED, wording (finding 23) |
+| 27 | Release branch name releases-M130 (werkwijzen.md:73) | Thomson G15 | "releases/M130" | SUPPORTED as source name; conflicts with design (finding 5) |
+| 28 | Branch lives at most a few days (werkwijzen.md:35) | S23 short-lived page | "the branch should only last a couple of days" (not on cited home page) | SUPPORTED, citation (finding 23) |
+| 29 | DORA: <= 3 active branches, merge daily (werkwijzen.md:47) | DORA S31 | "Have three or fewer active branches"; "at least once a day" | SUPPORTED |
+| 30 | GitHub flow: delete branch after merge; no hotfix described (werkwijzen.md:60, :62) | GitHub S24 | "After you merge your pull request, delete your branch"; "hotfix" absent | SUPPORTED |
+| 31 | Driessen advises GitHub flow for continuous delivery (werkwijzen.md:64, :103) | nvie S27 | "I would suggest to adopt a much simpler workflow (like GitHub flow)" | SUPPORTED |
+| 32 | Git flow hotfix from main, back to develop or open release branch (werkwijzen.md:99) | nvie S27, Atlassian S30 | "Hotfix branches are created from the master branch"; "when a release branch currently exists ... merged into that release branch" | SUPPORTED |
+| 33 | No new features on a release branch (werkwijzen.md:101) | nvie S27 | "Adding large new features here is strictly prohibited" | SUPPORTED |
+| 34 | Fork: Microsoft advises forks for casual committers (forks.md:24) | Microsoft S19 | "large number of casual or infrequent committers ... we recommend the forking workflow" | SUPPORTED |
+| 35 | Fork for 2-5 developers often not needed (forks.md:25) | Microsoft S19 | "might not be necessary" | SUPPORTED, wording (finding 32) |
+| 36 | Sync fork: fetch upstream, merge into default branch (forks.md:46-49) | GitHub S37 | "git fetch upstream"; "Merge the changes from the upstream default branch" | SUPPORTED |
+| 37 | Fork definition (forks.md:18) | GitHub S41 | "Forks are repositories that start as copies of another repository, called the upstream repository" | SUPPORTED |
+| 38 | Worktree: several branches checked out; branch in one worktree only (worktrees.md:18, :43) | git-worktree S7 | "check out more than one branch at a time"; "refuses ... already checked out by another worktree" | SUPPORTED |
+| 39 | remove only clean; --force; prune; lock; submodules incomplete; refs shared (worktrees.md:37-48) | git-worktree S7 | "Only clean worktrees ... can be removed"; "with --force"; "prevents it from being moved or deleted"; "support for submodules is incomplete"; "all refs starting with refs/ are shared" | SUPPORTED |
+| 40 | claude --worktree: .claude/worktrees/<naam>/, branch worktree-<naam> (worktrees.md:64) | Claude Code S34 | "created under .claude/worktrees/<name>/ ... on a new branch named worktree-<name>" | SUPPORTED, wording (finding 24) |
+| 41 | .gitignore tip; .worktreeinclude; fresh checkout lacks .env (worktrees.md:44, :66-67) | Claude Code S34 | "Add .claude/worktrees/ to your .gitignore"; ".worktreeinclude"; "untracked files like .env ... are not present" | SUPPORTED |
+| 42 | Exit asks keep or remove; ignored files can be lost (worktrees.md:68) | Claude Code S34 | "Claude prompts you to keep or remove"; "you can lose them at exit" | SUPPORTED |
+| 43 | Subagent isolation: worktree, removed without changes (worktrees.md:69) | Claude Code S35 | "remove the worktree if the subagent makes no changes" | SUPPORTED |
+| 44 | git worktree add outside .claude/worktrees/ not cleaned (worktrees.md:70) | Claude Code S34 | "You created the worktree with git worktree add outside .claude/worktrees/" (listed as not swept) | SUPPORTED |
+| 45 | Same files or dependencies: one session or subagent beats a team (worktrees.md:72) | Claude Code S36 | "For sequential tasks, same-file edits, or work with many dependencies, a single session or subagents are more effective" | SUPPORTED |
+| 46 | Own port and test database per worktree (worktrees.md:23) | none | page says itself "Wij vonden er ook geen andere bron voor" | NO SOURCE (declared as design rule; acceptable) |
+
+Setup wizard (written from memory), checked against official docs:
+
+| # | Item (W:line) | Source | Finding | Verdict |
+|---|---|---|---|---|
+| W1 | Ruleset JSON, include `~DEFAULT_BRANCH` and `refs/heads/release/*` (W:355-356) | GitHub REST rules | "Also accepts ~DEFAULT_BRANCH"; patterns allowed | SUPPORTED |
+| W2 | pull_request parameters (W:358-359) | GitHub REST rules | the 5 required fields are present; `allowed_merge_methods` is optional | SUPPORTED |
+| W3 | required_status_checks with integration_id, strict (W:360-361) | GitHub REST rules | "integration_id integer The optional integration ID"; "strict_required_status_checks_policy boolean Required" | SUPPORTED |
+| W4 | Rulesets on every plan (implied by D11b) | GitHub about-rulesets | private repos need Pro, Team, or Enterprise Cloud | condition missing (finding 4) |
+| W5 | C10 "Restrict updates" (W:146) vs JSON | GitHub available rules | JSON has no update rule | text mismatch (finding 28) |
+| W6 | GitLab PATCH with push_access_level/merge_access_level (W:370) | GitLab protected branches API | PATCH takes allowed_to_push/allowed_to_merge arrays; access_level there is Premium only | WRONG (finding 6) |
+| W7 | GitLab wildcard release/* (W:370) | GitLab protected branches page and API | "Name of the branch or wildcard"; example "release/*" in list output | SUPPORTED (needs POST, finding 6) |
+| W8 | GitLab default branch protected; POST on protected returns 409 (W:370) | GitLab protected branches page | "The default branch for your repository is protected by default" (409 not re-checked) | SUPPORTED in part |
+| W9 | Azure approver-count required parameters (W:369) | az repos policy approver-count | "Required Parameters --allow-downvotes --blocking --branch --creator-vote-counts --enabled --minimum-approver-count --repository-id --reset-on-source-push" | SUPPORTED |
+| W10 | Azure policies for release/ prefix (W:370) | az docs; Learn branch-policies | needs `--branch-match-type prefix` | incomplete (finding 29) |
+
+## 2. Consistency: manual vs design and decisions
+
+| Check | Manual | Design / decision | Result |
+|---|---|---|---|
+| Kanban Ready maximum | 02:106 "3 (aantal teamleden)"; kanban.md:54 "3" | kanban/process.md:23,165,374 "maximum 3"; :173 Next = members | CONFLICT in 02:106; settled: 3 fixed (finding 8) |
+| Kanban stops per item | 05:49 "5"; 01:62 five moments | kanban/process.md:143 "5 per item ... so 7"; common J3/J4 "5" | CONSISTENT in substance; settled: 5 (finding 30) |
+| Autonomous hand-over vs D11/D14 | items go to Handed over | D14: no hand-over, attended build in same repo; process.md updated 23:28 | CONFLICT (finding 2) |
+| Autonomous hotfix vs D11 | autonoom.md:146 stays; sre.md:88 handed over | D11; roles-per-process.md:31 stale | CONFLICT (finding 3) |
+| Autonomous hotfix vs D12/D13 | attended build by process owner | D12 unattended + 2 checks; D13 bot pushes; git.md:16 updated | CONFLICT (finding 1) |
+| D5 force-with-lease | branch-bijwerken.md:61-63 people may, agent never | D5; 5 git.md files row "Update the branch" | CONSISTENT; case unclear in both (finding 13) |
+| Release branch name | werkwijzen.md:73 releases-M130; :111 release/<tag> | git-flows.md:19 releases/M<n>; W:356 release/* only | CONFLICT (finding 5) |
+| D4 integration | overzicht.md:55; integratiemethode.md:22-29 | D4; git.md "Into main" rows | CONSISTENT |
+| D6 hotfix main first, route A/B | bug-en-hotfix.md:30-37; hotfix.md:39-49 | D6; git.md route A/B rows | CONSISTENT |
+| D7 worktrees | worktrees.md:22-25 | D7; git.md Worktree rows | CONSISTENT |
+| D8 signed commits | integratiemethode.md:74-78 | D8 | CONSISTENT |
+| D9 git section, 8 pages | 8 pages in nl/git, 11 diagrams | D9 | CONSISTENT |
+| D11b release/* rules | 6 places, absolute | D11b absolute; harde-checks Samenvoegen "Aangeboden" | CONFLICT with plan limits (finding 4) |
+| States per process | process pages, statussen, bug-en-hotfix | process.md Board lines | CONSISTENT (Kanban 8, Scrum 9, Scrumban 8, Agile 7, Autonoom 8 columns) |
+| WIP numbers | kanban.md:48-52; scrum-ai.md:49-54; scrumban.md:47-53; agile.md:46-49; autonoom.md:49-55 | process.md state tables | CONSISTENT (Scrum Refining 5, Scrumban 1/2/1/1 cap 5, order point 1, Agile 3/2, Autonoom 2/2/3/1, Ready max 6, stale 14 days) |
+| Cadence | 05:41 | scrum-ai/process.md:91; agile/process.md:88; scrumban/process.md:81 | CONSISTENT |
+| Decision words | beslissingswoorden.md:19-42 | common.md section H | CONSISTENT |
+| Role verdicts | 04-rollen.md:23-39; process role tables | roles-per-process.md:18-36 | CONSISTENT except SRE autonoom wording (roles-per-process.md:31 stale) and "drie rollen" (finding 9) |
+| Git step columns | overzicht.md:23-28 | git.md rows per process | CONSISTENT |
+| Branch age warning 1 day | overzicht.md:40 | git-flows.md:55 R7 | CONSISTENT |
+| Rollback fix forward 2 days | terugdraaien.md:27 | common.md D5 | CONSISTENT; "geen andere Go" stricter than D6 (finding 25) |
+
+## 3. Consistency inside the manual
+
+| Rule | Result | Evidence |
+|---|---|---|
+| One term per thing (C4, J4) | no | finding 19 (teamleden, terugrollen, blocked/Geblokkeerd, Software Engineer, 4 vs 6 methods) |
+| Glossary complete (J7) | no | finding 20 |
+| Parallel form in tables (C1-C8) | mostly | 05 comparison table and process tables follow one pattern; exceptions finding 18, 17 |
+| Titles (D2, T1-T10) | mostly | no command or code in any H1; "Stap N" gone; exceptions finding 21 |
+| Jargon defined at first use (J1-J2) | mostly | three amigos gone; Behaviour spec, ADR, staging, worktree, squash defined in place; DORA, feature flag, lint-check, CI not (finding 20) |
+| Boards (B1-B10) | yes | each board: title "Het bord van <proces>", numbered columns, two brackets, overdracht marker, card legend, "Niet op het bord" line; verify-shots/fig-werkprocessen-kanban-0-1440.png |
+| Symbols (S1-S8) | partly | diagram signs have legends; 8 illustrations still use the grey block; Kanban picture has a sign "zonder betekenis" (finding 7) |
+
+## 4. Owner feedback (skill-lessons.md 1-8)
+
+| # | Point | Met? | Evidence |
+|---|---|---|---|
+| 1 | Symbols known or explained | PARTLY | captions explain the grey block (verify-shots/werkprocessen-kanban-1440-top.png); V2 robot only on 01-04; 00-start.md:79 understates (finding 7) |
+| 2 | Jargon defined, no "amigos" | MOSTLY | 02-de-backlog.md:51-63 "De drie blikken"; begrippen.md:37 bans amigos; gaps finding 20 |
+| 3 | Process first, then roles | YES | each process page has "Rollen in <proces>" with Verplicht/Optioneel/Niet van toepassing (kanban.md:70-92); 04-rollen.md:19 "Deze pagina is naslag" |
+| 4 | Parallel form | MOSTLY | 05:39-50 one form per row; exceptions finding 18, 19 |
+| 5 | Board diagrams clear | YES | verify-shots/fig-werkprocessen-kanban-0-1440.png: title, "Eén bord ...", bracket "Ontwikkeldeel: alleen in Kanban (kolom 4 tot 8)", legend, limits line |
+| 6 | Titles fit context, no commands | YES | "Een project inrichten" (project-inrichten.md:9); all H1 without commands; one sibling exception (finding 21) |
+| 7 | Git as own section, visual per method, tied to each process | YES | 8 pages, 11 diagrams; bug-en-hotfix.md per process; process pages link to their anchor (kanban.md:141); weaker links from role pages (finding 31) |
+| 8 | No single rule without the other cases | YES | integratiemethode.md:22-29 when / when not; :68-72 "Andere gevallen"; overzicht.md:14 "Soms past een andere methode" |
+
+## 5. Rubric (doc-research.md 10(c), 49 checks): 27 yes / 22 no
+
+| Check | Y/N | Evidence |
+|---|---|---|
+| A1 map page <= 9 elements | Y | 00-start.md:57-69, 5 parts |
+| A2 start page per audience | Y | role pages with situation tables; 00-start.md:23-30 |
+| A3 task in <= 3 clicks | Y | sidebar holds every page |
+| A4 title is task or subject | Y | section 3 |
+| A5 one Diataxis type per page | N | process pages "naslag" hold explanation and steps; 05 "uitleg" holds steps (:68-77) |
+| A6 no matrix to read | N | git/overzicht.md:23 five-process matrix to find own column |
+| A7 how-to card complete | N | no time line; git how-tos lack "Wat je nodig hebt" |
+| B1 one action per step | N | hotfix.md:41 (approve and merge), bug-melden.md:33 (no action) |
+| B2 place named exactly | Y | 01:85-94, 02:83-94 |
+| B3 result or recovery shown | N | hotfix.md steps 3-8 no "Wat je ziet"; git how-tos none |
+| B4 condition before instruction | Y | hotfix.md:42 "Bevat main ...? Maak dan" |
+| B5 roll back + check | N | finding 10 |
+| B6 tutorial one path + clean-up | Y | 06-eerste-item.md:144-147 |
+| B7 process sheets same fields | Y | identical H2 order on 5 pages (script) |
+| B8 headings no skips, one H1 | Y | script: 0 problems in 44 pages |
+| C1 doccheck 0 errors | N | statussen.md 11 errors with --lang auto (finding 26) |
+| C2 warnings fixed | Y | 0 warnings with --lang nl on all pages |
+| C3 one term, glossary complete | N | findings 19, 20 |
+| C4 who acts | Y | steps name person or agent |
+| C5 no contractions, filler | Y | doccheck nl |
+| C6 one language per page | Y | Dutch, English names by glossary rule |
+| D1 one message in caption | Y | e.g. kanban.md:35 |
+| D2 <= 12 nodes, 4 lanes, 2 returns | Y | specs: max 11 steps, 2 returns; git max 4 lanes |
+| D3 labels verb+object, no ids | N | git labels carry ids ("K12 stap 1", "H2 fix") |
+| D4 one start, one end | Y | flow specs |
+| D5 labels next to shapes | Y | screenshots |
+| D6 colours from tokens | Y | 34 colours in nl/img/*.svg, all in b1 tokens (script) |
+| D7 recognisable without colour | Y | hexagon, icon, word; dashed line legend |
+| D8 icon with word, one set | Y | Lucide, legends |
+| D9 >= 14 px at natural width | Y | audit: min_text 14 at 1440/768/390/320 |
+| D10 no decorative picture in a procedure | Y | howto/ and git/ how-tos have none |
+| D11 generated pictures without people/text | N | people by owner wish (99-verantwoording.md:57) |
+| D12 colour-blind check | N | git diagrams not checked (finding 12) |
+| E1 alt <= 155 chars + long text | N | finding 11 |
+| E2 1-2 sentences after diagram | Y | "Het diagram toont ..." on each page |
+| E3 contrast by tool | N | git diagrams not measured (finding 12) |
+| E4 clear link texts | Y | e.g. 00-start.md:25-30 |
+| E5 320 px without 2-D scroll | Y | audit: pages_overflow [] at 320 |
+| E6 keyboard and screen reader by hand | N | kbd.json predates git; no screen reader test |
+| F1 each fact sourced | N | findings 4, 6 |
+| F2 tracker pages match vendor docs | N | statussen.md:19 Linear not checked |
+| F3 owner, date, version shown | Y | site shows "gecontroleerd ... Eigenaar ..." (site/git/werkwijzen.html) |
+| F4 screenshots dated | Y | n.v.t.: no tracker screenshots |
+| F5 design changed without manual | N | D12-D14 changed the design rules, manual not (findings 1, 2) |
+| G1-G4 task test with people | N | no participants (99-verantwoording.md:52) |
+| G5 agent answers each question from one page | N | section 6: 15 PARTIAL, 1 NOT FOUND |
+
+## 6. Task test (site only): 40 COMPLETE, 15 PARTIAL, 1 NOT FOUND of 56
+
+| Audience | # | Answer (short) | Page | Result |
+|---|---|---|---|---|
+| PO | 1 | Type the idea; agent writes flow file; tracker item only at "ready" | 02-de-backlog.md:39, :49 | COMPLETE |
+| PO | 2 | One message, in session or tracker comment; item stays Refining | 02:28, rollen/product-owner.md:67 | COMPLETE |
+| PO | 3 | readycheck.py + own "ready" | 03-de-overdracht.md:28, :35-46 | COMPLETE |
+| PO | 4 | Sprint Review verdict in docs/sprints/<id>.md; no per-item acceptance described | product-owner.md:71 | PARTIAL |
+| PO | 5 | Backlog, agent via /flow, 3 parts + "niet veranderen", spec:draft | howto/bug-melden.md:30-34, :42 | COMPLETE |
+| PO | 6 | "## Learn" in flow file; finding = new Backlog item | product-owner.md:72 | COMPLETE |
+| PO | 7 | No effect on started items | product-owner.md:74 | COMPLETE |
+| PO | 8 | Comparison rows; switch steps | 05:39-50, :68-77 | COMPLETE |
+| Dev | 1 | Room in column; /flow <key>; ready-check reruns | 05:56, rollen/developer.md:67 | COMPLETE |
+| Dev | 2 | Final report list; CI required checks | developer.md:75-85 | COMPLETE |
+| Dev | 3 | In progress; move step moves it; Kanban: pr again | developer.md:70 | COMPLETE |
+| Dev | 4 | ADR in docs/decisions/ or design file | developer.md:72 | COMPLETE |
+| Dev | 5 | Back to Design: only Scrumban row | developer.md:72 | PARTIAL |
+| Dev | 6 | Agent repairs; In progress | developer.md:70; kanban.md:120 | COMPLETE |
+| Dev | 7 | Choose: this run or new item | 03:96; bug-melden.md:36 | COMPLETE |
+| Dev | 8 | docs/backlog/<key>.md, line **Board:**, move step | 01:90-91; statussen.md:15 | COMPLETE |
+| Test | 1 | No testing column | rollen/test-engineer.md:13 | COMPLETE |
+| Test | 2 | Final build report; own result place not defined | test-engineer.md:66 | PARTIAL |
+| Test | 3 | Bug item, Backlog, PO decides | test-engineer.md:64; bug-melden.md | COMPLETE |
+| Test | 4 | Comment on item to PO | test-engineer.md:65 | COMPLETE |
+| Test | 5 | No testing status; checks spread over developer page | developer.md:75-85 | PARTIAL |
+| Test | 6 | Fresh agent, Build phase | test-engineer.md:48 | COMPLETE |
+| Test | 7 | Goal and time; place "Nog niet vastgelegd" | test-engineer.md:67 | PARTIAL |
+| Test | 8 | Sets no status | test-engineer.md:13 | COMPLETE |
+| QA | 1 | Test strategy per epic, not per project | rollen/qa-engineer.md:61 | PARTIAL |
+| QA | 2 | Gates = CI jobs; change via PR + code owner; no list per gate | qa-engineer.md:47, :63 | PARTIAL |
+| QA | 3 | Quality report contents | qa-engineer.md:66 | COMPLETE |
+| QA | 4 | Advice go/no-go in report; RM decides | qa-engineer.md:62 | COMPLETE |
+| QA | 5 | Quality report lists flaky tests | qa-engineer.md:64-66 | COMPLETE |
+| QA | 6 | None | qa-engineer.md:14 | COMPLETE |
+| QA | 7 | Compare per-process lists by hand | naslag/harde-checks.md | PARTIAL |
+| QA | 8 | Product vs process | 04-rollen.md:86-94 | COMPLETE |
+| RM | 1 | Column Ready to release / Done / Merged / Release / Awaiting Go | process pages | COMPLETE |
+| RM | 2 | Items, notes, flags, rollback steps, post-deploy check | release-manager.md:45 | COMPLETE |
+| RM | 3 | RM types go; decision log; pipeline deploys; agent never | beslissingswoorden.md:35; 01:79 | COMPLETE |
+| RM | 4 | Rollback first, then fix forward or revert | 01:100-108; git/terugdraaien.md | COMPLETE |
+| RM | 5 | Release record and CHANGELOG.md, agent writes | release-manager.md:64 | COMPLETE |
+| RM | 6 | Rehearsal date only for autonomous | release-manager.md:63 | PARTIAL |
+| RM | 7 | Done (Scrum: Released), move step; issue closed | statussen.md; 06:133 | COMPLETE |
+| RM | 8 | Flag listed with removal item; owner and term undefined | release-manager.md:62, :66 | PARTIAL |
+| Solo | 1 | Kanban; all roles | 05:23; kanban.md:96-100 | COMPLETE |
+| Solo | 2 | Review replaced by agent-review; no solo list of checks | kanban.md:98 | PARTIAL |
+| Solo | 3 | docs/backlog/ (file mode) | begrippen.md:26 | COMPLETE |
+| Solo | 4 | agent-review CI check | kanban.md:98; 06:120 | COMPLETE |
+| Solo | 5 | 8 phases; "light" stages not named | 01:25-38 | PARTIAL |
+| Solo | 6 | Decision word, log line, "Approved:" copy | 01:60, :80; beslissingswoorden.md | COMPLETE |
+| Solo | 7 | Daily meeting = board brief; other events for one person not given | kanban.md:100 | PARTIAL |
+| Solo | 8 | /setup process; items move; history kept | 05:68-77 | COMPLETE |
+| Git | G1 | Wanneer merge ik main in mijn branch? Pushed or PR open | git/branch-bijwerken.md:15, :24 | COMPLETE |
+| Git | G2 | Hotfix als main werk zonder Go bevat? Main first, release branch from tag, cherry-pick -x, 2nd PR | howto/hotfix.md:39-46; bug-en-hotfix.md:30-37 | COMPLETE |
+| Git | G3 | Hoe werk ik met twee agents tegelijk? One worktree each, own port and DB | git/worktrees.md:20-27, :50-58 | COMPLETE |
+| Git | G4 | Hoe heet de releasebranch met Release Flow, en is hij beschermd? Two names | werkwijzen.md:73 vs :111 | PARTIAL |
+| Git | G5 | Merge commit terugdraaien? git revert -m 1 as new PR | terugdraaien.md:43 | COMPLETE |
+| Git | G6 | Gerebased na push: veilig pushen? --force-with-lease --force-if-includes | branch-bijwerken.md:62-63 | COMPLETE |
+| Git | G7 | Wie voegt de pick-PR samen, welke tag? Tag on release branch; merger not stated | bug-en-hotfix.md:35 | PARTIAL |
+| Git | G8 | Waar gaat de code van een item dat niet zonder toezicht kan (één repo, één proces)? Manual says "Handed over", D14 says attended build here | autonoom.md:123 (wrong) | NOT FOUND |
+
+## 7. Visual
+
+- Site checks (audit_site.py, run 2026-12-20): 0 pages overflow at 1440/768/390/320; min diagram text 14 px at every width; 30 diagrams; scrolling figures 6/17/30/30, all with a hint.
+- Screenshots: verify-shots/00-start-1440-top.png, 00-start-390-top.png, werkprocessen-kanban-1440-top.png, werkprocessen-kanban-390-top.png, git-werkwijzen-1440-top.png, git-bug-en-hotfix-390-top.png; diagrams at natural width: verify-shots/svg-git-*.png (11), fig-*-1440.png and fig-*-390.png. (Element shots of tall figures show the sticky site header over the figure; that is an artefact of the shot method, not of the site.)
+- Diagram reading: no overlap seen in the 11 git diagrams; labels at most 4 words except "merge commit: fetch upstream" (git-fork, 4 words) and "cherry-pick, pull request 2" (wraps in its box); git labels carry item ids by design (rubric D3).
+- Site is current: no nl/*.md is newer than its site/*.html.

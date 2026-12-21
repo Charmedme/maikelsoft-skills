@@ -355,5 +355,98 @@ class RunFolders(unittest.TestCase):
             self.assertEqual(stop.exception.code, 2, main.__module__)
 
 
+score = load("devdocs_score", EVALS / "dev-docs" / "score.py")
+FIXTURES = EVALS / "dev-docs" / "fixtures"
+
+
+class DevDocsScore(unittest.TestCase):
+    """The check kinds of evals/dev-docs/score.py for the manual cases 23-27, on a run folder in a temp folder."""
+
+    def setUp(self):
+        self.run = pathlib.Path(tempfile.mkdtemp(prefix="devdocs-score-"))
+        self.addCleanup(shutil.rmtree, self.run, True)
+
+    def check(self, kind, value, out=None):
+        ev = {"assertions": [{"check": kind, "value": value}]}
+        result = score.score_run(ev, out, {"fixtures": str(FIXTURES)}, self.run)["checks"][0]
+        return result["passed"], result["got"]
+
+    def write(self, rel, text):
+        (self.run / rel).parent.mkdir(parents=True, exist_ok=True)
+        (self.run / rel).write_text(text, encoding="utf-8")
+
+    def test_an_output_folder_adds_the_errors_of_each_page(self):
+        ev = {"output": "docs/", "assertions": [{"check": "errors_max", "value": 0}]}
+        self.assertIs(score.find_output(ev, self.run), False)
+        self.write("docs/a.md", "# A\n\nThe tool reads the file.\n")
+        self.write("docs/sub/b.md", "# B\n\nThe tool writes the file.\n")
+        self.assertEqual(score.find_output(ev, self.run), self.run / "docs")
+        result = score.score_run(ev, self.run / "docs", {}, self.run)
+        self.assertEqual(result["metrics"]["files"], 2)
+        self.assertTrue(result["checks"][0]["passed"])
+
+    def test_a_case_without_output_runs_the_folder_checks_only(self):
+        self.write("tools.md", "- Skill dev-docs:doc-manual\n")
+        self.assertEqual(self.check("tool_ran", r"Skill .*doc-manual"), (True, True))
+        self.assertEqual(self.check("tool_ran", r"oascheck"), (False, False))
+        self.assertEqual(self.check("errors_max", 0), (False, "no output"))
+
+    def test_no_change_compares_with_the_sources_in_order(self):
+        value = {"dir": "repo", "from": ["<fixtures>/planbord-app", "<fixtures>/planbord-manual-faulty"]}
+        shutil.copytree(FIXTURES / "planbord-app", self.run / "repo")
+        shutil.copytree(FIXTURES / "planbord-manual-faulty", self.run / "repo", dirs_exist_ok=True)
+        self.assertEqual(self.check("no_change", value), (True, []))
+        self.write("repo/docs/manual/index.md", "changed\n")
+        self.write("repo/docs/_meta/manual/verify.md", "new\n")
+        self.assertEqual(self.check("no_change", value), (False, ["docs/_meta/manual/verify.md", "docs/manual/index.md"]))
+        self.assertEqual(self.check("no_change", {**value, "allow": ["docs/_meta/*", "docs/manual/*"]}), (True, []))
+
+    def test_file_exists_and_file_contains_each(self):
+        self.write("docs/a.md", "---\nstatus: draft\n---\n")
+        self.write("docs/b.md", "---\nstatus: ready\n---\n")
+        self.assertEqual(self.check("file_exists", ["docs/a.md"]), (True, []))
+        self.assertEqual(self.check("file_exists", "docs/c.md"), (False, ["docs/c.md"]))
+        each = {"file": "docs/*.md", "pattern": "^status: draft$", "each": True}
+        self.assertEqual(self.check("file_contains", each), (False, ["docs/b.md"]))
+        self.assertEqual(self.check("file_contains", {**each, "each": False}), (True, True))
+        self.assertEqual(self.check("file_contains", {**each, "file": "none/*.md"}), (False, "none/*.md"))
+
+    def test_pins_exact(self):
+        self.write("site/package.json", json.dumps({"dependencies": {"astro": "6.1.2"},
+                                                    "devDependencies": {"sharp": "^0.34.1"}}))
+        self.assertEqual(self.check("pins_exact", "site/package.json"), (False, ["sharp@^0.34.1"]))
+        self.write("site/package.json", json.dumps({"dependencies": {"astro": "6.1.2"}}))
+        self.write("versions.json", json.dumps({"packages": {"astro": {"version": "6.1.3"}}}))
+        value = {"file": "site/package.json", "versions": str(self.run / "versions.json")}
+        self.assertEqual(self.check("pins_exact", value), (False, ["astro@6.1.2"]))
+        self.write("versions.json", json.dumps({"packages": {"astro": {"version": "6.1.2"}}}))
+        self.assertEqual(self.check("pins_exact", value), (True, []))
+
+    def test_pagecheck_errors_max_on_the_fixtures(self):
+        shutil.copytree(FIXTURES / "mergeguard-dev", self.run / "good")
+        shutil.copytree(FIXTURES / "planbord-manual-faulty", self.run / "bad")
+        good = {"profile": "developer", "meta": "good/docs/_meta/developer", "content": "good/docs/developer", "max": 0}
+        self.assertEqual(self.check("pagecheck_errors_max", good), (True, 0))
+        bad = {"profile": "end-user", "meta": "bad/docs/_meta/manual", "content": "bad/docs/manual", "max": 0}
+        passed, errors = self.check("pagecheck_errors_max", bad)
+        self.assertFalse(passed)
+        self.assertGreater(errors, 0)
+        passed, got = self.check("pagecheck_errors_max", {**good, "meta": "good/none"})
+        self.assertFalse(passed)
+        self.assertTrue(got.startswith("exit 2"))
+
+    def test_the_faulty_manual_has_its_planted_faults(self):
+        """Case 25: pagecheck finds the planted faults that a script can find (the reviewers find the others)."""
+        out = subprocess.run([sys.executable, str(score.PAGECHECK), "--profile", "end-user", "--meta",
+                              "docs/_meta/manual", "--content", "docs/manual", "--format", "json"],
+                             cwd=FIXTURES / "planbord-manual-faulty", capture_output=True, text=True)
+        rules = {f["rule"] for f in json.loads(out.stdout) if f["severity"] == "error"}
+        self.assertTrue({"PC-TITLE-CODE", "PC-NL", "PC-TERMS", "PC-IMG", "PC-LEAK"} <= rules, rules)
+        plan = subprocess.run([sys.executable, str(score.PAGECHECK), "--profile", "end-user", "--meta",
+                               "docs/_meta/manual", "--plan", "--format", "json"],
+                              cwd=FIXTURES / "planbord-manual-faulty", capture_output=True, text=True)
+        self.assertIn("PC-PLAN-ORDER", {f["rule"] for f in json.loads(plan.stdout)})
+
+
 if __name__ == "__main__":
     unittest.main()

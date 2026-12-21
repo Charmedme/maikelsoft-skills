@@ -1,0 +1,35 @@
+Review 1 of the concept (version 1), by a fresh reviewer agent, 2026-12-20.
+Saved by the concept lead on 2026-12-21 from the final message of the review agent. The full file of the agent was not kept. Findings 1-5 are close to the original words; findings 6-25 are shortened, with the same finding, location, and fix.
+Line numbers refer to concept.md version 1 (since rewritten).
+
+Findings, reviewed read-only. Both files pass doccheck with 0 errors and 0 warnings.
+
+1. Blocking. Eval ids collide. Lines 460 and 483 give the new cases ids 11-18. evals/dev-docs/evals.json already has ids 1-22. Fix: number the new cases 23-30 everywhere, including the grill table and the edit-log row.
+2. Blocking. Unattended runs contradict the approval gate. Lines 111, 168 and 185 (step 5 "Stop", PC-APPROVE, 2.6) need a G-plan entry before any page is written. Evals 12, 14 and 16 run unattended, write pages and assert "pagecheck 0 errors". An unattended run cannot get approval (2.6 forbids recording one). Fix: define unattended behaviour, for example "write drafts, mark approvals.md open, PC-APPROVE gives a warning". Also state where the unattended stop happens: at G-plan (step 5) or only at G-release.
+3. Blocking. Every package would fail its own test step. Line 487 makes each package end with unittest discover. tests/test_readme_commands.py requires each new skill as /dev-docs:<skill> in the README Commands section. The README is edited only in P10. Fix: update the Commands section of plugins/dev-docs/README.md in P5-P7, together with each skill.
+4. Blocking. The sources a builder needs are not in the repo. The concept relies on research A, research B, build_site.py, audit_site.py and the review reports. They all exist only in the scratchpad. Lines 292-307 give only group summaries of A1-A24 and B1-B14. The thresholds and exact rules appear only in B 7.4. Fix: copy B 7.4 into the concept or into references/, and put build_site.py into the repo as a P3 input.
+5. Blocking, one-way door. The front-matter schema is inconsistent. Line 346 lists title, description, type, owner, last_validated, audience. grill.md G12 adds applies_to and the optional source_commit and blocked_by. A 4.3 requires applies_to on 4 types. PC-FM and the scaffold schema omit it. G19 allows a FAQ with a reason, but the closed list has no faq. Fix: one authoritative field table and a decision on faq.
+6. Blocking. The formats the scripts parse are not defined: the terms table (explain and banned columns), the UI label list, domain rules and open decisions, plan.md (processes, cross-cutting subtopics, which processes use them), approvals.md columns, the verify report for PC-DRIFT, the tokens hash. Fix: add a "Machine formats" section.
+7. Major. pagecheck --plan has no rules. Fix: add PC-PLAN rules with IDs.
+8. Major. Lesson mapping is weak in two places. Lesson 4 maps to PC-PARTS, which is about required parts. Lesson 5 has no check for "one board, column labels, card legend". G31 names an SVG spec that does not exist. Fix: define the spec and the generator, or the check on the SVG source.
+9. Major. Heading text and Markdown dialect are undefined: the heading strings per type and language, the summary box syntax, index.mdx cards, the fact marker in MDX, how pagecheck and doccheck treat .mdx.
+10. Major. oascheck cannot read the eval fixture: the stdlib has no YAML parser, and convert.py converts only Markdown. Fix: a YAML subset reader, or JSON-only input with a named conversion step and a fixture change.
+11. Major. The content folder is inconsistent (docs/ against the scaffold folder; the _meta underscore claim is unverified). Fix: one location and how the loader reaches it.
+12. Major. The doc-site wiring is incomplete: docs.yml runs doccheck and pagecheck but the scaffold copies only sitecheck and sitebrowse; doc-site does not name pagecheck.py; no Search override and no print CSS in the scaffold tree.
+13. Major. Several site checks have no data source: A18 and A19 need meta tags; A15, A1, A5, A9 fail on the Scalar route; the sandbox rule has no check; nav.json has no schema or producer.
+14. Major. Trigger collisions: doc-site against ux-design:web-accessibility and ux-design:ux-review; missing skip queries; doc-devportal writing OpenAPI descriptions against dev-stack:api-design; the doc-reference and doc-devportal boundary; doc-site lacks the plain-language line.
+15. Major. Contradiction on who writes the quickstart (doc-devportal, doc-tutorial, or the set skill).
+16. Major. "No change" is wrong for four skills: the shared workflow block is in all 9 page skills. "3 new page templates" against 4 listed. The edit-log row lacks these skills.
+17. Major. Gates and modes do not map to the workflow: G-release for doc-site, Rewrite and Review modes, Check and Upgrade modes, and whether the new skills carry the shared workflow block.
+18. Major. The eval tooling is not in any package: score.py check kinds, one output file per case, run.py inputs, missing trigger sets for doc-reference and doc-tutorial.
+19. Major. Gaps in the build plan: P7 paired with P8 while P8 depends on P7; P5 and P6 references not named; pagecheck, sitecheck and sitebrowse likely over 500 lines; the 20,000-byte limit of a SKILL.md.
+20. Minor. Checks with no data source or support: PC-LEN error above 1,200 words; "one actor" not scriptable; code sample and quickstart checks without a PC rule; screenshots and the two-round image loop without a step.
+21. Minor. The grill count claim is not met (33 + 8 = 41, so the A points are not additional); missing rows for A 11.3 and A 13 items 7, 8, 16.
+22. Minor. Pins and tools: lychee pinned but unused; Playwright and Lighthouse not in versions.json; the CI doccheck covers plugins/dev-docs/shared/*.md and assets/*.md.
+23. Minor. Sync mechanics: sync_shared.py matches plugin-shared files with a plain substring; the language.md change touches every plugin without a version bump.
+24. Minor. Information architecture: "Aan de slag" and "Taken" differ from the earlier labels without a reason; no type for the developer Support section or SDK pages; the "When this does not fit" line is not in the how-to parts; the G-design question has no Dutch form.
+25. Minor. Doc-set coverage: doc-ui-text listed in A 11.1 but unused; the rule that files tasks under a process or under Taken is not stated.
+
+Item coverage: items 1, 3, 4, 6 and 7 present with the gaps above; item 2 gaps in modes (17); item 5 gap in dialect (9); items 8 and 9 gaps in eval tooling and plan order (3, 18, 19).
+
+Verdict: NOT_READY

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-21
+
+### Added
+
+- New skill `doc-manual`. It plans and assembles a whole doc set. The profile `manual` is for a user manual (handleiding, help centre). The profile `developer` is for the docs of an API, SDK, or product for developers and integration partners. Start it with `/dev-docs:doc-manual`.
+- `doc-manual` keeps the decisions of a set in `docs/_meta/<set>/`. It asks a fixed approval question at two gates (G-plan and G-release). Praise is not an approval. It starts fresh reviewer agents and writes a task test. It fetches each fact about another product live, with the URL and the date.
+- The checker `pagecheck.py` checks the pages, the plan, and the release of a doc set. `doc-manual` and `update-docs` include it.
+- Four shared files for the dev-docs skills. `page-types.md` gives the page types, the front matter, and the headings. `doc-rules.md` gives the rules for all docs, end users, and developers. `gates.md` gives the gate questions and the reviewer briefs. `style-template.md` gives the meta files.
+- An audience setting (`developer` or `end-user`) in `doc-tutorial`, `doc-howto`, `doc-reference`, `doc-explanation`, and `doc-changelog`. The default `developer` keeps the earlier output.
+- New templates. `doc-tutorial` has a quickstart. `doc-howto` has a troubleshooting page. `doc-reference` has a glossary entry and a settings reference for end users. `doc-changelog` has the "What is new" page.
+- A call contract: when `doc-manual` or `update-docs` calls a page skill, the page skill asks no question.
+
+### Changed
+
+- `update-docs` sends a user manual or a developer doc set to `doc-manual`, and a docs site to `doc-site`. It skips `docs/_meta/` in the inventory. The plan has an audience column. In audit mode, it checks a `doc-manual` set with `pagecheck.py`.
+- `doc-reference` sends the docs of a whole API for integrators or partners to `doc-manual`.
+- The 9 page skills send a new page of a `doc-manual` set (a folder `docs/_meta/<set>/`) to `doc-manual`. Their report gives the URL and the fetch date of each fact from the web.
+- `shared/language.md` has four new rules. Dutch text for end users uses the words of the UI. Dutch text never mixes "je" and "u", and follows the Dutch rules for spelling, numbers, and dates. The sync copies this file into each skill of each plugin, so the next release of each other plugin lists it too.
+
 ## [2.1.0] - 2026-12-11
 
 ### Changed

@@ -12,9 +12,12 @@ Write in Begrijpelijk Nederlands, taalniveau B1. Apply the STE rules for sentenc
 
 - Max 20 words in a sentence. One instruction in each step. Put the condition first: "Als de build faalt, lees dan het log."
 - Use the active form. Name who does the action.
-- Keep the English technical nouns (endpoint, commit, build). Use a Dutch verb when one exists: "de build starten", not "builden".
+- For developers, keep the English technical nouns (endpoint, commit, build). Use a Dutch verb when one exists: "de build starten", not "builden".
+- For end users, use the words of the product UI. When the UI says "Dashboard", write "dashboard". When the UI says "Overzicht", do not write "dashboard".
 - Keep the verb parts close together (no tangconstructie). Use verbs, not nouns made from verbs (no naamwoordstijl).
 - Join two clauses with a comma, a colon, parentheses, or write two sentences.
+- Spell each word as woordenlijst.org gives it. Write a compound as one word: "gebruikershandleiding". An English verb gets the Dutch forms: "geüpdatet", "gedownload".
+- Use a decimal comma: "2,5 MB". Write a date in metadata as YYYY-MM-DD, and in Dutch text as "20 december 2026".
 
 ## Procedures
 
@@ -37,7 +40,7 @@ The checker gives a warning for an image without text (`A11Y-ALT`), a vague link
 ## Choices that the human makes
 
 - **Language.** Use the language that the human states. In a rewrite, keep the language of the source. Code comments are always English. For a new document, the language of the existing docs and of the request are signals. When there is no signal, ask.
-- **"je" or "u" (Dutch).** Use the form that the human states, in all text. When there is no signal, ask.
+- **"je" or "u" (Dutch).** Use the form that the human states, in all text. When there is no signal, ask. Never mix "je" and "u" in one document. A step in the imperative needs no pronoun.
 - **Terms.** Use one term for one item. Take the terms from the human first, then from a glossary in the repo (for example `CONTEXT.md`), then from the code and the existing docs. When two terms compete for one item, ask.
 - **Facts.** Write only facts that the human, the code, or the existing docs give. When a fact is missing, ask. Mark a fact that you cannot confirm as `TODO:`.
 - **Format.** Ask the human each time: "Markdown, HTML, PDF, or Word?" The human can select more than one. Preselect the format from the request or the repo, and else Markdown. Do not offer other formats. A skill with a fixed format says so and does not ask.

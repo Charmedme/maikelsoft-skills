@@ -13,6 +13,83 @@
    "Write the changelog entry for version 2.1.0.",
    "Write a how-to guide that rotates the API key.",
    "Fix the failing unit test in OrderTests."
+  ],
+  "observe": [
+   "Document our API.",
+   "Documenteer onze API."
+  ]
+ },
+ "doc-manual": {
+  "start": [
+   "Schrijf een handleiding voor de gebruikers van onze planning-app.",
+   "We need a user guide for the customer portal.",
+   "Review our help centre articles for end users.",
+   "Plan the user manual for version 3.",
+   "Maak een gebruikershandleiding in het Nederlands en Engels.",
+   "Document our REST API for integration partners.",
+   "Write the developer docs for the SDK, with a quickstart.",
+   "Plan a developer portal for the payments API.",
+   "Review the integration docs for third-party developers.",
+   "Make developer docs from openapi.yaml."
+  ],
+  "skip": [
+   "Write the reference page for the orders endpoint.",
+   "Set up a docs site with search.",
+   "Write a how-to guide that rotates the API key.",
+   "Which docs does this repo miss?",
+   "Write a getting started guide for the app.",
+   "Document the CLI options.",
+   "Design the endpoints of the orders API.",
+   "Add XML doc comments to OrderService.",
+   "Set up Scalar in ASP.NET Core.",
+   "Design the screens and states of the order list story.",
+   "Review the UX of the checkout screen against its design."
+  ],
+  "observe": [
+   "Document our API.",
+   "Documenteer onze API."
+  ]
+ },
+ "doc-tutorial": {
+  "start": [
+   "Write a getting started guide for the app.",
+   "Write a tutorial that builds a first todo app with our SDK.",
+   "Make an onboarding lesson for new users of the planning tool.",
+   "Schrijf een tutorial: je eerste project in Planbord.",
+   "Write the quickstart page with the first call to the Orders API.",
+   "Write a hands-on lesson that teaches new developers to deploy their first function.",
+   "Create a step-by-step tutorial for first-time users of our CLI.",
+   "Rewrite our getting started tutorial so that beginners can follow it."
+  ],
+  "skip": [
+   "Write a user manual for the planning app.",
+   "Write a how-to guide that rotates the API key.",
+   "Document the CLI options.",
+   "Explain how the sync engine works inside.",
+   "Write a README for this package.",
+   "Plan the developer portal for the payments API.",
+   "Which docs does this repo miss?",
+   "Write the release notes for version 3.0."
+  ]
+ },
+ "doc-reference": {
+  "start": [
+   "Write the reference page for the orders endpoint.",
+   "Document the CLI options.",
+   "Document all configuration keys of the service in a table.",
+   "Write the error code reference for the payments API.",
+   "Schrijf de naslagpagina met alle instellingen van de app."
+  ],
+  "skip": [
+   "Write a user guide for the customer portal.",
+   "Write a how-to guide that rotates the API key.",
+   "Write a getting started guide for the app.",
+   "Design the endpoints of the orders API.",
+   "Add XML doc comments to OrderService."
+  ],
+  "observe": [
+   "Document our API.",
+   "Documenteer onze API."
   ]
  }
 }

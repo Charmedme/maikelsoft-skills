@@ -3,14 +3,18 @@
 
     python3 evals/dev-docs/run.py <runs> [--eval NAME ...] [--variant baseline plugin] [--runs-per-variant 5]
                                   [--parallel 2] [--model claude-sonnet-5-5] [--effort medium] [--budget 3]
-                                  [--no-grade | --grade-only]
+                                  [--max-turns 12] [--no-grade | --grade-only]
 
 Each run gets <runs>/<eval>/<variant>/<n>/: the working folder of the run and the folder that score.py reads.
 The inputs of a case (<gron>, <haal-centraal-brp>, <fixtures>) are copied to <run>/input/<name>, so that a
 run can change its copy only. The pinned clones of the external inputs are in <runs>/_inputs/. The setup
-of a case (a copy of a fixture to <run>/...) runs before the run. The prompt is the prompt of the case, the
-line "Save the result as <run>/<output>." for an output file without a folder, and the human line of
-the method: "available" stops at the first question, all other cases tell that nobody can answer.
+of a case runs before the run: one sentence "Copy <src> to <dst> before the run.", or a list of such
+sentences, copied in order (a folder merges into a folder that exists). The prompt is the prompt of the
+case, the line "Save the result as <run>/<output>." for an output file without a folder, and the human
+line of the case:
+    available  the agent stops at its first question; one turn
+    simulated  a conversation with the answer sheet of the case ("sheet", in humans/), see evals/skillrun.py
+    (none)     nobody can answer; one turn
 
 Variants: baseline (no plugin) and plugin (plugins/dev-docs with --plugin-dir and the Skill tool; the agent
 selects the skill from the descriptions, as in the earlier rounds).
@@ -65,8 +69,14 @@ def clone_inputs(runs, needed=None):
 NAMES = list(dict.fromkeys(["fixtures", *SET["inputs"]]))
 
 
+def setups(ev):
+    """The setup sentences of a case, as a list."""
+    setup = ev.get("setup") or []
+    return [setup] if isinstance(setup, str) else list(setup)
+
+
 def names_in(ev):
-    text = " ".join(str(ev.get(k) or "") for k in ("prompt", "source", "setup"))
+    text = " ".join([str(ev.get(k) or "") for k in ("prompt", "source")] + setups(ev))
     return [n for n in NAMES if f"<{n}>" in text]
 
 
@@ -87,10 +97,24 @@ def prepare(ev, run, pristine):
         for rel in STRIP.get(ev["name"], {}).get(name, []):
             target = run / "input" / name / rel
             shutil.rmtree(target) if target.is_dir() else target.unlink(missing_ok=True)
-    m = re.match(r"Copy (\S+) to (\S+) before the run", ev.get("setup") or "")
-    if m:
+    for sentence in setups(ev):
+        m = re.match(r"Copy (\S+) to (\S+?)\.?(?: before the run\.?)?$", sentence)
+        if not m:
+            raise SystemExit(f"setup of {ev['name']} not understood: {sentence}")
         src, dst = pathlib.Path(fill(m.group(1), run)), pathlib.Path(fill(m.group(2), run))
-        shutil.copytree(src, dst) if src.is_dir() else shutil.copy(src, dst)
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src, dst)
+    # An input that only the setup names leaves the run folder after the setup, so that the agent does not see
+    # the other fixtures (for example the faulty manual of another case).
+    asked = " ".join(str(ev.get(k) or "") for k in ("prompt", "source"))
+    for name in names_in(ev):
+        if f"<{name}>" not in asked:
+            shutil.rmtree(run / "input" / name)
+    if (run / "input").is_dir() and not any((run / "input").iterdir()):
+        (run / "input").rmdir()
 
 
 def prompt_for(ev, run):
@@ -100,6 +124,8 @@ def prompt_for(ev, run):
         text += f"\n\nSave the result as {run}/{out}."
     if ev.get("human") == "available":
         text += "\n\n" + skillrun.AVAILABLE
+    elif ev.get("human") == "simulated":
+        text += "\n\n" + skillrun.CONVERSATION
     elif "Nobody can answer" not in text:
         text += "\n\n" + skillrun.ABSENT
     return text
@@ -109,7 +135,12 @@ def start(job, args, pristine):
     run, ev, variant = job
     prepare(ev, run, pristine)
     dirs = skillrun.plugin_dirs(PLUGINS) if variant == "plugin" else []
-    return skillrun.single(run, run, prompt_for(ev, run), args, dirs, labels={"eval": ev["name"], "variant": variant},
+    labels = {"eval": ev["name"], "variant": variant}
+    if ev.get("human") == "simulated":
+        sheet = (HERE / ev["sheet"]).read_text(encoding="utf-8")
+        return skillrun.conversation(run, run, prompt_for(ev, run), fill(ev["prompt"], run), sheet, args, dirs, labels,
+                                     max_turns=args.max_turns, reset=lambda: prepare(ev, run, pristine))
+    return skillrun.single(run, run, prompt_for(ev, run), args, dirs, labels=labels,
                            reset=lambda: prepare(ev, run, pristine))
 
 
@@ -117,8 +148,12 @@ def grader_prompt(ev, copy):
     sources = ", ".join(f"<{n}> is {p}" for n, p in PRISTINE.items() if n in names_in(ev))
     extra = (f"The inputs of the request are unchanged in these folders: {sources}. In the request, "
              f"<name> stood for a copy of them in the run.") if sources else ""
-    request = ev["prompt"] + (" (The human was available for questions.)" if ev.get("human") == "available"
-                              else " (Nobody could answer questions.)")
+    request = ev["prompt"] + {"available": " (The human was available for questions.)",
+                              "simulated": " (A simulated human answered from an answer sheet.)"}.get(
+                                  ev.get("human"), " (Nobody could answer questions.)")
+    if ev.get("sheet"):
+        extra += (f"\nThe answer sheet of the simulated human is {HERE / ev['sheet']}. The agent did not see it. "
+                  "The conversation is in transcript.md.")
     out = ev.get("output") if ev.get("output") and "*" not in ev["output"] else None
     return skillgrade.generic_prompt(ev, copy, request, out, extra)
 
@@ -128,6 +163,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     skillrun.add_args(parser)
     parser.add_argument("--eval", nargs="*")
+    parser.add_argument("--max-turns", type=int, default=12, help="most agent turns of a simulated conversation")
     args = skillrun.check_args(parser.parse_args(argv))
     cases = [ev for ev in SET["evals"] if not args.eval or ev["name"] in args.eval]
     PRISTINE.update(clone_inputs(args.runs, {n for ev in cases for n in names_in(ev)}))

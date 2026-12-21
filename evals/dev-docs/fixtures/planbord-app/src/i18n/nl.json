@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "Planbord"
+  },
+  "nav": {
+    "board": "Bord",
+    "releases": "Releases",
+    "members": "Leden",
+    "settings": "Instellingen",
+    "help": "Help"
+  },
+  "board": {
+    "title": "Bord",
+    "newItem": "Nieuw item",
+    "filter": "Filteren",
+    "columns": {
+      "backlog": "Backlog",
+      "doing": "Bezig",
+      "review": "Review",
+      "done": "Klaar"
+    },
+    "wipLimit": "WIP-limiet",
+    "wipExceeded": "De kolom {column} heeft meer items dan de WIP-limiet."
+  },
+  "item": {
+    "title": "Titel",
+    "description": "Beschrijving",
+    "assignee": "Uitvoerder",
+    "criteria": "Acceptatiecriteria",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "move": "Verplaatsen",
+    "linkBranch": "Branch koppelen",
+    "branch": "Branch",
+    "pullRequest": "Pull request",
+    "label": "Label",
+    "labels": {
+      "bug": "Fout",
+      "feature": "Functie",
+      "blocked": "Geblokkeerd"
+    }
+  },
+  "release": {
+    "title": "Releases",
+    "create": "Release maken",
+    "name": "Naam van de release",
+    "pickItems": "Items kiezen",
+    "mergeMethod": "Mergemethode",
+    "methods": {
+      "squash": "Squash merge",
+      "merge": "Merge commit",
+      "rebase": "Rebase"
+    },
+    "publish": "Publiceren",
+    "notes": "Releasenotities"
+  },
+  "members": {
+    "title": "Leden",
+    "invite": "Lid uitnodigen",
+    "role": "Rol",
+    "roles": {
+      "po": "Productowner",
+      "dev": "Ontwikkelaar",
+      "tester": "Tester"
+    }
+  },
+  "quickAdd": {
+    "title": "Quick Add",
+    "hint": "Typ een titel en druk op Enter."
+  },
+  "errors": {
+    "saveFailed": "Het item is niet opgeslagen. Probeer het opnieuw.",
+    "noPermission": "Je hebt geen recht voor deze actie."
+  }
+}

@@ -1,0 +1,21 @@
+# Lessons for the manual skill (from owner feedback, 2026-12-20)
+
+Each lesson becomes a rule or a check in the doc-manual skill.
+
+1. Symbols in illustrations: an abstract symbol (grey tile with a blue dot = AI agent) is not understood. Use a symbol that readers know, or explain it once in a legend. Check each image: "would a new reader name this object?"
+2. Jargon: define a term on first use or replace it ("three amigos"). Say what each person brings, in plain words.
+3. Structure: process first, then the roles of that process (required / optional with what it adds / not applicable). Not a separate role catalogue that assumes every team has every role.
+4. Parallel form: in tables and comparisons, one sentence pattern per column, the same term for the same thing, the same order (for example "Planning, dan pakt een developer" in every row). Applies to all text.
+5. Board diagrams: say clearly that it is one board, which columns it has, which part (backlog / development) each column belongs to, and what a card shows. Title and legend.
+6. Titles: fit the context, describe the task or the topic, no command names ("De wizard /setup doorlopen" -> "Een project instellen"). Siblings use the same form.
+7. Depth on a technical subtopic (git): give it its own section, with a visual per method, and connect it to each process (bug, hotfix, git method per process).
+8. Do not state a single rule ("always squash") without the cases where another action fits (merge, rebase, fast-forward, worktrees).
+9. Image review: max 2 rounds per image request. Check meaning, not only quality.
+10. Praise of the result is not approval of the content. Ask for approval explicitly.
+
+## Lessons 11-15 (from 0643, 2026-12-20 22:45 UTC)
+11. Design drift: freeze the design before a verify run, or rerun the consistency check after each design decision; one decisions file is the single source.
+12. Facts from memory were wrong (GitLab API PATCH vs POST; GitHub ruleset plan availability). Each host or API fact is fetched live with URL and date; plan-dependent features are written conditionally.
+13. A verifier fetches every cited source (mandatory step).
+14. An owner-open decision is one named placeholder in one place.
+15. Domain rules of the owner hold in examples (a hotfix restores existing functionality, adds nothing new).
