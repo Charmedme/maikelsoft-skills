@@ -1,0 +1,34 @@
+URL: https://design-system.service.gov.uk/patterns/service-unavailable-pages/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Rules for service unavailable pages**
+
+**Purpose and use**
+- Use the page when a service is closed on purpose, either for a set period or permanently. For problems with the service, use a different page.
+- Keep a general version ready in case you must close a service before you have details. Update it as soon as you know the return date.
+
+**Structure and title**
+- Page title: "Sorry, the service is unavailable – service name – GOV.UK"
+- H1: "Sorry, the service is unavailable"
+- Do not use breadcrumbs.
+
+**What to tell users**
+- The day, date and time the service returns, or what to do if it is permanently closed.
+- What has happened to their answers if they were partway through a task. The examples say "We saved your answers. They will be available for 30 days." or "We have not saved your answers."
+- A link to another service if it lets them do what they came to do.
+
+**Contact information**
+- Include it only if it helps meet a user need.
+- Either link to a page with numbers and opening times, or list all numbers and opening times on the page.
+- Before a service opens, do not include contact information.
+
+**Style**
+- Use clear, concise content.
+- Avoid vague words such as "maintenance" and "improvements."
+- Do not use red text to warn people.
+
+**Research findings**
+- Users need to know when the service will be available and how to do what they came to do.
+- If the service has closed permanently, say what has replaced it.
+- Say what to do if they need to speak to someone.

@@ -1,0 +1,193 @@
+{
+  "$comment": "Exact pins of the doc-site scaffold. Step 3 of doc-site fetches each URL again and keeps the pin unless the human approves an upgrade. profiles: the packages that each profile installs; openapi: the extra packages of scaffold.py --openapi. @scalar/astro, starlight-openapi, and @astrojs/markdown-satteri stay pinned for the fallback, but no profile installs them (see references/profiles.md, The API reference page). warm: the extra font packages of scaffold.py --design warm (the body and the heading font). install_size: the number of packages that npm install adds with their dependencies, for each profile (+warm: --design warm, +openapi: --openapi), measured with npm install --package-lock-only --ignore-scripts on the date of measured. The dry run of scaffold.py prints it as about N (defect D10 of demo 4).",
+  "packages": {
+    "@astrojs/starlight": {
+      "version": "0.43.3",
+      "url": "https://registry.npmjs.org/@astrojs/starlight",
+      "fetched": "2026-12-21"
+    },
+    "astro": {
+      "version": "7.5.2",
+      "url": "https://registry.npmjs.org/astro",
+      "fetched": "2026-12-21"
+    },
+    "pagefind": {
+      "version": "1.6.0",
+      "url": "https://registry.npmjs.org/pagefind",
+      "fetched": "2026-12-21"
+    },
+    "starlight-links-validator": {
+      "version": "0.27.2",
+      "url": "https://registry.npmjs.org/starlight-links-validator",
+      "fetched": "2026-12-21"
+    },
+    "starlight-llms-txt": {
+      "version": "0.12.0",
+      "url": "https://registry.npmjs.org/starlight-llms-txt",
+      "fetched": "2026-12-21"
+    },
+    "@fontsource-variable/inter": {
+      "version": "5.3.2",
+      "url": "https://registry.npmjs.org/@fontsource-variable/inter",
+      "fetched": "2026-12-21"
+    },
+    "@fontsource-variable/jetbrains-mono": {
+      "version": "5.3.1",
+      "url": "https://registry.npmjs.org/@fontsource-variable/jetbrains-mono",
+      "fetched": "2026-12-21"
+    },
+    "@fontsource-variable/atkinson-hyperlegible-next": {
+      "version": "5.3.1",
+      "url": "https://registry.npmjs.org/@fontsource-variable/atkinson-hyperlegible-next",
+      "fetched": "2026-12-22"
+    },
+    "@fontsource-variable/fraunces": {
+      "version": "5.3.2",
+      "url": "https://registry.npmjs.org/@fontsource-variable/fraunces",
+      "fetched": "2026-12-22"
+    },
+    "@lucide/astro": {
+      "version": "1.94.0",
+      "url": "https://registry.npmjs.org/@lucide/astro",
+      "fetched": "2026-12-21"
+    },
+    "axe-core": {
+      "version": "4.14.1",
+      "url": "https://registry.npmjs.org/axe-core",
+      "fetched": "2026-12-21"
+    },
+    "sharp": {
+      "version": "0.35.6",
+      "url": "https://registry.npmjs.org/sharp",
+      "fetched": "2026-12-21"
+    },
+    "@scalar/api-reference": {
+      "version": "1.89.0",
+      "url": "https://registry.npmjs.org/@scalar/api-reference",
+      "fetched": "2026-12-21"
+    },
+    "@scalar/astro": {
+      "version": "0.4.51",
+      "url": "https://registry.npmjs.org/@scalar/astro",
+      "fetched": "2026-12-21"
+    },
+    "starlight-openapi": {
+      "version": "0.27.2",
+      "url": "https://registry.npmjs.org/starlight-openapi",
+      "fetched": "2026-12-21"
+    },
+    "@astrojs/markdown-satteri": {
+      "version": "0.5.0",
+      "url": "https://registry.npmjs.org/@astrojs/markdown-satteri",
+      "fetched": "2026-12-21"
+    }
+  },
+  "tools": {
+    "playwright": {
+      "version": "1.66.1",
+      "url": "https://pypi.org/pypi/playwright/json",
+      "fetched": "2026-12-21"
+    },
+    "lychee": {
+      "version": "0.24.2",
+      "url": "https://api.github.com/repos/lycheeverse/lychee/releases/latest",
+      "fetched": "2026-12-21"
+    },
+    "node": {
+      "version": "24",
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "fetched": "2026-12-21"
+    }
+  },
+  "actions": {
+    "actions/checkout": {
+      "version": "v7.0.1",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "url": "https://api.github.com/repos/actions/checkout/releases/latest",
+      "fetched": "2026-12-21"
+    },
+    "actions/setup-node": {
+      "version": "v7.2.0",
+      "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "url": "https://api.github.com/repos/actions/setup-node/releases/latest",
+      "fetched": "2026-12-21"
+    },
+    "actions/setup-python": {
+      "version": "v7.1.0",
+      "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "url": "https://api.github.com/repos/actions/setup-python/releases/latest",
+      "fetched": "2026-12-21"
+    },
+    "actions/upload-artifact": {
+      "version": "v7.0.2",
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "url": "https://api.github.com/repos/actions/upload-artifact/releases/latest",
+      "fetched": "2026-12-21"
+    },
+    "lycheeverse/lychee-action": {
+      "version": "v2.9.0",
+      "sha": "e7477775783ea5526144ba13e8db5eec57747ce8",
+      "url": "https://api.github.com/repos/lycheeverse/lychee-action/releases/latest",
+      "fetched": "2026-12-21"
+    }
+  },
+  "fonts": {
+    "@fontsource-variable/inter": {
+      "files/inter-latin-wght-normal.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "files/inter-latin-ext-wght-normal.woff2": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110"
+    },
+    "@fontsource-variable/jetbrains-mono": {
+      "files/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      "files/jetbrains-mono-latin-ext-wght-normal.woff2": "79bfdab9ba467e26eea4122e6f2567e188dd8a09a8c730d501fc487c4ab99c6e"
+    },
+    "@fontsource-variable/atkinson-hyperlegible-next": {
+      "files/atkinson-hyperlegible-next-latin-wght-normal.woff2": "18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf",
+      "files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2": "7dae0c6c66af1aec82e096186aeb1f0e6fa36ab8061ed65422f2b7daf4dd93f3"
+    },
+    "@fontsource-variable/fraunces": {
+      "files/fraunces-latin-soft-normal.woff2": "d0bc6f52b5c65cd8c84ad662d1723ab28485731353b120f08aa58f9cf88123cb",
+      "files/fraunces-latin-ext-soft-normal.woff2": "16e6ba0a5040bf6df6191306ec41d354be493306bd70c158ea3d477961c0ea1e"
+    }
+  },
+  "profiles": {
+    "manual": [
+      "@astrojs/starlight",
+      "astro",
+      "pagefind",
+      "starlight-links-validator",
+      "@fontsource-variable/inter",
+      "@fontsource-variable/jetbrains-mono",
+      "@lucide/astro",
+      "sharp"
+    ],
+    "developer": [
+      "@astrojs/starlight",
+      "astro",
+      "pagefind",
+      "starlight-links-validator",
+      "starlight-llms-txt",
+      "@fontsource-variable/inter",
+      "@fontsource-variable/jetbrains-mono",
+      "@lucide/astro",
+      "sharp"
+    ],
+    "openapi": [
+      "@scalar/api-reference"
+    ],
+    "dev": [
+      "axe-core"
+    ],
+    "warm": [
+      "@fontsource-variable/atkinson-hyperlegible-next",
+      "@fontsource-variable/fraunces"
+    ]
+  },
+  "install_size": {
+    "measured": "2026-12-22",
+    "manual": 414,
+    "manual+warm": 415,
+    "developer": 449,
+    "developer+warm": 450,
+    "developer+openapi": 596
+  }
+}

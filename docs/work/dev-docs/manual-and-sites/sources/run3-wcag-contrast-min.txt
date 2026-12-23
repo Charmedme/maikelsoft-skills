@@ -1,0 +1,21 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+Fetch date: 2026-12-23
+
+Excerpt:
+**Contrast requirements**
+
+- **Normal text (4.5:1):** The SC says the visual presentation of text and images of text "has a contrast ratio of at least 4.5:1, except for the following:"
+- **Large text (3:1):** "Large-scale text and images of large-scale text have a contrast ratio of at least 3:1;"
+
+**Large text definition**
+
+- The glossary defines large scale as "with at least 18 point or 14 point bold" and "font size that would yield equivalent size for Chinese, Japanese and Korean (CJK) fonts."
+- The page notes that "the font size in points should be obtained from the user agent or calculated on font metrics in the way that user agents do."
+- Point-to-pixel conversion: "The ratio between sizes in points and CSS pixels is `1pt = 1.333px`," so "`14pt` and `18pt` are equivalent to approximately `18.5px` and `24px`."
+- For text that is not bold, the threshold is 18pt (about 24px). For bold text, it is 14pt (about 18.5px).
+- Relative to body text, the page says "14 and 18 point is roughly equivalent to 1.2 and 1.5 em," but authors should check this for the fonts they use.
+
+**Threshold rules**
+
+- The ratios are strict thresholds: "the computed values should not be rounded (e.g., 4.499:1 would not meet the 4.5:1 threshold)."
+- Very thin or unusual fonts can render fainter than their specified color, so the page encourages stronger fonts or a margin above the minimum, though this is not required.

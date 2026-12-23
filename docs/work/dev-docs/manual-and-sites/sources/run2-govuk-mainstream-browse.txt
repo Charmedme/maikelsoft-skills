@@ -1,0 +1,9 @@
+URL: https://design-guide.publishing.service.gov.uk/frontend-templates/mainstream-browse/
+Fetched: 2026-12-22
+
+May 2024: GOV.UK "move from a grid to a list layout." Research found list users "need less time to find the content they need."
+Nov 2024: "present links to the three most viewed pages tagged to the Level One browse page's subtopics at the top of the page."
+Sept 2024: section title changed to "Most viewed".
+Aug 2022: the accordion design for topic pages was dropped.
+
+Advice: GOV.UK topic pages moved from grid to flat list (faster to scan), dropped accordions, and show the 3 most used links first. For the start page: a list of topic titles with one short line each beats 7 blocks with summary + "Lees verder"; put 3 most used tasks first.

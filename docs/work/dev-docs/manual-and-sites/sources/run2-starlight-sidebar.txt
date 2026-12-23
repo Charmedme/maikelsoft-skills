@@ -1,0 +1,10 @@
+URL: https://starlight.astro.build/guides/sidebar/
+Fetched: 2026-12-22
+
+"You can add structure to your sidebar by grouping related links together under a collapsible heading. Groups can contain both links and other sub-groups."
+"Groups of links can be collapsed by default by setting the collapsed property to true." (also autogenerate.collapsed)
+"Add a link to a page in src/content/docs/ using an object with the slug property. The linked page's title will be used as the label by default."
+"A well-organized sidebar is key to a good documentation as it is one of the main ways users will navigate your site."
+Single links (slug items) are a separate item type from groups.
+
+Advice: A section with one page = a plain link item ({ slug }), not a group with collapsed: true. Use groups only from 2 pages. Keep groups open (collapsed: false) when the whole site has fewer than about 12 pages.

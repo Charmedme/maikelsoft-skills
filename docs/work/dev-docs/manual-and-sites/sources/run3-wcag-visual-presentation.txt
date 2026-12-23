@@ -1,0 +1,26 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html
+Fetch date: 2026-12-23
+
+Excerpt:
+**Source:** W3C WAI, *Understanding Success Criterion 1.4.8: Visual Presentation* (Level AAA)
+
+**Success Criterion (heading: "Success Criterion (SC)")**
+
+- **Mechanism:** "For the visual presentation of blocks of text, a mechanism is available to achieve the following:"
+- **Colors:** Foreground and background colors can be selected by the user.
+- **Line width:** "Width is no more than 80 characters or glyphs (40 if CJK)."
+- **Justification:** "Text is not justified (aligned to both the left and the right margins)."
+- **Line spacing:** Line spacing must be at least space-and-a-half within paragraphs. The Intent section defines this as a line-to-line distance 150% of single spacing.
+- **Paragraph spacing:** Paragraph spacing must be at least 1.5 times the line spacing. The Intent section describes this as a blank line 150% the size of a single-spaced blank line.
+- **Resizing:** "Text can be resized without assistive technology up to 200 percent" without horizontal scrolling to read a line of text.
+
+**Key notes**
+
+- Note 1 says "The requirement is that a mechanism is available for users to change these presentation aspects." Content does not have to use these values, and the mechanism can come from the browser or other user agent.
+- Note 2 says that if a presentation aspect is not used in a writing system, content in that system can conform without it.
+
+**Definitions**
+
+- "on a full-screen window" means the most common desktop/laptop display size with the viewport maximized.
+
+**Correction to your summary:** The criterion specifies space-and-a-half line spacing, not a flat 1.5 multiplier. Paragraph spacing is defined relative to line spacing as described above.

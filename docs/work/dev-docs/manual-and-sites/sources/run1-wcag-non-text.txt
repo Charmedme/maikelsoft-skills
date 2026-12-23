@@ -1,0 +1,33 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+This page doesn't cover neutral gray selection, gray tinting, accent-color counts, lightness scales, or dark mode surfaces. It only addresses non-text contrast (SC 1.4.11), so I can't provide guidance on those topics.
+
+**Contrast targets**
+
+- Core target: "Ensure meaningful visual cues achieve 3:1 against the background."
+- Threshold handling: "The 3:1 contrast ratios referenced in this success criterion is intended to be treated as threshold values."
+- Rounding: "the computed values should not be rounded (e.g. 2.999:1 would not meet the 3:1 threshold)."
+- Exemption: inactive controls "are not required to meet contrast requirements."
+- Hover effects: "the grey hover effect does not itself need to contrast 3:1 with the page background."
+
+**Color values from the examples**
+
+| Element | Value | Result |
+|---|---|---|
+| Text input border (Figure 2) | `#767676` | Passes against white |
+| Checkbox border (Figure 42) | `#9D9D9D` | Fails, 2.7:1 against white |
+| Focus outline (Figure 43) | `#AAA` | Fails, 2.3:1 against white |
+| Text input focus outline (Figure 33) | `#CCC` | Fails, 1.6:1 against white |
+| Checkbox hover background (Figure 40) | `#DEDEDE` | Black border has 15:1 against it |
+| Light gray check on purple (Figure 4) | `#E5E5E5` on `#6221EA` | 5.6:1 |
+| White icon on dark gray (Figure 36) | on `#6E747B` | 4.7:1 |
+| Button/focus example (Figure 1) | `#949494` on white | 3:1 |
+
+**Other guidance**
+
+- Thin lines and shapes can render fainter than specified because of anti-aliasing. The page says that "authors are encouraged to avoid particularly thin lines and shapes, or to use a combination of colors that exceeds the normative requirements."
+- Logos used as controls and author-chosen low-contrast states are not exempt.
+
+**Date:** The page shows "Updated 16 November 2026."

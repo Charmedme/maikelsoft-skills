@@ -1,0 +1,15 @@
+URL: https://github.com/withastro/starlight (packages/starlight/src/components/Page.astro, utils/head.ts, FallbackContentNotice.astro, LanguageSelect.astro)
+Fetched: 2026-12-22
+
+Excerpt:
+Page.astro: <html lang={starlightRoute.lang} dir={starlightRoute.dir}> ... <main lang={starlightRoute.entryMeta.lang} dir={starlightRoute.entryMeta.dir}> ... {starlightRoute.isFallback && <FallbackContentNotice />}
+  (a fallback page: html lang = the requested locale; the main element = lang of the page content, i.e. the default locale. The notice sits inside main.)
+routing/index.ts: for each default-locale doc missing in another locale: isFallback: true, lang: localeConfig.lang, entryMeta: slugToLocaleData(fallback.id)
+FallbackContentNotice.astro: <ContentNotice icon="warning" label={Astro.locals.t('i18n.untranslatedContent')} />
+utils/head.ts: <meta property="og:locale" content={lang}>; for each locale: <link rel="alternate" hreflang={localeOpts.lang} href={localizedUrl(canonical, locale, ...)}>; plus <link rel="alternate" hreflang="x-default" href=default-locale URL>.
+LanguageSelect.astro: renders only when config.isMultilingual; <Select icon="translate" label=t('languageSelect.accessibleLabel')> with options {value: localized pathname, label: locale.label}; a change event sets window.location.pathname (same page in the other language).
+
+Advice:
+doc-site check on dist/: each page has <html lang="nl" ...>; multilingual builds have one <link rel="alternate" hreflang="..."> per locale + x-default (Starlight does this itself; needs "site" in astro.config for absolute URLs).
+doc-site: for a fallback page the notice text is in the UI language but lives inside <main lang=source>. Open point: check with a screen reader or add lang to the notice via a Starlight component override.
+doc-site: a single-language site (root only) has no picker and no hreflang; do not add them by hand.

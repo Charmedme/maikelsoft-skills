@@ -1,0 +1,29 @@
+URL: https://help.netflix.com/en/node/2070
+Fetch date: 2026-12-23
+
+Excerpt:
+**Title:** The browser tab reads "How to restart your Netflix membership | Netflix Help Center." The article heading is "How to restart your Netflix membership."
+
+**Purpose:** The intro says, "Follow the steps below if you've canceled your account and want to restart it."
+
+**Structure, in order:**
+
+1. **Step 1 (sign-in attempt):** Choose Sign In, not the sign-up buttons. The page warns, "Do not choose Get Started, Join to Watch, or Join Now." It also links to a password reset for users who forgot their password.
+
+2. **Step 2 ("Can you sign in?"):** The page branches into Yes and No.
+   - **Yes branch:** Look for a banner or pop-up with an "Undo Cancel Request" option. If none appears, use the account page's "Restart Membership" button. A "welcome back" message leads to on-screen setup, where you may need to confirm settings and payment details.
+   - **No branch:** If Netflix can't find an account with that email, check the address for a different email or a typo. If no account is found, you must create a new one, and prior data won't carry over.
+
+3. **Other issues:** A separate article covers sign-in problems.
+
+4. **Unauthorized restart:** A closing section says that if someone restarted your account without permission, you should cancel it and follow the "Preventing others from restarting your account" steps in the cancellation article.
+
+5. **Supporting sections:** Related Articles (listed twice), "Need more help?" with a Contact Us link, a language selector, and legal footer links.
+
+**What remains after restarting:** The page says Profiles, My List, game saves, and payment information are kept. It states, "Your billing date will stay the same" when restarting from the account page, but says the billing date "may change" when restarting through the welcome-back flow.
+
+**Time limits:** None are quantified. The only time reference is that the account might not be found if "it's been some time since you canceled it," with no duration given.
+
+**Data retrieval:** The page doesn't describe an export method. Data is retained only if you restart the same account.
+
+**"If ... then" patterns:** The page is built on conditionals. Examples include the Yes/No branch in Step 2, "If there isn't a banner or screen to restart, go to your account page," and "If Netflix still can't find your account, you'll need to follow the steps on the screen to set up a new one."

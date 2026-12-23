@@ -1,0 +1,54 @@
+---
+// Figure (site-rules.md, section 6): an image or a diagram, a caption, and an optional long description.
+// - A diagram of diagram.py comes as a pair: light and dark (and wide and wideDark for 1152 px and more).
+//   The figure shows the file of the active site theme, not of the system theme.
+// - A screen (screen) gets a frame that works in both themes and a zoom button. srcDark gives the
+//   screen of the dark theme of the product, shown in the dark site theme.
+// - scale 2 shows an image of the crop helper (device scale 2) at half its pixel size, so it is sharp.
+// - Set first on the first image of a page, so that it loads eager (check A5).
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	src?: ImageMetadata;
+	srcDark?: ImageMetadata;
+	light?: ImageMetadata;
+	dark?: ImageMetadata;
+	wide?: ImageMetadata;
+	wideDark?: ImageMetadata;
+	alt: string;
+	caption: string;
+	long?: string;
+	longLabel?: string;
+	first?: boolean;
+	screen?: boolean;
+	scale?: 1 | 2;
+}
+const { src, srcDark, light, dark, wide, wideDark, alt, caption, long, longLabel, first = false, screen = false, scale = 1 } = Astro.props;
+const loading = first ? 'eager' : 'lazy';
+const pair = light && dark;
+const size = (img: ImageMetadata) => ({ width: Math.round(img.width / scale), height: Math.round(img.height / scale) });
+---
+
+<figure class:list={['ds-figure', screen && 'ds-figure--screen', (pair || srcDark) && 'ds-figure--pair']}>
+	{pair ? (
+		<>
+			<picture class="ds-figure__light">
+				{wide && <source media="(min-width: 72rem)" srcset={wide.src} width={wide.width} height={wide.height} />}
+				<img src={light.src} alt={alt} width={light.width} height={light.height} loading={loading} decoding="async" />
+			</picture>
+			<picture class="ds-figure__dark">
+				{(wideDark ?? wide) && <source media="(min-width: 72rem)" srcset={(wideDark ?? wide)!.src} width={(wideDark ?? wide)!.width} height={(wideDark ?? wide)!.height} />}
+				<img src={dark.src} alt={alt} width={dark.width} height={dark.height} loading={loading} decoding="async" />
+			</picture>
+		</>
+	) : src && srcDark ? (
+		<>
+			<img class="ds-figure__light" src={src.src} alt={alt} {...size(src)} loading={loading} decoding="async" data-zoom={screen ? 'true' : undefined} />
+			<img class="ds-figure__dark" src={srcDark.src} alt={alt} {...size(srcDark)} loading={loading} decoding="async" data-zoom={screen ? 'true' : undefined} />
+		</>
+	) : src && (
+		<img src={src.src} alt={alt} {...size(src)} loading={loading} decoding="async" data-zoom={screen ? 'true' : undefined} />
+	)}
+	<figcaption>{caption}</figcaption>
+	{long && <details><summary>{longLabel}</summary><p>{long}</p></details>}
+</figure>

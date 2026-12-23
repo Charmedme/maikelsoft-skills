@@ -1,0 +1,16 @@
+---
+// A list of task links that shows only the links of pages that the build has. The 404 page uses it, so
+// a plan.md task without a page yet is no dead link and the first build passes (defect S1 of demo 2).
+import { exists } from '../site-pages';
+
+interface Props {
+	links: { label: string; href: string }[];
+}
+const { links } = Astro.props;
+const shown = [];
+for (const link of links) if (await exists(link.href)) shown.push(link);
+---
+
+<ul class="ds-task-links">
+	{shown.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+</ul>

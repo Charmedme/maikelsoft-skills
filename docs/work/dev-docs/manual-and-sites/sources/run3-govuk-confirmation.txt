@@ -1,0 +1,11 @@
+URL: https://design-system.service.gov.uk/patterns/confirmation-pages/
+Fetch date: 2026-12-23
+
+Excerpt:
+The page's guidance on what happens next:
+
+- **Purpose:** "Confirmation pages reassure users that they have completed a transaction and helps them understand what to expect next."
+- **Required content:** Confirmation pages must include "details of what happens next and when", plus a reference number (if there is one), contact details for the service, links to likely next needs, a feedback page link, and a way to save a record such as a PDF.
+- **Example heading:** The example uses the subheading "What happens next". Its text says the application has been sent to the relevant office, which will contact the user "to confirm your registration, or to ask for more information."
+- **Bookmarked pages:** If users can't return to the original confirmation page, the service should respond helpfully. Suggested links include information on "tracking an application" and "starting a new application."
+- **Known gap:** "Research is needed on the best way to confirm transactions that are part of a wider user task."

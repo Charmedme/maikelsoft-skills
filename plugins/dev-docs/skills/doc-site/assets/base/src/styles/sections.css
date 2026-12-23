@@ -1,0 +1,467 @@
+/* Sections, screens, and the draft badge (site-rules.md, sections 6 and 6a; Q3 of demo 2).
+   - Each section of plan.md has a colour (--ds-tone-1 to -6 of tokens.css): its overview page, its topic
+     tile on the start page, and its breadcrumb link use it. A colour is never the only sign.
+   - A step with a screen image shows the image under the step text, inside the text column, at each
+     width: no empty band beside a short step, and one right edge on the page (visual review of demo 3).
+     The screen has a frame that works in the dark theme.
+   - A preview build (DOCS_SHOW_DRAFTS=1) shows one bar on each page: the site is a draft. No badge on a page. */
+
+/* ---------- Breadcrumb link of the section: the accent, so the page has one accent (calm) ---------- */
+.ds-breadcrumb__section a {
+	color: var(--ds-accent);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--ds-accent), transparent 60%);
+	text-underline-offset: 0.2em;
+}
+.ds-breadcrumb__section a:hover {
+	color: var(--ds-accent);
+	text-decoration-color: currentColor;
+}
+
+/* ---------- The phase line of a preview build (PageTitle.astro): a tag and one short sentence on one line,
+   under a 1 px rule, as the GOV.UK phase banner. No panel: the full bar took a third of a phone screen (run 1). */
+.ds-draft-bar {
+	display: flex;
+	align-items: baseline;
+	gap: var(--ds-space-2);
+	margin: 0 0 var(--ds-space-3);
+	padding: 0 0 var(--ds-space-2);
+	border-bottom: 1px solid var(--ds-border);
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-snug);
+	max-width: var(--ds-column);
+}
+/* The tag is neutral: an outline pill in muted text, so the line stays calm on each page (design round of run 2;
+   the caution tint repeated on each page and read as a warning). */
+.ds-draft-bar strong {
+	flex: none;
+	padding: 0 var(--ds-space-2);
+	border: 1px solid var(--ds-border-strong);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--ds-muted);
+	font-size: var(--ds-text-xs);
+	font-weight: 600;
+}
+
+/* ---------- Overview page of a section ---------- */
+.ds-overview {
+	display: grid;
+	gap: var(--ds-space-6);
+	margin-top: var(--ds-space-6);
+}
+.ds-overview__art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 7rem;
+	border-radius: var(--ds-radius-card);
+	background: var(--ds-tone-soft, var(--ds-accent-soft));
+	color: var(--ds-tone, var(--ds-accent));
+}
+.ds-overview__art img {
+	max-width: 100%;
+	max-height: 12rem;
+	width: auto;
+	height: auto;
+}
+.ds-overview__icon {
+	display: grid;
+	place-items: center;
+	width: 4.5rem;
+	height: 4.5rem;
+	border-radius: 50%;
+	background: var(--ds-bg);
+}
+.ds-overview__list {
+	list-style: none;
+	counter-reset: ds-overview;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: var(--ds-space-2);
+}
+.ds-overview__list li {
+	counter-increment: ds-overview;
+}
+.ds-overview__list a {
+	position: relative;
+	display: grid;
+	grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.125rem var(--ds-space-4);
+	padding: var(--ds-space-4) var(--ds-space-4);
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-bg);
+	color: var(--ds-text);
+	text-decoration: none;
+	transition: border-color var(--ds-motion);
+}
+.ds-overview__list a::before {
+	content: counter(ds-overview);
+	grid-row: 1 / span 2;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 50%;
+	background: var(--ds-tone-soft, var(--ds-accent-soft)); /* the section colour of nav.json (sections 6, 8) */
+	color: var(--ds-tone, var(--ds-accent));
+	font-weight: 700;
+	font-size: var(--ds-text-small);
+}
+.ds-overview__list a:hover {
+	border-color: var(--ds-tone, var(--ds-accent));
+}
+/* The overview of a section for a child: from 820 px a face for each topic (a screen crop or the section icon)
+   instead of the number, so a child sees what each page is about. Under 820 px the numbered row of demo 3b stays:
+   a face of 4rem left the title 80 px at 390 px (demo of run 1, S7). */
+@media (min-width: 51.25rem) {
+	.ds-overview--faces .ds-overview__list a {
+		grid-template-columns: 4rem minmax(0, 1fr) auto;
+	}
+	.ds-overview--faces .ds-overview__list a::before {
+		display: none;
+	}
+}
+@media (max-width: 51.24rem) {
+	.ds-overview__face {
+		display: none !important;
+	}
+}
+.ds-overview__face {
+	grid-row: 1 / span 2;
+	display: grid;
+	place-items: center;
+	width: 4rem;
+	height: 4rem;
+	overflow: hidden;
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-tone-soft, var(--ds-accent-soft));
+	color: var(--ds-tone, var(--ds-accent));
+}
+.ds-overview__face img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top left;
+}
+.ds-overview__title {
+	font-weight: 600;
+	font-size: var(--ds-text-body);
+}
+.ds-overview__text {
+	grid-column: 2;
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+	line-height: var(--ds-leading-body);
+}
+/* The problem pages of a section: after the tasks, under their own heading, a question mark instead of a number. */
+.ds-overview__heading {
+	margin: var(--ds-space-4) 0 0;
+	font-size: var(--ds-text-h3);
+}
+.ds-overview__list--help a::before {
+	content: '?';
+}
+.ds-overview__list svg {
+	grid-column: 3;
+	grid-row: 1 / span 2;
+	color: var(--ds-muted); /* the arrow of each card (one arrow, one colour) */
+}
+.ds-overview {
+	max-width: var(--ds-column);
+}
+.ds-overview__art {
+	min-height: 6rem;
+	justify-content: flex-start;
+	padding-inline: var(--ds-space-5);
+}
+
+/* ---------- Topic tiles of the start page: the section colour and icon ---------- */
+.ds-topics li {
+	--ds-tone: var(--ds-accent);
+	--ds-tone-soft: var(--ds-accent-soft);
+}
+.ds-topics a {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
+/* One tint for each tile: the section colour shows only in the icon line, not as a surface (calm). */
+.ds-topics__icon {
+	grid-row: 1 / span 2;
+	align-self: start;
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-accent-soft);
+	color: var(--ds-tone);
+}
+.ds-topics__icon img {
+	width: 2.5rem;
+	height: 2.5rem;
+	object-fit: contain;
+}
+.ds-topics .ds-topics__label, .ds-topics .ds-topics__count {
+	grid-column: 2;
+}
+.ds-topics .ds-topics__arrow {
+	grid-column: 3;
+	grid-row: 1 / span 2;
+	color: var(--ds-muted);
+}
+.ds-topics .ds-topics__label {
+	line-height: var(--ds-leading-snug); /* a title fills its line before it wraps */
+}
+.ds-topics a {
+	align-items: start;
+}
+.ds-topics .ds-topics__arrow {
+	align-self: center;
+}
+.ds-topics a:hover {
+	border-color: var(--ds-tone);
+}
+
+/* ---------- The links of the 404 page ---------- */
+.ds-task-links {
+	padding-inline-start: var(--ds-space-5);
+}
+
+/* ---------- Screen images: sharp, framed in both themes, next to the step when there is room ---------- */
+.ds-figure--screen {
+	width: fit-content;
+	max-width: 100%;
+}
+/* The dark treatment of a screen is one rule in content.css (--ds-shot-filter). */
+.sl-markdown-content {
+	container-type: inline-size;
+}
+/* Each doc page has a wide main column, so that a screen can stand next to its step and each page starts
+   at the same x. Text blocks and the text of a step keep the line length of the profile (--ds-column). */
+:root {
+	--sl-content-width: min(56rem, 100%);
+}
+:root:not(:has(.ds-start-hero, .ds-dev-hero)) :is(.ds-title-block, .sl-markdown-content > :not(.ds-overview),
+	.sl-markdown-content > ol > li > :not(.ds-figure--screen), .pagination-links) {
+	max-width: var(--ds-column);
+}
+/* A page without the TOC rail has the same column as a doc page: theme.css, "TOC rail" (B20). */
+/* A screen under its step shows at its CSS width: the width attribute of src/docs-html.mjs (half the pixels
+   of a -2x file, 416 px high or less). It is never wider than the column. So a crop of 420 CSS px or more
+   shows at 420 px or more at 1440 px (review A of demo 4, M1). No width: auto, because then a lazy image has
+   no size before it loads, and the page shifts (M2). The zoom button gives the whole screen. */
+.sl-markdown-content > ol > li > .ds-figure--screen {
+	margin-top: 0.75rem;
+	max-width: 100%;
+}
+.ds-figure--screen .ds-zoom {
+	max-width: 100%;
+	vertical-align: top;
+}
+.sl-markdown-content > ol > li > .ds-figure--screen img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* ---------- Sidebar: each section of plan.md is a group (scaffold_plan.py) ---------- */
+.sidebar-content summary .group-label .large {
+	font-size: var(--ds-text-small);
+	font-weight: 600;
+}
+
+/* A page that starts with an h2 (a page for a child) has no gap of 48 px above it. */
+.sl-markdown-content > :is(h2, .sl-heading-wrapper):first-child {
+	margin-top: 0;
+}
+
+/* Steps: the line runs from circle to circle. The gap after a step is in content.css (one rhythm). */
+.sl-markdown-content > ol > li > :last-child {
+	margin-bottom: 0;
+}
+.sl-markdown-content > ol > li > p:first-child {
+	margin-top: 0;
+}
+
+/* The first call card: code that is wider than the card fades at the right edge, so it reads as scrolling. */
+.ds-call__panel pre {
+	-webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+	mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+
+/* The topic tiles of the start page: two columns from 390 px, so 9 sections are no long list. */
+@media (max-width: 37.49rem) {
+	.ds-topics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.ds-topics a {
+		grid-template-columns: minmax(0, 1fr);
+		padding: var(--ds-space-3);
+		gap: var(--ds-space-2);
+	}
+	.ds-topics__icon, .ds-topics .ds-topics__label, .ds-topics .ds-topics__count {
+		grid-column: 1;
+		grid-row: auto;
+	}
+	.ds-topics .ds-topics__arrow {
+		display: none;
+	}
+	.ds-topics li:last-child:nth-child(odd) {
+		grid-column: span 2;
+	}
+}
+
+/* A phone has no keyboard shortcut: the search box shows its words in one line. */
+@media (max-width: 37.49rem) {
+	ds-search-box button.ds-search-box > kbd {
+		display: none;
+	}
+}
+
+/* Previous and next: both cards read from the left at each width, the arrow at the outer edge of the card.
+   A card title fills its line before it wraps (no balance wrap, which breaks a title early). */
+.pagination-links .link-title {
+	display: block;
+}
+.pagination-links a[rel='next'] {
+	flex-direction: row-reverse !important;
+	justify-content: space-between !important;
+	text-align: start !important;
+}
+.pagination-links a[rel='prev'] {
+	justify-content: flex-start !important;
+}
+.ds-call__panel pre, .expressive-code pre > code {
+	padding-inline-end: var(--ds-space-6);
+}
+
+/* The step line runs from circle to circle and is visible in both themes; the warm hero keeps its colour in dark. */
+.sl-markdown-content > ol > li:not(:last-child)::after {
+	background: color-mix(in srgb, var(--ds-accent) 35%, transparent);
+	bottom: calc(-0.25rem - (var(--ds-row) - var(--ds-step)) / 2);
+}
+:root[data-theme='dark'] .sl-markdown-content > ol > li:not(:last-child)::after {
+	background: color-mix(in srgb, var(--ds-accent) 45%, transparent);
+}
+:root[data-theme='dark'] .ds-start-hero--warm {
+	background: var(--ds-accent-soft);
+}
+.ds-404, .main-pane:has(.ds-404) .ds-search-box {
+	max-width: var(--ds-column);
+}
+/* The audience cards of the start page have the same height; the table box stays inside the column. */
+.ds-card-grid:has(.ds-card--tasks) {
+	align-items: stretch;
+}
+.sl-markdown-content .ds-table {
+	max-width: 100%;
+}
+.sl-markdown-content .ds-table table {
+	width: 100%;
+}
+.ds-breadcrumb__section [aria-current='page'] {
+	color: var(--ds-text);
+	font-weight: 600;
+}
+
+/* A diagram pair shows at its natural width: the narrow file 340 px, the wide file 680 px from 72rem.
+   It is never scaled down, so its text stays 14 px (image-rules.md of doc-manual). */
+.ds-figure--pair picture img {
+	width: 340px;
+	max-width: 100%;
+	height: auto;
+}
+@media (min-width: 72rem) {
+	.ds-figure--pair picture:has(source) img {
+		width: 680px;
+	}
+}
+/* A page for a child has smaller screens, so the step text stays the strongest element. */
+:root:has(.ds-title-block[data-reader='child']) .sl-markdown-content > ol > li > .ds-figure--screen {
+	max-width: min(100%, 20rem);
+}
+/* A target on a page for a child is 44 px or more (section 6, "Page for a child"): the cards, previous and
+   next, the zoom button, the breadcrumb, and a link that stands alone in a paragraph or a list item. */
+:root:has(.ds-title-block[data-reader='child']) :is(.ds-overview__list a, .pagination-links a) {
+	min-height: 2.75rem;
+}
+:root:has(.ds-title-block[data-reader='child']) :is(.ds-breadcrumb a, .sl-markdown-content :is(p, li) > a:only-child):not(.ds-overview__list a) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+/* A diagram narrower than its column stands in the middle, with its caption, not on the left with an
+   empty right half. */
+.ds-figure--pair:not(.ds-figure--screen) :is(picture, figcaption) {
+	display: block;
+	text-align: center;
+}
+.ds-figure--pair:not(.ds-figure--screen) picture img {
+	display: block;
+	margin-inline: auto;
+}
+/* The topic tiles of a row have the same height. */
+.ds-topics li {
+	display: flex;
+}
+.ds-topics li > a {
+	flex: 1;
+	align-content: start;
+}
+
+/* The 404 page has its own search box in the body: the header search button hides there, as on the start page. */
+:root:has(.ds-404) header site-search > button[data-open-modal] {
+	visibility: hidden;
+}
+/* The menu and search buttons of a phone are touch targets of 44 px (WCAG 2.5.8 asks 24 px; the review asks 44). */
+@media (max-width: 49.99rem) {
+	header :is(starlight-menu-button button, site-search > button[data-open-modal]) {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+	/* The drawer opens behind the visible word "Menu" (section 5). The word is the screen reader text of
+	   Starlight, made visible, so the accessible name stays "Menu". The header keeps room for the wider button. */
+	:root {
+		--sl-menu-button-size: 4.5rem;
+		--sl-nav-gap: 0.5rem;
+	}
+	.sl-menu-button {
+		width: var(--sl-menu-button-size) !important;
+		height: 2.75rem !important;
+		top: calc((var(--sl-nav-height) - 2.75rem) / 2) !important;
+		padding: 0 !important;
+		justify-content: center;
+		gap: var(--ds-space-2);
+		align-items: center;
+		font-size: var(--ds-text-small);
+		font-weight: 600;
+		line-height: 1;
+	}
+	.site-title {
+		gap: var(--ds-space-2);
+		letter-spacing: -0.01em;
+	}
+	.sl-menu-button .sr-only {
+		position: static;
+		width: auto;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		clip: auto;
+		white-space: nowrap;
+	}
+}
+/* A phone header holds the site name, the search button, and the button "Menu" in one row (section 5). */
+@media (max-width: 24.99rem) {
+	.site-title {
+		font-size: var(--ds-text-nav);
+	}
+}
+/* The theme select of the menu on a phone keeps a margin from the screen edge. */
+.mobile-preferences {
+	padding-bottom: var(--ds-space-6);
+}

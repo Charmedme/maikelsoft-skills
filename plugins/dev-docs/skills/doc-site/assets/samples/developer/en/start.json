@@ -1,0 +1,70 @@
+{
+  "en": {
+    "quickstart": "get-started/quickstart/",
+    "reference": "api-reference/items/",
+    "call": {
+      "method": "POST",
+      "path": "/v1/items",
+      "request": "curl https://api.planbord.example/v1/items \\\n  -H \"Authorization: Bearer $PLANBORD_KEY\" \\\n  -d '{\"board\": \"brd_42\",\n       \"title\": \"Write the release notes\"}'",
+      "response": "{\n  \"id\": \"itm_9f2c\",\n  \"board\": \"brd_42\",\n  \"title\": \"Write the release notes\",\n  \"status\": \"todo\"\n}"
+    },
+    "cards": [
+      {
+        "title": "Get started",
+        "icon": "rocket",
+        "href": "get-started/quickstart/",
+        "text": "Make your first call in five minutes."
+      },
+      {
+        "title": "Guides",
+        "icon": "compass",
+        "href": "guides/receive-webhooks/",
+        "text": "Webhooks, paging, and other tasks."
+      },
+      {
+        "title": "API reference",
+        "icon": "braces",
+        "href": "api-reference/items/",
+        "text": "Each resource, field, and error code."
+      },
+      {
+        "title": "SDKs",
+        "icon": "package",
+        "href": "sdks/javascript/",
+        "text": "Typed clients for JavaScript and TypeScript."
+      }
+    ],
+    "news": [
+      {
+        "date": "2026-12-02",
+        "title": "1.4.0: the item status blocked",
+        "href": "changelog/#140-2026-12-02"
+      },
+      {
+        "date": "2026-11-18",
+        "title": "1.3.0: the parameter updated_since",
+        "href": "changelog/#130-2026-11-18"
+      },
+      {
+        "date": "2026-11-04",
+        "title": "1.2.0: pages of 50 objects (breaking)",
+        "href": "changelog/#120-2026-11-04"
+      }
+    ],
+    "top": [
+      {
+        "label": "Quickstart",
+        "href": "get-started/quickstart/"
+      },
+      {
+        "label": "Items",
+        "href": "api-reference/items/"
+      },
+      {
+        "label": "Receive webhooks",
+        "href": "guides/receive-webhooks/"
+      }
+    ],
+    "lead": "Read and change the boards, items, and members of @@PRODUCT@@ from your own code, with one REST API and signed webhooks."
+  }
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 721" width="340" height="721" role="img" aria-labelledby="dg-t dg-d" lang="nl" font-family="Inter, 'Inter Variable', system-ui, sans-serif" font-size="14">
+<title id="dg-t">De weg van een item over het bord</title>
+<desc id="dg-d">Vier stappen: een item is nieuw, gaat naar Te doen, iemand pakt het op in Bezig, en het item eindigt in Klaar. De productowner zet het item in Te doen.</desc>
+<defs><marker id="dg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#505869" class="f-muted"/></marker></defs>
+<rect x="0" y="0" width="340" height="721" fill="#FDFDFF" class="f-bg" data-role="background"/>
+<text x="16" y="32" font-weight="600" font-size="16" fill="#151A26" class="f-text">De weg van een item over het</text>
+<text x="16" y="54" font-weight="600" font-size="16" fill="#151A26" class="f-text">bord</text>
+<rect x="16" y="76" width="308" height="92" rx="8" fill="#F3F7FE" stroke="#505869" stroke-width="1.5" class="f-surface s-muted"/>
+<circle cx="42" cy="102" r="14" fill="#E9F0FF" class="f-accent-soft" data-sign="number"/>
+<text x="42" y="107" font-weight="600" text-anchor="middle" fill="#151A26" class="f-text">1</text>
+<text x="64" y="107" font-weight="600" fill="#151A26" class="f-text">Iedereen</text>
+<text x="28" y="132" fill="#151A26" class="f-text">maakt een nieuw item</text>
+<rect x="16" y="196" width="308" height="92" rx="8" fill="#F3F7FE" stroke="#1F4FD1" stroke-width="2.5" class="f-surface s-accent" data-sign="accent"/>
+<circle cx="42" cy="222" r="14" fill="#E9F0FF" class="f-accent-soft" data-sign="number"/>
+<text x="42" y="227" font-weight="600" text-anchor="middle" fill="#151A26" class="f-text">2</text>
+<text x="64" y="227" font-weight="600" fill="#151A26" class="f-text">Productowner</text>
+<text x="28" y="252" fill="#151A26" class="f-text">zet het item in Te doen</text>
+<rect x="16" y="316" width="308" height="92" rx="8" fill="#F3F7FE" stroke="#505869" stroke-width="1.5" class="f-surface s-muted"/>
+<circle cx="42" cy="342" r="14" fill="#E9F0FF" class="f-accent-soft" data-sign="number"/>
+<text x="42" y="347" font-weight="600" text-anchor="middle" fill="#151A26" class="f-text">3</text>
+<text x="64" y="347" font-weight="600" fill="#151A26" class="f-text">Teamlid</text>
+<text x="28" y="372" fill="#151A26" class="f-text">pakt het item op in Bezig</text>
+<rect x="16" y="436" width="308" height="92" rx="8" fill="#F3F7FE" stroke="#505869" stroke-width="1.5" class="f-surface s-muted"/>
+<circle cx="42" cy="462" r="14" fill="#E9F0FF" class="f-accent-soft" data-sign="number"/>
+<text x="42" y="467" font-weight="600" text-anchor="middle" fill="#151A26" class="f-text">4</text>
+<text x="64" y="467" font-weight="600" fill="#151A26" class="f-text">Productowner</text>
+<text x="28" y="492" fill="#151A26" class="f-text">controleert en zet het item in</text>
+<text x="28" y="512" fill="#151A26" class="f-text">Klaar</text>
+<path d="M170 168 V194" fill="none" stroke="#505869" stroke-width="1.5" class="s-muted" data-sign="arrow" marker-end="url(#dg-arrow)"/>
+<path d="M170 288 V314" fill="none" stroke="#505869" stroke-width="1.5" class="s-muted" data-sign="arrow" marker-end="url(#dg-arrow)"/>
+<path d="M170 408 V434" fill="none" stroke="#505869" stroke-width="1.5" class="s-muted" data-sign="arrow" marker-end="url(#dg-arrow)"/>
+<path d="M16 548 H324" fill="none" stroke="#D5DBE7" stroke-width="1.5" class="s-border"/>
+<text x="16" y="574" font-weight="600" fill="#151A26" class="f-text">Legenda</text>
+<g data-legend="number">
+<circle cx="28" cy="598" r="11" fill="#E9F0FF" class="f-accent-soft"/>
+<text x="28" y="603" font-weight="600" text-anchor="middle" fill="#151A26" class="f-text">1</text>
+<text x="60" y="603" fill="#151A26" class="f-text">Cijfer in een cirkel: de</text>
+<text x="60" y="623" fill="#151A26" class="f-text">volgorde van de stappen.</text>
+</g>
+<g data-legend="arrow">
+<path d="M16 646 H44" fill="none" stroke="#505869" stroke-width="1.5" class="s-muted" marker-end="url(#dg-arrow)"/>
+<text x="60" y="651" fill="#151A26" class="f-text">Pijl: de volgende stap.</text>
+</g>
+<g data-legend="accent">
+<rect x="16" y="665" width="30" height="18" rx="4" fill="#F3F7FE" stroke="#1F4FD1" stroke-width="2.5" class="f-surface s-accent"/>
+<text x="60" y="679" fill="#151A26" class="f-text">Blauwe rand: de stap waarin de</text>
+<text x="60" y="699" fill="#151A26" class="f-text">productowner het werk kiest.</text>
+</g>
+</svg>

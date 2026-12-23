@@ -1,0 +1,13 @@
+URL: https://learn.microsoft.com/en-us/globalization/localization/establishing-localization-guidelines
+Fetched: 2026-12-22
+
+Excerpt:
+"It is important to verify that the source materials are ready for translation. This could include validating that all terminology is being used correctly and consistently, and that grammatical and orthographical errors have been fixed. These types of errors ... typically introduce additional localization cost as retranslation is required after source text changes. You should aim to have all your terminology approved and frozen before going into translation."
+"You should consider the order in which you want the materials to be translated. For example, it might be preferable to not translate the user documentation before the UI strings for the features have been translated. Translating the software first allows you to build and approve translation memories and terminology lists, which are then used when translating the documentation."
+"You should provide the localization vendor more than just the strings ... style guides, translation memories (TMs), and terminology lists. If the vendor is responsible for recreating screenshots in the languages of the translated deliverables, you should provide steps for recreating the screenshots, so that matching screenshots can be taken when the translated UI is available."
+"Style guides convey ... the tone ... typographic conventions ... grammar and punctuation rules."
+
+Advice:
+doc-workflow: order = (1) source approved with terms frozen -> (2) translation (UI labels of the target language first, then text) -> (3) its own review by a native reader -> (4) publish. A source change after step 2 marks the translation stale.
+doc-manual: ship a term list (source term, target term, UI label per language) and the steps to recreate each screenshot (route, data, language setting) so a screenshot can be retaken per language.
+doc-manual: use the exact UI label of the target-language product in the translated text (bold); never translate a label by hand.

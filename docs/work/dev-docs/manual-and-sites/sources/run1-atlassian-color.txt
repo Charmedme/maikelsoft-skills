@@ -1,0 +1,33 @@
+URL: https://atlassian.design/foundations/color
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+**Page date:** No last-updated date is shown. The footer reads "© 2026 Atlassian."
+
+**Neutral and gray backgrounds/surfaces**
+- The page says: "Neutral colors apply to most backgrounds, text, and shapes in our experiences."
+- It adds that neutrals "don't typically have a meaning associated with them, though they can imply things like disabled states."
+- It notes there are "dedicated neutrals for both light and dark mode," but gives no selection rules or hex values. It points to the color palette page for those.
+
+**Tinting grays with the accent hue**
+- The page gives no guidance on tinting neutrals with an accent hue or keeping them pure gray.
+
+**Number of accent colors**
+- The page lists ten accent colors: "Accent colors: gray, red, green, blue, yellow, orange, teal, purple, magenta, and lime."
+- Accents are for meaningless decoration. The page says "You should be able to exchange one accent color for another, and the experience would remain unchanged."
+- Saturated colors are "blue, teal, green, lime, yellow, orange, red, magenta, and purple."
+
+**Lightness steps of a scale**
+- The page gives no step counts or lightness values. It describes emphasis levels instead: "Emphasis determines the amount of contrast a color has against the default surface."
+- It says "Bolder colors have more contrast against the default surface, which adds more attention than subtle colors."
+
+**Dark mode backgrounds**
+- The page does not say whether backgrounds should be pure black, or how surfaces should lighten with elevation.
+- It says: "Design tokens currently support two color themes: light and dark."
+- It says: "Each color design token maps to a different value for each theme."
+- For mappings, it refers to "picking colors for dark mode" on the color palette page and notes: "if you are using design tokens, you shouldn't have to map your own values."
+
+**Contrast targets (WCAG)**
+- "Must pass 3:1 contrast: Any UI essential to understanding the experience and text 24px or larger" (WCAG 1.4.11).
+- "Must pass 4.5:1: Text smaller than 24px" (WCAG 1.4.3).
+- The page says Atlassian "comply[s] with WCAG AA standard contrast ratios," and separately covers warning contrast: "special warning.inverse tokens designed to pass WCAG AA contrast requirements."

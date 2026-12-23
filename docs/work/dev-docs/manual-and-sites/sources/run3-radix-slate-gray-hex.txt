@@ -1,0 +1,13 @@
+URL: https://raw.githubusercontent.com/radix-ui/colors/main/src/light.ts and dark.ts
+Fetch date: 2026-12-23
+
+Excerpt (slate, steps 1-12; contrast values computed by the research agent, WCAG 2.x relative luminance, against step 1):
+Light slate: #fcfcfd #f9f9fb #f0f0f3 #e8e8ec #e0e1e6 #d9d9e0 #cdced6 #b9bbc6 #8b8d98 #80838d #60646c #1c2024
+  border 6 on step 1 = 1.37:1; border 7 = 1.53:1; step 9 = 3.22:1; step 11 (text) = 5.79:1; step 12 = 15.98:1
+Dark slate:  #111113 #18191b #212225 #272a2d #2e3135 #363a3f #43484e #5a6169 #696e77 #777b84 #b0b4ba #edeef0
+  step 2 on 1 = 1.07:1; step 3 = 1.19:1; border 6 = 1.65:1; border 7 = 2.04:1; step 9 = 3.68:1; step 11 (text) = 9.06:1; step 12 = 16.25:1
+Light gray:  #fcfcfc #f9f9f9 #f0f0f0 #e8e8e8 #e0e0e0 #d9d9d9 #cecece #bbbbbb #8d8d8d #838383 #646464 #202020
+Dark gray:   #111111 #191919 #222222 #2a2a2a #313131 #3a3a3a #484848 #606060 #6e6e6e #7b7b7b #b4b4b4 #eeeeee
+OKLCH (computed): slate dark step 1 #111113 = L0.179 C0.004 H286; step 2 = L0.213 C0.004; step 3 = L0.252 C0.006; step 6 = L0.347 C0.010 H254; step 12 = L0.949 C0.003.
+  slate light step 1 = L0.991 C0.001; step 3 = L0.956 C0.004; step 6 = L0.887 C0.010; step 11 = L0.502 C0.014 H264; step 12 = L0.241 C0.010 H248.
+Hue of the slate tint: 248-286 (blue to violet-blue). Chroma never above 0.014 in a neutral step.

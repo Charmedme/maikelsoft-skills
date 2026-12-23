@@ -1,0 +1,22 @@
+URL: https://primer.style/product/primitives/size/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Page:** Primer Product UI, Primitives > Size. The page describes itself as "An overview of all available size CSS variables."
+
+**Base scale (`--base-size-*`)**
+- Named sections: "Base," "Border," "Breakpoints," "Viewport," "Layout."
+- Values run from negative 48px (`--base-size-negative-48`, -3rem) to 128px (`--base-size-128`, 8rem), with each variable listed as output rem and source px.
+- The scale is not a strict 4px grid. It includes 2px, 6px, and 12px steps (for example, `--base-size-2` = 0.125rem, `--base-size-6` = 0.375rem).
+
+**Border**
+- `--borderWidth-thin` = 0.0625rem (1px), `--borderWidth-thick` = 0.125rem (2px), `--borderWidth-thicker` = 0.25rem (4px).
+- `--borderRadius-small` = 3px, `--borderRadius-medium` = 6px, `--borderRadius-large` = 12px, `--borderRadius-full` = 9999px.
+
+**Breakpoints**
+- `--breakpoint-xsmall` 320px, `--breakpoint-small` 544px, `--breakpoint-medium` 768px, `--breakpoint-large` 1012px, `--breakpoint-xlarge` 1280px, `--breakpoint-xxlarge` 1400px.
+
+**Layout**
+- **Stack:** gap and padding are "condensed" 8px, "normal" 16px, and "spacious" 24px.
+- **Control sizes** (`--control-{size}-size`): XSmall 1.5rem (24px), Small 1.75rem (28px), Medium 2rem (32px), Large 2.5rem (40px), XLarge 3rem (48px).
+- **Overlay:** widths range from `--overlay-width-xsmall` (192px) to `--overlay-width-xlarge` (960px). Heights range from `--overlay-height-small` (256px) to `--overlay-height-xlarge` (600px). `--overlay-offset` is 4px.

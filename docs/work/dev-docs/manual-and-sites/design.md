@@ -172,7 +172,7 @@ The page maps the Scalar variables to the tokens:
 | `--scalar-font`, `--scalar-font-code` | Inter, JetBrains Mono |
 | `--scalar-radius` | 6 px |
 
-A small script sets the Scalar dark mode class from `data-theme`. Package P9 checks the variable names against the installed version (lesson 12). The checks axe (B1), contrast (B4), and keyboard (B5) run on this page in both themes.
+A small script sets the Scalar dark mode class from `data-theme`. Package P8 checked the variable names against `@scalar/api-reference` 1.89.0 (lesson 12): each name of this table exists in its CSS. The checks axe (B1), contrast (B4), and keyboard (B5) run on this page in both themes.
 
 ## 10. Visual review
 
@@ -259,3 +259,20 @@ From B §7.4, with the limits. `sitecheck.py` reads the built HTML with the stan
 | B12 | Lighthouse (mobile) on the start page and one long page: LCP 2.5 s or less, CLS 0.1 or less |
 | B13 | Screenshots at 390, 820, and 1440 px, light and dark, of each template, for the visual review |
 | B14 | At 390 px, the start page shows its "Waar begin je?" choices in the first screen |
+
+## 12. Changes after the demo (package Q2, release 2.4.0)
+
+The demo of 2.3.0 scored about 5 of 10 in three reviews, and 3 of 10 for children. Package Q2 changes the site side. `site-rules.md` of `doc-site` has the full rules. These rules replace the older text of sections 6, 8, and 10 where they differ.
+
+| Part | Rule now | Reason |
+|---|---|---|
+| Navigation | The sidebar and previous and next follow the rows of `plan.md`. A section with `reader: child` is a group of its own, and previous and next stay inside one reader | Demo defects 4, 10, 11: the sidebar was alphabetical, and a child page led to a parent page |
+| Start page | From `index.md` of the set: lead, hero image, one card for each audience with 8 to 12 tasks together, all topics, help line. A doc page with the menu, not a splash page | Demo defect 5 and reviews A, B, C: sample text of another product, no menu on the start page |
+| Facts | Version, owner, and the error link only with a real value. No draft badge. The check date only on a page with `status: ready` | Demo defect 6 and lesson 14 |
+| Design profiles | `calm` (default) and `warm` for apps for families and consumers: cream surfaces, a second accent for the second audience, larger radii, an illustration. Both have the header line and the h2 mark as signature | Reviews A and C: "a stock Starlight theme with a purple colour" |
+| Child pages | 20 px body text and larger step circles | Review B: children scored 3 of 10 |
+| Mobile | A table of 3 or more columns is a stack of cards under 600 px. The breadcrumb stops at the group and wraps. The bar "Op deze pagina" only with 3 or more sections | Reviews A, B, C: cut tables and "St..." |
+| Images | `Figure` shows the light or dark file of `diagram.py` for the site theme, and the wide file from 1152 px. A screen gets a frame and a zoom dialog. The first image loads eager | P9 open points 1 and 2, demo defect 7 |
+| HTML rewrite | Astro 7 renders Markdown with Sätteri, which runs no rehype plugin. `src/docs-html.mjs` rewrites the built HTML: no HTML comment, table boxes, screen figures | Review A: TODO comments in the HTML |
+| Checks | A10 also reads HTML comments and `OPEN-n`. A29 sidebar order, A30 example domains, A31 repeated title. B6 on each template, B15 tables at 390 px, B16 search terms and task questions | Reviews A and B: "0 errors" did not mean that the site worked |
+| Visual review | G-design opens only at the bar. Up to 3 design rounds can change the site CSS. A fresh agent does 3 tasks for each audience at 390 px before G-design | Review A finding 10, review C finding 10 |

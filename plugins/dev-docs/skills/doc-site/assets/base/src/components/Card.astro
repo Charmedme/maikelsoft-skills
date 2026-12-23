@@ -1,0 +1,45 @@
+---
+// Card (design.md, section 6): radius 12, a 1 px border, padding 20 px, a Lucide icon of 24 px
+// in the accent, a title of 18 px, one line in muted. With href, the whole card is one link.
+// With links, the card is a box with a heading and its top tasks (the manual start page).
+// tone 2 gives the second audience the second accent of the warm design (the same accent in calm).
+// A task link to a page that the build does not have is left out (defect S1 of demo 2).
+import { icons, type IconName } from './icons';
+import { exists } from '../site-pages';
+
+interface Props {
+	title: string;
+	href?: string;
+	icon?: IconName;
+	links?: { label: string; href: string }[];
+	level?: 2 | 3;
+	tone?: 1 | 2;
+}
+const { title, href, icon, level = 3, tone = 1 } = Astro.props;
+// A task link of index.md without its page yet is left out, so the first build has no dead link.
+const links = Astro.props.links ? [] as { label: string; href: string }[] : undefined;
+for (const link of Astro.props.links ?? []) if (await exists(link.href)) links!.push(link);
+const Icon = icon ? icons[icon] : undefined;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+{href ? (
+	<a class="ds-card ds-card--link not-content" href={href}>
+		{Icon && <Icon class="ds-card__icon" size={24} stroke-width={1.75} />}
+		<span class="ds-card__title">{title}</span>
+		<span class="ds-card__text"><slot /></span>
+	</a>
+) : (
+	<div class:list={['ds-card', 'not-content', `ds-card--tone${tone}`, links && 'ds-card--tasks']}>
+		<div class="ds-card__head">
+			{Icon && <Icon class="ds-card__icon" size={24} stroke-width={1.75} />}
+			<Heading class="ds-card__title">{title}</Heading>
+		</div>
+		{Astro.slots.has('default') && <p class="ds-card__text"><slot /></p>}
+		{links && (
+			<ul class="ds-card__links">
+				{links.map((link) => <li><a href={link.href}><span class="ds-card__label">{link.label}</span></a></li>)}
+			</ul>
+		)}
+	</div>
+)}

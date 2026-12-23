@@ -1,0 +1,11 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html
+Fetched: 2026-12-22
+
+Excerpt:
+SC 3.1.2 Language of Parts (Level AA): "The human language of each passage or phrase in the content can be programmatically determined except for proper names, technical terms, words of indeterminate language, and words or phrases that have become part of the vernacular of the immediately surrounding text."
+"Phrases and passages consist of one or more words. As a result, even an individual word can ... " Screen readers "can use the language attribute to ... pronounce correctly". 
+Exceptions: proper names (e.g. a product's brand name), technical terms, words of indeterminate language, vernacular.
+
+Advice:
+doc-manual: a quote, UI label or passage in another language gets lang="xx" (MDX/HTML: <span lang="en">). English UI labels in a Dutch manual (when the product UI is English) are the exception only if they are product names; else mark them. Check: grep for a lang attribute near each non-Dutch passage longer than a name.
+doc-site: a fallback page (source language shown under another locale) must mark the content with the source lang (Starlight does: main lang=...). Test it (axe rule valid-lang, html-lang-valid).

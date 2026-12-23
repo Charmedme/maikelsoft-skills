@@ -1,0 +1,15 @@
+URL: https://starlight.astro.build/reference/configuration/#locales
+Fetched: 2026-12-22
+
+Excerpt:
+locales: type { [dir: string]: LocaleConfig }. "Each entry should use the directory where that language's files are saved as the key."
+interface LocaleConfig { label: string; lang?: string; dir?: 'ltr' | 'rtl'; }
+label (required): "The label for this language to show to users, for example in the language switcher. Most often you will want this to be the language's name as a user of that language would expect to read it, e.g. "English", "العربية", or "简体中文"."
+lang: "The BCP-47 tag for this language, e.g. "en", "ar", or "zh-CN". If not set, the language's directory name will be used by default. Language tags with regional subtags (e.g. "pt-BR" or "en-US") will use built-in UI translations for their base language if no region-specific translations are found."
+dir: "'ltr' (the default) or 'rtl'".
+defaultLocale: "The value should match one of the keys of your locales object. (If your default language is your root locale, you can skip this.) The default locale will be used to provide fallback content where translations are missing."
+Root locale example: locales: { root: { label: 'English', lang: 'en' }, fr: { label: 'Français' } } -> "/getting-started/" English, "/fr/getting-started/" French.
+
+Advice:
+doc-site: label is the language name in its own language: 'Nederlands', 'English', 'Deutsch', 'Français'. Never 'Dutch'. Check: the label is not the English name of the language (except for English).
+doc-site: lang is a BCP-47 tag ('nl', 'nl-BE' only when the text is Belgian). Folder keys are lower case ('pt-br'), lang keeps the case ('pt-BR').

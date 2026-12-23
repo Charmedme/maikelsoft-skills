@@ -27,6 +27,8 @@ The meta files of a doc set are in `docs/_meta/<set>/`, with `<set>` = `manual` 
 
 The skill asks each open decision one time, in one message, with the recommended answer. Write each answer in the Decisions table. When nobody can answer, write the recommended answer and add a row to Open decisions.
 
+The template shows example rows of a product "Planbord". Copy the headings and the columns. Write the rows of your own set, and remove each example row. The Terms row, the Open decisions row, the domain rule, `support@example.com`, and `planbord.example.com` are examples only.
+
 ```markdown
 # Style of the <set> docs
 
@@ -48,7 +50,10 @@ The skill asks each open decision one time, in one message, with the recommended
 | faq_reason | |
 | title_verbs | |
 | names | Planbord, GitHub |
+| reference_text | |
 | allowed_domains | planbord.example.com |
+| screens_from_design | no |
+| product_runs | yes |
 
 ## Terms
 
@@ -80,7 +85,9 @@ The skill asks each open decision one time, in one message, with the recommended
 | profile | manual |
 | accent | |
 | font | |
+| design | calm |
 | analytics | none |
+| site_url | |
 | freeze_date | |
 ```
 
@@ -88,7 +95,7 @@ The keys of Decisions, with their values and the recommended answer:
 
 | Key | Value | Recommended answer |
 |---|---|---|
-| `languages` | Comma list of `nl`, `en` | The languages of the product UI |
+| `languages` | Comma list of language codes, the source first (`nl, en`, `nl, en, de`) | The languages of the docs. `doc-manual` writes `nl` and `en`. Another language gets the translation checks and the site, and a human writer or translator. The static profile of `doc-site` builds one language: write only the source language (`nl`) |
 | `source_language` | `nl` or `en` | `nl` for a Dutch market, `en` for developer docs |
 | `pronoun` | `je` or `u` | `je` for SaaS and developer docs. `u` for public sector, finance, and formal B2B |
 | `ui_verb` | `<lang>=<verb>` for each language | `en=select`. Dutch: `kies` for a list choice, `klik op` for a desktop-only product, `tik op` for mobile |
@@ -98,17 +105,22 @@ The keys of Decisions, with their values and the recommended answer:
 | `contact` | An address or a URL | The support route of the product |
 | `contractions` | `no` | `no` (house choice) |
 | `date_format` | `<lang>=<example>` for each language | `nl=20 december 2026, en=20 December 2026` |
-| `tokens_file` | A path, or empty | Empty until `doc-site` makes the site |
+| `tokens_file` | A path from the root of the repository (`docs-site/tokens.css`), or empty | Empty until `doc-site` makes the site |
 | `faq_reason` | The reason for a FAQ page, or empty | Empty: no FAQ page |
 | `title_verbs` | Comma list of English verbs | Empty: `pagecheck.py` uses its default list |
 | `names` | Comma list of proper nouns | The product names and the names of other products in the text |
+| `reference_text` | The path of pages that the owner chose as the best text, or empty | Empty: no reference. With a path, the reviewers of the text compare the new pages with it, side by side |
 | `allowed_domains` | Comma list of hosts | The hosts of the product |
+| `screens_from_design` | `yes` or `no` | `no`. `yes` only when the owner confirms that the design files show the product as it ships. Then a `mockup` image can go into a release |
+| `fm_map` | `old=new` pairs: the front-matter keys of a foreign set | Empty: the default map of `foreignset.py` (`eigenaar=owner`, `gecontroleerd=last_validated`) |
+| `type_map` | `old=new` pairs: the type values of a foreign set | Empty: the default map (`uitleg=explanation`, `naslag=reference`, `handleiding=how-to`) |
+| `product_runs` | `yes` or `no` | `yes` when a running product (test or production) exists. With `no`, a `mockup` with its design file in `source` and the caption "Voorbeeld" can go into a release, because no screen exists to capture |
 
-- `banned` in Terms is a comma list of words that the pages do not use for the term.
+- `banned` in Terms is a comma list of words that the pages do not use for the term. A site with more languages can add `banned_<lang>` for each language (for example `banned_en`). The search of that language then finds the term with the banned word (`src/search.json`).
 - `explain` is `yes` for a term that a new reader does not know. Then each page explains it at its first use.
 - An Open decisions row with `status` = `open` blocks each page that names its ID in `blocked_by`. Such a page stays `status: draft`.
 - A try-it server of an API reference must have a row with `sandbox` = `yes`.
-- `doc-site` fills the Design table. `freeze_date` is the date of the G-design answer.
+- `doc-site` fills the Design table. `design` is the design profile of the site (`calm` or `warm`), and `freeze_date` is the date of the G-design answer. `site_url` is the public URL of the site, or `open` until the human gives it: a release build needs a real URL.
 
 ## plan.md
 
@@ -117,11 +129,12 @@ The keys of Decisions, with their values and the recommended answer:
 
 ## Pages
 
-| path | type | title | section | audience | owner | writer | process | status | old_paths |
-|---|---|---|---|---|---|---|---|---|---|
-| index.md | start | Start | Start | end-user | Team Docs | doc-manual | | draft | |
-| kanban/index.md | process | Werken met het bord | Kanban | end-user | Team Docs | doc-manual | kanban | draft | |
-| kanban/een-item-maken.md | how-to | Een item maken | Kanban | end-user | Team Docs | doc-howto | kanban | draft | taken/item-maken.md |
+| path | type | title | section | audience | owner | writer | process | status | old_paths | reader |
+|---|---|---|---|---|---|---|---|---|---|---|
+| index.md | start | Start | Start | end-user | Team Docs | doc-manual | | draft | | |
+| kanban/index.md | process | Werken met het bord | Kanban | end-user | Team Docs | doc-manual | kanban | draft | | |
+| kanban/een-item-maken.md | how-to | Een item maken | Kanban | end-user | Team Docs | doc-howto | kanban | draft | taken/item-maken.md | |
+| kinderen/een-klusje-afronden.md | how-to | Een klusje afronden | Voor kinderen | end-user | Team Docs | doc-howto | | draft | | child |
 
 ## Roles
 
@@ -142,10 +155,15 @@ The keys of Decisions, with their values and the recommended answer:
 | git | Git | Git | kanban, release | 3 |
 ```
 
-- `path` is relative to the content folder, and it is the slug (`page-types.md`).
+- The order of the rows is the order of the menu. Write the start page first, then each section with its process page before its roles page (PC-PLAN-ORDER).
+- `path` is relative to the content folder, and it is the slug (`page-types.md`). It ends in `.md`, or in `.mdx` for a page with a site component, for example the process page with the diagram pair of `doc-site`.
 - `writer` is the writer of the type in `page-types.md` (PC-PLAN-TYPE).
+- `reader` is `adult` (empty is `adult`) or `child`. A section has pages for one reader only (PC-PLAN-READER). The column is optional, so a plan of an older run stays valid.
+- `translate` is optional, after `reader`. Empty or `yes`: the page comes in each language of `languages`. `no`: the page stays in the source language. A list of codes (`de`) gives only these languages. Write `no` or a list only when the owner named that scope at G-plan (`gates.md`). Each other page needs its translation (PC-TRANS-MISSING), and a translated page links to no page without a translation (PC-TRANS-LINK).
+- `section` is the group of the page in the sidebar of the site. Use the terms of the Terms table: a section name that is a `banned` word of a term fails (PC-PLAN-SECTION). Example: no section "Taken" next to the term "klus".
 - `process` is the ID of a row in Processes, or empty.
 - `methods` is the number of methods of the subtopic. A subtopic with 2 or more processes in `used_by` and 2 or more methods gets its own section (PC-PLAN-SUB).
+- A subtopic with 2 or more `methods` has method pages: each page of its section, except the overview page (`index.md`, else the first page). Each method page shows an image of its method (PC-METHOD-IMG). Give `methods` the number of method pages, not the number of methods that the overview names.
 
 ## labels.md
 
@@ -156,10 +174,22 @@ Only for the profile `manual`. One row for each UI label, as the product shows i
 
 ## Labels
 
-| label_nl | label_en | screen |
-|---|---|---|
-| Opslaan | Save | Item bewerken |
+| label_nl | label_en | screen | source | status | proposal |
+|---|---|---|---|---|---|
+| Opslaan | Save | Item bewerken | src/i18n/nl.json: item.save | confirmed | |
+|  | My day | Start | design/home.html | OPEN-6 | Mijn dag |
 ```
+
+- `source` is the i18n file and the key, or the screen of the running product. A design file or a prototype is not a source for a label, because a design can change before the release.
+- `status` is `confirmed`, `en`, or the `OPEN-n` row of the open decision about the label. `en` is a label that stays English on purpose: a column or a status of a tool of the reader (the board of the tracker). It needs no Dutch label and no proposal, and each page explains it once. A label without a source needs an `OPEN-n` status. Leave a label of a language empty only with an `OPEN-n` status.
+- `proposal` is the Dutch label that `doc-ui-text` proposes in step 3, for each label that has no Dutch source. A Dutch set needs a Dutch label or a proposal in each row (PC-LABELS in the plan run). All open labels share one `OPEN-n` row, and G-plan shows the proposals.
+- A Dutch page uses the Dutch label, else the proposal: "Kies **Mijn dag**." A page for a child and a heading never show an English label. A Dutch adult page uses an English label only when the row has no Dutch label and no proposal. Then the page explains it once: "Kies **My day** (je lijst van vandaag)." (PC-LABELS).
+- A page that uses a label with an `OPEN-n` status has that ID in `blocked_by` (PC-LABELS). So the page stays a draft until the owner confirms the label.
+- A release needs the Dutch label of the product in `label_nl` (PC-LABELS in the release runs). When the product team takes over the proposals, copy each proposal to `label_nl`, write the i18n file in `source`, and set `status` to `confirmed`.
+- Two controls with the same English label and different Dutch labels get one row each, with their own `screen`. A page then uses the Dutch label of its screen.
+- A label with a variable part keeps the placeholder of the i18n file: `{name} goedkeuren`. A page shows the label with a value ("Kies **Sam goedkeuren**."). PC-LABELS and PC-LABEL-NEW read the placeholder as any text.
+- Put a label with an apostrophe in backticks in this file, for example `I'll do this now`. `pagecheck.py` reads the label without the backticks. doccheck reads it as code, not as a contraction.
+- A release run needs the columns `source` and `status`. Older files without them pass the page run. The column `proposal` is optional for an English set. The optional columns keep this order: `source`, `status`, `proposal`.
 
 ## facts.md
 
@@ -184,16 +214,21 @@ One row for each image.
 
 ## Images
 
-| file | kind | signs | alt | legend | source | rounds | verdict |
-|---|---|---|---|---|---|---|---|
-| img/bord.svg | diagram | kolom, kaart, label | Het bord met vier kolommen, van Backlog tot Klaar. | yes | diagrams/bord.json | 1 | pass |
+| file | kind | signs | alt | legend | source | rounds | verdict | captured | lang |
+|---|---|---|---|---|---|---|---|---|---|
+| img/bord.svg | diagram | kolom, kaart, label | Het bord met vier kolommen, van Backlog tot Klaar. | yes | diagrams/bord.json | 1 | pass | 2026-12-21 | nl |
+| img/item-opslaan-2x.png | screenshot | none | De knop Opslaan onder het formulier van een item. | no | Item bewerken, demo-state.json | 1 | pass | 2026-12-21 | nl |
 ```
 
-- `kind` is `screenshot`, `diagram`, or `decorative`.
+- `kind` is `screenshot` (from the running product), `mockup` (a screen from the design files), `diagram`, `illustration` (start page), or `decorative`.
+- A `mockup` names its design file in `source`. On the page, the first mockup has the image title "Voorbeeld" ("Example"), which the site shows as the caption: `![De knop Klaar](img/klaar.png "Voorbeeld")`. Then the reader knows that the image is a design (PC-IMG).
+- A `mockup` blocks the release while the product runs (`product_runs: yes`): replace it with a screenshot. It can go into a release when `product_runs` is `no`, or when `screens_from_design` is `yes` (PC-IMG).
+- `lang` is the language of the text in the image: `nl` or `en`. A page shows only images of its own language (PC-IMG). A design in another language gets the words of the page with the action `replace` of `crops.py`. The column is optional for older files.
+- `captured` is the date of the screenshot or the mockup. Make the image again when a label in it or its design file changes. The column is optional for older files.
 - `signs` is a comma list of the signs with meaning, or `none`.
-- `legend` is `yes` or `no`. An image with signs has `yes`.
+- `legend` is `yes`, `no`, or `alt`. An image with signs has `yes`: the legend is on the image. An `illustration` with signs can have `alt`: the alt text names each sign ("De robot is de agent"). The caption stays short (owner lesson of 2026-12-22).
 - `source` is the spec, the template, or the screen of the image.
-- `rounds` is the number of review rounds: 2 at most.
+- `rounds` is the number of review rounds: 2 at most. A round that the owner asks for after round 2 counts apart: `2+1 owner`.
 - `verdict` is `pass`, `fail`, or `open`.
 
 ## approvals.md
@@ -208,9 +243,11 @@ One row for each answer to a gate of `gates.md`.
 | date | gate | scope | words | ref |
 |---|---|---|---|---|
 | 2026-12-21 | G-plan | 24 pages in plan.md, style.md | ja | 3f2c1ab |
+| 2026-12-21 | G-contact | +31 20 123 4567 | ja | 3f2c1ab |
 ```
 
-- `gate` is `G-plan`, `G-design`, `G-install`, `G-upgrade`, or `G-release`.
+- `gate` is `G-plan`, `G-contact`, `G-design`, `G-install`, `G-upgrade`, or `G-release`.
+- A `G-contact` row has one e-mail address or one phone number in `scope`, as the page shows it. PC-CONTACT reads the last row of each address.
 - `words` are the exact words of the human, or `open` when nobody could answer.
 - `ref` is the commit or the preview URL.
 

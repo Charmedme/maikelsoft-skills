@@ -1,0 +1,11 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html
+Fetched: 2026-12-22
+
+Excerpt:
+SC 3.1.1 Language of Page (Level A): "The default human language of each web page can be programmatically determined."
+Sufficient technique: "HTML page has lang attribute", "HTML page lang attribute has valid language tag", "HTML page lang and xml:lang attributes have matching values" (for XHTML).
+"For multilingual sites targeting Conformance Level A, the Working Group strongly encourages developers to follow Success Criterion 3.1.2 Language of Parts as well even though that is a Level AA."
+W3C i18n (qa-html-language-declarations): "Always use a language attribute on the html tag to declare the default language of the text in the page." "Use language tags from the IANA Language Subtag Registry" (BCP 47). Use the html element, not body.
+
+Advice:
+doc-site check: each built HTML file has <html lang="..."> with a valid BCP-47 tag (axe rule html-has-lang, html-lang-valid). doc-manual: tests run axe on one page per language.

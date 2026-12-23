@@ -1,0 +1,17 @@
+---
+// The task path, the signature element of the manual profile (design.md, section 8):
+// a 2 px line in accent-soft with numbered circles of 28 px.
+interface Props {
+	label: string;
+	steps: { title: string; href?: string }[];
+}
+const { label, steps } = Astro.props;
+---
+
+<ol class="ds-path not-content" aria-label={label}>
+	{steps.map((step) => (
+		<li class="ds-path__step">
+			{step.href ? <a href={step.href}>{step.title}</a> : <span>{step.title}</span>}
+		</li>
+	))}
+</ol>

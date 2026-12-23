@@ -1,0 +1,33 @@
+URL: https://tailwindcss.com/docs/colors
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+The page doesn't contain the guidance you asked for. It has no advice on neutral or gray backgrounds or surfaces, tinting grays with the accent hue, how many accent colors to use, why the lightness steps are spaced as they are, dark mode background values (pure black or not), or WCAG contrast targets.
+
+The closest concrete material is below. None of it is a recommendation in the form you described.
+
+**Lightness scale (the only stated rule):**
+> "Every color in the default palette includes 11 steps, with 50 being the lightest, and 950 being the darkest"
+
+**Default gray values (reference only, no guidance):**
+- `--color-gray-50: oklch(98.5% 0.002 247.839);`
+- `--color-gray-950: oklch(13% 0.028 261.692);`
+
+The gray values have a slight hue (about 247 to 265 in OKLCH), but the page never says this is intentional or recommends it.
+
+**Dark mode example (illustrative, not advice):**
+```html
+<div class="bg-white dark:bg-gray-800 rounded-lg px-6 py-8 ring shadow-xl ring-gray-900/5">
+  <h3 class="text-gray-900 dark:text-white ...">Writes upside-down</h3>
+  <p class="text-gray-500 dark:text-gray-400 ...">...</p>
+</div>
+```
+The page shows a white card in light mode and `gray-800` in dark mode. It does not explain why, and it does not say whether pure black is acceptable.
+
+**Accent colors:** The page only says the full palette is "available across all color related utilities." It sets no limit on how many accents to use.
+
+**Contrast:** The page does not mention WCAG, contrast ratios, or any other accessibility threshold.
+
+**Date:** The page shows "Copyright © 2026 Tailwind Labs Inc." and the version "v4.3" in the navigation. It shows no last-updated date.
+
+For the topics you listed, the Tailwind Blog, Refactoring UI (linked from this page), or the WCAG 2.2 contrast guidelines would be better sources.

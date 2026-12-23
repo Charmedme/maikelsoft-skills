@@ -1,0 +1,45 @@
+URL: https://docs.github.com/en/contributing/writing-for-github-docs/best-practices-for-github-docs
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+**Source:** "Best practices for GitHub Docs" (GitHub Docs). The page shows no publication or last-updated date.
+
+**Page openings**
+- "Provide initial context." Define the topic and state why it matters to the reader.
+
+**Sentence and paragraph length**
+- "Avoid long sentences and paragraphs."
+- "Use one idea per paragraph."
+- "Use one idea per sentence."
+
+**Structure and ordering**
+- "Structure the content in a logical order" by importance and by the order users need the information.
+- "Begin each sentence or paragraph with the most important words and takeaways."
+- For concepts, start with the conclusion, then add detail (the "inverted pyramid").
+- For complex topics, give basic information first and "disclose the details later in the article."
+- "Consider using in-page links" for longer content.
+
+**Headings**
+- "Use meaningful subheadings."
+- "Give each section a subheading that is unique and that accurately describes the content."
+
+**Voice, tone, and wording**
+- "Use active voice."
+- "Use common, everyday words, and avoid jargon when possible."
+- "Write sentences that are simple and brief."
+- "Pare down unnecessary details."
+
+**Formatting and emphasis**
+- "Do not highlight more than 10% of the total text in an article." This is the page's only numeric threshold.
+- Use formatting elements such as bulleted lists, numbered lists, alerts, tables, visuals, and code blocks to separate content.
+
+**Not covered on this page**
+- Step-by-step instruction rules, such as step counts or step wording
+- Examples guidance
+- Words to avoid (beyond jargon)
+- Reading level targets. The page links to external readability guidelines instead.
+- Image-specific standards
+- User testing
+- How to end a task
+
+For those topics, the page points to the "Style guide" and the Readability Guidelines (Content Design London), which were not included here.

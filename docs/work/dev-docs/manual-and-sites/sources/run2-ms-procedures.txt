@@ -1,0 +1,12 @@
+URL: https://learn.microsoft.com/en-us/style-guide/procedures-instructions/writing-step-by-step-instructions
+Fetched: 2026-12-22
+
+"Use a separate step for each instruction. It's OK to combine short steps that occur in the same place in the UI."
+"Most of the time, include actions that complete a procedure, such as selecting an OK or Apply button."
+"Don't overwhelm customers with too many steps in a single procedure. Try to fit all the steps on the same screen."
+"Make sure that customers know where the action should take place before you describe the action. Examples: For Alignment, select Left. On the Design tab, select Header Row."
+"Start each sentence with an imperative verb." "Use a complete sentence."
+"A single step might not require list formatting."
+"Screen readers might skip over brackets and read instructions such as Menu > Go To > Folders as Menu Go To Folders."
+
+Advice: Place first, action second ("Op de pagina Klussen: kies Nieuwe klus"). Short steps in one place may combine; always include the closing click (Opslaan). The brackets path ("A > B > C") is bad for a screen reader and for children: use separate steps.

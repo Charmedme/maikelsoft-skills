@@ -1,0 +1,12 @@
+URL: https://www.w3.org/International/articles/article-text-size.en.html
+Fetched: 2026-12-22
+
+Excerpt:
+"English and Chinese text is typically very compact, and text translated from these languages will typically be longer in the translation."
+Average expansion rates for text translated from English into European languages (IBM guidelines, published by W3C): the table lists 200-300%, 180-200%, 160-180%, 140-160%, 151-170%, 130% as the source string gets longer (IBM table: up to 10 characters at the top, over 70 characters at the bottom; the row labels were read from the table order, check the page).
+"The general message is that text will normally expand, but note carefully how the smaller the source message, the higher the likely expansion."
+"When dealing with paragraphs of text, the relative expansion is likely to be less" (long German compounds: "Eingabeverarbeitungsfunktionen").
+
+Advice:
+doc-manual/doc-site: leave room: short UI labels and headings can double or triple; whole paragraphs grow ~30%. The "+30%" rule is for running text only. Check: sidebar labels, buttons, table headings in the build are tested with a 2x longer string (no clipped text, no fixed-width box).
+doc-site: tables with narrow columns and fixed-width diagrams are the first to break.

@@ -1,0 +1,20 @@
+URL: https://developers.google.com/style/headings
+Fetch date: 2026-12-23
+
+Excerpt:
+**Rules for headings and titles**
+
+- **Case:** Use sentence case. "Use sentence case for headings and titles."
+- **Task-based headings:** Start with a bare infinitive (base form verb), as in "Create an instance" rather than "Creating an instance." The page says this suits quickstarts, how-tos, and tutorials.
+- **Conceptual headings:** Use a noun phrase. "For a conceptual or non-task-based heading, use a noun phrase that doesn't start with an -ing verb." Example: "Migration to Google Cloud."
+- **Gerunds:** Avoid *-ing* verbs as the first word. The page allows exceptions for words like "Billing" and "Pricing," and allows *-ing* verbs later in a heading.
+- **Optional sections:** Use an "Optional:" prefix. "If a section is not required for all users or scenarios, use the *Optional:* prefix in the heading."
+- **Page titles:** Base the title on the document's primary purpose. "Use a unique level-1 heading (`h1`) for each page in a set of documents."
+- **Repetition:** "Avoid repeating the exact page title in a heading on the page."
+- **Punctuation and abbreviations:** Keep punctuation simple. Use abbreviations only when they're the more commonly known form.
+- **Numbering and code:** Don't use numbers to show sequence. Avoid code items in headings, and add a descriptive noun if you must include one.
+- **Links:** "Don't put links in headings."
+- **Hierarchy:** Don't skip heading levels, such as going from `<h2>` straight to `<h3>` under a different parent. Don't use heading tags for visual styling, and don't leave headings empty.
+- **Groups of sections:** Use "the following sections" to introduce a group. Don't use "this section" or "these sections."
+
+The page doesn't give specific guidance on question-form headings.

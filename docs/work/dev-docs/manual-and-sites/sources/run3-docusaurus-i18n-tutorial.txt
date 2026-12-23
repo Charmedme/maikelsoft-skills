@@ -1,0 +1,18 @@
+URL: https://docusaurus.io/docs/i18n/tutorial
+Fetch date: 2026-12-23
+
+Excerpt:
+**Theme strings and code.json**
+- React and theme labels are collected in `i18n/fr/code.json`. The page notes that "The `code.json` file at the root includes all translation API calls extracted from the source code."
+- Theme-provided labels live in their own folders, such as `i18n/fr/docusaurus-theme-classic/navbar.json`. Its keys look like `item.label.Docs`, and each entry has a `message` to translate.
+
+**Sidebar labels**
+- Under "Translate plugin data," the page lists "Docs sidebar category labels in `sidebars.js`" and "Blog sidebar title in plugin options" as strings that go into the JSON translation files.
+
+**Navbar and footer labels**
+- The page lists "Navbar and footer labels in theme config" among the strings handled by JSON translation files.
+
+**The write-translations command**
+- Run `npm run write-translations -- --locale fr`. Yarn, pnpm, and Bun have equivalent commands.
+- The page says it "will extract and initialize the JSON translation files that you need to translate."
+- It works through static analysis: "The `docusaurus write-translations` command will statically analyze all React code files used in your site." Because of this, dynamic strings can't be extracted, so labels should be static.

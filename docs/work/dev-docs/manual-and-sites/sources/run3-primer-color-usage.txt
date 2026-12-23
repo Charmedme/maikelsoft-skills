@@ -1,0 +1,25 @@
+URL: https://primer.style/product/getting-started/foundations/color-usage/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Neutral colors**
+- Scale: "Primer's neutral scales offer shades of gray between 0 and 13, including white and black."
+- Backgrounds: "The first six steps of the neutral scales are typically used for background colors."
+- Borders: "Steps 7 and 8 are typically used for borders and dividers in the default light/dark themes."
+- Text: "Steps 9 and 10 are typically used for text and icons."
+- Contrast: "Step 9 is considered the minimum contrast value for text against steps 0 through 4."
+- High contrast: "For high contrast themes, the goal is to hit a minimum of 7:1 for most text and interactive elements."
+
+**Design tokens**
+- Base tokens: "Base color tokens are the lowest level tokens and map directly to a raw value."
+- Base tokens should never be used directly. They "don't respect color modes and should never be used directly in code or design."
+- Functional tokens: "Functional color tokens reference base color tokens under the hood, and respect color modes."
+
+**Semantic colors**
+- Structure: "Background and border colors have both a `muted` and `emphasis` option."
+- Emphasis: "always combined with `fgColor-onEmphasis` tokens for text and icons."
+- Foreground: "Foreground semantic colors provide contrast against `muted` and default background colors."
+
+**Other headings:** Overview, Design token categories, Neutral colors, Background, Borders and dividers, Text and icons, Adjusting contrast, Semantic colors, Muted, Emphasis, Semantic foreground, Base colors, Color roles, Developers.
+
+The page content was truncated, so some sections may be missing.

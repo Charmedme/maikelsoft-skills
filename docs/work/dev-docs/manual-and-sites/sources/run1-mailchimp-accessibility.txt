@@ -1,0 +1,52 @@
+URL: https://styleguide.mailchimp.com/writing-for-accessibility/
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+**Source:** Mailchimp Content Style Guide, "Writing for Accessibility." The page shows only "© Mailchimp 2023" and no last-updated date.
+
+**Sentence and paragraph length**
+- No numeric limits are given. The page advises: "Write short sentences and use familiar words."
+- "Place similar topics in the same paragraph, and clearly separate different topics with headings."
+
+**Steps and lists**
+- "Make true lists instead of using a paragraph or line breaks."
+- Start with a simple outline of key messages to build a logical hierarchy.
+
+**Headings**
+- "Headers should always be nested and consecutive."
+- "Never skip a header level for styling reasons."
+- Page title is H1, top-level sections are H2s, and deeper sections are H3 or lower. "Avoid excessive nesting."
+
+**Page openings**
+- Not addressed directly. The closest guidance is: "Put the most important information first."
+
+**Examples and directional language**
+- "Avoid directional instructions and any language that requires the reader to see the layout or design of the page."
+- Yes: "Select from these options," with steps listed after the title. No: "Select from the options in the right sidebar."
+
+**Voice and tone**
+- No specific guidance. The page offers a test: "Would this language make sense to someone who doesn't work here?"
+
+**Words to avoid**
+- "Avoid jargon and slang."
+- Avoid "click here" or "learn more" in links; use descriptive link text instead.
+- Explain any abbreviation or acronym on first reference.
+
+**Reading level**
+- No grade level or readability target is given. The guidance is to use plain language and familiar words.
+
+**Images**
+- "The alt tag is the most basic form of image description, and it should be included on all images."
+- Describe functional images in enough detail that non-sighted readers get the same information.
+- For charts or graphs, include the data in the alt text.
+- "Images should not be the only method of communication."
+
+**Forms and video**
+- "The shorter the form, the better." Label required fields clearly.
+- "Closed captioning or transcripts should be available for all videos."
+
+**Visual design**
+- "Aim for high contrast between your font and background colors."
+
+**Testing with users and ending a task**
+- Not covered on this page.

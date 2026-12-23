@@ -1,0 +1,17 @@
+URL: https://www.tcworld.info/e-magazine/column/information-for-use-of-products-1066
+Fetch date: 2026-12-23
+
+Excerpt:
+The article summarizes IEC/IEEE 82079-1 principles at a high level and does not list the standard's specific requirements or numbered rules.
+
+**Principles and general requirements (as summarized on the page):**
+
+- Scope: "establishes principles for the selection of content, structure, and format for information for use" covers design and maintenance processes.
+- Necessity: "information for use is necessary for the safe use of a product."
+- Five principles: the first lists information types; the others include "information for use as part of the product" and "safe use of the product."
+- Information quality: "information for use shall meet the target audiences’ needs for information quality" through seven principles: Completeness, Minimalism, Correctness, Conciseness, Consistency, Comprehensibility, and Accessibility.
+- Target audiences' orientation: "ensure that usable and relevant information is provided to the target audience concerning their tasks and goals."
+- Comprehensibility: "requires plain text and terminology, clear illustrations, safety signs and graphical symbols."
+- Process scope: the standard covers "planning, designing, producing, and sustaining of information for use."
+- Evaluation: the evaluation should include "an empirical effectiveness check involving persons previously unfamiliar" with the product.
+- Methods: "An annex of IEC/IEEE 82079-1 describes methods for evaluating if the requirements of the standard are fulfilled."

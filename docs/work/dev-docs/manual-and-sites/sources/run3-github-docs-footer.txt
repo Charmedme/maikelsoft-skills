@@ -1,0 +1,16 @@
+URL: https://docs.github.com/en/get-started/start-your-journey/hello-world
+Fetch date: 2026-12-23
+
+Excerpt:
+**Footer labels:** "Was this helpful", "Still need help?", "Ask the GitHub community", "Contact support", "Legal"
+
+**Next steps section:**
+- "Take a look at your GitHub profile and you'll see your work reflected on your contribution graph."
+- "If you want to practice the skills you've learned in this tutorial again, try the GitHub Skills "Introduction to GitHub" course."
+- "Personalize your profile and learn some basic Markdown syntax for writing on GitHub"
+
+**Other useful passages:**
+- Step 2: "By default, your repository has one branch named `main` that is considered to be the definitive branch."
+- Step 4: "As soon as you make a commit, you can open a pull request and start a discussion, even before the code is finished."
+- Step 5: "GitHub will alert you about the conflicting code and prevent merging until the conflicts are resolved."
+- Step 5: "After you merge your pull request, the changes on your `readme-edits` branch will be incorporated into `main`."

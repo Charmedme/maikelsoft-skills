@@ -1,0 +1,7 @@
+URL: https://learn.microsoft.com/en-us/troubleshoot/windows-server/virtualization/troubleshoot-hyper-v-virtual-machine-creation
+Fetched: 2026-12-22
+
+Structure: "## Summary", "## Troubleshooting checklist" (a bullet list of checks), "## Common issues and solutions", and per problem: "### <problem>", "#### Symptoms" (what the user sees: "VM import fails, config files missing, 'Permissions Denied' error."), "#### Resolution" (steps; "Retry import/export operation.").
+No separate "Cause" section: the resolution follows the symptoms.
+
+Advice: A problem section = symptom (what you see) then the fix steps. The cause is at most one clause, after the fix or inside the step, never a block before it. Put the most common fix first.

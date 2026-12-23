@@ -1,0 +1,54 @@
+---
+title: Receive webhooks
+description: Get a signed HTTPS call from @@PRODUCT@@ each time an item changes, check the signature, and answer within five seconds so that no event gets lost.
+type: how-to
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+applies_to: API v1
+samples_tested: no
+---
+
+:::note[In short]
+**Goal:** your server gets an event when an item changes.
+**For:** developers who keep another system in sync with @@PRODUCT@@.
+**When:** you need changes within seconds, not by a poll each hour.
+**Needs:** a public HTTPS URL and the webhook secret.
+:::
+
+## Before you start
+
+- Your server has a public HTTPS URL.
+- You have the role **Admin** in the workspace.
+
+## Steps
+
+1. In @@PRODUCT@@, go to **Settings** > **Webhooks** and select **Add endpoint**.
+2. Enter the URL of your server and select the event `item.updated`.
+3. Copy the signing secret.
+4. Check the signature of each call before you use the body:
+
+   ```js title="verify.js"
+   import { createHmac, timingSafeEqual } from 'node:crypto';
+
+   export function isValid(body, header, secret) {
+     const expected = createHmac('sha256', secret).update(body).digest('hex');
+     return timingSafeEqual(Buffer.from(expected), Buffer.from(header));
+   }
+   ```
+
+5. Answer with `200 OK` within five seconds. Do the slow work after the answer.
+
+   @@PRODUCT@@ sends the call again after 1, 5, and 30 minutes when it gets no `2xx` answer.
+
+## Make sure that it works
+
+Select **Send test event** on the webhook page. Your server log shows one call with the event `item.updated` and a valid signature.
+
+If this does not apply, because your server cannot have a public URL, poll the endpoint `GET /v1/items?updated_since=` each minute.
+
+## Related
+
+- [How the API works](../concepts/how-the-api-works.md)
+- [Items](../api-reference/items.md)

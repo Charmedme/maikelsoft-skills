@@ -1,0 +1,16 @@
+URL: https://developers.google.com/search/docs/specialty/international/localized-versions
+Fetched: 2026-12-22
+
+Excerpt:
+"Use hreflang to tell Google about the variations of your content ... Google doesn't use hreflang or the HTML lang attribute to detect the language of a page; instead, we use algorithms to determine the language."
+"Each language version must list itself as well as all other language versions."
+"Alternate URLs must be fully-qualified, including the transport method (http/https), so: https://example.com/foo, not //example.com/foo or /foo"
+"If two pages don't both point to each other, the tags will be ignored."
+"Consider adding a fallback page for unmatched languages ... Use the x-default value: <link rel="alternate" href="https://example.com/" hreflang="x-default" />"
+HTML: <link rel="alternate" hreflang="lang_code" href="url_of_page" /> inside <head>, "one link for each page variant including itself. The set of links is identical for every version of the page."
+Do not "combine hreflang annotations with other attributes such as media in a single <link> tag."
+Other methods: HTTP header  Link: <url>; rel="alternate"; hreflang="de"  or sitemap <xhtml:link> entries per variant, including itself.
+
+Advice:
+doc-site check on dist/: for each page with a translation, every variant has the same set of alternate links, each absolute (needs "site"), including a self link and x-default; links point both ways.
+doc-site: a page with only a fallback (no real translation) should not be listed as an alternate of the translated language, or the check "both ways" may fail. Open point to test: Starlight lists every locale for every page.

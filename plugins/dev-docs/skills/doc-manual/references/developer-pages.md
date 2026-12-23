@@ -89,11 +89,25 @@ The quickstart stops at the first working call, in about 600 words. It is not a 
 
 The reference comes from the OpenAPI file. Nobody writes it by hand. The OpenAPI file is an input, so it stays read-only (DR-56 of `doc-rules.md`).
 
-1. Read the OpenAPI file (3.1 or 3.2). JSON is the safe input. For YAML, read the text.
-2. List each operation, parameter, schema, and response without a `description`, with its path in the file, for example `paths./orders.post.responses.409`.
-3. Give the list in the report, with a proposed description for each path. The owner of the contract adds them.
+1. Run `scripts/oascheck.py` on the OpenAPI file (3.0, 3.1, or 3.2). It reads JSON. It reads YAML only when the machine has PyYAML. For YAML without PyYAML, it gives exit code 3 and a Redocly command that writes a JSON copy. Run that command and check the copy. When the set has an error catalogue page, add `--errors <page>`. When `style.md` has the table "Try-it servers", add `--style`.
+2. Take each finding with the full path that the script prints, for example `components.schemas.Order.properties.customerId`.
+3. Give the list in the report: one row for each path, with a proposed text for each missing description. Do not group the paths. The owner of the contract changes the file.
 
-When this skill has `scripts/oascheck.py`, run it on the OpenAPI file. Else the reviewers check the descriptions. `doc-site` renders the reference page.
+`doc-site` renders the reference page from the file with Scalar (`scaffold.py --openapi`).
+
+The rules of `oascheck.py`:
+
+| Rule | Check |
+|---|---|
+| OA-DESC | Each operation, parameter, and schema property has a description that says more than its name. A schema or the API without a description is a warning |
+| OA-OPID | Each operation has a unique `operationId` and a summary. A summary that does not start with a verb is a warning (a Dutch summary ends with the verb) |
+| OA-TAGS | Each operation has a tag. Each tag has a description in the `tags` list (warning) |
+| OA-ERR | Each operation has a 4xx or 5xx response. Each such response has a description and a schema. A media type other than `application/problem+json` is a warning. With `--errors`, each error code has a catalogue row with cause, fix, and retry |
+| OA-DEPR | Each deprecated item has the lines "Replacement:" and "End date:" in its description |
+| OA-EXAMPLE | Each request body has an example. Each operation with a response body has a response example |
+| OA-AUTH | The file has security schemes, each with a description. Each security requirement names a scheme of the file |
+| OA-SERVER | The file has servers, and no server is a local host. With `--style`, each server is a row with `sandbox` yes in "Try-it servers" |
+| OA-REF | Each local `$ref` resolves. An external `$ref` is a warning: bundle the file first |
 
 ## Errors and limits
 

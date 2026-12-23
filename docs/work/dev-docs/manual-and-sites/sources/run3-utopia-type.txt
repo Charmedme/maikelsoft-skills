@@ -1,0 +1,17 @@
+URL: https://utopia.fyi/type/calculator
+Fetch date: 2026-12-23
+
+Excerpt:
+The page is mostly a calculator interface and includes little explanatory text. The relevant parts are:
+
+**Min and max viewport:** Each end has a width and a font size, plus a type scale ratio chosen from a list (1.067 through 2, or custom). The page says: "Insert a viewport width to show values at a given point on your scale between min and max."
+
+**Base sizes:** The default configuration, encoded in the page's links, sets a minimum base of 18px at a 360px viewport and a maximum of 20px at a 1240px viewport.
+
+**Ratios:** The defaults are Minor Third (1.2) for the minimum and Major Third (1.25) for the maximum. The page offers preset ratios and a custom option.
+
+**Output:** The table shows font sizes in px at the min and max widths: "This table lists font size values in px for your type scales at the min and max viewport widths entered above." The page also notes that you can "Add a scale step to extend your scale up or down."
+
+**CSS generation:** The page generates CSS custom properties using `clamp()`. For example: "--step-0: clamp(1.125rem, 1.0739rem + 0.2273vw, 1.25rem);"
+
+The page doesn't explain how the fluid interpolation is calculated.

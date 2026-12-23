@@ -1,0 +1,25 @@
+URL: https://diataxis.fr/how-to-guides/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Title rules**
+- Titles should state exactly what the guide shows: "Choose titles that say exactly what a how-to guide shows." Use "How to..." phrasing, and avoid titles that could describe whether to do something or what it is.
+
+**Conditional imperatives**
+- Use the pattern "If you want x, do y. To achieve w, do z." Give directions for a specific goal.
+
+**Avoid explanation and teaching**
+- Keep the guide to action. Don't add digression, explanation, or teaching, and link to background material instead.
+- Don't copy full reference material. Point readers to the reference guide for the full list of options.
+
+**Other guidance (section headings)**
+- **Address real-world complexity:** Make the guide adaptable so readers can apply it to their own cases.
+- **Omit the unnecessary:** "practical usability is more helpful than completeness." The guide should start and end at a reasonable point.
+- **Provide a set of instructions:** Describe an executable solution made of actions, including judgment.
+- **Describe a logical sequence:** Order steps by real dependencies or by what helps the user's setup and thinking.
+- **Seek flow:** Organize steps around the user's activities and thinking so progress feels smooth.
+
+**Scope**
+- The page says how-to guides are goal-oriented and assume a competent user. They are distinct from tutorials and are not purely procedural.
+
+The page contains no specific numeric thresholds or limits.

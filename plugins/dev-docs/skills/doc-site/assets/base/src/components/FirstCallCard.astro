@@ -1,0 +1,63 @@
+---
+// The first call card, the signature element of the developer profile (design.md, section 8):
+// a code card with the tabs request and response, a title bar in accent-soft, and the
+// HTTP method as a badge. The code uses the code theme of the site.
+import { Code } from '@astrojs/starlight/components';
+import { text } from './route';
+
+interface Props {
+	method: string;
+	path: string;
+	request: string;
+	response: string;
+	requestLang?: string;
+	responseLang?: string;
+}
+const { method, path, request, response, requestLang = 'bash', responseLang = 'json' } = Astro.props;
+const id = `call-${Math.random().toString(36).slice(2, 8)}`;
+const t = (key: string, fallback: string) => text(Astro.locals as never, key, fallback);
+---
+
+<ds-call-card class="ds-call not-content">
+	<div class="ds-call__bar">
+		<span class="ds-call__method">{method}</span>
+		<code class="ds-call__path">{path}</code>
+		<div class="ds-call__tabs" role="tablist" aria-label={t('ds.firstCall', 'First call')}>
+			<button type="button" role="tab" id={`${id}-t1`} aria-controls={`${id}-p1`} aria-selected="true">{t('ds.request', 'Request')}</button>
+			<button type="button" role="tab" id={`${id}-t2`} aria-controls={`${id}-p2`} aria-selected="false" tabindex="-1">{t('ds.response', 'Response')}</button>
+		</div>
+	</div>
+	<div class="ds-call__panel" role="tabpanel" id={`${id}-p1`} aria-labelledby={`${id}-t1`}>
+		<Code code={request} lang={requestLang} frame="none" />
+	</div>
+	<div class="ds-call__panel" role="tabpanel" id={`${id}-p2`} aria-labelledby={`${id}-t2`} hidden>
+		<Code code={response} lang={responseLang} frame="none" />
+	</div>
+</ds-call-card>
+
+<script>
+	class CallCard extends HTMLElement {
+		connectedCallback() {
+			const tabs = [...this.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+			const select = (index: number) => {
+				tabs.forEach((tab, i) => {
+					tab.setAttribute('aria-selected', String(i === index));
+					tab.tabIndex = i === index ? 0 : -1;
+					const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+					if (panel) panel.hidden = i !== index;
+				});
+				tabs[index]?.focus();
+			};
+			tabs.forEach((tab, i) => {
+				tab.addEventListener('click', () => select(i));
+				tab.addEventListener('keydown', (event) => {
+					if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+						event.preventDefault();
+						select((i + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length);
+					}
+				});
+			});
+		}
+	}
+	customElements.define('ds-call-card', CallCard);
+</script>

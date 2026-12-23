@@ -1,0 +1,9 @@
+URL: https://primer.style/product/components/banner/
+Fetched: 2026-12-22
+
+"Banner is used to highlight important information." Variants: critical, info, success, upsell, warning.
+Compact layout "will reduce the padding." "Providing this prop will show a dismiss button."
+Full width banner is "specifically for use within confined spaces, such as dialogs, tables, cards, or boxes."
+The page gives no limit on how many banners show at once.
+
+Advice: A banner is for important, time-limited information and is dismissible. A permanent "draft" state is not important on each page: put it once in the header (a tag) and once on the start page.

@@ -1,0 +1,16 @@
+URL: https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+The page doesn't cover most of what you asked. It has no guidance on neutral or gray selection, tinting grays with the accent hue, the number of accent colors, or pure black versus near-black dark backgrounds. It also gives no WCAG numbers. It shows no publication or last-updated date.
+
+**What the page does say:**
+
+- **Scale structure:** "There are 12 steps in each scale. Each step was designed for at least one specific use case."
+- **Steps 1–2 (backgrounds):** "Steps `1` and `2` are designed for app backgrounds and subtle component backgrounds." It adds that you "can use them interchangeably, depending on the vibe you're going for."
+- **Dark mode:** "You may want to use white for your app background in light mode, and Step `1` or `2` from a gray or coloured scale in dark mode." It recommends a mutable alias: "set up a mutable alias for `AppBg` and map it to a different color for each color mode." The page does not say whether dark backgrounds should be pure black, or how surfaces should lighten.
+- **Step 9 (solid backgrounds):** "Step `9` has the highest chroma of all steps in the scale." It also says "Most step 9 colors are designed for white foreground text."
+- **Steps 11–12 (text contrast):** "Steps `11` and `12`—which are designed for text—are guaranteed to Lc 60 and Lc 90 APCA contrast ratio on top of a step `2` background from the same scale." These are APCA (Lc) values, not WCAG ratios.
+- **Borders and focus:** "Step `7` is designed for subtle borders on interactive components." and "Step `8` is designed for stronger borders on interactive components and focus rings."
+
+**What's missing:** neutral/gray selection rules, accent tinting guidance, how many accent colors to use, lightness increments between steps (beyond the step roles above), pure-black dark mode guidance, and WCAG contrast targets. For those, you'd need a different source or the scale's documentation beyond this page.

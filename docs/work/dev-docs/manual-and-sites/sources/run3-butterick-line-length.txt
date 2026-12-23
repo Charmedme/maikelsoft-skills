@@ -1,0 +1,13 @@
+URL: https://practicaltypography.com/line-length.html
+Fetch date: 2026-12-23
+
+Excerpt:
+**Line length: 45–90 characters (ideal)**
+
+Key passages:
+
+- "Aim for an average line length of 45–90 characters, including spaces."
+- "The most useful way to measure line length is by average characters per line."
+- "Shorter lines are more comfortable to read than longer lines."
+- "You should be able to fit between two and three alphabets on a line."
+- "This is especially useful when you don't have easy access to word counts, for instance in a web layout."

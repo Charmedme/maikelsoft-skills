@@ -1,0 +1,74 @@
+---
+// Title block: breadcrumb, h1, lead, and the meta row (site-rules.md, section 6).
+// A start page renders its own h1 in its hero, so this block is empty there.
+// The meta row shows only real values: the check date only on a page with status ready
+// (a person checked it). A preview build (DOCS_SHOW_DRAFTS=1) shows one slim phase line on each page, also on the
+// start page: a tag and one short sentence, as the GOV.UK phase banner (run 2: the full bar took a third of a phone screen). A page has no badge of its own (review B and C of
+// demo 4: the badge on each page made a reader doubt each step). A release build shows no bar, and
+// sitecheck.py --release stops a build with a draft page or the bar (A33).
+// The search terms of the page go into the search index, not into the visible text (B16). They and the h1
+// weigh more than the body text (data-pagefind-weight; Pagefind gives h1 7 and the body text 1), so the
+// answer page of a question comes first (B17).
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CalendarCheck from '@lucide/astro/icons/calendar-check';
+import Pencil from '@lucide/astro/icons/pencil';
+import Copy from '@lucide/astro/icons/copy';
+import site from '../site.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as Record<string, any>;
+const t = Astro.locals.t;
+const date = (value: unknown) => value instanceof Date
+	? new Intl.DateTimeFormat(route.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(value)
+	: '';
+const iso = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 10) : '');
+const developer = site.profile === 'developer';
+const updated = developer && route.lastUpdated ? route.lastUpdated : data.status === 'ready' && data.type !== 'overview' ? data.last_validated : undefined;
+const preview = process.env.DOCS_SHOW_DRAFTS === '1';
+const meta = updated || (developer && (route.editUrl || route.entry.body));
+---
+
+{preview && (
+	<p class="ds-draft-bar" role="note" data-ds-draft-bar data-pagefind-ignore><strong>{t('ds.draft')}</strong> <span>{t('ds.draftBar')}</span></p>
+)}
+{data.type !== 'start' && (
+	<div class="ds-title-block" data-reader={data.reader ?? 'adult'}>
+		<Breadcrumb />
+		<Default />
+		{data.description && <p class="ds-lead">{data.description}</p>}
+		{meta && (
+			<div class="ds-meta">
+				{updated && (
+					<span>
+						<CalendarCheck size={16} />
+						{developer ? t('ds.updated') : t('ds.checked')} <time datetime={iso(updated)}>{date(updated)}</time>
+					</span>
+				)}
+				{developer && route.editUrl && (
+					<a href={route.editUrl.href}><Pencil size={16} />{t('ds.edit')}</a>
+				)}
+				{developer && route.entry.body && (
+					<ds-copy-md data-md={route.entry.body}>
+						<button type="button" data-done={t('ds.copied')}><Copy size={16} /><span>{t('ds.copy')}</span></button>
+					</ds-copy-md>
+				)}
+			</div>
+		)}
+		{data.search_terms && <p class="ds-terms" aria-hidden="true" data-pagefind-weight="7">{data.search_terms}</p>}
+	</div>
+)}
+
+<script>
+	class CopyMarkdown extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button');
+			const label = button?.querySelector('span');
+			button?.addEventListener('click', async () => {
+				await navigator.clipboard.writeText(this.dataset.md ?? '');
+				if (label) label.textContent = button.dataset.done ?? '';
+			});
+		}
+	}
+	customElements.define('ds-copy-md', CopyMarkdown);
+</script>

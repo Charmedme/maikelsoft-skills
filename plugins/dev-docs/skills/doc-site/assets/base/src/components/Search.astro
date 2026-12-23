@@ -1,0 +1,24 @@
+---
+// Search override: the accessible name of the search button contains its visible
+// label and the visible shortcut (WCAG 2.5.3, the one axe finding of the default).
+// The key "/" also opens the search, when the focus is not in a text field (check B7).
+import Default from '@astrojs/starlight/components/Search.astro';
+---
+
+<Default {...Astro.props} />
+<script is:inline>
+	(() => {
+		const button = document.querySelector('site-search button[data-open-modal]');
+		const keys = button ? [...button.querySelectorAll('kbd kbd')].map((k) => k.textContent.trim()) : [];
+		if (button && keys.length) button.setAttribute('aria-label', button.getAttribute('aria-label') + ' ' + keys.join(' '));
+		document.addEventListener('keydown', (event) => {
+			const target = event.target;
+			const typing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+			if (event.key !== '/' || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+			const open = document.querySelector('site-search button[data-open-modal]');
+			if (!open || open.disabled) return;
+			event.preventDefault();
+			open.click();
+		});
+	})();
+</script>

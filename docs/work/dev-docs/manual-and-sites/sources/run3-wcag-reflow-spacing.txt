@@ -1,0 +1,31 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html
+Fetch date: 2026-12-23
+
+Excerpt:
+**Spacing values (SC 1.4.12, bullets):**
+- "Line height (line spacing) to at least 1.5 times the font size;"
+- "Spacing following paragraphs to at least 2 times the font size;"
+- "Letter spacing (tracking) to at least 0.12 times the font size;"
+- "Word spacing to at least 0.16 times the font size."
+
+**Core requirement (under "Success Criterion (SC)"):**
+- "no loss of content or functionality occurs by setting all of the following and by changing no other style property"
+
+**Exception:**
+- "Human languages and scripts that do not make use of one or more of these text style properties"
+
+**Notes on the values:**
+- Under "Note 1": "Content is not required to use these text spacing values."
+- Under "Author Responsibility": "This SC does not dictate that authors must set all their content to the specified metrics"
+- The values are described as a baseline, with authors encouraged to allow spacing beyond them.
+
+**Ellipses (under "Use of ellipses"):**
+- "if there is no mechanism to show the truncated text, it fails this success criterion."
+
+**Research (under "Research"):**
+- "Dr. Dick recommended the metrics that the Working Group adopted."
+- The metrics are based on the McLeish study, which tested spacing from .04 to .25 em.
+
+**Techniques:**
+- Sufficient: "C36: Allowing for text spacing override" and "C35: Allowing for text spacing without wrapping"
+- Failure: "F104: Failure of Success Criterion 1.4.12 due to clipped or overlapped content when text spacing is adjusted"

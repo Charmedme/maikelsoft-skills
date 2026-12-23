@@ -1,0 +1,35 @@
+URL: https://learn.microsoft.com/en-us/windows-365/subscription-ends
+Fetch date: 2026-12-23
+
+Excerpt:
+---
+title: What happens to my data and access when my subscription ends? | Microsoft Learn
+description: Learn what happens to your data and access when your Windows 365 subscription ends.
+canonicalUrl: https://learn.microsoft.com/en-us/windows-365/subscription-ends
+updated_at: 2026-02-10T18:55:00.0000000Z
+platformId: 0a78218a-826b-0a5e-8b7a-bf1eb1fbd4c0
+---
+
+# What happens to my data and access when my subscription ends?
+
+If your subscription ends—either because it expires, or because you decide to upgrade or cancel it—your access to Windows 365 services and customer data go through multiple stages before the subscription is fully turned off, or *deleted*. If you're aware of this progression, you're better equipped to return your subscription to an active stage before it's too late, or, if you're leaving Windows 365, back up your data before it's ultimately deleted.
+
+Read through this important information before you contact [Windows 365 support](/en-us/microsoft-365/admin/get-help-support).
+
+Important
+
+For some subscriptions, you can only cancel during a limited window of time after you buy or renew your subscription. If the cancellation window has passed, turn off recurring billing to cancel the subscription at the end of its term.
+
+## What happens to data when a subscription expires?
+
+When your subscription expires, it goes through the following stages: Expired &gt; Disabled &gt; Deleted. The Expired stage starts immediately after the subscription reaches its end date.
+
+- **Annual subscriptions.** If you turn off recurring billing on an annual subscription, it goes through the same stages as an expired subscription. The first stage starts on the anniversary of the annual subscription, not the date that you turned off the subscription's recurring billing setting.
+- **Monthly subscriptions.** If you cancel a monthly subscription, it immediately moves to the Disabled stage on the date you cancel it. In the Disabled stage, your users immediately lose access to the Windows 365 assets, and only admins have access to the data for the next 90 days.
+
+The following table explains what you can expect when a paid Windows 365 subscription expires.
+
+| Active | Expired(30 days\*) | Disabled(90 days\*) | Deleted |
+| --- | --- | --- | --- |
+| *Data accessible to all* | *Data accessible to all* | *Data accessible to admins only* | **Data deletedMicrosoft Entra ID is removed, if not in use by other services** |
+| User has normal access to Windows 365 C

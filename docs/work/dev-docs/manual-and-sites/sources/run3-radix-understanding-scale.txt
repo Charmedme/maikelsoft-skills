@@ -1,0 +1,28 @@
+URL: https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale
+Fetch date: 2026-12-23
+
+Excerpt:
+Per the table of use cases, each step maps to:
+
+- Step 1: "App background"
+- Step 2: "Subtle background"
+- Step 3: "UI element background"
+- Step 4: "Hovered UI element background"
+- Step 5: "Active / Selected UI element background"
+- Step 6: "Subtle borders and separators"
+- Step 7: "UI element border and focus rings"
+- Step 8: "Hovered UI element border"
+- Step 9: "Solid backgrounds"
+- Step 10: "Hovered solid backgrounds"
+- Step 11: "Low-contrast text"
+- Step 12: "High-contrast text"
+
+The page notes that these are simplified and that "there are many exceptions and caveats."
+
+**Details from the page:**
+
+- **Steps 1–2 (backgrounds):** Used for app backgrounds and subtle component backgrounds, and can be swapped depending on the desired look. Examples include cards, code blocks, and sidebars.
+- **Steps 3–5 (component backgrounds):** Step 3 covers normal states, step 4 covers hover, and step 5 covers pressed or selected. "If your component has a transparent background in its default state, you can use Step `3` for its hover state."
+- **Steps 6–8 (borders):** Step 6 is for non-interactive elements. "Step `7` is designed for subtle borders on interactive components." "Step `8` is designed for stronger borders on interactive components and focus rings."
+- **Steps 9–10 (solid backgrounds):** Step 9 has "the highest chroma of all steps in the scale" and suits many uses, including accent borders and overlays. "Step `10` is designed for component hover states."
+- **Steps 11–12 (text):** "Step `11` is designed for low-contrast text." "Step `12` is designed for high-contrast text."

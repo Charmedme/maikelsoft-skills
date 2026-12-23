@@ -1,0 +1,8 @@
+URL: https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md (M3 color roles)
+Fetched: 2026-12-22
+
+Light neutral tones: Surface 98; Surface Dim 87; Surface Bright 98; Surface Container Lowest 100 (white); Container Low 96; Container 94; Container High 92; Container Highest 90; Outline = neutral-variant 50; Outline Variant = neutral-variant 80; On Surface = neutral 10; On Surface Variant = neutral-variant 30.
+Dark neutral tones: Surface 6; Surface Dim 6; Surface Bright 24; Container Lowest 4; Low 10; Container 12; High 17; Highest 22; Outline = nv 60; Outline Variant = nv 30; On Surface = neutral 90; On Surface Variant = nv 80.
+Blog (m3.material.io/blog/tone-based-surface-color-m3): default light surface moved from tone 99 to tone 98.
+
+Advice: M3 builds surfaces from tone steps of about 2 tone points in light (100/98/96/94/92/90) and 1-5 points in dark (4/6/10/12/17/22). Page = surface, cards = container-low or lowest (white), sunken = container-high. Outline-variant (tone 80 light, 30 dark) is the decorative border; outline (50 / 60) is the strong border.

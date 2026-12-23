@@ -1,0 +1,25 @@
+---
+// The help line of the start page: the help route of index.md (manual-pages.md, "Start page").
+import LifeBuoy from '@lucide/astro/icons/life-buoy';
+
+interface Props {
+	title: string;
+	text: string;
+	links?: { label: string; href: string }[];
+}
+const { title, text, links = [] } = Astro.props;
+let rest = text;
+const parts: { text: string; href?: string }[] = [];
+for (const link of links) {
+	const at = rest.indexOf(link.label);
+	if (at < 0) continue;
+	parts.push({ text: rest.slice(0, at) }, { text: link.label, href: link.href });
+	rest = rest.slice(at + link.label.length);
+}
+parts.push({ text: rest });
+---
+
+<aside class="ds-help not-content" aria-label={title}>
+	<LifeBuoy size={22} aria-hidden="true" />
+	<p><strong>{title}</strong> {parts.map((p) => (p.href ? <a href={p.href}>{p.text}</a> : p.text))}</p>
+</aside>

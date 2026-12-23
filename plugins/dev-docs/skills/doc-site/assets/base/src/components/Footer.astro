@@ -1,0 +1,55 @@
+---
+// Footer: previous and next as cards (inside the pages of one reader, route-data.ts), then the
+// version and the error link, each only when the site has a real value (site.json).
+// The script gives each zoomable image (data-zoom) a dialog with the full image.
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+import ZoomIn from '@lucide/astro/icons/zoom-in';
+import site from '../site.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as Record<string, any>;
+const t = Astro.locals.t;
+const facts = Boolean(site.version || site.report_url);
+---
+
+<script>
+	// A code box that scrolls must be reachable with the keyboard (axe scrollable-region-focusable).
+	for (const box of document.querySelectorAll<HTMLElement>('.expressive-code pre')) box.tabIndex = 0;
+	// Zoom: a screen image opens at full size in a dialog. Escape or a click closes it.
+	const zoom = document.querySelector<HTMLDialogElement>('dialog.ds-zoom-dialog');
+	const sign = document.querySelector<HTMLTemplateElement>('template.ds-zoom-sign');
+	for (const img of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content img[data-zoom]')) {
+		if (!zoom || img.closest('button')) continue;
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'ds-zoom';
+		button.setAttribute('aria-label', (zoom.dataset.label ?? '') + ': ' + img.alt);
+		img.replaceWith(button);
+		button.append(img);
+		// The visible zoom sign goes under the image, never over it (site-rules.md section 6, check B18).
+		if (sign) button.append(sign.content.cloneNode(true));
+		button.addEventListener('click', () => {
+			const big = zoom.querySelector('img');
+			if (!big) return;
+			big.src = img.currentSrc || img.src;
+			big.alt = img.alt;
+			zoom.showModal();
+		});
+	}
+	zoom?.addEventListener('click', () => zoom.close());
+</script>
+
+<footer class="ds-footer-wrap">
+	{data.type !== 'start' && <Pagination />}
+	{facts && (
+		<div class="ds-site-footer">
+			{site.version && <dl><div><dt>{t('ds.version')}:</dt><dd>{site.version}</dd></div></dl>}
+			{site.report_url && <a href={site.report_url}>{t('ds.report')}</a>}
+		</div>
+	)}
+	<template class="ds-zoom-sign"><span class="ds-zoom__icon" aria-hidden="true"><ZoomIn size={18} aria-hidden="true" /></span></template>
+	<dialog class="ds-zoom-dialog" data-label={t('ds.zoom')} aria-label={t('ds.zoom')}>
+		<img alt="" src="data:," width="1" height="1" />
+		<form method="dialog"><button type="submit">{t('ds.close')}</button></form>
+	</dialog>
+</footer>

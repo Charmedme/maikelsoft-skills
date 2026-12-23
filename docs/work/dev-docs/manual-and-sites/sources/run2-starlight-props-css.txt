@@ -1,0 +1,12 @@
+URL: https://github.com/withastro/starlight/blob/main/packages/starlight/src/style/props.css
+Fetched: 2026-12-22
+
+Dark (:root): gray-1 hsl(224,20%,94%) #EDEEF3; gray-2 hsl(224,6%,77%) #C1C3C8; gray-3 hsl(224,6%,56%) #888C96; gray-4 hsl(224,7%,36%) #555962; gray-5 hsl(224,10%,23%) #353841; gray-6 hsl(224,14%,16%) #23262F; black hsl(224,10%,10%) #17181C.
+accent-low hsl(224,54%,20%); accent hsl(224,100%,60%); accent-high hsl(224,100%,85%).
+text = gray-2; bg = black; bg-nav = bg-sidebar = gray-6; bg-inline-code = gray-5; hairline-light = gray-5; hairline = gray-6; hairline-shade = black.
+Light ([data-theme=light]): white = hsl(224,10%,10%) #17181C (text); gray-1 224,14%,16%; gray-2 224,10%,23%; gray-3 224,7%,36% #555962; gray-4 224,6%,56% #888C96; gray-5 224,6%,77% #C1C3C8; gray-6 224,20%,94% #EDEEF3; gray-7 224,19%,97% #F6F7F9; black = #FFFFFF (bg).
+accent-high hsl(234,80%,30%); accent hsl(234,90%,60%); accent-low hsl(234,88%,90%).
+bg-nav = gray-7; bg-sidebar = bg (white); bg-inline-code = gray-6; hairline-light = hairline-shade = gray-6.
+Computed contrast (WCAG): light hairline #EDEEF3 on white 1.16:1; gray-5 #C1C3C8 on white 1.76:1; nav #F6F7F9 on white 1.07:1. Dark: gray-6 on black 1.17:1; gray-5 on black 1.51:1.
+
+Advice: Starlight uses ONE hue (224, blue-grey) at 6-20% saturation for all neutrals, white page, nav 1.07:1 step, hairline 1.16:1. So the stock theme is also flat; use a stronger border (gray-5 #C1C3C8, 1.76:1) as the card border.

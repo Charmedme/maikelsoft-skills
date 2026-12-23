@@ -8,8 +8,10 @@ This file gives the page types of a doc set and the front matter of each page. I
 - Front matter
 - Summary box
 - Headings
+- Pages for a child
 - Titles
 - Slugs and redirects
+- Call contract
 
 ## Type list
 
@@ -17,15 +19,15 @@ Use only the types of this list. Each page has one type. `pagecheck.py` fails on
 
 | Type | Writer | Required parts, in order |
 |---|---|---|
-| `start` | doc-manual | Summary line, cards (6 or fewer), a link to the help route |
-| `tutorial` | doc-tutorial | Summary box, before you start, step groups with a result line each, next steps |
+| `start` | doc-manual | Summary line, a hero image or an illustration, cards (6 or fewer), a link to the help route |
+| `tutorial` | doc-tutorial | Step groups with a result line each, next steps. Optional: summary box, before you start |
 | `quickstart` | doc-tutorial | Summary box, authentication, one request, the response, next steps (2 or 3) |
-| `how-to` | doc-howto | Summary box, before you start, steps, make sure that it works, roll back when data changes, the "when this does not fit" line, related |
+| `how-to` | doc-howto | Steps, make sure that it works, the "when this does not fit" line, related. Optional: summary box, before you start, roll back |
 | `process` | doc-manual | Summary box, the process in one diagram with a legend, the roles table, the tasks of the process as links |
 | `explanation` | doc-explanation | Summary line, the whole first, the parts, a decision table when a choice exists |
 | `reference` | doc-reference | One intro sentence, entries in one fixed format |
 | `glossary` | doc-reference | Entries: term, a definition in one sentence, the term in the other language, a link |
-| `troubleshooting` | doc-howto | Symptom title, applies to, cause, fix, verify, still stuck |
+| `troubleshooting` | doc-howto | Symptom title, applies to, one block for each cause with its fix (or cause, fix, verify), still stuck |
 | `whats-new` | doc-changelog | Dated entries, newest first, in the words of the user |
 | `changelog` | doc-changelog | Keep a Changelog form. Each breaking change has a mark |
 | `api-reference` | generated | Comes from the OpenAPI file. Nobody writes it by hand |
@@ -36,22 +38,25 @@ SDK pages use the types `how-to` (install, configure) and `reference`. A quickst
 
 ## Front matter
 
-Each page starts with YAML front matter. Write it flat: one `key: value` on each line, with no value on more than one line. Write a list as a comma list on the same line. The fields are a one-way door: a site and its checks depend on them, so do not rename a field.
+Each page starts with YAML front matter. Write it flat: one `key: value` on each line, with no value on more than one line. Write a list as a comma list on the same line. The fields are the interface with the site: `doc-contract.md` is their source, and the table under this paragraph is a copy of its table. A test keeps the copy the same. Do not rename a field.
 
-| Field | Required | Value |
-|---|---|---|
-| `title` | each page | The title rules of this file |
-| `description` | each page | 100 to 160 characters |
-| `type` | each page | One value of the type list |
-| `owner` | each page | A person or a team |
-| `last_validated` | each page | Date (YYYY-MM-DD). A person sets it after a check of the facts |
-| `audience` | each page | `end-user` or `developer`, then the role IDs of `plan.md` when the set has roles: `end-user, po, dev` |
-| `status` | each page | `draft` or `ready` |
-| `applies_to` | the types tutorial, quickstart, how-to, reference, and troubleshooting | Product version, plan, or platform |
-| `samples_tested` | developer pages with code | The CI job that runs the samples, or `no` |
-| `source_commit` | each translated page | The commit of the source page |
-| `blocked_by` | optional | The ID of an open decision in `style.md`, for example `OPEN-3` |
-| `slug` | never | The file path is the slug |
+Put a value in double quotes when it has `: ` or ` #`, or when it starts with one of the signs `{ } & * ! | > % @` or a backtick. A YAML parser reads such a value as a mapping or a comment, and the site build stops (PC-FM): `title: "Error: 401 Unauthorized"`. Give a field only when it has a real value. Leave out a field with no value, and do not write "onbekend", "nog niet bekend", "unknown", or "TBD" (PC-FM).
+
+| Field | Draft | Ready | Value |
+|---|---|---|---|
+| `title` | required | required | The title of the page, 60 characters or fewer |
+| `description` | required | required | 100 to 160 characters |
+| `type` | required | required | One type of "Page types" |
+| `owner` | required | required | A person or a team |
+| `last_validated` | leave out | required | The date of the G-release answer (YYYY-MM-DD) |
+| `audience` | required | required | `end-user` or `developer`, then the role IDs of `plan.md` |
+| `status` | required | required | `draft` or `ready` |
+| `applies_to` | optional | required for a tutorial, quickstart, how-to, reference, or troubleshooting page | Product version, plan, or platform |
+| `search_terms` | required on an end-user page, except start, about, and api-reference | the same | A comma list of the words that a reader types in the search |
+| `reader` | optional | optional | `adult` (the default) or `child` |
+| `blocked_by` | optional | optional: the release run fails while the decision is open | The ID of an open decision, for example `OPEN-3` |
+| `samples_tested` | optional | optional | The CI job that runs the code samples, or `no` |
+| `source_commit` | required on a translated page | the same | The commit of the source page |
 
 This is an example for a Dutch task page:
 
@@ -61,20 +66,24 @@ title: Een project instellen
 description: Zo stel je een nieuw project in, met de naam, de leden en de kolommen van het bord, voordat je het eerste item maakt.
 type: how-to
 owner: Team Docs
-last_validated: 2026-12-21
 audience: end-user
 status: draft
 applies_to: Planbord 4.2
+search_terms: nieuw item, kaart toevoegen, werk op het bord zetten
 ---
 ```
 
-- A new page gets `status: draft`. Only `doc-manual` sets `status: ready`, after the G-release gate.
-- A draft page builds in the preview, with a badge and without a sidebar entry. CI fails a release build that has a draft page.
-- Use Starlight `draft: true` only for a page that never ships.
+The page has no H1 in the body. The site shows `title` as the H1 of the page, so a body H1 gives a second H1 (PC-H1). The first block of the body is the summary box or the summary line.
+
+A new page gets `status: draft`, and the file path is the slug. "Status" in `doc-contract.md` says when a page gets `ready`, and what the site does with a draft.
 
 ## Summary box
 
-The summary box is a callout directly under the H1, before any picture. The types `tutorial`, `quickstart`, `how-to`, and `process` need it (PC-SUMMARY). It has 4 lines with labels that have no pronoun, so they work with "je" and with "u".
+The summary box is the first block of the body, before any picture. The types `quickstart` and `process` need it. A set in plain Markdown, such as a foreign set, can write it as a blockquote with the same 4 lines: `> **In het kort**`, then `> **Doel:** ...`. PC-SUMMARY accepts both forms, and the site shows both as the box.
+
+- A `how-to` or a `tutorial` gets the box only for a fact that the title and the steps do not give. Example: the task needs a role, an account, or data before the start. A long page is no reason. A box with the need "niets" ("nothing") adds nothing: PC-SUMMARY gives a warning.
+- A short task with a clear title starts with the steps. A page for a child has no box.
+- When the box is there, PC-SUMMARY checks it. The box has 4 lines with labels that have no pronoun, so they work with "je" and with "u".
 
 This is the Dutch form:
 
@@ -89,7 +98,7 @@ This is the Dutch form:
 
 The English form is `:::note[In short]` with the labels `**Goal:**`, `**For:**`, `**When:**`, and `**Needs:**`. The Goal line does not repeat the title (PC-SUMMARY).
 
-The types `start` and `explanation` have a summary line instead: one sentence under the H1 that says what the page gives.
+The types `start` and `explanation` have a summary line instead: one sentence at the top of the body that says what the page gives.
 
 ## Headings
 
@@ -101,16 +110,48 @@ The language of a page comes from the first folder of its path (`nl/` or `en/`).
 |---|---|---|
 | `tutorial` | `Voorbereiding`, `Volgende stappen` | `Before you start`, `Next steps` |
 | `quickstart` | `Authenticatie`, `Eerste aanroep`, `Antwoord`, `Volgende stappen` | `Authentication`, `First request`, `Response`, `Next steps` |
-| `how-to` | `Voorbereiding`, `Stappen`, `Controleren of het werkt`, `Terugdraaien`, `Zie ook` | `Before you start`, `Steps`, `Make sure that it works`, `Roll back`, `Related` |
+| `how-to` | `Voorbereiding`, `Stappen`, `Controleren of het werkt`, `Terugdraaien`, `Zie ook` | `Before you start`, `Steps`, `Make sure that it works`, `Undo`, `Related` |
 | `process` | `Het proces`, `Rollen`, `Taken` | `The process`, `Roles`, `Tasks` |
-| `troubleshooting` | `Oorzaak`, `Oplossing`, `Controleren`, `Lukt het nog niet?` | `Cause`, `Fix`, `Verify`, `Still stuck?` |
+| `troubleshooting` | `Oorzaak`, `Oplossing`, `Controleren`, `Lukt het nog niet?` | `Cause`, `Fix`, `Verify`, `If you still have a problem` |
 | `about` | `Eigenaar en versie`, `Een fout melden` | `Owner and version`, `Report an error` |
 
-- A how-to has the heading `Terugdraaien` or `Roll back` only when the steps change data. When it is there, it is in this order.
-- The "when this does not fit" line of a how-to starts with "Past dit niet?" or "When this does not fit:". It names the page for the other case.
-- The roles table of a process page has the columns "Rol, Status, Wat de rol inbrengt" or "Role, Status, What the role brings".
-- A status in the roles table is "verplicht", "optioneel", or "niet van toepassing". In English it is "required", "optional", or "not applicable". An optional role says in the third column what it adds.
+- Since dev-docs 2.4.0, the English headings are `Undo` and `If you still have a problem`. An STE reviewer gave the old headings as a finding in each English run (D11 of run 3). The old headings `Roll back` and `Still stuck?` still pass with a warning (PC-PARTS).
+- A how-to has the heading `Terugdraaien` or `Undo` only when the steps change data and the reader can undo the change. When the reader cannot undo it, say so in one sentence under `Controleren of het werkt`, and write `undo: none` in the front matter (PC-UNDO).
+- `Voorbereiding` (`Before you start`) is there only when the task needs something before the first step. `Eigenaar en versie` (`Owner and version`) is there only when the owner or the version has a real value.
+- An optional heading that is there keeps the order of this table.
+- A `troubleshooting` page can give one H2 for each cause instead, in the words of the reader, with the fix under it. Then it needs only `Lukt het nog niet?` (`If you still have a problem`) of this table (PC-CAUSE).
+- The "when this does not fit" line of a how-to starts with "Past dit niet?" or "If this does not apply". It names the page for the other case. The old English start "When this does not fit:" still passes.
+- The roles table of a process page has the columns "Rol, Status, Wat de rol inbrengt" or "Role, Status, What the role does". The old English column "What the role brings" still passes.
+- A status in the roles table is "verplicht" or "optioneel" ("required" or "optional"). An optional role says in the third column what it adds. A role that the process does not use has no row (PC-ROLES), because a reader does not need a row that does not apply.
+- An end-user tutorial has no number in a heading and no "Clean up" part (PC-PARTS). The steps of the site already have numbers, and a reader of a real household or team has no test data to remove.
+- The fix of a troubleshooting page (`Oplossing`, `Fix`) has 2 steps or more, or one step and a link to the steps (PC-DEADEND). A fix of one line ("Zet een nieuw wachtwoord") leaves the reader with no route. When the source does not give the steps, write a `TODO:` in a comment with `blocked_by`: the page then cannot go into a release.
 - The other types have free headings. PC-PARTS checks only the summary and that a reference or explanation page has no numbered steps.
+
+## Pages for a child
+
+A page with `reader: child` is for a child of about 8 to 12 years (level A2). It has this form, so that a child can do the task alone:
+
+- The heading `Stappen` (`Steps`) is the only required heading. The page has no summary box, no `Voorbereiding`, and no `Terugdraaien`.
+- 5 steps at most. A step is one sentence of 12 words or fewer, with one action: "Kies **Klaar melden**". Put a condition or a hint in a step of its own, or on one line after the steps (PC-CHILD-STEP, DR-70). Each step has its own screen image directly after the step (PC-CHILD).
+- After the last step, one line with the result: "Je ziet een vinkje bij het klusje." Then end each page with the help line: `Lukt het niet? Vraag je ouder: "Wil je mijn klusje nakijken?"` The sentence of the child fits the task of the page (PC-CHILD-END, PC-HELP-SAME).
+
+This is a good page for a child (demo 3, without the image under each step):
+
+```markdown
+## Stappen
+
+1. Kies in **Mijn dag** bij je klus **Klus openen**.
+2. Vink elke stap af als je hem gedaan hebt.
+3. Kies **Klaar**.
+
+Je klus is klaar. Moet je ouder je klus nakijken? Dan staat er **Wacht op controle**.
+
+Lukt het niet? Vraag je ouder: "Wil je me helpen met mijn klus?"
+```
+- A problem page for a child (`troubleshooting`) has this form too. The title is the problem in the words of the child ("Je krijgt geen munten"). One sentence says what the child sees. Then `Stappen` follows with 2 to 4 steps, and the help line with its sentence (PC-CHILD, PC-DEADEND). It has no `Oorzaak`, `Oplossing`, `Controleren`, or `Lukt het nog niet?`, and no "Dit geldt voor" line, because these words are for adults (PC-CHILD).
+- The words follow DR-60 to DR-64 of `doc-rules.md`.
+
+A set with pages for children and pages for adults keeps them apart. The children get their own section in `plan.md` ("Voor kinderen"). A page for a child links only to other pages for children, the start page, and the glossary (PC-READER). A topic that both readers need gets two pages, one for each reader.
 
 ## Titles
 
@@ -119,7 +160,7 @@ The language of a page comes from the first folder of its path (`nl/` or `en/`).
 - A troubleshooting title is the symptom in the words of the user, or the exact error text: "Je kunt niet inloggen", "Error: 401 Unauthorized".
 - A title has no command, no code, and no name of a product feature. "De wizard /setup doorlopen" becomes "Een project instellen" (PC-TITLE-CODE).
 - Use sentence case. In Dutch, only the first word and proper nouns get a capital (PC-CASE).
-- A title has fewer than 70 characters. A navigation label has 30 characters or fewer.
+- A title has 60 characters or fewer (PC-TITLE-CODE, "Titles" in `doc-contract.md`). A navigation label has 30 characters or fewer.
 - A child title does not repeat the parent title.
 - Siblings in one navigation group have one form: all tasks, or all nouns.
 
@@ -128,3 +169,8 @@ The language of a page comes from the first folder of its path (`nl/` or `en/`).
 - The file path is the slug: lower case, ASCII, words joined by `-`, in the source language. Example: `taken/een-project-instellen.md`.
 - A translated page has the same path under `en/` or `nl/`, so that the site finds the pair.
 - A renamed page keeps its old path in the `old_paths` column of `plan.md`. The site writes a redirect for each old path.
+- A link to another page of the set is the path of its `.md` file, relative to the file of the page: `../klusjes/een-klusje-maken.md`. Do not write the route (`../klusjes/een-klusje-maken/`). "Links" in `doc-contract.md` gives the reason (PC-LINK-FORM).
+
+## Call contract
+
+`doc-manual` calls a page skill with a call contract (`set-workflow.md`, step 6). The version of the contract is **2**. A page skill that reads this file with a contract gives the line `Contract: 2` after the checker line. `doc-manual` compares this line with the version in its own copy of this file. A missing line or another number means that the page skill is older than `doc-manual`, so Audit row R2 fails. Then update the plugin, and write the page again.

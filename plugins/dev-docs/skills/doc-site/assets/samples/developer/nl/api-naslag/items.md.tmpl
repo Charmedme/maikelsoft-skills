@@ -1,0 +1,39 @@
+---
+title: Items
+description: "De resource item van de API van @@PRODUCT@@: elk veld met het type, de aanroepen om items te maken en te wijzigen, en de foutcodes."
+type: reference
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+status: draft
+audience: developer
+applies_to: API v1
+samples_tested: no
+---
+
+Een item is één stuk werk op een bord.
+
+## Velden
+
+| Veld | Type | Beschrijving |
+|---|---|---|
+| `id` | string | Het ID van het item, met `itm_` ervoor. Alleen lezen |
+| `board` | string | Het ID van het bord. Verplicht bij het maken |
+| `title` | string | De titel, 1 tot 200 tekens. Verplicht |
+| `status` | string | `todo`, `doing`, `blocked` of `done` |
+
+## De status wijzigen
+
+`PATCH /v1/items/{id}` wijzigt alleen de velden in de body.
+
+```bash
+curl --request PATCH https://api.planbord.example/v1/items/itm_9f2c \
+  --header "Authorization: Bearer $PLANBORD_KEY" \
+  --data '{"status": "done"}'
+```
+
+## Fouten
+
+| Status | Code | Oorzaak |
+|---|---|---|
+| 400 | `title_missing` | De body heeft geen `title` |
+| 404 | `board_not_found` | Het bord bestaat niet, of de sleutel ziet het niet |

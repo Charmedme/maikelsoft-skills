@@ -1,0 +1,32 @@
+URL: https://design-system.service.gov.uk/styles/type-scale/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Breakpoint and line height rules**
+
+- "The scale for 'large screens' is used when the screen is wider than the tablet breakpoint (640px)."
+- "every point on the type scale uses a line height in a multiple of 5px"
+- "Do not use `govuk-font` if you only want to change the font size and line height"
+
+**Large screens (wider than 640px)**
+
+- 48px font, 50px line height: `govuk-heading-xl`
+- 36px font, 40px line height: `govuk-heading-l`
+- 24px font, 30px line height: `govuk-heading-m`, `govuk-body-l`
+- 19px font, 25px line height: `govuk-heading-s`, `govuk-body`
+- 16px font, 20px line height: `govuk-body-s`
+- 80px and 27px points are "Only used in exceptional circumstances," with 80/80 and 27/30 respectively.
+
+**Small screens (640px and below)**
+
+- 48px point: 32px font, 35px line height (`govuk-heading-xl`)
+- 36px point: 27px font, 30px line height (`govuk-heading-l`)
+- 24px point: 21px font, 25px line height (`govuk-heading-m`, `govuk-body-l`)
+- 19px point: 19px font, 25px line height (`govuk-heading-s`, `govuk-body`)
+- 16px point: 16px font, 20px line height (`govuk-body-s`)
+- 80px point: 53px font, 55px line height, and 27px point: 21px font, 25px line height, both "Only used in exceptional circumstances."
+
+**Heading and body class names**
+
+- Headings: `govuk-heading-xl`, `govuk-heading-l`, `govuk-heading-m`, `govuk-heading-s`
+- Body: `govuk-body-l`, `govuk-body`, `govuk-body-s`

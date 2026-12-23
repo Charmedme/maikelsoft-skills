@@ -1,0 +1,36 @@
+URL: https://design-system.service.gov.uk/patterns/page-not-found-pages/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Overview**
+- "A page not found tells someone we cannot find the page they were trying to view." They are also known as 404 pages.
+
+**When to use it**
+- Use it "if someone is trying to view a page that does not exist."
+- This covers someone who selects a link or button to a missing page, types or copies a missing web address, or types or copies an address incorrectly.
+
+**Content guidance**
+- Test all links and buttons to make sure they work.
+- Make sure web addresses in your service, letters, forms and on GOV.UK are for pages that exist or redirect to pages that exist.
+
+**How it works**
+The page should have:
+- Page title: ‘Page not found – service name – GOV.UK’
+- H1: ‘Page not found’
+- Contact information, if it exists and helps meet a user need. This should either be a link to a specific page with numbers and opening times, or include all numbers and opening times.
+
+Tone: the content should be "clear and concise, not blame the user."
+
+**Do not use**
+- Breadcrumbs
+- Technical jargon such as 404 or bad request
+- Informal or humorous words such as oops
+- Red text to warn people
+
+**Example body text (HTML version)**
+- "If you typed the web address, check it is correct."
+- "If you pasted the web address, check you copied the entire address."
+- The third paragraph advises contacting a helpline ("contact the Tax Credits Helpline") if the address is correct or a link or button was selected.
+
+**Research status**
+- More research is needed to find out whether people can fix the problem on their own, understand what has happened, and understand the content and whether anything is missing.

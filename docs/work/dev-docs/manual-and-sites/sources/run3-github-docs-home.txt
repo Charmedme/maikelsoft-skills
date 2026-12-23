@@ -1,0 +1,11 @@
+URL: https://docs.github.com/en
+Fetch date: 2026-12-23
+
+Excerpt:
+**Home page structure**
+
+- **Hero:** No separate hero section. The top heading is "GitHub.com Help Documentation."
+- **Search:** A "Search" link at the top of the page (/en/search).
+- **Product cards:** 36 cards, each linking to a documentation area. One card, "Early Access documentation," has no description.
+- **Popular:** No popular or featured section appears.
+- **Labels:** One status label appears. The "GitHub Models" card says: "GitHub Models has been retired."

@@ -1,0 +1,20 @@
+URL: https://raw.githubusercontent.com/tailwindlabs/tailwindcss-typography/main/src/styles.js
+Fetch date: 2026-12-23
+
+Excerpt:
+**DEFAULT prose (base size, merged via `...defaultModifiers.base.css`)**
+
+- **Body:** `fontSize` is 1rem and `lineHeight` is 1.75 (1.75 is the rounded value of 28/16). The first rule sets `maxWidth: '65ch'`.
+- **h1:** `fontSize` is 2.25em, `marginTop` is 0, `marginBottom` is 0.8888889em, and `lineHeight` is 1.1111111.
+- **h2:** `fontSize` is 1.5em, `marginTop` is 2em, `marginBottom` is 1em, and `lineHeight` is 1.3333333.
+- **h3:** `fontSize` is 1.25em, `marginTop` is 1.6em, `marginBottom` is 0.6em, and `lineHeight` is 1.6.
+
+**Source expressions (verbatim):**
+
+- `maxWidth: '65ch',`
+- `fontSize: rem(16),` / `lineHeight: round(28 / 16),`
+- `fontSize: em(36, 16),` / `marginBottom: em(32, 36),` / `lineHeight: round(40 / 36),` (h1)
+- `fontSize: em(24, 16),` / `marginTop: em(48, 24),` / `marginBottom: em(24, 24),` / `lineHeight: round(32 / 24),` (h2)
+- `fontSize: em(20, 16),` / `marginTop: em(32, 20),` / `marginBottom: em(12, 20),` / `lineHeight: round(32 / 20),` (h3)
+
+The `em` values are relative to the element's own font size, which is why the margins divide by the heading's font size (for example, `em(32, 36)` for h1's bottom margin). The h1 `marginTop` is explicitly `'0'`.

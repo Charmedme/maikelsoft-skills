@@ -445,7 +445,7 @@ Two builders at most work at the same time. A package starts when each package t
 | P7 | 2 | `doc-site`: `SKILL.md`, `site-rules.md` (from the design file), `profiles.md`, `site-checks.md`, its README row. Cases 28, 29 | medium | P5, P6 | alone |
 | P8 | 3 | `doc-manual/scripts/oascheck.py`, `tests/test_oascheck.py`, the Scalar page in `assets/` and its theme. Case 30 | large | phase 2 | with P9 |
 | P9 | 3 | `doc-manual/scripts/diagram.py` and its tests | large | phase 2 | with P8 |
-| P10 | 3 | Static profile: `build_site.py`, `site_theme.py` (from `sources/build_site.py`), `nav.json`, tests. Case 31 | large | P8 | alone |
+| P10 | 3 | Static profile: `build_site.py`, `site_theme.py` (from `sources/build_site.py.txt`), `nav.json`, tests. Case 31 | large | P8 | alone |
 
 "Its README row": `tests/test_readme_commands.py` needs each skill in the "Commands" section of `plugins/dev-docs/README.md`. Each phase ends with its eval runs, the results file, and the edit-log row. Then the CHANGELOG entry, the version in `plugin.json` and in the root README, and the owner approval of the results. A whole-manual PDF is not in a phase. It waits for a request of the owner (grill G26).
 

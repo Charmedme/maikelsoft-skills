@@ -1,0 +1,25 @@
+URL: https://web.dev/articles/prefers-color-scheme
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+The page gives only partial guidance on these points. It doesn't list WCAG contrast ratios, lightness steps, surface-elevation rules, gray-tinting guidance, or an accent-color count. It shows no publication or last-updated date.
+
+**Neutral backgrounds and text (pure white and black)**
+- Light-on-dark text: "I choose a slightly darker white. Something like `rgb(250, 250, 250)` works well." The page's dark example uses `--color: rgb(250, 250, 250)` as text and `--background-color: rgb(5, 5, 5)` as background.
+- The light example uses `rgb(5, 5, 5)` text on `rgb(250, 250, 250)` background.
+- The stated reason for avoiding pure white: "to prevent glowing and bleeding against the surrounding dark content."
+- The page does not explicitly say to avoid pure black backgrounds. Its example uses `rgb(5, 5, 5)` rather than `#000`.
+
+**Gray tinting, surface lightness, and lightness steps**
+- Not addressed. The page doesn't say whether to tint grays with the accent hue, how surfaces should lighten in elevation, or how many lightness steps a scale should have.
+
+**Accent colors**
+- No recommended count is given. The dark example defines `--link-color: rgb(0, 188, 212)`, `--main-headline-color: rgb(233, 30, 99)`, and `--accent-background-color: rgb(0, 188, 212)`, but the page doesn't state a rule for how many to use.
+- The page recommends semantic naming: rather than a color-based name, "consider calling the variable `-⁠-⁠accent-color`."
+
+**Contrast targets**
+- No WCAG numbers or thresholds appear on the page.
+
+**Images (related guidance)**
+- The default image treatment in dark mode is `grayscale(50%)`.
+- The page cites user research that the majority of surveyed people "prefer slightly less vibrant and brilliant images when dark mode is active."

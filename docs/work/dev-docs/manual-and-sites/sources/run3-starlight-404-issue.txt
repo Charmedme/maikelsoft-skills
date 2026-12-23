@@ -1,0 +1,14 @@
+URL: https://github.com/withastro/starlight/issues/1154
+Fetch date: 2026-12-23
+
+Excerpt:
+**Problem:** The reporter set up Japanese (`ja`) as a secondary locale. Visiting `/ja/not-valid-page` showed the English 404 page, and the `404.text` key in `ja.json` had no effect. Adding `ja.json` and removing the custom `404.md` didn't change this.
+
+**Cause:** Maintainer delucis explained that "Localized 404 pages are a bit tricky," and that they "will not work during `astro dev`." The `404.text` key in `i18n/ja.json` is only used when Japanese is the default language. He said, "Currently, yes," and that it could in theory apply to other locales too.
+
+**Solution / how per-locale 404.md works:**
+1. Add a locale-specific page, e.g. `src/content/docs/ja/404.md`.
+2. Configure the host to serve it for unknown paths under that locale. The host setup is required because "Starlight has no control over 404 behaviour." Netlify's custom 404 handling was recommended. For Vercel, the reporter confirmed a `routes` rule like `"/(?<lang>[^/]*)/(.*)"` mapping to `/$lang/404/` with status 404 should work. The `$schema` line is optional, and `src/content/config.ts` does not need changes.
+3. In dev, preview the page directly at `http://localhost:4321/ja/404`.
+
+**Status:** Closed. The reporter wrote "Everything is clear now!" No change to Starlight was made. Generating translated 404 pages by default was floated as a possible future improvement, but the thread doesn't record a decision.

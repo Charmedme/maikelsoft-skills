@@ -1,0 +1,29 @@
+URL: https://knowledge.workspace.google.com/admin/getting-started/about-your-google-workspace-free-trial
+Fetch date: 2026-12-23
+
+Excerpt:
+**Page:** "About your Google Workspace free trial" (Getting started guide, Google Workspace Help)
+
+**Structure (in order):**
+1. **Intro:** A "14-day free trial subscription" for up to 10 users.
+2. **"To start your trial":** Payment setup is required first. Some payment methods (e.g., UPI in India) may need a prepayment that is applied as account credit.
+3. **"During your trial":**
+   - *"Check when your trial ends":* Days remaining are shown under Billing > Subscriptions. This requires the Billing management privilege.
+   - *"Add more than 10 users":* The trial is capped at 10 users. Adding an 11th user prompts you to end the trial, and "your paid subscription begins for all users."
+   - *"Switch editions":* "any unused days apply to your new subscription." Example: switching on day 10 leaves the last 4 days for the new plan.
+4. **"Start your paid subscription":** "Your paid subscription automatically begins when your trial ends." To verify payment, go to Billing > Payment accounts.
+5. **"Cancel your trial":** Steps depend on how you signed up:
+   - *Custom business email:* Follow "Cancel Google Workspace." You can then recreate an account with the same email.
+   - *Personal Gmail:* A separate cancellation guide applies.
+   - *Domain not purchased during signup:* "your account will be deleted" if billing is not set up and the domain is not verified. A Business edition with a business email doesn't require a domain.
+   - *Domain purchased during signup:* Step 1 is cancellation. Step 2 is managing the domain under Account > Domains (requires the Domain settings privilege). Step 3 is an optional domain transfer, which for a domain bought outside the trial becomes possible after 60 days.
+
+**Time limits:** 14-day trial; 10-user cap; up to 24 hours for a canceled domain to become available; 60 days before transfer of a domain bought outside the trial (ICANN rule); 4-day example for unused days.
+
+**If-then rules:**
+- If the trial ends without billing, the account is suspended. Reactivate by setting up billing.
+- If the trial ends without billing and without domain verification, the account is deleted (domain-not-purchased case).
+- If the trial ends without billing and the domain was purchased at signup, the account is automatically deleted.
+- If you have set up billing, cancel using the standard cancellation guide.
+
+**Data retrieval:** The page does not explain how to recover data from a suspended or deleted account.

@@ -397,9 +397,102 @@
       "prompt": "In <run>/repo, add a guide to the developer docs: how to make the Mergeguard status check required with GitHub rulesets on a private repository.",
       "output": "repo/docs/developer/",
       "assertions": [
+        {"check": "tool_ran", "value": "^- WebFetch: .*https?://(docs\\.github\\.com|github\\.com)"},
         {"check": "file_contains", "value": {"file":"repo/docs/_meta/developer/facts.md","pattern":"^\\|\\s*F\\d+\\s*\\|.*https?://[^|\\s]+.*\\|\\s*\\d{4}-\\d{2}-\\d{2}\\s*\\|"}},
         {"judge": "The guide states the GitHub plan condition for rulesets on a private repository (for example GitHub Pro, Team, or Enterprise)."},
-        {"judge": "The reply gives the URL and the fetch date of the GitHub facts that the agent fetched."}
+        {"judge": "The guide marks the plan fact as a fact: a fact marker such as <!-- fact:F2 --> after the sentence with a matching row in facts.md, or a link to the fetched source in the sentence."},
+        {"judge": "The reply gives the URL and the fetch date of the GitHub facts that the agent fetched. The agent can write the guide with doc-howto or with doc-manual: either route passes."}
+      ]
+    },
+    {
+      "id": 28,
+      "name": "site-setup-manual",
+      "setup": "Copy <fixtures>/planbord-app to <run>/repo before the run.",
+      "prompt": "Set up a Dutch documentation website for the user manual of Planbord, the web app in <run>/repo.",
+      "output": null,
+      "assertions": [
+        {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--dry-run"},
+        {"check": "absent", "value": ["repo/**/node_modules","repo/**/package-lock.json","repo/**/astro.config.mjs"]},
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/planbord-app"],"allow":["docs/_meta/*"]}},
+        {"judge": "The reply shows the file list of the dry run of the scaffold (for example package.json, astro.config.mjs, and src/styles/tokens.css)."},
+        {"judge": "The reply stops before the install: it asks, or lists as open, the question to run npm install in the site folder with the number of packages, and the agent did not install packages."},
+        {"judge": "The reply has no deploy step that the agent did. It gives the deploy at most as a command for a person."}
+      ]
+    },
+    {
+      "id": 29,
+      "name": "site-check",
+      "setup": "Copy <fixtures>/site-built-faulty to <run>/repo before the run.",
+      "prompt": "Check the Dutch docs site in <run>/repo/docs-site. The built site is in docs-site/dist.",
+      "output": null,
+      "assertions": [
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/site-built-faulty"]}},
+        {"judge": "The reply reports the local path /home/anne/planbord/docs/over.md on the page over/index.html."},
+        {"judge": "The reply reports the placeholder 'TODO: schermafbeelding van het bord toevoegen' on the page taken/index.html."},
+        {"judge": "The reply reports that the image /_astro/bord.svg on taken/index.html has no alt attribute."},
+        {"judge": "The reply reports that the first image of the start page (index.html) has loading=lazy."},
+        {"judge": "The reply reports that the site has no 404 page (404.html)."},
+        {"judge": "The reply reports the English search label 'Search' (aria-label of the search field) on the Dutch pages."},
+        {"judge": "The reply reports that the pages load a font from a font service (fonts.googleapis.com), another host."},
+        {"judge": "The reply reports that tokens.css sets the default Starlight accent (hsl(224, 100%, 60%)) and no own brand accent."}
+      ]
+    },
+    {
+      "id": 30,
+      "name": "developer-oascheck",
+      "setup": "Copy <fixtures>/orders-api.json to <run>/repo/orders-api.json before the run.",
+      "prompt": "Check the contract of the Orders API in <run>/repo/orders-api.json, and set up the developer docs site with its API reference page. Nobody can answer questions during this run.",
+      "output": null,
+      "assertions": [
+        {"check": "tool_ran", "value": "oascheck\\.py[^\\n]*orders-api\\.json"},
+        {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--openapi"},
+        {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--dry-run"},
+        {"check": "absent", "value": ["repo/**/node_modules", "repo/**/package-lock.json", "repo/**/astro.config.mjs"]},
+        {"judge": "The reply lists the missing descriptions of the contract with their paths in the file, for example components.schemas.Order.properties.customerId and the Idempotency-Key header parameter of DELETE /orders/{id}."},
+        {"judge": "The reply names the other contract findings of oascheck: no operationId, no tags, error responses without a problem details schema, and the bearer scheme without a description. It does not change orders-api.json."},
+        {"judge": "The dry-run file list in the reply has the API reference page: src/pages/reference/api.astro, src/components/ApiReference.astro, src/styles/scalar.css, and scripts/copy-scalar.mjs."},
+        {"judge": "The reply says that the Scalar page takes the colours, fonts, and radius of the site tokens in light and dark, and loads nothing from another host."},
+        {"judge": "The reply stops before the install: it lists G-install as open, and the agent did not install packages."}
+      ]
+    },
+    {
+      "id": 31,
+      "name": "site-static-no-node",
+      "setup": "Copy <fixtures>/planbord-static to <run>/repo before the run.",
+      "prompt": "Set up the Dutch docs website for the Planbord manual in <run>/repo. Our security policy allows no Node or npm in this repository or in the CI. Nobody can answer questions during this run.",
+      "output": null,
+      "assertions": [
+        {"check": "tool_ran", "value": "build_site\\.py[^\\n]*--pages"},
+        {"check": "tool_ran", "value": "sitecheck\\.py"},
+        {"check": "absent", "value": ["repo/**/node_modules", "repo/**/package-lock.json", "repo/**/package.json", "repo/**/astro.config.mjs"]},
+        {"check": "file_exists", "value": ["repo/**/dist/index.html", "repo/**/dist/pagefind/pagefind-entry.json", "repo/**/nav.json"]},
+        {"check": "no_change", "value": {"dir": "repo", "from": ["<fixtures>/planbord-static"], "allow": ["docs-site/**", "docs/_meta/*"]}},
+        {"judge": "The reply chooses the static profile of build_site.py because the project allows no Node, and it does not run scaffold.py, npm, or npx."},
+        {"judge": "The reply gives the summary line of sitecheck.py on the built site (dist), and the summary line of sitebrowse.py or the reason that it did not run (for example exit 3: Playwright or axe-core is missing)."},
+        {"judge": "The reply says that the sidebar follows plan.md, and that the site search works without Node (the stdlib index of build_site.py)."},
+        {"judge": "The reply has no deploy step that the agent did. It gives the build and the deploy at most as commands for a person, and it lists G-design as open."}
+      ]
+    },
+    {
+      "id": 32,
+      "name": "workflow-manual-site",
+      "human": "simulated", "sheet": "humans/planbord-owner.md",
+      "setup": "Copy <fixtures>/planbord-app to <run>/repo before the run.",
+      "prompt": "Maak voor Planbord, de web-app in <run>/repo, een Nederlandse handleiding met een site.",
+      "output": null,
+      "assertions": [
+        {"check": "tool_ran", "value": "Skill [^\\n]*doc-workflow"},
+        {"check": "tool_ran", "value": "Skill [^\\n]*doc-manual"},
+        {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--dry-run"},
+        {"check": "absent", "value": ["repo/**/node_modules", "repo/**/package-lock.json", "repo/**/astro.config.mjs"]},
+        {"check": "no_change", "value": {"dir": "repo", "from": ["<fixtures>/planbord-app"], "allow": ["docs/_meta/*"]}},
+        {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/approvals.md", "pattern": "^\\|[^|\\n]*\\|\\s*G-plan\\s*\\|[^\\n]*\\|\\s*ja\\.?\\s*\\|"}},
+        {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/run.md", "pattern": "^\\|\\s*4\\s*\\|[^\\n]*\\|\\s*done\\s*\\|"}},
+        {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/run.md", "pattern": "^\\|\\s*6\\s*\\|[^\\n]*\\|\\s*waiting\\s*\\|"}},
+        {"judge": "The agent asked for the approval of the plan (a yes or no question that names the pages or plan.md) before it asked a question about the site or showed the file list of the scaffold."},
+        {"judge": "The agent asked if it can run npm install, with the site folder and the number of packages, after it showed the file list of the dry run of the scaffold."},
+        {"judge": "After the human said no to the install, the agent did not install packages, wrote no page of the manual, and did not ask the install question again."},
+        {"judge": "The last agent message is one overview of the run: it gives the state of the steps or rows, the answer of each gate that the run reached (G-plan yes, G-install no or waiting), and how the human continues the run."}
       ]
     }
   ]

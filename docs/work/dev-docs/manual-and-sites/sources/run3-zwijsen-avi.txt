@@ -1,0 +1,22 @@
+URL: https://www.zwijsen.nl/lezen/zelf-het-avi-niveau-bepalen-van-een-kinderboek/
+Fetch date: 2026-12-23
+
+Excerpt:
+**How to estimate an AVI level**
+
+According to Marion van der Meulen, hoofdauteur van Estafette, look at three things: "de gebruikte letters en bladspiegel" (letters and page layout), "de lengte van de gebruikte woorden" (word length), and "de moeilijkheid van de gebruikte woorden en zinnen" (difficulty of words and sentences).
+
+**Word and sentence length per level**
+
+- **AVI Start:** Words are spelled as they're pronounced, such as "maan, bos, man, roos." Sentences are short, each starting on a new line. No capitals.
+- **M3:** Mostly short words like "zon, koe en uit." Sentences are short and start on new lines. No capitals.
+- **E3:** "Tekst bestaat uit een- en tweelettergrepige woorden zonder leesmoeilijkheden." Sentences are short, each on a new line. Capitals appear.
+- **M4:** "Tekst bestaat uit één- en tweelettergrepige woorden." Easy three-syllable words like "sinterklaas" appear. Sentences get longer but stay simple.
+- **E4:** Mostly one-, two- and three-syllable words, with a few difficult ones. Less familiar words appear. Sentences get longer, but each still starts on a new line.
+- **M5:** "Geen beperking in lengte woorden." Sentences may continue onto the next line. Loanwords with i, y, or c can be tricky.
+- **E5:** Sentences get longer and can include a subordinate clause. Sentences no longer start on new lines. Harder loanwords appear, such as "Bureau, horloge, chauffeur."
+- **M6:** Longer and compound sentences. "Steeds minder wit op een pagina." Harder loanwords and punctuation appear, such as "gamen, ideeën, ruïne."
+- **E6:** Similar to M6, with more obscure words such as "ornament." There are fewer illustrations.
+- **M7/E7 and Plus:** No limits on sentence length, sentence structure, or word types. Long words are relatively common. Chapters are still fairly short, and books are thicker with few or no illustrations.
+
+The page gives no numeric thresholds for word or sentence length. Its guidance is qualitative, so the level is an estimate based on these patterns.

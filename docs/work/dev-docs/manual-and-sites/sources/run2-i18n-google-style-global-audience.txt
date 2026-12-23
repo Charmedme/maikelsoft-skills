@@ -1,0 +1,18 @@
+URL: https://developers.google.com/style/translation
+Fetched: 2026-12-22
+
+Excerpt:
+"Write with localization, translation, and internationalization in mind." (Localization = adapting for a country; Translation = one language to another; Internationalization = designing to minimize localization effort, e.g. all UI strings in a separate file.)
+"Write shorter sentences. The shorter the sentence, the easier it is to translate."
+"Use a simple word ... don't use words like utilize or leverage when you mean use."
+"Avoid phrasal verbs when possible" (exceptions: set up, log in, sign in). "Don't use more than two nouns as modifiers." "Use active voice and present tense."
+"Maintain consistency in terminology, phrasing, formatting, and capitalization to minimize ambiguity and translation costs."
+"Define abbreviations." "Clarify antecedents" (pronouns). "Don't omit relative pronouns" (that, which).
+"Use a diverse set of example names." "Avoid ... colloquialisms, idioms, or slang", humor, and seasons.
+"Use screenshots and text in figures sparingly. Images don't get translated. Any new information should be conveyed through text and not introduced in a figure or image."
+Dates (dates-times page): "Express dates with the full month name, day, and four-digit year, for example, January 19, 2017." Numeric-only dates: ISO 8601 (YYYY-MM-DD). "Avoid using seasons; instead, specify months or quarters."
+Images page: "Don't use images of text, code samples, or terminal output. Use actual text." Use SVG for diagrams.
+
+Advice:
+doc-manual: no information only in an image; each screenshot has the facts in the text next to it and an alt text. Check: each image has alt in the page language; no image with text that is not also in the body.
+doc-manual: example names/data differ, and no seasons ("in de zomer"). Numeric dates only as YYYY-MM-DD.

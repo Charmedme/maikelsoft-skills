@@ -1,0 +1,21 @@
+URL: https://docs.github.com/en/authentication/troubleshooting-ssh/error-permission-denied-publickey
+Fetch date: 2026-12-23
+
+Excerpt:
+**Headings (verbatim):**
+- "# Error: Permission denied (publickey)"
+- "## Should the `sudo` command or elevated privileges be used with Git?"
+- "## Check that you are connecting to the correct server"
+- "## Always use the "git" user"
+- "## Make sure you have a key that is being used", with "### Getting more details" beneath it
+- "## Verify the public key is attached to your account"
+
+**Structure:** The article opens with a plain-language definition of the error. It then works through likely causes in a checklist-like order: privileges, server, username, loaded keys, and registration of the public key on the account. Each section gives a short explanation, a command, and the expected output so readers can compare their results. Steps are split into Mac, Windows, and Linux blocks that are nearly identical. Notes, tips, and warnings handle edge cases and security concerns.
+
+**Useful passages:**
+- "You should not be using the `sudo` command or elevated privileges, such as administrator permissions, with Git."
+- "All connections, including those for remote URLs, must be made as the "git" user."
+- "The connection should be made on port 22" (unless SSH over HTTPS is configured).
+- "-1" at the end of the "identity file" lines means SSH couldn't find a file to use.
+- "You shouldn't need to run `ssh-add path/to/key` unless you override the file name when you generate a key."
+- "If you see an SSH key you're not familiar with on GitHub, delete it immediately"

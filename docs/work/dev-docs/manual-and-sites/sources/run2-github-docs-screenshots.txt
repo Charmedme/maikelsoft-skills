@@ -1,0 +1,11 @@
+URL: https://docs.github.com/en/contributing/writing-for-github-docs/creating-screenshots
+Fetched: 2026-12-22
+
+"Use a screenshot to complement text instructions when an element of the user interface (UI) is hard to find: The element is small or visually subtle. The element is not immediately visible (for example in a dropdown menu). The interface has multiple competing choices that can cause confusion."
+"Do not use screenshots for procedural steps where text alone is clear, or to show code commands or outputs."
+"Show a UI element with just enough surrounding context to help people know where to find the element on their screen."
+"Do not include a cursor." "If the primary goal in showing a dropdown menu is to help the reader locate the menu itself, show the menu closed."
+Highlight: contrasting stroke, colour #BC4C00, space between element and stroke about the stroke width, corner radius 4 px.
+"750-1000 pixels wide for full-column images"; "File size of 250 KB or less"; "Static images only (no GIFs)"; "Show interfaces in light theme wherever possible."
+
+Advice: Add a screenshot only when the target is small, hidden or among competing choices; the element named in the step must be visible and outlined. No screenshot for a clear text step. 250 KB cap.

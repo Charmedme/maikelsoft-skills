@@ -1,0 +1,14 @@
+URL: https://support.atlassian.com/jira/kb/what-happens-to-assets-when-jsm-plan-is-downgraded-to-standard-free/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Structure:** The page has **Summary** and **Solution** sections. It has no Environment, Diagnosis, or Cause sections.
+
+**Summary**
+- Assets is available only on JSM Premium or Enterprise. On downgrade, "access to Assets will be revoked."
+- The Assets menu stays visible, but the Assets UI is limited to the "Try it now" page.
+
+**Solution**
+- **Assets custom fields:** These stop appearing on screens after the downgrade, so values need to move to a standard Jira field. You can do this manually or with an automation rule. The rule copies the Assets value into a text field using the Edit work item action and a smart value such as `{{Company.Name}}`.
+- **Existing data:** Assets data remains intact. If you upgrade to Premium again, you regain access to that data. Values in Assets custom fields on Jira issues are also kept.
+- **Cancelling the subscription:** Data is retained for 60 days, per the Jira data retention documentation.

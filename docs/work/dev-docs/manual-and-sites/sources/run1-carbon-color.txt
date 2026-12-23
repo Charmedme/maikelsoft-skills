@@ -1,0 +1,38 @@
+URL: https://carbondesignsystem.com/elements/color/overview/
+Fetched: 2026-12-22
+Tool: WebFetch (model summary with verbatim quotes)
+
+**Source:** IBM Carbon Design System, "Color" page. Last updated Sep 25, 2026.
+
+**Neutral gray backgrounds and surfaces**
+- Default themes use the neutral gray family for most surfaces, with "subtle shifts in value to organize content into distinct zones."
+- Light themes use White and Gray 10 as global backgrounds (#ffffff and #f4f4f4). Layers alternate between them, and the enabled UI colors fall within White to Gray 20.
+- Dark themes use Gray 100 (#161616) and Gray 90 (#262626) as global backgrounds.
+- Light-theme guidance: "Avoid use of midtones."
+
+**Tinting grays with the accent hue**
+- The page doesn't say whether grays should be tinted with the accent hue. Its neutral grays are described only as a value-based system.
+
+**Number of accent colors**
+- The core blue family is the primary action color. Other colors are limited: "Additional colors are used sparingly and purposefully."
+
+**Lightness steps**
+- The IBM palette has "twelve color grades—Black, White and ten values for each hue."
+- Hover is a half step: lighter for values between Black and 70, darker for values between 60 and White.
+- Active is two full steps: "Active state values are two full steps lighter or darker on the IBM color scale."
+- Selected is one full step.
+- Light and dark themes apply the layering in opposite directions.
+
+**Dark mode backgrounds**
+- The page doesn't say whether pure black is acceptable. Its dark themes use Gray 100 (#161616) and Gray 90 (#262626), not black.
+- Surfaces get lighter as they stack: "In the dark themes, layers become one step lighter with each added layer."
+- Gray 100 theme: first layer Gray 90, second Gray 80, third Gray 70.
+- Gray 90 theme: first layer Gray 80, second Gray 70, third Gray 60.
+- Dark-theme caution: "Do not apply components that are darker than the background unless using high-contrast mode."
+
+**Contrast targets (WCAG)**
+- Small text: "Generally speaking, small text is any size below 24px and requires a 4.5:1 contrast ratio."
+- Large text: "Large text is anything above 24px and requires a 3:1 contrast ratio."
+- Graphical elements, including data visualizations, require 3:1.
+- Focus states "must pass 3:1 color contrast accessibility."
+- Disabled states are exempt from WCAG contrast requirements.

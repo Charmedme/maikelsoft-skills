@@ -1,0 +1,20 @@
+URL: https://support.atlassian.com/jira-software-cloud/
+Fetch date: 2026-12-23
+
+Excerpt:
+**Structure of the Jira Cloud support home page**
+
+- **Navigation:** Apps, Documentation, Knowledge base, Resources, Contact us, and Sign in. The breadcrumb reads Atlassian Support > Jira Software. A Cloud / Data Center toggle appears near the top.
+- **Main heading (H1):** "Jira Cloud support"
+- **Resource cards:** Each card has an icon, a title, a one-line description, and a link:
+  - **Documentation:** "Get help using and administering apps." (links to the Jira Software Cloud docs)
+  - **Knowledge Base:** "Find troubleshooting articles."
+  - **Community:** "Find answers, support, and inspiration from other Atlassian users."
+  - **System Status:** "Check the health of our cloud apps and services"
+  - **Suggestions and bug reports:** "Find existing feature suggestions and bug reports."
+  - **Marketplace apps:** "Find features to customize your apps"
+  - **Billing and licensing:** "See FAQs about billing and licensing."
+  - **What's new:** "See the latest and greatest updates and new features for your Atlassian cloud apps and services."
+- **Secondary heading (H2):** "Not finding the help you need?" This sits above the footer, which has links to Accessibility, Privacy Policy, Terms of Use, and Security, plus a copyright line.
+
+**Not present on this page:** There is no "Was this helpful" prompt and no direct contact-support form or text. The only contact path visible is the "Contact us" link in the navigation.

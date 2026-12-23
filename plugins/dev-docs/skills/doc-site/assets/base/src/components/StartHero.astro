@@ -1,0 +1,49 @@
+---
+// Manual start page hero (site-rules.md, section 8): the h1, the lead line of index.md with the
+// product name in the accent, the one search box of the page, and one picture: the hero image of
+// index.md (a product screen or an illustration), else the illustration of the design profile.
+// The task path shows only when the sample data gives its steps. The caption of the hero image of
+// index.md (a design crop has "Voorbeeld") shows under the picture, so a reader does not take a design for the app.
+import type { ImageMetadata } from 'astro';
+import SearchBox from './SearchBox.astro';
+import TaskPath from './TaskPath.astro';
+import Illustration from './Illustration.astro';
+
+interface Props {
+	title: string;
+	product: string;
+	lead: string;
+	search: string;
+	design?: string;
+	picture?: ImageMetadata;
+	pictureAlt?: string;
+	caption?: string;
+	pathLabel?: string;
+	steps?: { title: string; href?: string }[];
+}
+const { title, product, lead, search, design = 'calm', picture, pictureAlt = '', caption = '', pathLabel = '', steps = [] } = Astro.props;
+const at = product ? lead.indexOf(product) : -1;
+const parts = at >= 0 ? [lead.slice(0, at), product, lead.slice(at + product.length)] : null;
+---
+
+<section class:list={['ds-start-hero', 'not-content', `ds-start-hero--${design}`]}>
+	<div class="ds-start-hero__text">
+		<h1 id="_top">{title}</h1>
+		<p class="ds-start-lead">
+			{parts ? <>{parts[0]}<span class="ds-start-lead__product">{parts[1]}</span>{parts[2]}</> : lead}
+		</p>
+		<SearchBox label={search} />
+		{steps.length > 0 && <TaskPath label={pathLabel} steps={steps} />}
+	</div>
+	<div class="ds-start-hero__picture">
+		{picture
+			? (
+				<figure class="ds-hero-figure">
+					<img src={picture.src} width={picture.width} height={picture.height} alt={pictureAlt} loading="eager" decoding="async" class="ds-hero-shot" />
+					{caption && <figcaption>{caption}</figcaption>}
+				</figure>
+			)
+			: <Illustration design={design} />}
+	</div>
+</section>
+

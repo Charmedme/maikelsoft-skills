@@ -1,0 +1,15 @@
+URL: https://baymard.com/blog/line-length-readability
+Fetch date: 2026-12-23
+
+Excerpt:
+Baymard's article "Readability: The Optimal Line Length" (May 10, 2022) gives these figures:
+
+- **Headline range:** The Key Takeaways state that "The optimal line length for body text is 50–75 characters."
+- **Narrower target:** Citing Emil Ruder, a mid-twentieth-century Swiss graphic designer, the article says the "optimal line length for body text is 50–60 characters" per line, including spaces.
+- **Upper limit:** Other sources say that "up to 75 characters is acceptable."
+- **Lines that are too long:** "if a line of text is too long the reader's eyes will have a hard time focusing on the text."
+- **Accessibility:** WCAG 1.4.8 says lines should be "80 or fewer characters," or 40 or fewer for Chinese, Japanese, or Korean text.
+- **Testing:** Users showed fatigue with "extremely long lines of text (e.g., 100+ characters)."
+- **CSS:** Setting max-width to around "70ch or 34em" keeps lines near the target, though the value depends on the font.
+
+The article's 50–75 range and the WCAG 80-character ceiling differ slightly. The article also notes that line length is only one component of readability.

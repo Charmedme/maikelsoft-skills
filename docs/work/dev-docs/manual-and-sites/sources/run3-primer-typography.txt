@@ -1,0 +1,20 @@
+URL: https://primer.style/product/getting-started/foundations/typography/
+Fetch date: 2026-12-23
+
+Excerpt:
+The provided content is truncated, so it doesn't include the type scale sizes, body size, or specific weight values. Here's what the visible text says:
+
+**Units and line height**
+- "Typography design tokens use `rem` units for a more accessible browser zoom experience."
+- "line height values are unitless and vary per style, making them align to the 4px grid."
+- "Utilize line-height tokens for proper alignment."
+
+**Font weight**
+- "Use weight CSS variables to set font-weight"
+- "Don't use arbitrary weight number values for font-weight"
+
+**Line length**
+- "It's considered a good practice to keep lines around 80 characters or less"
+
+**Hierarchy**
+- "Refrain from utilizing color as a primary method of emphasis."

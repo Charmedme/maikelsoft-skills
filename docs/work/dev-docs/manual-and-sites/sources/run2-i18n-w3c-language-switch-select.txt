@@ -1,0 +1,14 @@
+URL: https://www.w3.org/International/questions/qa-navigation-select
+Fetched: 2026-12-22
+
+Excerpt:
+"Locate the pull-down menu at or near the top of the page." (top right in LTR scripts; "avoid putting the list at the bottom").
+"If your site supports only a handful of localized versions, it is probably better to avoid using a pull-down menu altogether and simply include links directly on the page."
+"If your pull-down points to more than 20 other sites or pages you should consider whether this is usable."
+"Use a recognizable image alongside the pull-down menu ... Do not use text. You cannot expect Web users who are not fluent in English to understand "Select language"." (globe icon)
+"Translate the menu options into the target language. Instead of ... "French" the link should read "français"; ... "Germany" ... "Deutschland"."
+"always use UTF-8".
+
+Advice:
+doc-site: language names in the picker are autonyms (Nederlands, English, Deutsch). Starlight's picker has the globe icon + a label from languageSelect.accessibleLabel; translate that key in each language ("Taal kiezen").
+doc-site: with 2-3 languages a visible link list is allowed instead of the select; the Starlight Select is OK for a manual (<20 options).

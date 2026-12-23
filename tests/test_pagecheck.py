@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import io
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,8 @@ def page(title, kind, body, lang="nl", audience="end-user", **extra):
               "last_validated": "2026-12-01", "audience": audience, "status": "draft"}
     if kind in APPLIES:
         fields["applies_to"] = "Planbord 4.2"
+    if audience == "end-user":
+        fields["search_terms"] = "werk, taak" if lang == "nl" else "work, task"
     fields.update(extra)
     return "---\n" + "".join(f"{k}: {v}\n" for k, v in fields.items()) + "---\n\n" + body
 
@@ -48,14 +51,15 @@ def style(lang, pronoun, verbs, terms=()):
 
 
 PLAN = ("# Plan\n\n" + table(
-    "Pages", ["path", "type", "title", "section", "audience", "owner", "writer", "process", "status", "old_paths"],
-    ("index.md", "start", "Start", "Start", "end-user", "Docs", "doc-manual", "", "draft", ""),
-    ("kanban/index.md", "process", "Werken met het bord", "Kanban", "end-user", "Docs", "doc-manual", "kanban", "draft", ""),
-    ("kanban/een-item-maken.md", "how-to", "Een item maken", "Kanban", "end-user", "Docs", "doc-howto", "kanban", "draft", ""),
-    ("release/index.md", "process", "Een release maken", "Release", "end-user", "Docs", "doc-manual", "release", "draft", ""),
-    ("git/index.md", "explanation", "Git in het team", "Git", "end-user", "Docs", "doc-explanation", "", "draft", ""),
-    ("git/rebase.md", "how-to", "Een branch rebasen", "Git", "end-user", "Docs", "doc-howto", "", "draft", ""),
-    ("naslag/rollen.md", "reference", "Rollen", "Naslag", "end-user", "Docs", "doc-reference", "", "draft", ""))
+    "Pages", ["path", "type", "title", "section", "audience", "owner", "writer", "process", "status", "old_paths",
+              "reader", "translate"],  # the owner left 3 pages out of the English scope at G-plan
+    ("index.md", "start", "Start", "Start", "end-user", "Docs", "doc-manual", "", "draft", "", "", ""),
+    ("kanban/index.md", "process", "Werken met het bord", "Kanban", "end-user", "Docs", "doc-manual", "kanban", "draft", "", "", ""),
+    ("kanban/een-item-maken.md", "how-to", "Een item maken", "Kanban", "end-user", "Docs", "doc-howto", "kanban", "draft", "", "", ""),
+    ("release/index.md", "process", "Een release maken", "Release", "end-user", "Docs", "doc-manual", "release", "draft", "", "", "no"),
+    ("git/index.md", "explanation", "Git in het team", "Git", "end-user", "Docs", "doc-explanation", "", "draft", "", "", "no"),
+    ("git/rebase.md", "how-to", "Een branch rebasen", "Git", "end-user", "Docs", "doc-howto", "", "draft", "", "", "no"),
+    ("naslag/rollen.md", "reference", "Rollen", "Naslag", "end-user", "Docs", "doc-reference", "", "draft", "", "", "no"))
     + table("Roles", ["id", "title", "page"], ("po", "Productowner", "naslag/rollen.md"))
     + table("Processes", ["id", "title", "page"], ("kanban", "Werken met het bord", "kanban/index.md"),
             ("release", "Een release maken", "release/index.md"))
@@ -63,29 +67,32 @@ PLAN = ("# Plan\n\n" + table(
 
 SUMMARY_NL = ":::note[In het kort]\n**Doel:** {}\n**Voor wie:** teamleden.\n**Wanneer:** als er nieuw werk is.\n**Vooraf nodig:** een account.\n:::\n\n"
 SUMMARY_EN = ":::note[In short]\n**Goal:** {}\n**For:** team members.\n**When:** when new work comes in.\n**Needs:** an account.\n:::\n\n"
+HOWTO_TERMS = "werk, taak, kaart, hoe zet ik nieuw werk op het bord, mijn item staat niet op het bord"  # the whole questions too
 HOWTO_NL = page("Een item maken", "how-to", SUMMARY_NL.format("nieuw werk op het bord zetten.") + """## Voorbereiding
-Je hebt een project nodig. De [three amigos](../naslag/woordenlijst/) bespreken het item eerst.
+Je hebt een project nodig. De [three amigos](../naslag/woordenlijst.md#three-amigos) bespreken het item eerst.
 ## Stappen
 1. Kies **Nieuw item**.
 2. Typ de titel.
 3. Kies **Instellingen > Account** en kies **Opslaan**.
 ## Controleren of het werkt
 Het item staat in de kolom Backlog. Zodra de import klaar is, zie je het item.
-Past dit niet? Lees dan [Een release maken](../release/).
+Past dit niet? Lees dan [Een release maken](../release/index.md).
+Per ongeluk gemaakt? Verwijder het item dan weer.
 ## Zie ook
-- [Werken met het bord](../kanban/)
-""")
+- [Werken met het bord](../kanban/index.md)
+""", search_terms=HOWTO_TERMS)
 HOWTO_EN = page("Create an item", "how-to", SUMMARY_EN.format("put new work on the board.") + """## Before you start
-You need a project. The [three amigos](../naslag/woordenlijst/) talk about the item first.
+You need a project. The [three amigos](../naslag/woordenlijst.md#three-amigos) talk about the item first.
 ## Steps
 1. Select **New item**.
 2. Type the title.
 3. Select **Save**. As soon as the import ends, you see the item.
 ## Make sure that it works
 The item is in the column Backlog.
-When this does not fit: read [Make a release](../release/).
+If this does not apply, read [Work with the board](index.md).
+Did it by mistake? Delete the item again.
 ## Related
-- [Work with the board](../kanban/)
+- [Work with the board](../kanban/index.md)
 """, lang="en", source_commit="3f2c1ab")
 PROCESS_NL = page("Werken met het bord", "process", SUMMARY_NL.format("werk zichtbaar maken van idee tot klaar.") + """## Het proces
 ![Het bord met vier kolommen](../img/bord.svg)
@@ -96,9 +103,9 @@ Het bord heeft vier kolommen. Het werk gaat van links naar rechts.
 | Productowner | verplicht | Zet de volgorde van het werk. |
 | Tester | optioneel | Toetst de criteria. |
 ## Taken
-- [Een item maken](een-item-maken/)
-- [Git bij het bord](../git/)
-""")
+- [Een item maken](een-item-maken.md)
+- [Git bij het bord](../git/index.md)
+""", search_terms="werk, taak, ik zie geen kolommen, de release lukt niet")
 PROCESS_EN = page("Work with the board", "process", SUMMARY_EN.format("make work visible from idea to done.") + """## The process
 The board has four columns. The work moves from left to right.
 ## Roles
@@ -107,7 +114,7 @@ The board has four columns. The work moves from left to right.
 | Product owner | required | Sets the order of the work. |
 | Tester | optional | Checks the criteria. |
 ## Tasks
-- [Git on the board](../git/)
+- [Git on the board](../git/index.md)
 """, lang="en", source_commit="3f2c1ab")
 RELEASE_NL = PROCESS_NL.replace("Werken met het bord", "Een release maken")
 REBASE_NL = page("Een branch rebasen", "how-to", SUMMARY_NL.format("je branch bijwerken met de laatste versie.") + """## Voorbereiding
@@ -118,11 +125,13 @@ Je hebt een branch op GitHub. GitHub bewaart een branch 90 dagen na de merge. <!
 ![Twee branches voor en na een rebase](../img/rebase.svg)
 ## Controleren of het werkt
 De branch staat bovenaan.
-Past dit niet? Lees dan [Een item maken](../kanban/een-item-maken/).
+Past dit niet? Lees dan [Een item maken](../kanban/een-item-maken.md).
+Per ongeluk gedaan? Zet de branch dan terug.
 ## Zie ook
-- [Werken met het bord](../kanban/)
-""")
-ROLES_NL = page("Rollen", "reference", "Deze lijst geeft elke rol van het team.\n\n| Rol | Taak |\n|---|---|\n| Productowner | Zet de volgorde. |\n")
+- [Werken met het bord](../kanban/index.md)
+""", search_terms="werk, taak, mijn branch is oud")
+ROLES_NL = page("Rollen", "reference", "Deze lijst geeft elke rol van het team.\n\n| Rol | Taak |\n|---|---|\n| Productowner | Zet de volgorde. |\n",
+                search_terms="werk, taak, ik weet niet wie de volgorde zet")
 QUICK_EN = page("Make your first call", "quickstart", SUMMARY_EN.format("get a first answer from the API.") + """## Authentication
 Each request sends the key in a header. This command stores the key:
 ```sh
@@ -139,7 +148,7 @@ The API sends this answer:
 {"projects": []}
 ```
 ## Next steps
-- [Start a local server](../start-a-local-server/)
+- [Start a local server](../start-a-local-server.md)
 """, lang="en", audience="developer", samples_tested="docs-samples")
 LOCAL_EN = page("Start a local server", "how-to", SUMMARY_EN.format("run the API on your computer.") + """## Before you start
 You need Node.js 22 from [nodejs.org](https://nodejs.org/).
@@ -157,14 +166,26 @@ The server answers with this text:
 ```text
 ok
 ```
-When this does not fit: read [Make your first call](../make-your-first-call/).
+When this does not fit: read [Make your first call](../make-your-first-call.md).
 ## Related
-- [Make your first call](../make-your-first-call/)
+- [Make your first call](../make-your-first-call.md)
 """, lang="en", audience="developer", samples_tested="docs-samples")
 PAGES = {"manual": {"kanban/een-item-maken.md": HOWTO_NL, "en/kanban/een-item-maken.md": HOWTO_EN,
                     "kanban/index.md": PROCESS_NL, "en/kanban/index.md": PROCESS_EN, "release/index.md": RELEASE_NL,
                     "git/rebase.md": REBASE_NL, "naslag/rollen.md": ROLES_NL},
          "developer": {"make-your-first-call.md": QUICK_EN, "start-a-local-server.md": LOCAL_EN}}
+QUESTIONS = (("Q1", "end-user", "task", "Hoe zet ik nieuw werk op het bord?", "kanban/een-item-maken.md", "2", "item maken"),
+             ("Q2", "end-user", "problem", "Mijn item staat niet op het bord.", "kanban/een-item-maken.md", "3", "item kolom"),
+             ("Q3", "end-user", "problem", "Ik zie geen kolommen.", "kanban/index.md", "Het proces", "kolommen, bord"),
+             ("Q4", "end-user", "problem", "De release lukt niet.", "release/index.md", "Taken", "release"),
+             ("Q5", "end-user", "problem", "Mijn branch is oud.", "git/rebase.md", "1", "branch"),
+             ("Q6", "end-user", "problem", "Ik weet niet wie de volgorde zet.", "naslag/rollen.md", "-", "volgorde, rol"),
+             ("Q7", "end-user", "gap", "Kan ik het bord printen?", "none", "none", ""))
+TASK_TEST = "# Task test\n\n" + table("Questions", ["id", "audience", "kind", "question", "answer_page", "answer_step", "search"],
+                                       *QUESTIONS)
+COVERAGE = (("Een item maken", "README.md", "kanban/een-item-maken.md", ""), ("Het bord printen", "README.md", "", "OPEN-3"))
+SYNONYMS = (("item", "kaart"),)
+TASK_TEST += table("Coverage", ["feature", "source", "page", "open"], *COVERAGE) + table("Synonyms", ["word", "synonyms"], *SYNONYMS)
 TERMS = [("three amigos", "three amigos", "Een overleg van drie rollen.", "yes", "")]
 
 
@@ -180,9 +201,11 @@ class Fixture(unittest.TestCase):
         dev = self.set_name == "developer"
         self.write_meta("style.md", style("en", "", "en=select", TERMS) if dev else style("nl", "je", "nl=kies, en=select", TERMS))
         self.write_meta("plan.md", PLAN if not dev else "# Plan\n")
-        self.write_meta("labels.md", "# Labels\n\n" + table("Labels", ["label_nl", "label_en", "screen"],
-                        ("Nieuw item", "New item", "Bord"), ("Opslaan", "Save", "Item"),
-                        ("Instellingen", "Settings", "Menu"), ("Account", "Account", "Menu")))
+        self.write_meta("labels.md", "# Labels\n\n" + table("Labels", ["label_nl", "label_en", "screen", "source", "status"],
+                        ("Nieuw item", "New item", "Bord", "nl.json", ""), ("Opslaan", "Save", "Item", "nl.json", "confirmed"),
+                        ("Instellingen", "Settings", "Menu", "nl.json", ""), ("Account", "Account", "Menu", "nl.json", "")))
+        if not dev:
+            self.write_meta("task-test.md", TASK_TEST)
         self.write_meta("facts.md", "# Facts\n\n" + table("Facts", ["id", "fact", "url", "fetched", "condition"],
                         ("F1", "GitHub bewaart een branch 90 dagen.", "https://docs.github.com/x", "2026-12-20", "")))
         self.write_meta("images.md", "# Images\n\n" + table(
@@ -205,6 +228,9 @@ class Fixture(unittest.TestCase):
     def write(self, path, text):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+        for src in re.findall(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)", text) if path.suffix in (".md", ".mdx") else []:
+            (path.parent / src).parent.mkdir(parents=True, exist_ok=True)  # PC-IMG-FILE: the image of a page exists
+            (path.parent / src).touch()
 
     def write_meta(self, name, text):
         self.write(self.meta / name, text)
@@ -328,7 +354,7 @@ class Release(Fixture):
 class Edges(Fixture):
     def test_todo_with_blocked_by_and_pronoun_majority(self):
         self.edit("kanban/een-item-maken.md", "status: draft", "status: draft\nblocked_by: OPEN-3")
-        self.edit("kanban/een-item-maken.md", "Het item staat", "TODO: de kolom. Het item staat")
+        self.edit("kanban/een-item-maken.md", "Het item staat", "<!-- TODO: de kolom. --> Het item staat")
         self.assertNotIn("PC-LEAK", self.rules(paths=["kanban/een-item-maken.md"]))
         self.write_meta("style.md", (self.meta / "style.md").read_text(encoding="utf-8").replace("| pronoun | je |", "| pronoun |  |"))
         self.edit("kanban/een-item-maken.md", "Je hebt een project", "Daarna ziet u het bord. Je hebt een project")
@@ -404,7 +430,3 @@ class Cli(Fixture):
         self.assertEqual(pagecheck.rules.items(fm["audience"]), ["end-user", "po", "dev"])
         self.assertEqual((at["audience"], bad, body), (3, [4], 5))
         self.assertFalse(pagecheck.parse_front_matter(["# No front matter"])[0])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,0 +1,26 @@
+URL: https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette
+Fetch date: 2026-12-23
+
+Excerpt:
+**Gray scale pairing**
+
+The page offers two approaches:
+
+- **Neutral:** "If you want a neutral vibe, or you want to keep things simple, `gray` will work well with any hue or palette."
+- **Natural:** "Alternatively, choose the gray scale which is saturated with the hue closest to your accent hue."
+
+The page's "Natural pairing" list is flattened in the extracted text, so the grouping by gray is partly inferred from hue. Based on that list and the hue descriptions:
+
+- **mauve** (purple hue): pairs with reds, pinks, and purples such as tomato, red, ruby, crimson, pink, plum, purple, and violet.
+- **slate** (blue hue): pairs with blue-family accents such as iris, indigo, blue, sky, and cyan.
+- **sage** (green hue): pairs with mint, teal, jade, and green.
+- **olive** (lime hue): pairs with grass and lime.
+- **sand** (yellow hue): pairs with yellow, amber, orange, and brown.
+
+**Dark mode**
+
+The page has no dedicated dark mode section. Its only dark mode guidance is a note on saturated grays:
+
+"be careful when using saturated grays for your app background, especially in dark mode." Colorful UI components "may clash with your saturated gray background color."
+
+The page also lists scales "designed for dark foreground text" (sky, mint, lime, yellow, amber). These are for text on colored backgrounds, not dark mode themes.

@@ -4,11 +4,12 @@ dev-docs is a Claude Code plugin for developers who write documentation. It writ
 
 English output follows ASD-STE100 Simplified Technical English. Dutch output follows Begrijpelijk Nederlands (taalniveau B1), with the STE rules for sentences and procedures. Each skill includes a checker that counts the rules that a script can count.
 
-Status: version 2.2.0. New: `doc-manual` plans and assembles a user manual or a developer doc set.
+Status: version 2.4.0. New: `doc-workflow` makes a user manual or developer docs together with their website in one run. Version 2.3.0 added `doc-site` for the website, and version 2.2.0 added `doc-manual` for the content.
 
 ## Install
 
-You need Claude Code and Python 3.12 or later. For HTML, PDF, or Word output, you also need pandoc.
+You need Claude Code and Python 3.12 or later. For HTML, PDF, or Word output, you also need pandoc. For a docs site (`doc-site`), you also need Node.js 22.12 or later and npm. Its browser checks need Playwright for Python with Chromium.
+
 ```sh
 claude plugin marketplace add Charmedme/maikelsoft-skills
 claude plugin install dev-docs@maikelsoft-skills
@@ -40,7 +41,9 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 | Command | What it does | Starts by itself when you ask for |
 |---------|--------------|-----------------------------------|
 | `/dev-docs:update-docs` | Checks and updates the whole doc set of a project: a plan or an audit, your approval, then each document from the correct skill. | A project documented, or which docs are missing or out of date |
+| `/dev-docs:doc-workflow` | Runs a manual or developer docs together with their site in one order: `doc-manual` for the content, then `doc-site` for the site. You approve the plan, the install, the design, and the release. A stopped run continues from `run.md`. | A manual, a help centre, or developer docs together with a site, or a stopped docs run continued |
 | `/dev-docs:doc-manual` | Plans and assembles a user manual (profile `manual`) or a developer doc set (profile `developer`). You approve the work at two gates. | A user manual, a help centre, or the docs for developers who integrate with an API or SDK |
+| `/dev-docs:doc-site` | Sets up, checks, or upgrades the website of a manual or developer docs, with site checks and a design review. You approve the install, the design, and each upgrade. | A docs site or help site set up, checked for design, readability, or accessibility, or upgraded |
 | `/dev-docs:doc-readme` | Writes, rewrites, or reviews a README. | A README, or what a project needs on its front page |
 | `/dev-docs:doc-tutorial` | Writes a lesson for a new user. | A tutorial, a getting-started page, or an onboarding lesson |
 | `/dev-docs:doc-howto` | Writes the steps of one task, or a runbook. | Steps to install, configure, deploy, migrate, or recover |
@@ -58,7 +61,9 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 | Skill | Document type | Example request |
 |-------|---------------|-----------------|
 | `update-docs` | Check and update of the whole doc set | Document this project. Which docs are missing or out of date? |
+| `doc-workflow` | Manual or developer docs together with their site, in one run | Maak een handleiding met een site voor onze planning-app. |
 | `doc-manual` | User manual or developer doc set | Schrijf een handleiding voor de gebruikers van onze planning-app. |
+| `doc-site` | Documentation website (Starlight) | Zet een documentatiesite op voor de handleiding, in het Nederlands en Engels. |
 | `doc-readme` | README | Write a README for this repo. |
 | `doc-tutorial` | Tutorial (a lesson for a new user) | Write a getting-started tutorial. |
 | `doc-howto` | How-to guide or runbook | Write the steps to rotate the API key. |
@@ -70,6 +75,16 @@ Claude Code starts a skill by itself when your request matches its trigger. You 
 | `doc-ui-text` | UI text (buttons, errors, dialogs) | Schrijf de foutmelding voor een volle schijf. |
 
 `update-docs` makes a plan, or an audit of the existing docs, and waits for your approval. Then it uses the other skills, and it writes the README last. The docs of one change are a job of the build: dev-flow `/build` updates them before its final gate.
+
+Three skills share the work on a manual or developer docs with a site:
+
+| Skill | Owns | Does not do |
+|-------|------|-------------|
+| `doc-manual` | The content: the plan, the page text (through the page skills), the labels, the images as content, and the page checks | The site |
+| `doc-site` | The set-up of the site: the scaffold, the design, the navigation, the search, the build, and the site checks | The page text |
+| `doc-workflow` | The order: it calls `doc-manual` and `doc-site` in a fixed order, holds the gates, and sends each finding to its owner | Content work and site work |
+
+The file `doc-contract.md` is the one interface between `doc-manual` and `doc-site`. Use `doc-workflow` when you want the content and the site in one request. Use `doc-manual` for the content only, and `doc-site` for a site only. The workflow keeps its state in `docs/_meta/<set>/run.md`, so a stopped run continues at the right step.
 
 ### Modes
 

@@ -1,0 +1,22 @@
+URL: https://practicaltypography.com/line-spacing.html
+Fetch date: 2026-12-23
+
+Excerpt:
+**Core guideline:**
+- "For most text, the optimal line spacing is between 120% and 145% of the point size."
+
+**Word:**
+- "Single, 1.5 lines, and Double are equivalent to about 117%, 175%, and 233% line spacing." Avoid these settings.
+- Use Multiple with a value of 1.03–1.24, since Word's math differs from the percentage. Don't use At least.
+- "Never use At least, because that gives Word permission to adjust your line spacing unpredictably."
+
+**Pages:**
+- Use Exactly with a fixed measurement, which is the best option.
+- Alternatively, use the Lines option with a value of 1.03–1.29, since it adds about 17% extra space.
+
+**CSS:**
+- "Use the line-height property, preferably without units."
+
+**Other notes:**
+- Fonts that look small at the same point size need less line spacing, and vice versa.
+- Line spacing affects document length more than point size does, so adjust it first when fitting a document to a set number of pages.

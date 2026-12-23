@@ -1,0 +1,16 @@
+URL: https://starlight.astro.build/guides/i18n/#translate-starlights-ui
+Fetched: 2026-12-22
+
+Excerpt:
+"Arabic, Bangla, Catalan, Chinese, ..., Dutch, English, Finnish, French, Galician, German, ... translated UI strings are provided out of the box" (Dutch is built in).
+Override or add via the i18n data collection, src/content.config.ts:
+  i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() })
+"Create a JSON file in src/content/i18n/ for each additional locale ... Translate only the values, leaving the keys in English (e.g. "search.label": "Buscar")."
+Keys (English defaults): skipLink.label "Skip to content"; search.label "Search"; languageSelect.accessibleLabel "Select language"; tableOfContents.onThisPage "On this page"; i18n.untranslatedContent "This content is not available in your language yet."; page.editLink "Edit page"; page.lastUpdated "Last updated:"; page.previousLink "Previous"; page.nextLink "Next"; 404.text "Page not found. Check the URL or try using the search bar."; aside.note/tip/caution/danger; expressiveCode.copyButtonCopied "Copied!"; pagefind.zero_results "No results for [SEARCH_TERM]"; pagefind.many_results "[COUNT] results for [SEARCH_TERM]" ...
+"Add custom keys ... by setting extend in the i18nSchema() options" (z.object({'custom.label': z.string().optional()})).
+Sidebar labels: "each item's label is considered to be in the default locale. You can set a translations property" e.g. translations: { 'pt-BR': 'Comece Aqui' }.
+
+Advice:
+doc-site: a Dutch site needs no JSON for Starlight's own UI (nl built in); for English add src/content/i18n/en.json only to override. Check: the i18n collection is defined in content.config.ts when any key is overridden.
+doc-site: override "i18n.untranslatedContent" with the plain-language text of the manual (default is English "This content is not available in your language yet."). Check: the key exists in each non-source JSON file.
+doc-manual: sidebar labels are written in the source language; when a language is added, each group needs a translations entry.

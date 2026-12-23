@@ -1,0 +1,17 @@
+URL: https://learn.microsoft.com/en-us/style-guide/global-communications/writing-tips
+Fetched: 2026-12-22
+
+Excerpt:
+"Content that's easy to read tends to be easy to localize and translate."
+- "Write short, simple sentences." More than a few commas = complex sentence; "Replace complex sentences and paragraphs with lists and tables."
+- "Include that and who." "Include articles, such as the."
+- "Avoid idioms, colloquial expressions, and culture-specific references."
+- "Avoid modifier stacks." "Use active voice and indicative mood most of the time. Use imperative mood in procedures."
+- "Avoid linking more than three phrases or clauses by using coordinate conjunctions ... Better yet, avoid linking more than two."
+Machine translation: "Use one word for a concept, and use it consistently. Avoid using synonyms to refer to the same concept or feature. And don't use the same word to refer to multiple concepts or features." "Limit your use of sentence fragments." "Use words ending in -ing / -ed carefully." "Use only common abbreviations ... and abbreviations that are defined in glossaries."
+Global tip (numbers page): "always spell out the name of the month ... 6/12/2017 might be June 12, 2017 or December 6, 2017." "Machine translation might not translate these abbreviations correctly."
+Definitions: Translation = changing the language (often machine); Localization = adapting to the language, culture and law of a locale, done by people.
+
+Advice:
+doc-manual: one term for one thing (term list checked in the manual); no idioms; short sentences; always the full noun phrase with article. The B1/ASD rules of the skills already match; add: no synonyms for a UI term.
+doc-manual: dates in text as "22 december 2026" (month in letters), not 22/12/26. Check by regex for \d{1,2}[/-]\d{1,2}[/-]\d{2,4}.

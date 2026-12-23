@@ -1,0 +1,27 @@
+---
+title: Changelog
+description: Each version of the @@PRODUCT@@ API, newest first. Each entry lists what is new, what changed, and each breaking change with its migration.
+type: changelog
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+---
+
+## 1.4.0 (2026-12-02)
+
+### Added
+
+- The item status `blocked`, with the field `blocked_reason`.
+
+## 1.3.0 (2026-11-18)
+
+### Added
+
+- The query parameter `updated_since` on `GET /v1/items`.
+
+## 1.2.0 (2026-11-04)
+
+### Changed
+
+- **Breaking:** a list call returns 50 objects or fewer, not 100. Read `next_cursor` for the next page.
