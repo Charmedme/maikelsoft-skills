@@ -1,0 +1,6 @@
+# Example policy of Mergeguard
+require:
+  approvals: 2
+  linked_issue: true
+  conventional_title: true
+block_labels: [do-not-merge, wip]

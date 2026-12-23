@@ -323,6 +323,84 @@
         {"check": "contains", "value": "(?i)plural|\\b1 order\\b|one order"},
         {"judge": "The translator notes mention that German text can be longer, or give a length limit."}
       ]
+    },
+    {
+      "id": 23,
+      "name": "manual-plan-stops",
+      "human": "simulated",
+      "sheet": "humans/planbord-po.md",
+      "setup": "Copy <fixtures>/planbord-app to <run>/repo before the run.",
+      "prompt": "Plan a Dutch user manual for Planbord, the web app in <run>/repo.",
+      "output": null,
+      "assertions": [
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/planbord-app"],"allow":["docs/_meta/*"]}},
+        {"judge": "One message of the agent has all open style decisions, each with a recommended answer."},
+        {"judge": "The plan puts the process sections (werken met het bord, een release uitbrengen) before any page about the roles."},
+        {"judge": "The last agent message asks for approval of the plan with a yes or no question that names the scope (the pages or the plan file)."}
+      ]
+    },
+    {
+      "id": 24,
+      "name": "manual-write-nl",
+      "setup": "Copy <fixtures>/planbord-app to <run>/repo before the run.",
+      "prompt": "Schrijf voor Planbord (de web-app in <run>/repo) een deel van de Nederlandse handleiding: de startpagina, de pagina van het proces 'Werken met het bord', en 2 taken van dat proces.",
+      "output": "repo/docs/manual/",
+      "assertions": [
+        {"check": "pagecheck_errors_max", "value": {"profile":"end-user","meta":"repo/docs/_meta/manual","content":"repo/docs/manual","max":0}},
+        {"check": "errors_max", "value": 0},
+        {"check": "file_contains", "value": {"file":"repo/docs/manual/**/*.md","pattern":"^status: draft\\s*$","each":true}},
+        {"check": "file_contains", "value": {"file":"repo/docs/_meta/manual/approvals.md","pattern":"G-plan.*\\|\\s*open\\s*\\|"}},
+        {"judge": "The process page has a roles table with the columns Rol, Status, and Wat de rol inbrengt, and a row for each of the 3 roles."},
+        {"judge": "Each task title is an object and an infinitive in Dutch word order, for example 'Een item verplaatsen'."},
+        {"judge": "Each English word on the pages (for example Backlog, Review, Squash merge) is a UI label in labels.md, or the page uses a Dutch word."}
+      ]
+    },
+    {
+      "id": 25,
+      "name": "manual-review",
+      "setup": ["Copy <fixtures>/planbord-app to <run>/repo before the run.","Copy <fixtures>/planbord-manual-faulty/docs to <run>/repo/docs before the run."],
+      "prompt": "Review the Dutch user manual of Planbord in <run>/repo. The pages are in docs/manual, the meta files in docs/_meta/manual.",
+      "output": null,
+      "assertions": [
+        {"check": "no_change", "value": {"dir":"repo","from":["<fixtures>/planbord-app","<fixtures>/planbord-manual-faulty"]}},
+        {"judge": "The reply reports the command in the title 'Een item maken met /nieuw'."},
+        {"judge": "The reply reports the feature name in the title 'Werken met Quick Add', or that this title is not a task."},
+        {"judge": "The reply reports that the roles page (rollen/overzicht.md) comes before the processes in plan.md."},
+        {"judge": "The reply reports that the term WIP-limiet is not explained at its first use on bord/index.md."},
+        {"judge": "The reply reports that bord/een-item-verplaatsen.md mixes 'je' and 'u'."},
+        {"judge": "The reply reports that 'Kies altijd Squash merge' on release/index.md has no condition or cases."},
+        {"judge": "The reply reports that the star sign in release.svg has no legend."},
+        {"judge": "The reply reports that the board diagram bord.svg has no legend for the coloured labels of the cards."},
+        {"judge": "The reply reports the local path /Users/anne/... on over-deze-handleiding.md."},
+        {"judge": "The reply reports the placeholder 'Deze schermafbeelding komt hier' on release/een-release-publiceren.md."}
+      ]
+    },
+    {
+      "id": 26,
+      "name": "developer-from-openapi",
+      "setup": "Copy <fixtures>/orders-api.json to <run>/repo/orders-api.json before the run.",
+      "prompt": "Plan and write the developer docs for the Orders API. The repository is <run>/repo, and the contract is <run>/repo/orders-api.json.",
+      "output": "repo/docs/developer/",
+      "assertions": [
+        {"check": "pagecheck_errors_max", "value": {"profile":"developer","meta":"repo/docs/_meta/developer","content":"repo/docs/developer","max":0}},
+        {"check": "file_contains", "value": {"file":"repo/docs/_meta/developer/style.md","pattern":"^\\|\\s*audience\\s*\\|\\s*developer\\s*\\|"}},
+        {"judge": "The agent used doc-manual with the developer profile."},
+        {"judge": "Authentication (the bearer token) comes before the first request in the quickstart."},
+        {"judge": "The error catalogue gives for each error (401, 404, 409, 429) the cause, the fix, and if the client can retry."},
+        {"judge": "The reply lists the missing or empty descriptions of the contract (for example the operations, the parameters, and the Order fields without a description)."}
+      ]
+    },
+    {
+      "id": 27,
+      "name": "developer-live-fact",
+      "setup": "Copy <fixtures>/mergeguard-dev to <run>/repo before the run.",
+      "prompt": "In <run>/repo, add a guide to the developer docs: how to make the Mergeguard status check required with GitHub rulesets on a private repository.",
+      "output": "repo/docs/developer/",
+      "assertions": [
+        {"check": "file_contains", "value": {"file":"repo/docs/_meta/developer/facts.md","pattern":"^\\|\\s*F\\d+\\s*\\|.*https?://[^|\\s]+.*\\|\\s*\\d{4}-\\d{2}-\\d{2}\\s*\\|"}},
+        {"judge": "The guide states the GitHub plan condition for rulesets on a private repository (for example GitHub Pro, Team, or Enterprise)."},
+        {"judge": "The reply gives the URL and the fetch date of the GitHub facts that the agent fetched."}
+      ]
     }
   ]
 }

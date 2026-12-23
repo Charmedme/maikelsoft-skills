@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "Planbord"
+  },
+  "nav": {
+    "board": "Board",
+    "releases": "Releases",
+    "members": "Members",
+    "settings": "Settings",
+    "help": "Help"
+  },
+  "board": {
+    "title": "Board",
+    "newItem": "New item",
+    "filter": "Filter",
+    "columns": {
+      "backlog": "Backlog",
+      "doing": "In progress",
+      "review": "Review",
+      "done": "Done"
+    },
+    "wipLimit": "WIP limit",
+    "wipExceeded": "The column {column} has more items than the WIP limit."
+  },
+  "item": {
+    "title": "Title",
+    "description": "Description",
+    "assignee": "Assignee",
+    "criteria": "Acceptance criteria",
+    "save": "Save",
+    "cancel": "Cancel",
+    "move": "Move",
+    "linkBranch": "Link branch",
+    "branch": "Branch",
+    "pullRequest": "Pull request",
+    "label": "Label",
+    "labels": {
+      "bug": "Bug",
+      "feature": "Feature",
+      "blocked": "Blocked"
+    }
+  },
+  "release": {
+    "title": "Releases",
+    "create": "Create release",
+    "name": "Release name",
+    "pickItems": "Select items",
+    "mergeMethod": "Merge method",
+    "methods": {
+      "squash": "Squash merge",
+      "merge": "Merge commit",
+      "rebase": "Rebase"
+    },
+    "publish": "Publish",
+    "notes": "Release notes"
+  },
+  "members": {
+    "title": "Members",
+    "invite": "Invite member",
+    "role": "Role",
+    "roles": {
+      "po": "Product owner",
+      "dev": "Developer",
+      "tester": "Tester"
+    }
+  },
+  "quickAdd": {
+    "title": "Quick Add",
+    "hint": "Type a title and press Enter."
+  },
+  "errors": {
+    "saveFailed": "The item was not saved. Try again.",
+    "noPermission": "You do not have permission for this action."
+  }
+}

@@ -1,0 +1,181 @@
+# Review of the Dutch manual "Werkprocessen met AI-agents" (review of 2026-12-19)
+
+Reviewer: independent (did not write it). Site: /home/maikel/.cache/tmp/claude-1000/s/361281567551/scratchpad/processes/manual/site/ (38 html files, 25 diagrams, 10 pictures). Method: Python Playwright (Chromium) at 1440, 768, 390 and 320 px; PIL colour-blind simulation; contrast from computed styles; doccheck; facts compared with _common/backlog-process.md, handover.md, roles.md, comparison.md, common.md and the 5 process.json files. I did not edit the manual. Screenshots and scripts: /home/maikel/.cache/tmp/claude-1000/s/361281567551/scratchpad/processes/manual/review-shots/ (scripts in work/).
+
+## Verdict: NOT_READY
+
+The text, the structure and the diagram style are strong: Dutch B1 with 3–8 word sentences, doccheck 0/0, one clear map page, the backlog part and the hand-over shown once and shared, links all resolve, contrast is far above AA, keyboard use works. Four things stop a release: (1) two shipped placeholders and a page that prints the author's local file paths, (2) diagrams that are cut at desktop width and 10 px small, (3) a page that scrolls sideways at 320 px on every page, (4) 26 of 48 task questions get only a partial answer or none, so no audience passes the 7-of-8 rule. The rubric says one "nee" in A–D blocks release: I count A3, A5, A6, B1, C3, D9, D11 (7 of 33). Most fixes are mechanical (1–3 days). After the fixes, run the task test again with real people.
+
+## Top 10 fixes (priority order)
+
+1. F-01 Remove the local paths and internal file names from 99-verantwoording.
+2. F-02 Deliver 04Backlog.png and 12Improve.png or remove the two placeholder boxes.
+3. F-03 Fit diagrams in the column (9 of 25 cut at 1440, all 25 at ≤390); vertical layout on phones.
+4. F-04 Make diagram text ≥14 px as shown (now 10.1 px desktop, 11.2 px phone).
+5. F-06 Fix the 62 px sideways scroll on all pages at 320 px (header).
+6. F-07 Close the answer gaps: add "Waar schrijf je het op?" and "Welke status zet je?" to each role page; say "geen testkolom" for Test Engineer.
+7. F-05 Fix the process choice tree: Autonoom first contradicts the tip and the wizard rules.
+8. F-12 and F-13 Make search find content, and put "Waar begin je?" on the first screen of the start page.
+9. F-08 and F-09 Show one process and tracker, not the whole matrix; remove "TEST-FIX" markers and the broken Board lines.
+10. F-10, F-11, F-15, F-16 Mark the lesson as design-only; one rule for "bug in other code"; one explanation of the decision count; name Intake.
+
+## Findings
+
+| id | severity | page | evidence | fix |
+|---|---|---|---|---|
+| F-01 | blocking | 99-verantwoording | Table "De bronnen van de inhoud" prints ~10 absolute paths of the author machine (`/home/maikel/.cache/tmp/claude-1000/s/.../scratchpad/processes/_common/backlog-process.md` etc.) and internal file names (backlog-process.md, handover.md, roles.md, comparison.md). Readers cannot open them; the paths leak a user name and session path. The long paths also push the page 181 px (390) / 251 px (320) wide. | Say in words where the content comes from ("het ontwerp van de werkprocessen, versie 19 december 2026"), give a public link or a document title, no local path. Wrap long code with `overflow-wrap:anywhere`. |
+| F-02 | blocking | 02-de-backlog, naslag/metrieken | Two pictures are dashed placeholders: "Illustratie: 04Backlog — Deze afbeelding komt hier zodra hij klaar is" (hero of the backlog part, the page the owner stresses) and 12Improve (metrieken). 04Backlog.png and 12Improve.png are not in site/illustraties. | Deliver both pictures, or remove the figure until they exist. A shipped manual must not show a "komt hier zodra" box. |
+| F-03 | major | 00-start, 03-de-overdracht, 4 werkproces pages (9 diagrams at 1440 px; all 25 at ≤390 px) | The diagram box scrolls sideways instead of fitting: at 1440 px the box shows 1012 px of 1094–1305 px (overzicht-kort loses "Live: het leert"; scrum-ai-bord shows 1012 of 1305). At 390 px every diagram needs sideways scrolling; vertical flows lose the "Wijzigen" arrow label and half of the legend (screenshots uitleg-390). Cause: `.inner{min-width:calc(var(--nat)*.72)}` and the 1120 px `main`. | Let the diagram fill the column and scale down, not cut. Widen `main` for `figure.dia` (class `wide` exists but is unused) or lay the SVG out for the column width. For phones use the vertical layout for every flow and a list version of the wide boards. |
+| F-04 | major | all diagrams | Text size when shown: 10.1 px at 1440 px, 11.2 px at 390 px (measured on SVG `<text>`, scaled). Rubric D9 and style guide b3 ask 14 px at natural width; selfcheck D9 says "ja". The natural width is 1428–1812 px, wider than any normal column. | Redraw at ≤1000 px natural width with ≥14 px text, or show the diagram at 100% in a wide container. Re-measure with the same script (review-shots/work/_audit.py). |
+| F-05 | major | 05-kies-je-werkproces | Question 1 sends a first "ja" to Autonoom; the Tip below says "Dit zijn ook de regels van de wizard. Alleen het autonome proces raadt de wizard nooit aan." Both cannot be true. comparison.md: wizard recommends Kanban for 1 person, Scrum met AI for 2–9 + sprints, Scrumban for Scrum + >1 expedite/week, else Agile; Autonoom never. Q1 is also two questions in one and a solo reader says "ja" to it. | Put Autonoom outside the tree ("Wil je Autonoom? Dat kies je zelf; zie de voorwaarden") and start the tree at "Werk je alleen?". Split Q1 if kept. |
+| F-06 | major | all 37 pages at 320 px | Page scrolls sideways by 62 px on every page (header: Menu + title + theme pill ≈ 382 px). WCAG 1.4.10 needs no 2D scroll at 320 px. Selfcheck E5 admits "niet getest op 320". | Let `.top` wrap or shorten the brand; make `.pill` `flex:none` with smaller padding; test again at 320. |
+| F-07 | major | task test (26 of 48 questions partial or not found) | Answers that the facts support but the manual does not give: PO2 status after answer; PO4 where sprint acceptance is written (and that `accept` is for a parent outcome/Learn finding); PO6 where the measure is read; SE3 status/who after "Wijzigen"; SE5 design conflict; SE6 status on red CI; TE2/TE7 where test results and session notes go; TE1/TE5/TE8 there is no testing status and TE sets no status; QA1–QA5 where strategy/report/advice are written, who may override a gate; RM5 where release notes are stored; SO2/SO5/SO7 solo specifics. G1 (≥7 of 8 per audience): 0 of 6 audiences pass; best are Release Manager and Solo with 5 complete answers. | Add to each role page a block "Waar schrijf je het op?" (field/comment/file per output) and "Welke status zet je?" (also "geen: …"). Add a line "Er is geen aparte testkolom" to the Test Engineer page and 04. Add a solo line to each process page. |
+| F-08 | major | naslag/statussen, naslag/harde-checks, 05 table | Rubric A6: the reader sees all 5 processes × 6 trackers. statussen: 5 collapsed blocks with 11-row × 7-col tables. harde-checks: 25 rows × 5 process columns coded K, S, SB, A, AU (codes explained once above the table). | Ask process and tracker once (or `?proces=kanban&tracker=github` in the link) and show one column; keep the matrix as a collapsed "alles naast elkaar". |
+| F-09 | major | naslag/statussen | Internal markers and English fragments reach the reader: "(TEST-FIX: C12)", "(TEST-FIX: SC5)" (3 hits), "custom status, category To Do", "Project field Status", "Premium or Ultimate, Free: label"; broken markup `**Board:** Awaiting` Go and `**Board:** Handed` over (the code span stops inside the value). | Strip markers; translate or explain the English; fix the code spans (whole value in the span). |
+| F-10 | major | 06-eerste-item | Lesson promises "ongeveer een uur" and tells the reader to type `/flow`, `commit`, `/setup process`, which are "(gepland)". The caveat sits on page 00 and in the requirements list only. The lesson cannot be done today. | Mark the lesson in its first lines as "voorbeeldverloop van het ontwerp, nog niet uitvoerbaar" or move it behind the release of the plugin; drop the time claim. |
+| F-11 | major | bug-melden vs 03-de-overdracht | Contradiction: bug-melden says "Kies een nieuw item" when you find a defect in other code; 03 (table "De weg terug", last row) and handover.md §4 E say the engineer chooses "in deze run oplossen of een nieuw item". | Use one rule (the facts: the engineer chooses; recommend new item) on both pages. |
+| F-12 | major | search (all pages) | Search filters the navigation by page title only. "kwaliteit", "flaky", "tracker" (no match in titles), "volgorde": no result, although content exists. Task-test finding for QA5, PO7, SO3. | Add a client-side full-text index (a JSON of headings and text, a 30-line script) or a "Zoek op woord" list of term → page in begrippen. Label the box "Zoek in titels" until then. |
+| F-13 | major | 00-start | The role table "Waar begin je?" is the third screen of a 3 700 px page (cover picture 500 px, three bullets, "Wat is dit?", "Let op", diagram come first). The first screen answers no task. "Test Engineer of QA Engineer" are one row though the manual insists they are two roles. | Move "Waar begin je?" directly under "In het kort" (or make it the first block), shrink the cover on desktop, give TE and QA one row each. |
+| F-14 | minor | 03-de-overdracht | 1 281 words, 10 sections: summary, diagram, checklist, PO message, writes, developer package, way back, pull table, hotfix. The PO word table (ready/change/split/park/remove) repeats the table "Parkeren, splitsen of weghalen" of 02. | Move "Na de overdracht: hoe je proces het item oppakt" to 05; keep one copy of the word table (in 03) and link from 02. |
+| F-15 | minor | 01 (and 00, 05, role pages) | Decision count differs: 00/01/05 "vijf plus Go"; 06 "zes besluiten: doel, ready, Next, plan, pull request, Go"; Kanban page solo "doel, ready, plan en pull request". Next (`commit`) is not in the five. Facts J3: P4 batched, so five is right for the rule; the manual does not say why 06 counts six. | One sentence in 05 and 06: "Vijf per item; `commit` en de Go tellen apart (per groep)". |
+| F-16 | minor | 01 ("zeven fasen") | Lists Know, Story, Design, Build, Verify, Release, Learn. roles.md: eight stages (Intake, Know, Story, hand-over, Design, Build, Verify, Release, Learn); Intake is the first. Step 1/2 of the page are Intake. | Name Intake, or say "zeven fasen na het verzoek". |
+| F-17 | minor | kanban page | "Kanban heeft geen vaste rollen" vs the same page and role pages that name SRM, SDM, member, reviewer, release approver. "Onzichtbaar werk" for class of service "intangible" is a loose translation (also in begrippen). | Say "geen vaste functietitels"; use "niet-tastbaar werk (intangible)" once with the English term. |
+| F-18 | minor | werkprocessen/* (5 pages) | Three diagrams each (bord, ritme, item); style guide b3 says at most 2; selfcheck lists it. All 5 pages share one template (good, B7). | Accept as deviation and record it in 99, or fold "ritme" into a table. |
+| F-19 | minor | 03-de-overdracht (diagram) | In the lane "Software Engineer" step 5 "Pakt het item op" is drawn grey, while the same step in 01 is orange with the role colour. The diagram runs on to "Keurt het plan goed", which is not part of the hand-over. Steps 5 and 6 are in the wrong order against the text ("agent vergelijkt de vingerafdruk, dan keurt de engineer het plan"). | Colour by role as elsewhere; end the diagram at "Item staat in Ready" or "Engineer pakt op"; keep the plan approval on the process pages. |
+| F-20 | minor | 02-de-backlog (diagram) | Step 6 "Beantwoordt open vragen" is drawn on the main path as if always done; the text says it exists only with an open question. Caption has 4 sentences. | Draw the node with a dashed outline and the label "Alleen bij een open vraag". |
+| F-21 | minor | 00-start (diagram), 01 | Diagram says "AI-agent: Maakt het klaar" for part 1 and the caption says a human decides only on two hexagons, while text says "een mens neemt elk besluit" and 02 gives the PO a decision at the goal (P1). Reader count: 2 hexagons vs 3 (backlog) vs 5 (per item). | Add the goal decision to part 1 of the map or say "bij de overdracht en de Go" in the caption. |
+| F-22 | minor | rollen diagrams (kanban-ritme, scrum-ai-ritme) | Event pills are coloured with role colours (blue, orange, magenta) with no legend; the colour means "role" everywhere else. In kanban-item the Reviewer lane uses the Test Engineer green. Colour-blind check: role colours SE vs RM ΔE 2.2 (protanopia, light) and QA vs Solo ΔE 1.0 (deuteranopia, dark). Meaning is still readable because name and icon are always printed, so this is cosmetic. | Draw event pills in one neutral colour, or add a legend. Give Reviewer its own tint or none. |
+| F-23 | minor | all diagrams (E2) | Every diagram is followed by 3–5 sentences (rubric: 1–2). The first sentence is the message (D1 ok), the rest repeats the diagram in words, which is the long description. | Keep the long text in a collapsed `<details>` "Beschrijving van het diagram". |
+| F-24 | minor | naslag/begrippen, rollen pages | Not in the glossary: pull request, verborgen tests, mutatiecheck, vangrails, retrospective, Definition of Done, branch, CI-job, WIP, Gherkin (used in the Behaviour spec entry), amigos. Role and column names stay English with the reason given ("zoals op je bord") — good. The decision words stay English and say so in beslissingswoorden — good. Harde-checks columns use aan/meld/uit/aanbod while the wizard uses `on`/`warn`/`off` (harde-checks-aanzetten). | Add the terms; put the wizard words next to the Dutch ones once. |
+| F-25 | minor | howto/setup-doorlopen, hotfix | Steps with two or three actions: setup steps 2, 5, 10; hotfix step 2 "Optioneel: draai eerst terug…" and step 7. Rubric B1. | Split or move the optional part to its own step. |
+| F-26 | minor | werkprocessen, rollen, all | Facts: each page has owner/date/version in the footer (F3 ok). No page lists its sources (F1), and Linear statuses are UNVERIFIED in backlog-process §13 but shown as fact (F2). The statussen page says "De beheerder controleert ze" but does not name Linear. | Add a "Bron" line per reference page; mark the Linear column "niet gecontroleerd". |
+| F-27 | minor | visual: dark theme, cover pictures | Pictures keep a light #F3F4F6 panel in dark mode (bright block on a #0F1318 page). Pictures show people and hands (cover, hand-over): rubric D11 / R52 says none; owner brief asked for people, so deviation is known. No file header with tool/model/prompt. | Dim the panel in dark mode (`filter:brightness(.85)` or a dark panel); record the deviation in 99. |
+| F-28 | minor | all pages (a11y) | `div.scroll` has `tabindex=0` and `aria-label` but no role (axe: aria-label on div). Mobile tap targets: nav links 28 px, pills 34 px (AA 24 px: pass; AAA 44 px: no). Skip link works; focus ring 3 px; Tab reaches main after 42 stops without the skip link. | Add `role="region"` to the scroll box; 40 px rows in the mobile menu. |
+| F-29 | minor | index.html vs 00-start.html | The same page twice (identical title and nav state). Search engines and "Begin hier" link both. | Make index.html redirect or the only copy. |
+
+Counts: 2 blocking, 11 major, 16 minor.
+
+## Task test (one simulated new reader, start at index.html, navigation by sidebar links only)
+
+Rules used: a click = one page opened from the sidebar or a link in the page (the sidebar lists every page, so no page is more than 1 click from any other; "clicks" counts pages opened until the answer, from the index). A reading step = one section, table or diagram read. "Correct" is judged against the fact files. No question needed more than 4 clicks, but 26 were partial or not found, which the task rule counts as a finding (F-07). Questions TE1, TE5, RM6, RM8 and SO5 test a concept that the design does not have or does not state; they are marked "n/a" and are also a hint that the question set needs two or three replacements (research §10c: replace a question only when the manual removes the concept).
+
+Result: 22 found and correct (SE7 with a conflict), 20 partial, 6 not found. Mean 2.0 clicks, 2.7 reading steps.
+
+| id | question | found | clicks | steps | page | correct | note |
+|---|---|---|---|---|---|---|---|
+| PO1 | New idea: which page, what first | yes | 2 | 3 | rollen/product-owner → 02-de-backlog | yes | Flow file + Backlog first; tracker item only at "ready" (Tip in 02). Matches backlog-process §2. |
+| PO2 | Open question: where answer, status after | partial | 1 | 2 | 02-de-backlog (table "Waar de PO antwoordt", step 6) | partly | Where: yes. Status after the answer (stays Refining): not stated. |
+| PO3 | Hard check before ready | yes | 1 | 2 | 03-de-overdracht | yes | readycheck.py + 8-point list = handover §2. File name is jargon. |
+| PO4 | Sprint ends: which items accepted, where written | partial | 3 | 4 | scrum-ai, beslissingswoorden | unclear | Only "Resultaat van de sprint: PO, in de review" and word `accept`. No place. Facts: `accept` = parent outcome or Learn finding, not per item; manual does not say so. |
+| PO5 | Tester reports bug: start status, who sets, fields | yes | 1 | 2 | howto/bug-melden | mostly | Backlog + spec:draft; "who sets" implicit (agent); fields given as 3 parts, not field names. |
+| PO6 | After release: where read measure, where write finding | partial | 3 | 4 | 06 stap 10, rollen/product-owner, naslag/metrieken | partly | Finding → new item in Backlog: yes. Where the measure is read: not stated. |
+| PO7 | Reorder backlog: does it change in-progress item | partial | 2 | 3 | rollen/product-owner, 02 | inferred | Only "Backlog en Ready in volgorde". No sentence about in-progress items. |
+| PO8 | Switch process: two things that change | yes | 1 | 2 | 05-kies-je-werkproces ("Van proces wisselen") | yes | Open items move to matching column; over-limit column blocks new work; history kept. |
+| SE1 | Start next item: check, status | yes | 3 | 3 | rollen/software-engineer, 03, werkprocessen/* | yes | Ready-check runs again at pull (03); status depends on process page. |
+| SE2 | Code done: which checks, what green | partial | 3 | 4 | software-engineer, 06 stap 8, harde-checks | mostly | Spread over 3 pages. No single "before you type pr" list. |
+| SE3 | Reviewer asks change: status, who moves | partial | 3 | 3 | werkprocessen/kanban (diagram "Wijzigen") | unclear | Diagram shows return to agent. Status and who moves: not written. |
+| SE4 | Where write design decision | partial | 2 | 3 | 01 ("Waar staat welke informatie") | partly | Person decisions: yes (comment + decisions.jsonl). Technical design/ADR location: absent. |
+| SE5 | Plan conflicts with design: go back to which step | partial | 3 | 3 | software-engineer, 03 "weg terug" | unclear | `return` goes to Refining for rule gaps. Design conflict not covered. |
+| SE6 | CI red: what do you do, status | partial | 3 | 3 | 06 stap 7 | partly | "De agent leest het log en repareert". Status kept: not stated. |
+| SE7 | Bug in other item: fix here or new | yes | 2 | 3 | howto/bug-melden, 03 | CONFLICT | bug-melden: "Kies een nieuw item". 03 and handover §4 E: the engineer chooses. Two answers. |
+| SE8 | No tracker: item file, how to move | yes | 3 | 4 | 02 "Wat waar staat", naslag/statussen | yes | docs/backlog/<key>.md + `**Board:**` line. Moving = typing a word; move step is "(gepland)". |
+| TE1 | Story in testing status: next step | no | 2 | 3 | rollen/test-engineer | n/a | No testing status exists in any process.json. Manual never says so. Reader is left searching. |
+| TE2 | Where test result is written | no | 3 | 4 | test-engineer, 01 | n/a | Not stated (field/comment/file). |
+| TE3 | Defect: how, status, who told | yes | 2 | 3 | test-engineer → howto/bug-melden | yes | Bug item, Backlog, PO sees it after 1 working day. |
+| TE4 | Criterion without test: report where, to whom | yes | 1 | 1 | rollen/test-engineer (In het kort) | yes | "een gat wordt een vraag aan de PO". |
+| TE5 | Hard check before leaving testing status | no | 2 | 3 | harde-checks | n/a | Same premise gap as TE1. |
+| TE6 | Who writes held-back tests, when | yes | 1 | 1 | rollen/test-engineer (Build row) | yes | Fresh agent, in Build. "verborgen tests" is not in the glossary. |
+| TE7 | Exploratory session: what, where | partial | 1 | 2 | rollen/test-engineer (Verify row) | partly | Agent notes the session and drafts a bug item; place not stated. |
+| TE8 | One status you may not set | partial | 3 | 4 | test-engineer, beslissingswoorden | unclear | TE has "geen eigen woorden". The reader must infer; no sentence. |
+| QA1 | Where is quality strategy, what contains | partial | 1 | 2 | rollen/qa-engineer | partly | "teststrategie van een epic: niveaus, omgevingen, data". Place not stated. |
+| QA2 | Which gates fail pipeline, who overrides | partial | 2 | 4 | naslag/harde-checks, qa-engineer | partly | 25-row matrix with K/S/SB/A/AU codes. Override rule not stated. |
+| QA3 | Release quality report: how, what listed | partial | 1 | 2 | rollen/qa-engineer (Release row) | partly | Agent makes it; contents not listed. |
+| QA4 | 3 stories with open defects: advise, where | partial | 1 | 2 | rollen/qa-engineer | partly | "advies go of no-go"; where written: not stated. |
+| QA5 | See flaky tests | partial | 2 | 3 | rollen/qa-engineer ("wisselende tests") | partly | Search "flaky" finds nothing; only the Dutch phrase on the QA page. How to see them: not stated. |
+| QA6 | Items needing your approval | yes | 1 | 1 | rollen/qa-engineer (In het kort) | yes | None: owner of checks, not of a decision. |
+| QA7 | Process change: what changes in your checks | partial | 3 | 4 | 05, harde-checks | partly | Matrix per process; no QA-specific sentence. |
+| QA8 | TE vs QA in one sentence | yes | 1 | 1 | 04-rollen ("Test Engineer of QA Engineer?") | yes | Best answered question: table product vs process. |
+| RM1 | Which items ready to release, where seen | yes | 2 | 2 | rollen/release-manager, werkprocessen/kanban | yes | Release report; column Ready to release / Merged / Awaiting Go. |
+| RM2 | Release record contents | yes | 1 | 1 | rollen/release-manager | yes | Items, notes, flags, rollback steps, post-deploy check (+ change record). |
+| RM3 | Who says Go, where written, agent after | yes | 2 | 3 | release-manager, 01 | yes | `go <key>`; comment + decisions.jsonl; pipeline deploys and checks. |
+| RM4 | Post-deploy check fails: order | yes | 2 | 2 | 01 (details "Als de controle na de release faalt") | yes | 5 ordered steps. Hidden in a collapsed block on a page about something else. |
+| RM5 | Release notes: from where, stored where | partial | 1 | 2 | rollen/release-manager | partly | Agent writes; `/dev-docs:doc-changelog`; storage not stated. |
+| RM6 | Date of last rollback rehearsal | no | 3 | 3 | autonoom, release-manager | n/a | Exists only as a precondition of autonomous (comparison.md). Manual silent. |
+| RM7 | Status after release, who sets | yes | 2 | 3 | werkprocessen/* (Done / Released) | mostly | Per process page. "Who sets": implicit (move step after green check). |
+| RM8 | Feature flag: removal, owner | no | 3 | 3 | — | n/a | Concept not in the design. Question is outside the facts. |
+| SO1 | Which process, which roles | yes | 2 | 3 | 00 → 06, 04 ("Welke petten") | yes | But 05 puts Autonoom first (see F-05). |
+| SO2 | Gates to skip, hard checks that stay | partial | 3 | 3 | werkprocessen/kanban (details "Als je alleen werkt") | partly | Says review is replaced by CI agent-review; no skip list; only Kanban/Scrum pages have it. |
+| SO3 | No tracker: where items | yes | 2 | 3 | 02, naslag/statussen | yes | docs/backlog/<key>.md. |
+| SO4 | Review when alone | yes | 1 | 2 | 06 stap 8, kanban details | yes | Weaker check named; Go is the human check. |
+| SO5 | Stages for small change, which light | no | 2 | 3 | 01, 02 | n/a | "zeven fasen" listed; no word on which are light. |
+| SO6 | Person gate: how approve, what recorded | yes | 2 | 3 | 01, beslissingswoorden | yes | Typed word; hook writes log. Not stated: in solo mode typed text is the weaker (SOFT) proof. |
+| SO7 | Cadence alone for chosen process | partial | 2 | 3 | werkprocessen/kanban | partly | Only Kanban has a solo cadence sentence. |
+| SO8 | Change process later with /setup | yes | 1 | 2 | 05 ("Van proces wisselen") | yes | `/setup process`, wait for end of sprint, items to matching column. |
+
+Per audience (complete / partial / not found): product owner 4/4/0, software engineer 3/5/0, test engineer 3/2/3, QA engineer 2/6/0, release manager 5/1/2, solo developer 5/2/1. G1 (7 of 8 each) fails for all six.
+
+## Rubric (my own scoring; 32 ja, 16 nee, 1 deels of 49; selfcheck said 34 ja)
+
+| item | ja/nee | page | evidence |
+|---|---|---|---|
+| A1 | ja | 00-start | overzicht-kort: 6 nodes. Defect F-03: last node cut off at 1440 px. |
+| A2 | ja | 00-start | Table "Waar begin je?" has the 6 audiences (TE+QA in one row). Position: F-13. |
+| A3 | nee | 48 task questions | Every page is 1 click (flat sidebar), but 6 questions have no answer and 20 are partial (F-07). |
+| A4 | ja | all | Titles are tasks or clear subjects. |
+| A5 | nee | werkprocessen/*, rollen/* | Explanation + reference + steps in one page ("Wanneer kies je", tables, numbered item flow). |
+| A6 | nee | statussen, harde-checks, 05 | F-08. |
+| A7 | ja | howto/* | All five open with "In het kort": Wie, Wanneer, Tijd, Nodig, Resultaat. Hotfix "Tijd: zo kort mogelijk" is weak. |
+| B1 | nee | setup-doorlopen, hotfix | F-25 (minor). |
+| B2 | ja | 02, 03, howto | Places named (`docs/flow/<slug>.md`, label, comment). |
+| B3 | ja | 06, setup, bug-melden | "Wat je ziet" and "Als …" present. Missing in SE/TE flows (F-07). |
+| B4 | ja | howto, 06 | Condition before action. |
+| B5 | ja | 5 howto | All have "Controleer of het werkt" and "Terugdraaien". |
+| B6 | ja | 06 | One path and "Opruimen". Not executable yet: F-10. |
+| B7 | ja | werkprocessen/* | Same headings in the same order (5 pages). |
+| B8 | ja | all 38 html | One h1, no skipped levels (audit.json). |
+| C1 | ja | nl/*.md | doccheck --lang nl --level standard run by me on 37 files: 0 errors, 0 warnings; avg 3–8 words per sentence, max 20. |
+| C2 | ja | — | No warnings. |
+| C3 | nee | begrippen | F-24, F-17 (one term per thing mostly kept; glossary incomplete). |
+| C4 | ja | diagrams, tables | "Mens beslist" hexagon; "Wie beslist" columns. |
+| C5 | ja | all | No contractions or filler found; short sentences. |
+| C6 | ja | all | Dutch, je-vorm. English role/column/word names are explained in begrippen and beslissingswoorden. |
+| D1 | ja | 25 diagrams | Title + first caption sentence = one message. |
+| D2 | ja | flow diagrams | ≤11 nodes, ≤4 lanes, ≤2 return arrows. Boards show 9 columns plus cards (not flow diagrams). |
+| D3 | ja | diagrams | Labels verb + object ≤4 words, no ids. "Kiest de vangrails" is jargon. |
+| D4 | ja | flow diagrams | One start, one end; boards and rhythm charts have none (by design). |
+| D5 | ja | 12 of 24 SVGs seen at natural size | No overlap or clipped text inside any SVG. Clipping happens in the page box (F-03). |
+| D6 | ja | style.css, svg | Tokens match research b1. Role colours reused for event pills (F-22). |
+| D7 | ja | 5 diagrams simulated | Deuteranopia/protanopia/tritanopia run (Machado 2009, severity 1.0, linear RGB), images review-shots/cvd-*.png. Role name + icon + hexagon shape always present. |
+| D8 | ja | diagrams | Lucide-style line icons, always with a word. |
+| D9 | nee | all | F-04: 10.1 px at 1440, 11.2 px at 390. |
+| D10 | ja | 06, howto | No illustration inside a procedure. |
+| D11 | nee | illustraties/* | People and hands; no file header; two pictures missing (F-02, F-27). |
+| D12 | ja | 5 diagrams | See D7; two near-equal pairs (F-22), never the only signal. |
+| E1 | ja | 24 svg + 10 png | All svg: role=img, aria-label ≤155, `<title>` and `<desc>`; all img have alt ≤155; long description in the text. |
+| E2 | nee | all diagrams | F-23. |
+| E3 | ja | style.css, rendered pages | Measured with WCAG 2.2 formula from computed styles: body 16.6:1/15.5:1, muted 7.56/8.51, link 6.39/8.84, th 15.3/13.6, SVG text min 7.56/8.51 (light/dark), neutral line #6B7280 4.83:1 on white. All pass AA (4.5/3). |
+| E4 | ja | all | Link texts name the target. |
+| E5 | nee | all 37 pages | F-06 (320 px), F-01 (verantwoording at 390), F-03 (diagrams). |
+| E6 | deels | keyboard yes, screen reader not tested | Keyboard: skip link works, logical order, 3 px focus ring, `details` and menu operable. I did not run a screen reader. |
+| F1 | nee | all | F-26. |
+| F2 | nee | statussen | F-26 (Linear). |
+| F3 | ja | all | Footer line with type, owner, date, version. |
+| F4 | ja | — | No tracker screenshots. |
+| F5 | ja | — | No release yet. |
+| G1 | nee | task test | 0 of 6 audiences reach 7 of 8 (one simulated participant). |
+| G2 | nee | — | No second round yet. |
+| G3 | nee | — | Paraphrase test not run (needs people). |
+| G4 | nee | — | Not run (needs people). |
+| G5 | nee | task test | Only 22 of 48 questions can be answered; fewer than that from one page. |
+
+## Measurements (for the record)
+
+- Pages: 38 html; no broken link, no broken image; one h1 per page; no heading skip; every svg has role=img, aria-label, title and desc; every img has alt.
+- Horizontal overflow of the page: 1440 and 768 none; 390 only 99-verantwoording (+181 px); 320 all 37 content pages (+62 px), verantwoording +251 px.
+- Diagrams cut inside their box: 9 of 25 at 1440, 24 of 25 at 768, 25 of 25 at 390 and 320 (review-shots/svgfit.json).
+- Rendered SVG text: 10.1 px (1440 px viewport), 11.2 px (390 px viewport).
+- Contrast (light / dark): text 16.6 / 15.5, muted 7.56 / 8.51, link 6.39 / 8.84, nav and cards ≥ 11.3, SVG text min 7.56 / 8.51 (review-shots/contrast.json).
+- Colour-blind (Machado 2009): smallest ΔE between role colours: light normal 28.5 (SE/RM), protanopia 2.2 (SE/RM), deuteranopia 5.6 (SE/RM), tritanopia 10.9 (PO/TE); dark deuteranopia 1.0 (QA/Solo). Images: review-shots/cvd-{rollen,kanban-item,overzicht,kanban-bord,kanban-ritme}.png.
+- Keyboard: skip link first stop and works; order skip, brand, theme button, search, the sidebar links, then main (42 stops without skip); focus ring 3 px solid on every control; mobile Menu button toggles with Enter, aria-expanded updates.
+- Language: 1 508 sentences, avg 8.8 words, one sentence above 22 words (harde-checks legend, 38 words).
+- Facts checked against the fact files and found correct: the 3 backlog states and Removed; limits 3/5/3/3/3; the 8-point checklist; who may say ready; "ready <key>" and the 4 other words; Refining as the only way back (also when full); hotfix exception; one hotfix at a time; the five pull rules; Kanban Next, scrum-ai Sprint Backlog; the 5 decision moments per item. Deviations: F-05, F-11, F-15, F-16.

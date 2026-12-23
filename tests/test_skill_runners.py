@@ -212,6 +212,30 @@ class DevDocs(FakeClaude):
         devdocs.prepare(ev, run, {"gron": gron})
         self.assertEqual(sorted(p.name for p in (run / "input" / "gron").iterdir()), ["main.go"])
 
+    def test_setup_list_merges_folders_and_drops_the_other_fixtures(self):
+        cases = {e["name"]: e for e in devdocs.SET["evals"]}
+        run = self.runs / "r"
+        devdocs.prepare(cases["manual-review"], run, {"fixtures": devdocs.HERE / "fixtures"})
+        self.assertTrue((run / "repo" / "src" / "i18n" / "nl.json").is_file())
+        self.assertTrue((run / "repo" / "docs" / "processen.md").is_file())
+        self.assertTrue((run / "repo" / "docs" / "manual" / "bord" / "index.md").is_file())
+        self.assertFalse((run / "input").exists())
+        devdocs.prepare(cases["developer-from-openapi"], run, {"fixtures": devdocs.HERE / "fixtures"})
+        self.assertEqual([p.name for p in (run / "repo").iterdir()], ["orders-api.json"])
+
+    def test_simulated_product_owner_conversation(self):
+        ev = next(e for e in devdocs.SET["evals"] if e.get("human") == "simulated")
+        run = self.runs / ev["name"] / "plugin" / "1"
+        with mock.patch.dict(os.environ, {"FAKE_DONE_AT": "2"}):
+            line = devdocs.start((run, ev, "plugin"), self.args(max_turns=4), {"fixtures": devdocs.HERE / "fixtures"})
+        self.assertIn("turns 2", line)
+        first, human, second = self.calls()
+        self.assert_isolated(first, ["dev-docs"])
+        self.assertIn(skillrun.CONVERSATION, first["stdin"])
+        self.assertIn("planbord-po", human["stdin"])
+        self.assertEqual(second["argv"][second["argv"].index("--resume") + 1], "s1")
+        self.assertIn("answer sheet", devdocs.grader_prompt(ev, run))
+
     def test_setup_copies_the_fixture(self):
         ev = next(e for e in devdocs.SET["evals"] if e["name"] == "adr-supersedes")
         run = self.runs / "r"

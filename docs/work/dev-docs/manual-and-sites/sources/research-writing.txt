@@ -1,0 +1,530 @@
+# Research A: how to write great documentation, in English and Dutch
+
+Date: 2026-12-20. Research lead A (writing). For: the extension of the plugin dev-docs (version 2.1.0) in /home/maikel/projects/maikelsoft-skills, owner decision Q1 (a skill in dev-docs, may become more than one skill).
+Nothing in the repository or in the input folders was changed. All output is in /home/maikel/.cache/tmp/claude-1000/s/945441145939/scratchpad/research/writing/.
+
+## 0. How to read this file
+
+### 0.1 Files
+
+| File | What it holds |
+|---|---|
+| research-writing.md (this file) | The answer: short answer, sections 1 to 7 (the 7 questions), corrections to the earlier research, the self-grill (34 questions), the proposal, conflicts, sources, UNVERIFIED |
+| sources/dev-docs.md | Sub-agent research: developer docs (GitHub, Cloudflare, Vercel, Twilio, Stripe, Google, Microsoft), API doc contents, evidence, docs for AI agents, Diátaxis limits. Source ids `D:<id>`. 55 rules R1-R55 |
+| sources/language.md | Sub-agent research: Google and Microsoft style guides, ASD-STE100 Issue 9, ISO 24495-1, GOV.UK, readability formulas, B1, Taalunie and Woordenlijst, Microsoft Dutch style guide, je or u, translation. Source ids `L:<id>`. 44 rules |
+| sources/manage-ia.md | Sub-agent research: docs-as-code, freshness, versioning, Vale, links, metrics, information architecture, DITA 2.0, ISO 2651x, minimalism, FAQ, KCS. Source ids `M:<id>`. 33 rules |
+| sources/enduser-practice.md | Sub-agent research: anatomy of 8 help centres, 7 Dutch help centres, quality models, screenshots, video, manual structure. Source ids `U:S<nn>`. 46 rules |
+| sources/own-notes.md | Sources that I read myself (GitLab topic types, Google images, Red Hat modular docs, EAA, NN/g, the owner's ADR-0080, the review of the Dutch manual). Source ids `O<n>` |
+
+Earlier research (input, not repeated here): `R1:S<n>` = inputs/doc-research.md (2026-12-19), `R2:<rule>` = inputs/doc-research-2.md (2026-12-20). This file builds on both and corrects them in section 9.
+
+### 0.2 Strength labels
+
+- PRIMARY: official definition, law, or the vendor's own style guide or docs. It proves what the source says, not that it works.
+- EVIDENCE: a measured study. The sample is given when known.
+- PRACTICE: common practice, 2 or more independent sources.
+- OPINION: one author or one organisation.
+- DESIGN: my proposal for this plugin. No source measures it.
+
+A claim without a source is in section 13 (UNVERIFIED). Sub-agents read most pages as RAW text; where only a model summary was read, the source file says SUMMARY. Each source file has its own UNVERIFIED list; section 13 merges the ones that matter for the skill.
+
+## 1. Short answer (15 points)
+
+1. **Give each page one type from a closed list, in front matter, and check it in the build.** Every strong doc set does this: GitHub ("We only publish content that follows the model"), Cloudflare (14 types), Vercel, Twilio, GitLab, Red Hat, Kubernetes. The Diátaxis four are the test of purpose; the list needs more types: landing/overview, quickstart, troubleshooting, changelog/release notes, glossary, FAQ (restricted). [D:GH-CM, D:CF-CT, D:VC-WG, O1, O8, O11] PRACTICE. The owner's own mesh manual already does this with a MkDocs hook (`type`, `last_validated`) [O13].
+2. **A user manual is a composed doc set, not a new page type.** It is built from the same types, task first, with a start page, top tasks, a first-run tutorial, tasks by goal, settings reference, troubleshooting, what's new and contact. [M:F5, M:G1, U:S05, U:S18] PRACTICE. So the new skill plans and assembles; the existing doc-tutorial, doc-howto, doc-reference and doc-explanation write the pages.
+3. **Organise by the reader's goal and process, not by product structure or org chart.** Help must be "focused on the user's task" [O6]; content defects (missing, wrong, outdated) hurt readers more than presentation [D:R-UR, 323 IBM professionals, EVIDENCE]. This is owner lesson 3.
+4. **The first lines of each page say what the reader gets, for whom, and what they need.** Inverted pyramid [O7], GitLab task "Do this task when..." [O2], help centres open with one purpose sentence [U:S02, U:S13]. The "In het kort" box of the Dutch manual is this pattern; keep it with fixed fields per type.
+5. **Titles: task = verb + object (Dutch: object + infinitive, "Een project inrichten"); concept = noun phrase; sentence case; no command, code or product feature name; under about 70 characters; siblings in one form.** [L:G-head, L:M-head, O1, U:S28, U:S31, R2:T1-T5] PRIMARY. Owner lesson 6.
+6. **Steps: one action, location first, imperative, result under the step, condition first, one actor per procedure, at most about 12 steps.** [L:G-proc, L:M-proc, O2, D:MS-QS "Procedures with more than 12 steps are probably too long"] PRIMARY.
+7. **UI labels: exactly as on screen, one markup (bold) in the whole set, one menu-path form ("**Instellingen > Account**").** Dutch sites disagree on bold versus quotes and use "klik op" for desktop; Microsoft's Dutch guide says "selecteren, kiezen". Make the verb a project setting. [U:S26, U:S29, U:S32, U:§2.2, L:MSNL 3.2] PRACTICE with a conflict (section 12).
+8. **One word for one thing, per language, from a project term list; define a term at first use on each page or link it; no nicknames.** [L:rule 13, L:rule 28, U:S09 (Google NL has two names for one feature on one page), R2:J1-J5] PRIMARY. Owner lessons 2 and 4.
+9. **Images only when they carry meaning; each informative image has alt text, a legend for each symbol, and no new information that the text does not give; no text, code or PII in images; screenshots cropped, scripted and few.** [O4, U:S36 GitLab: screenshots "become outdated", are "difficult and expensive to localize"; U:S43 Gellevij: no convincing proof that screenshots help in general; R1:S20 Mayer coherence d = 0.86] PRIMARY + EVIDENCE. Owner lessons 1, 5, 9.
+10. **For developer docs: authentication first, a quickstart to a first working call (about 5 minutes or 600 words), complete and uniform reference from the source of truth with hand-written descriptions, one error catalogue (code, cause, fix, retry), and pages for limits, pagination, idempotency, webhooks, versioning, deprecation and migration.** [D:GH-QS, D:CF-API, D:CF-REF, D:G-AIP192, D:ST-*] PRIMARY. doc-reference already holds half of this.
+11. **Language: the repo rules (STE, B1) stay the floor; add what manuals need.** ASD-STE100 Issue 9 (2025-01-15) is current; ISO 24495-1:2023 gives four principles (relevant, findable, understandable, usable) and no numbers; B1 is a target, not a law, with no word list; the Dutch spelling authority is woordenlijst.org since 2026-08-01. [L:STE, L:ISO, L:CR-B1, L:JANSEN2013, L:TU-GB] PRIMARY. Section 5.4 lists 20 gaps in shared/language.md.
+12. **je or u is a project setting, never mixed in one page.** Dutch SaaS help mostly uses je (Moneybird, Mollie, bol, Google, Apple); Microsoft NL, Exact and the Rijksoverheid use u. Imperative steps need no pronoun. [U:§2.2, L:§8, L:TK-PERS] PRACTICE.
+13. **A readability score is not proof; a task test is.** ISO 24495-1 measures "how successfully readers can use the document rather than ... readability formulas"; Redish: "Rewriting to get a better score is misusing the formula". The Dutch manual had doccheck 0/0 and still failed 26 of 48 task questions. [L:ISO, L:REDISH, O14] PRIMARY + EVIDENCE (weak).
+14. **Keep docs alive: owner per page, a hand-set `last_validated` date, docs in the definition of done, link and lint checks in CI, tested code samples, no per-version docs by default, staged deprecation with redirects.** [M:A1-A6, M:B1-B10, D:MS-META] PRIMARY + PRACTICE.
+15. **Agents read docs too: a Markdown twin per page is the useful part; llms.txt is cheap but has little proven use** (Ahrefs: 97% of llms.txt files got zero requests; Google ignores it). [D:VC-MD, D:CF-AI, D:AH-1, D:GO-AI] EVIDENCE (vendor log study) + PRIMARY.
+
+## 2. Kinds of documentation and what a product needs (question 1)
+
+### 2.1 The kinds, their readers and their form
+
+| Kind | Reader and question | Structure | Tone and depth | Diátaxis | DITA / Red Hat / GitLab | Sources |
+|---|---|---|---|---|---|---|
+| End-user manual (help centre, handleiding) | A person who uses the product, not a developer: "How do I get X done?" | Start page with top tasks; tasks by goal; settings reference; troubleshooting; what's new; contact | Plain, friendly, UI words, short steps, no code; explain the why in one line | Mostly how-to, plus one tutorial, some reference and short explanation | Task, concept, reference, troubleshooting (CTRT) | U:S05, U:S18, U:S37, M:E2, O6 |
+| Admin / operator guide | Administrator or operator: "How do I set up, secure, back up, upgrade, recover?" | Install, configure, manage users and rights, back up and restore, upgrade, roll back, monitor, troubleshoot; runbooks | Exact, risk-first warnings, roll back for each change | How-to (runbook) + reference (configuration) | Task + reference; Red Hat "assembly" per user story | O13 (mesh manual section "Install and operate", "Administer"), M:E2 (Slack "Workspace administration", Notion "Administer your workspace"), O8 |
+| Developer docs: quickstart / get started | Developer new to the API: "Can I make it work?" | Prerequisites, auth, one request, the response, next steps | Encouraging, short, one path | Not a Diátaxis type: between tutorial and how-to | GitHub quickstart, Cloudflare get started | D:GH-QS, D:CF-GS, D:§5.2 |
+| Developer docs: guides (integration, SDK, webhooks, auth, migration) | Developer mid-task | Goal, prerequisites, steps with code in several languages, verify, troubleshoot | Terse, task first | How-to (and tutorial for end-to-end builds) | Task | D:R8, D:R27, D:R32 |
+| Developer docs: API / SDK reference | Developer who looks up a fact | Same entry format per endpoint or symbol; generated from OpenAPI or doc comments, with written descriptions | Neutral, exhaustive, "austere" | Reference | Reference | D:CF-REF, D:G-AIP192, D:OAS-1, D:DX-REF |
+| Error, rate limit, pagination, idempotency, versioning pages | Developer: "What does this code mean, what do I do?" | Catalogue: code, cause, fix, retry; policy pages | Neutral | Reference (catalogue) + how-to (troubleshooting) | Reference + troubleshooting | D:ST-ERR, D:ST-RL, D:ST-PAG, D:ST-IDEM, D:ST-VER |
+| Changelog / release notes | User or developer: "What changed, does it affect me?" | Dated, atomic entries with links | Factual; time words allowed here only | Not in Diátaxis | GitHub release note; Cloudflare changelog | D:CF-CL, D:G-TIME, D:§5.2 |
+| Internal technical docs (architecture, ADR, runbook) | Team member, on-call engineer | C4 levels, ADRs, runbooks with diagnose and escalate | Exact, dated | Explanation, how-to | Concept, task | existing doc-explanation, doc-adr, doc-howto (runbook) |
+| Knowledge base / troubleshooting | Person with a problem: "Why does X fail?" | Title = symptom or exact error text; cause; fix; check; "still stuck?" | Calm, solution first | Diátaxis puts it under how-to | Own type at GitHub, Cloudflare, GitLab, DITA 2.0 | O3, D:CF-TS, D:GH-TS, M:H4 |
+| FAQ | Person with a common question | Questions from real user input; short answers that link to the owning page | Short | None | Cloudflare FAQ type | O10, M:H1-H3 (GOV.UK: no FAQs) |
+| Glossary | Reader who meets a term | Term, one-sentence definition, link | Neutral | Reference | DITA glossary entry | M:F2, U:S05 (no vendor in the sample has one) |
+| Landing / overview page | Reader who arrives: "Am I in the right place, where do I start?" | Intro that introduces, top tasks or paths per audience, at most about 7 links per list | Short | Archived Diátaxis page only | GitHub category and map topic | D:DX-CH (archived), D:R6, M:E1 |
+
+### 2.2 Where they overlap and where they differ
+
+- **Same core in all kinds:** one purpose per page, the type tells the shape, the first lines say what the reader gets, steps follow the same rules, terms are consistent. [D:R1-R2, O1, O7] PRACTICE.
+- **Reader knowledge differs.** Microsoft: for developers "skip the basic knowledge"; end-user docs must not assume it [D:MS-DEV] PRIMARY (developer side), OPINION (end-user side, D:§6.2).
+- **Words differ.** Developer docs keep code names and English technical nouns (the current language.md rule). End-user docs use the words of the product UI, in the UI language, and explain each other term [U:§7.2 rule 22, U:§7.3 rule 24]. This is a gap in language.md (section 5.4).
+- **Tone differs by page type more than by audience.** Vercel: tutorial "Warm, encouraging", how-to "Terse, direct", reference "Neutral, exhaustive, quotable", troubleshooting "Empathetic but not apologetic" [D:VC-WG]; Cloudflare in the same spirit [D:CF-*]. PRACTICE.
+- **Depth.** End-user pages are short: single-task help pages run about 230-560 words; pages with platform variants 1,000-2,000 [U:§7.1 rule 12] PRACTICE (sample of 8 sites). A quickstart is about 600 words [D:GH-QS]. Reference can be long but is split along its own structure above about 30 entries [D:CF-REF].
+- **Source of truth differs.** Reference facts come from code, schema or the UI label list; manual facts come from the product UI and the process definition. In both, "TODO:" marks a fact without a source (existing skill rule).
+
+### 2.3 Mapping to Diátaxis, DITA, Information Mapping and the vendor models
+
+| Diátaxis | DITA 2.0 (beta) | Red Hat modular | GitLab | GitHub content model | Information Mapping block (Horn) |
+|---|---|---|---|---|---|
+| Tutorial | (task in a map) | assembly | tutorial page | tutorial | procedure |
+| How-to guide | task | procedure module | task | how-to (procedural) | procedure |
+| Reference | reference | reference module | reference | referential | structure, classification, fact |
+| Explanation | concept | concept module | concept | conceptual | concept, principle, process |
+| (none) | troubleshooting | (troubleshooting section) | troubleshooting | troubleshooting | (none) |
+| (none) | glossary entry | (none) | glossary | (none) | definition block |
+
+Sources: M:F1-F4 (DITA 2.0 is not released: Beta 03, 2026-07-02), O8, O1, D:GH-CM, M:F3-F4 (Information Mapping: Jansen 2002, n = 65 and 76 Dutch readers, hardly any effect: use the ideas, claim no effect). PRIMARY for the models, EVIDENCE (weak, negative) for Information Mapping.
+
+### 2.4 Where Diátaxis is not enough
+
+1. **Generated API reference.** Diátaxis says reference follows the machinery, but it does not say how to keep generated and written text together. The practice: generate from OpenAPI or doc comments, and require a written description for each operation, parameter and schema field; an empty description is a defect [D:R18, D:OAS-1, D:G-AIP192] PRIMARY.
+2. **Quickstart.** Not a Diátaxis type. Cloudflare: a get-started page "is not ... A how-to" and "is not ... A tutorial", because it "stops at the first working result and routes the reader onward" [D:CF-GS] PRIMARY.
+3. **Release notes and changelog.** The live Diátaxis site does not mention them [D:§5.2] PRIMARY (absence checked). A separate type with dated atomic entries [D:CF-CL].
+4. **Landing pages.** Only the archived "Complex hierarchies" page (404 on the live site since some date before 2026-12-20) covers them: "it should not simply present lists of other content, it should introduce them", "Seven items seems to be a comfortable general limit" [D:DX-CH] PRIMARY (archived). Do not cite the live site for this.
+5. **FAQ.** Not in Diátaxis. GOV.UK says no FAQs; NN/g says design them from real questions [M:H1-H3, O10] OPINION each. Rule: no FAQ by default (section 10, question 19).
+6. **Troubleshooting.** Diátaxis treats it as a how-to example title; GitHub, Cloudflare, GitLab and DITA 2.0 give it its own type, organised by symptom [D:§5.2, O3] PRACTICE.
+7. **Audience splits (user, admin, developer).** The archived Diátaxis page calls this a "two-dimensional problem" without one answer [D:DX-CH]. The vendors split by product or feature first and pull admin and developer docs out as groups [M:E4] PRACTICE.
+8. **Composed pages.** A process page of a manual mixes overview, role table and links. Diátaxis would split it. GitLab allows one page that "usually starts with a concept and then includes a task or reference topic", each topic of one type [O1] PRIMARY. Rule: a page may hold more than one topic, each topic one type, in the order concept, reference, task, troubleshooting [D:GH-CM order, O1, U:S37]. The review of the Dutch manual failed process and role pages on "explanation + reference + steps in one page" (A5) [O14]; the fix is topic boundaries and a fixed order, not always new pages.
+
+## 3. What the best docs do the same (question 2)
+
+### 3.1 The common practices
+
+| # | Practice | Who does it (examples) | Strength | Source |
+|---|---|---|---|---|
+| 1 | A closed list of page types, declared per page, one job per page | GitHub, Cloudflare (pcx_content_type), Vercel (meta.contentType), Microsoft (ms.topic), GitLab, Red Hat, Kubernetes, Twilio (one fixed sidebar: Quickstarts, Guides, Reference) | PRACTICE (7+) | D:§1.1, O1, O8, O11 |
+| 2 | "Just enough docs": a small, correct set beats a large one | GitHub ("more content makes everything more difficult to find"); existing update-docs rule | PRIMARY | D:GH-CDP |
+| 3 | Fixed order inside a section: concept, reference, procedures (enable, use, manage, disable, destructive), troubleshooting | GitHub, GitLab | PRIMARY | D:GH-CM, O1, O3 |
+| 4 | Start with the outcome: the first lines say what the reader can do | Help centres (Apple, Slack, Google), GitLab task intro, NN/g inverted pyramid | PRACTICE | U:S02, U:S13, O2, O7 |
+| 5 | Prerequisites (role, plan, permission, tools) before step 1 | GitLab ("Prerequisites" plural, roles first), Slack "Who can use this feature?", Moneybird plan level | PRACTICE | O2, U:S13, U:S16 |
+| 6 | Steps: one action, location then action, result under the step | Google, Microsoft, GitLab, Apple | PRIMARY | L:G-proc, L:M-proc, O2, U:S03 |
+| 7 | One main route; alternatives in their own heading, the most likely first | GitLab ("document the primary way only"), Google help (page per platform) | PRIMARY | O2, U:S08 |
+| 8 | Troubleshooting by symptom with the exact error text in the title | GitLab, Cloudflare, GitHub | PRIMARY | O3, D:CF-TS, D:GH-TS |
+| 9 | Timeless product text: no "new", "currently", "soon" outside release notes | Google, Cloudflare | PRIMARY | D:G-TIME |
+| 10 | Global, plain language for translation and machine translation | Cloudflare, Google, Microsoft | PRIMARY | D:CF-VT, D:G-AIP192, D:MS-QS |
+| 11 | Markdown copy of each page for agents; "copy page" buttons | Cloudflare, Vercel, Stripe, GitHub | PRACTICE | D:§4.2 |
+| 12 | A feedback route at the end ("Was this helpful?", contact) | Apple, Google, Slack, Atlassian | PRACTICE | U:§7.1 rule 14 |
+| 13 | Style decisions written down once per doc set (contractions, placeholders, heading case) | Cloudflare, Vercel, Google disagree with each other, each decides | PRACTICE | D:R51 |
+
+What makes them "the best" is reputation, not measurement [R1:§9 item 11] UNVERIFIED. What is measured: readers rate docs on accuracy, relevance, ease of understanding and accessibility (Strimling, 81 readers) [U:S41] EVIDENCE; content defects hurt more than presentation (Uddin and Robillard, 323 IBM professionals) [D:R-UR] EVIDENCE; guideline-based docs gave fewer errors and faster work (Meng 2020, 22 participants) [D:R-M20] EVIDENCE (small).
+
+### 3.2 What makes API and SDK docs great
+
+Full checklist with strength per item: sources/dev-docs.md §2.1 and rules R7-R39. The core:
+
+| Item | Rule | Source | Strength |
+|---|---|---|---|
+| Quickstart | First working result early; about 5 minutes or 600 words as an author target, never a promise to the reader; order: overview, authentication, first request (copyable), the response, 2-3 next steps | D:GH-QS, D:TW-1, D:CF-GS, D:CF-API | PRIMARY |
+| Authentication first | How to get a key or token and where to put it, before the first call | D:CF-API | PRIMARY |
+| Reference | Per endpoint: title (verb + resource), description, method, path, permission, parameters (name, type, required, constraints, default, a description that is more than the name), request and response examples, errors. Booleans say what true and false do | D:CF-API, D:G-API, D:MS-REFDOC, D:G-AIP192 | PRIMARY |
+| One source of truth | Generate from OpenAPI or code; fail the build on an empty description | D:R17, D:R18, D:OAS-1 | PRIMARY |
+| Errors | One entry per code: HTTP status, code string, cause, fix, retry yes or no; one error body shape (RFC 9457 problem details) | D:ST-ERR, D:RFC-9457 | PRIMARY |
+| Rate limits | Numbers, the 429 status, headers, back-off | D:ST-RL | PRIMARY |
+| Pagination | Style, parameter names, default and maximum, order, last page | D:ST-PAG | PRIMARY |
+| Idempotency | Methods, header, key format, retention, repeat with changed parameters; the IETF Idempotency-Key text is a draft (revision 09), not an RFC | D:ST-IDEM, D:IETF-IDEM | PRIMARY |
+| Webhooks | Events and payloads, signature check with code, fast 2xx, retries, duplicates, ordering, test route | D:ST-WH | PRIMARY (one vendor) |
+| Versioning and deprecation | One policy page; dated changelog; deprecation notice with the exact item name, reason, replacement, full end date; Deprecation (RFC 9745) and Sunset (RFC 8594) headers | D:ST-VER, D:CF-API, D:RFC-9745, D:RFC-8594 | PRIMARY |
+| Migration guide | A how-to for one version step: before/after table, steps, test, roll back | D:R32 | PRACTICE (no vendor type) |
+| Code samples | Complete, intro sentence, requirements, expected output, run in CI; reserved example domains; one placeholder convention; samples in each SDK language, the main answer never only inside a tab | D:MS-CODE, D:G-CODE, D:G-EX, D:CF-AI | PRIMARY |
+| Try-it console, collections | Useful when the platform has one; not a replacement for samples | D:§2.10 | PRACTICE |
+
+The existing doc-reference skill already has the API-wide sections (authentication, rate limits, pagination, idempotency, versioning), the error table with client action and retry, RFC 9457, and "link to the generated page" (read in full on 2026-12-20). What it lacks: quickstart, webhooks, the deprecation fields, a check that generated descriptions exist, sample testing, and the agent-facing outputs.
+
+## 4. Writing a user manual that people read (question 3)
+
+### 4.1 Principles, with their evidence
+
+| Principle | What to do | Evidence | Strength |
+|---|---|---|---|
+| Minimalism (Carroll) | Task first, a working result early, error recovery in each procedure ("If you see X, do Y"), cut what the reader does not need. Minimalism is not "fewer words" | 1987 Minimal Manual experiment (n = 19): 40% less learning time; a 2006 meta-analysis: d = 1.12; all from 1980s-2000s software training with small samples | EVIDENCE (old, small) [M:G1-G3] |
+| Task orientation | Organise by the user's goals and process | NN/g heuristic 10: "focused on the user's task", "list concrete steps" [O6]; Meng 2020 [D:R-M20] | OPINION + EVIDENCE (small) |
+| Progressive disclosure | Basics first; advanced and edge cases behind a clear link | NN/g [M:G6]; R1 "the whole first" pre-training d = 0.78 [R1:S20] | EVIDENCE (Mayer) |
+| Scanning | Descriptive headings, key word first, short paragraphs; layer-cake scanning works when headings "correctly summarize" their sections | NN/g eye tracking [R1:S3-S5] | EVIDENCE (small samples) |
+| Inverted pyramid | The most important information first, on the page and in each paragraph | NN/g [O7] | OPINION |
+| Every page is page one | Readers arrive from search at any page; each page states its context, links prerequisites and next steps, stays on one level | Baker 2013 [M:E8] | OPINION (one author, widely cited) |
+| Plain language | Relevant, findable, understandable, usable | ISO 24495-1:2023 [L:ISO] | PRIMARY |
+
+### 4.2 Headings, titles and navigation names
+
+Earlier rules R2:T1-T5 stay. New or confirmed:
+
+- Task title: English bare infinitive ("Create a channel") [L:G-head]; Dutch "object + infinitive" ("De btw-aangifte indienen", "Een project inrichten") in Apple, Microsoft, Google, Moneybird and Exact NL [U:§2.2 finding 7] PRACTICE. Red Hat and GitHub use gerunds for procedure and category titles [O8, M:E1]: a conflict in English only; the Dutch infinitive is both forms. Choose bare infinitive (Google) for English (DESIGN).
+- Concept title: noun phrase; GitLab: never "Overview" or "Introduction" [O1] PRIMARY.
+- Length: GitLab "fewer than 70 characters" [O1]; GitHub nav short titles under 27-30 characters [M:E1] PRIMARY.
+- No repeat of the parent title in the child title [O1] PRIMARY.
+- No commands, code or feature names in headings [L:M-head, L:G-head, R2:T2] PRIMARY.
+- Front-load the key term [M:E7] PRIMARY (GDS).
+- Statement headings, not question headings, except in an FAQ or a symptom title [M:E7] OPINION (Essex; GDS). Mollie uses question titles throughout [U:S19]: a valid style, but not mixed with task titles.
+- Sentence case in both languages; Dutch: only the first word and proper nouns get a capital [L:MSNL 4.1.5, U:§2.2 finding 6] PRIMARY + PRACTICE. No Taalunie rule for headings was found [L:U-27].
+- Siblings in one form (all task titles or all nouns in one nav group) [R2:T4] PRIMARY (Microsoft, Google). Owner lesson 6.
+
+### 4.3 What each page type must show, and in which form
+
+This is the template table that the skill needs. "Required" means the check fails without it. Fields in front matter are not shown as text unless the site prints them.
+
+| Element | Tutorial (first run) | How-to / task | Process or overview page (manual) | Reference (settings, statuses, glossary) | Troubleshooting | Form and source |
+|---|---|---|---|---|---|---|
+| Front matter `type` | required | required | required | required | required | closed list; O13, D:R1 |
+| Front matter owner | required | required | required | required | required | M:A2-A4 rule 1 |
+| Front matter `last_validated` (hand-set date) | required | required | required | required | required | O13, D:MS-META, M:B1-B2 |
+| Audience / role | required | required | required | optional | optional | "Wie" line in the summary box; GitLab roles first in prerequisites (O2) |
+| Applies to (product version, plan, platform) | required | required | optional | required | required | U:§7.1 rule 15, M:H4 "Applies to" |
+| Summary box (what you get, who, when, what you need) | required | required | required | one sentence | symptom sentence | O7, O16 (Dutch manual "In het kort"), U:§7.1 rule 3 (not a title echo) |
+| Prerequisites | required | required when any | none | none | when any | "Before you start" / "Voordat je begint"; O2 (plural, roles first, no "Ensure that") |
+| Steps | numbered groups, one path | numbered, one actor, at most about 12 | none (links to tasks) | none | numbered fix | L:G-proc, D:MS-QS |
+| Result after a step ("You see:" / "Wat je ziet:") | required after each step group | when the reader must see it | none | none | required ("Verify") | existing doc-tutorial rule; U:S03; D:CF-TS |
+| Check that it worked | required | required | none | none | required | existing doc-howto "Make sure that it works" |
+| Undo / roll back | "Clean up" | required when data or production changes | none | none | when the fix changes data | existing doc-howto rule |
+| Troubleshooting | optional, at the end | optional, at the end; 5 or more: own page | none | none | it is the page | O3 |
+| Roles table (required / optional with what it adds / not applicable) | none | none | required on a process page | none | none | owner lesson 3 (DESIGN, section 8) |
+| Decision table "when to use which" | none | when an alternative exists | when a choice exists | none | when causes differ | owner lesson 8; O5 |
+| Related / next steps | "Next steps" | "Related" | links to each task | links to tasks that use it | "Still stuck?" with the contact route | U:§7.1 rule 14, D:CF-TS |
+| Images | only when they show the result | only to find a UI element or check a state | one overview diagram | tables, no images | screenshot of the error state when needed | section 4.4 |
+
+Two notes. (1) The current doc-howto template already has "Before you start", "Steps", "Make sure that it works", "Roll back", "Troubleshooting", "Related", and the runbook "Last tested". The new parts are the summary box, the front-matter fields, the one-actor rule, the roles table and the decision table. (2) The Dutch manual repeated its steps in a "De stappen in drie regels" block before the steps [O16]. No source supports a second copy of the steps; the summary box already says what the reader gets. Leave the repeat out (DESIGN).
+
+### 4.4 Screenshots, images and diagrams
+
+R1 §3 and §10(b) (Mayer, colour, diagram limits, generated images) stay valid. Added:
+
+- **Default: no screenshot.** Give each screenshot one function: find a location, check a state, find an element, or give a mental model; else remove it [U:S43 Gellevij, four functions; U:S34; U:S36]. Gellevij (2002) found no convincing proof that screenshots help in general; the effect depends on the function [U:§4.2] EVIDENCE (paper manuals, early 2000s).
+- **Why few:** GitLab: screenshots "become outdated", are "difficult and expensive to localize" and "cannot be read by screen readers" [U:S36] PRIMARY.
+- **Form:** crop to the relevant part [O4]; no PII, hide it with a solid 100% opaque box, not a blur [O4]; one OS look per doc set [O4]; one arrow or box style [U:S34, U:S36]; no text, code or terminal output as an image [O4]; size and file name with the product version [U:§7.4 rule 29] PRIMARY + PRACTICE.
+- **Text first:** "Any new information should be conveyed through text and not introduced in a figure or image" [O4] PRIMARY. The instruction stays in the step; the picture only confirms.
+- **Alt text:** 155 characters or fewer, no "Image of", consistent alt for repeated icons, empty alt when the image only repeats the text, the long description in the page text [O4, L:G-img, U:S49] PRIMARY.
+- **Dutch pages:** screenshots of the Dutch UI, or none, or a simplified UI drawing [U:§7.4 rule 33-34] OPINION (inference).
+- **Keep current:** script each screenshot (Playwright) with fixed test data and a pinned environment, and review the image diff at each release [M:C9, U:§4.4] PRACTICE (blogs and repos; no vendor doc read).
+- **Symbols and illustrations:** owner lessons 1, 5 and 9 (section 8). An illustration that only sets a mood is decoration; decoration hurts learning (coherence, 18 of 19 tests, median d = 0.86) [R1:S20] EVIDENCE. So: no mood illustration inside task pages; at most one on a landing page, and then without signs that carry meaning (DESIGN, from the evidence). The Dutch manual shows the risk: the backlog picture keeps the grey block that the owner rejected, and only a caption saves it [O16].
+- **Video and GIF:** only for orientation or one gesture; text stays the master; MP4 not GIF; captions, a transcript, and a pause control for motion longer than 5 seconds (WCAG 2.2.2); short (2-4 minutes, Van der Meij 2013) [U:§6] PRIMARY + EVIDENCE.
+
+### 4.5 Callouts, tables, consistency, glossary
+
+- **Callouts:** one idea each, with a label (Tip, Let op, Belangrijk), at most 1-2 per page; a warning goes before the step it guards [U:§7.1 rule 11, L:rule 8, STE 7] PRACTICE + PRIMARY. STE: do not put an instruction in a "Note" [L:rule 19].
+- **Tables:** introduce each table with a full sentence; no merged cells; one sentence per cell; no table inside a numbered procedure; a table for items with three or more data points [L:rule 16] PRIMARY. Parallel form per column [R2:C1-C8] PRIMARY. Owner lesson 4.
+- **Consistency:** one term for one thing, in the whole set; the same name as the UI label [L:rule 13, U:§7.2 rule 22]. Google NL shows two names for one feature on one page [U:S09] EVIDENCE (one page). A script can only check terms that are in a list, so the project needs a term list (section 11).
+- **Glossary:** no vendor in the 8-site sample has a glossary page [U:§5.1]; add one only when the product has terms that the UI does not explain [U:§7.5 rule 39] PRACTICE. For the process manual of the owner it is needed (roles, statuses, decision words). Each term: one-sentence definition, the term in the other language when the UI shows both, a link to the page that uses it (DESIGN).
+
+### 4.6 Page length
+
+- Single-task help pages: about 230-560 words; with platform variants 1,000-2,000 [U:§7.1 rule 12] PRACTICE.
+- Quickstart: about 600 words [D:GH-QS] PRIMARY.
+- Procedures: more than 12 steps "are probably too long" [D:MS-QS] PRIMARY.
+- KCS knowledge articles: "Ideally ... a page or less" [M:E6] PRIMARY.
+- No topic of only one or two sentences, no page that is only links (except navigation pages) [U:S37] PRIMARY (GitLab).
+- Rule (DESIGN): a task page warns above 600 words and fails above 1,200 words unless it has platform or method variants under their own headings.
+
+## 5. Language: English and Dutch (question 4)
+
+### 5.1 English
+
+| Source | State on 2026-12-20 | What it adds for manuals and API docs | Strength |
+|---|---|---|---|
+| Google developer documentation style guide | Changed 10 relevant pages between 2026-10-02 and 2026-11-19 | Bare-infinitive task headings; "click" allowed for desktop; UI label in bold, no word "button"; code font for what the reader types; global audience; alt text 155 characters; "fewer than 26" words as a readability hint | PRIMARY [L:§1] |
+| Microsoft Writing Style Guide | Procedure, formatting, heading and contraction pages changed 2026-12-17 | "Select", not "click"; menu path with ">"; "don't talk about products, features, or commands in headings"; contractions recommended; bias-free | PRIMARY [L:§2] |
+| ASD-STE100 | Issue 9, 2025-01-15, now a standard; no new rules, 31 of 53 rules reworded; copyrighted (do not bundle the dictionary) | The repo floor: 20 words per step, 25 descriptive, no contractions, warnings before steps | PRIMARY [L:§3.1] |
+| ISO 24495-1:2023 Plain language | Current; Dutch NEN translation since 2025-01-01 | Four principles: relevant, findable, understandable, usable; no numbers; formulas are not the measure | PRIMARY [L:§3.2] |
+| GOV.UK style guide | Current | 25 words and 5 sentences per paragraph confirmed; "reading age 9" is second-hand (Home Office, ONS), not on GOV.UK pages read; no "click"; no FAQs | PRIMARY [L:§3.3] |
+| Readability formulas | — | A red flag only. Redish: a good score "does not mean you have a usable or useful document" | PRIMARY + EVIDENCE [L:§4] |
+
+### 5.2 Dutch
+
+| Topic | Finding | Strength and source |
+|---|---|---|
+| B1 | A target of the Rijksoverheid, no law, no word list; features: clear title and subheadings, active style with examples, simple words, short sentences. The government says "ongeveer 80%" understand B1; the "95%" claim is rejected (Jansen 2013); no source found for "60% understand B1" | PRIMARY [L:§5, L:CR-B1, L:JANSEN2013] |
+| Checklist | HAN checklist (23 checks) is the most usable test list | PRIMARY [L:HAN] |
+| Readability score | Flesch-Douma is not validated; LiNT-II is the only validated Dutch measure found (120 texts, 2,700 pupils, adjusted R2 .74), optimised for informative prose | EVIDENCE [L:LINT, L:OT2008] |
+| Spelling authority | woordenlijst.org is the official reference since 2026-08-01; a new Groene Boekje came out on 2026-12-07 with the same rules | PRIMARY [L:TU-GB] |
+| Words checked | "backend", "frontend" (no hyphen), "plug-in", "open source" (two words), "e-mailadres", "gebruikershandleiding" | PRIMARY [L:§6.4] |
+| Compounds | One word ("gebruikershandleiding", never "gebruikers handleiding"); hyphen for a letter or initialism + word ("e-mail", "tv-zender"), and with brand names ("Microsoft 365-app") | PRIMARY [L:MSNL 4.1.6, L:TA-MAIL] |
+| English verbs | "gedownload", "geüpdatet", "uploadde"; "inloggen" is separable ("ik log in", "ingelogd") | PRIMARY [L:WL, L:TA-VERV] |
+| Capitals | Only the first word and proper nouns in titles and headings; lowercase after a colon unless more than one sentence follows | PRIMARY [L:MSNL 4.1.5] |
+| je or u | No standard. Rijksoverheid: "u", "je" only when the reader likes it; Microsoft NL guide: "u" by default with a note on a growing trend to "je"; Dutch SaaS help (Moneybird, Mollie, bol, Google, Apple): "je"; Exact: "u"; Apple and Moneybird mix in widget text (a fault) | PRIMARY + PRACTICE [L:§8, U:§2.2] |
+| Button verbs | Practice: "klik op" (desktop), "tik op" (mobile), "kies"/"selecteer" for list items, "ga naar" for places, "vul ... in" for fields. Microsoft NL rule (3.2): device-neutral "selecteren, kiezen", but its own examples say "klik op" | PRACTICE vs PRIMARY [U:§2.2, L:MSNL 3.2] |
+| Label markup | Bold (Google, Mollie, Microsoft) or single quotes (Apple, Moneybird, bol, Exact). Choose one per doc set | PRACTICE [U:§2.2] |
+| Menu path | "Instellingen > Boekhouding > Aangiftetijdvak" with spaces (Moneybird, Mollie, Microsoft) | PRACTICE [U:§2.2] |
+| Anglicisms | Keep the ones the Dutch UI shows (dashboard, account, app, inloggen, dropdown, API); use the Dutch term when the Dutch UI does (toegangssleutel, tweestapsverificatie); Microsoft: "Only leave a term in English if there are no other options" | PRACTICE + PRIMARY [U:§2.2, L:MSNL] |
+| Formal words | Avoid "tevens", "met ingang van", "ten aanzien van", "met betrekking tot", "m.b.t." | PRIMARY [L:MSNL 2.1.4] |
+| Terminology base | Microsoft Terminology (TBX download) still listed on Learn (page 2024-05-02); the Language Portal site status in 2026 is not confirmed; check the licence before bundling | PRIMARY + UNVERIFIED [L:§7.2] |
+
+### 5.3 Translation versus writing per language; i18n
+
+- **One source language per page set.** Translate with human review; label machine translation (Kubernetes: "Machine-generated translation is insufficient on its own"); pin the source version in each translation (front matter `source_commit`) [L:rule 35] PRIMARY + DESIGN.
+- **Write natively** when the text is local by law or example (tax, privacy, local screenshots) or when Dutch is the main text. For API reference and release notes prefer one source and a reviewed translation, so that identifiers, error codes and samples do not drift [L:rule 39] OPINION/DESIGN.
+- **Termbase per language** (TBX or CSV) with the terms that stay English [L:rule 37] PRACTICE.
+- **Fall back to the source language** for a missing page; require a minimum page set before a language goes live [L:rule 38] PRIMARY (GitHub, Kubernetes).
+- **Follow the generator's i18n convention** (Sphinx gettext, Docusaurus i18n folder, Hugo content/<lang>, MkDocs i18n plugin) [L:rule 36]. The site lead decides the tool.
+- **Source text for translation:** short sentences, no idioms, consistent terms; STE helps "translators, neural machine translation engines, and LLMs" [L:rule 40] PRIMARY.
+
+### 5.4 How this combines with shared/language.md, and what it lacks
+
+shared/language.md (read in full, 75 lines) gives: STE for English; B1 with STE sentence rules for Dutch (20 words, condition first, active, keep English technical nouns, no tangconstructie, no naamwoordstijl); procedure rules (verb first, location first, goal first, "Optional:", sub-steps a/b/c, no "above"/"below"); accessibility (image text, link text, heading levels); the human choices (language, je/u, terms, facts, format); strictness levels; output formats; the checker. doccheck.py checks: A11Y-ALT, A11Y-HEADING, A11Y-LINK, B1-LEN, B1-PASSIVE, HOUSE-DASH, HOUSE-WORDS, KEEP-ANCHOR/CODE/LINK, STE-1.1, 3.5, 3.6, 4.2, 5.1, 6.3, 6.6, 8.1.
+
+All of it stays. What it lacks for manuals and API docs (each item with the source that supports adding it):
+
+| # | Gap | Add | Source |
+|---|---|---|---|
+| 1 | Audience | A profile: end-user or developer. "Keep the English technical nouns (endpoint, commit, build)" is right for developers and wrong for end users, who get the words of the product UI and an explanation for each other term | D:MS-DEV, U:§7.2 rule 22, U:§7.3 rule 24, owner lesson 2 |
+| 2 | UI elements | Label exactly as on screen, in bold, no element type word; one menu-path form; the UI verb as a project setting (default EN "select", NL "kies"/"selecteer"; "klik op"/"tik op" only for a device-specific product) | L:rule 1, L:rule 9, U:§7.2 rules 16-22 |
+| 3 | Titles and headings | Task = verb + object (NL object + infinitive), concept = noun phrase, sentence case, Dutch only the first capital, no commands or code, under 70 characters, siblings in one form | L:rule 10, L:rule 27, O1, R2:T1-T5 |
+| 4 | Terms | A project term list per language (term, definition, forbidden synonyms, explain-at-first-use flag); define or link at first use on each page; no nicknames | L:rule 13, L:rule 37, R2:J1-J5 |
+| 5 | je/u | "Never mix in one document"; steps in the imperative need no pronoun | L:rule 4, U:§7.3 rule 23 |
+| 6 | Dutch spelling | woordenlijst.org as the authority; compounds as one word; hyphen rules; English verb forms ("geüpdatet") | L:rules 28-29, L:TU-GB |
+| 7 | Timeless text | No "new", "now", "currently", "soon", "nieuw", "binnenkort" outside release notes; document only what exists, or mark a preview with a status label | D:G-TIME, O14 (F-10: design-only content in the manual) |
+| 8 | Images | Informative or decorative; alt 155 characters; legend for each symbol; no new information only in an image; no text, code or PII in images; crop | O4, L:rule 15, owner lesson 1 |
+| 9 | Tables and lists | Intro sentence, parallel form per column, one sentence per cell, no merged cells, no one-item list | L:rule 16, R2:C1-C8, owner lesson 4 |
+| 10 | Paragraph length | STE 6 sentences versus GOV.UK 5: keep 6 (repo) but warn above 5 in end-user pages (DESIGN) | L:rule 3 |
+| 11 | Numbers, dates, units | Dutch decimal comma and thousands point when the project uses Dutch numbers; one date format (YYYY-MM-DD in metadata, "20 december 2026" in Dutch text) | L:rule 41 (DESIGN part) |
+| 12 | Inclusive language | "you", plural, or singular "they"; "persoon met een beperking" | L:rule 17, L:MSNL 3.1 |
+| 13 | Example data | example.com, fake names, no real keys, tokens, hosts or local paths | D:G-EX, D:R36, O14 (F-01: local paths shipped) |
+| 14 | Code samples | Complete, intro sentence, expected output, tested; omissions as a comment | D:R34-R35 |
+| 15 | Plain-language frame | ISO 24495-1 four principles as the top check; no reading-level claims in output | L:rules 20-21, 25 |
+| 16 | Reader test | A task test plan line in each doc set; an AI review does not replace real readers ("kan een test met echte lezers niet vervangen") | L:rule 22, L:CR-TEST |
+| 17 | Absolute rules | A recommendation with "always/never/altijd/nooit" needs its condition and the cases for another action | owner lesson 8, O5 |
+| 18 | Translation | One source language, pinned source version, termbase, human review | L:rules 35-40 |
+| 19 | Standard citation | Cite "ASD-STE100 Issue 9 (2025-01-15)"; the skill applies the writing rules, not the licensed dictionary; no promise of "STE-compliant" | L:rule 24 |
+| 20 | Contractions setting | Keep "no contractions" (repo, STE, Cloudflare) and record it as the house choice where Google and Microsoft differ | L:rule 2, D:CF-VT |
+
+Proposal (DESIGN): keep language.md short (it is copied into every skill) and put items 1-4, 7-9, 13-14, 17 into a new shared file `shared/doc-rules.md` (or two: `manual-rules.md` and `api-rules.md`), copied only into the skills that name it (the NAMED_COPIES mechanism of sync_shared.py). Items 5, 6, 11, 12, 19, 20 are short and fit into language.md itself.
+
+## 6. Managing docs over time (question 5)
+
+| Topic | Rule | Source | Strength |
+|---|---|---|---|
+| Docs as code | Docs in the repo, reviewed in pull requests, built and checked in CI | M:A1, M:A8 | PRACTICE |
+| Ownership | Owner per page in front matter, CODEOWNERS for docs paths | M:A2-A4 | PRACTICE |
+| Definition of done | A change that alters behaviour changes a doc in the same change; the build skill checks the diff | M:A1, M:A5, M:A6 | PRACTICE |
+| AI-written pages | Mark "needs human review" until a person signs off | M:A5 | OPINION |
+| Freshness | Two dates: a hand-set `last_validated` (set after a review or factual edit, not after a typo fix) and the git date. Microsoft ms.date means "last time the article was substantially edited or guaranteed fresh"; no public numeric interval exists | M:B1-B4, D:MS-META, O13 | PRIMARY |
+| Review interval | Do not invent one as policy; propose "at each release plus a yearly sweep" and label it a proposal | M:B3 | DESIGN |
+| Audit | Inventory, ROT label per page, action (keep, update, merge, archive), owner and traffic columns. update-docs already does ROT and grades | M:B5 | PRACTICE |
+| Deprecation | Mark, warn, redirect, then delete; never delete a published page without a redirect; redirect check in CI | M:B6-B7 | PRIMARY (GitLab, Read the Docs) |
+| Versions | Default: no per-version docs (Docusaurus: most sites should not version); version only when users run several releases at once; fewer than about 10; banner on old versions | M:B8-B10 | PRIMARY |
+| Style lint | Vale 3.32.0 (2026-12-15, weekly releases): one house style (Google or Microsoft) plus targeted packages (A11y, Diataxis, Readability); pin the version. No Dutch package: use Lang with a Hunspell nl dictionary, custom rules, or LanguageTool. Do not apply English readability scores to Dutch | M:C1-C3 | PRIMARY |
+| Link check | Internal links on each PR; external links on a schedule with a cache (lychee) | M:C5 | PRACTICE |
+| Code samples | Keep samples in real files, include by reference, run in CI; doctests for libraries | M:C6-C8, D:R34 | PRACTICE |
+| Screenshots | Scripted with Playwright, pinned environment, image diff review | M:C9 | PRACTICE (weak) |
+| Metrics | A top-tasks list (10 or fewer), a task-success test, zero-result searches, page feedback, tickets by category. Only task success and top tasks have clear method sources; widget and deflection effects are unmeasured | M:D2-D10 | PRACTICE; UNVERIFIED for effects |
+| DORA | Documentation quality is linked to delivery results (survey, correlational); use it for internal docs only | M:A7, R1:S38 | EVIDENCE (correlational) |
+| Docs for agents | Clean Markdown, one title and description, stable URL per page; a Markdown twin; llms.txt optional for developer docs, structure per llmstxt.org v2.1, no promise of gains; test a page by giving only that page to a model with a task | D:R40-R46, M:B12 | PRIMARY + EVIDENCE |
+
+## 7. Information architecture (question 6)
+
+### 7.1 Top-level sections
+
+Observed on 2026-12-20 [M:E2-E3, U:§5.1]:
+
+- **End-user help:** first split by product or life-cycle stage, then by feature or job; admin as a separate group; top tasks on the landing page. Slack: "Getting started | Using Slack | Your profile & preferences | Connect tools & automate tasks | Workspace administration | Tutorials & videos". Notion: "Notion basics, ... Administer your workspace, Privacy & security, ... Plans & billing, Troubleshoot". Apple NL iPhone guide: welcome and what's new, getting started, basics, tasks per app, settings, accessibility, privacy and security, troubleshooting, legal [U:S05].
+- **Developer docs:** product first, each with quickstart, guides and reference; cross-cutting entries: get started, API reference, SDKs, changelog, error codes, status. Stripe: "Get started | Payments | ... | Developer resources"; Twilio adds "Changelog", "Error codes", "Glossary".
+- **The owner's mesh manual** (ADR-0080): Start, Install and operate, Administer, Use, Concepts, Reference, Glossary, FAQ, Release notes, Decisions [O13]. This matches the pattern: audience groups (operate, administer, use) plus type groups (concepts, reference).
+
+Proposal (DESIGN, from the above):
+
+| Manual site (end users) | Developer docs site |
+|---|---|
+| Start (who is this for, top tasks, first steps) | Start (what the API does, choose your path) |
+| Get started (one tutorial: the first result) | Quickstart (first call) |
+| How it works (one overview with the big picture; process pages) | Authentication |
+| Tasks by goal (grouped by process or job) | Guides (integration tasks, webhooks, migration) |
+| Administer (only when admins exist) | API reference (generated) |
+| Reference (settings, statuses, glossary) | SDK reference (generated) |
+| Troubleshooting | Errors, limits, pagination, idempotency, versioning |
+| What's new | Changelog |
+| Help and contact; About this manual | Support and status |
+
+### 7.2 Landing page per audience or role
+
+No site in the sample has one front page per job title [M:E4] PRACTICE. They split by product or feature and pull out admin and developer groups. A start page with a "Where do you start?" table per situation (as in the Dutch manual) fits this; a role catalogue does not (owner lesson 3). A role page, when needed, is a navigation page with one line per link, not a fifth type [R1:§7 item 3].
+
+### 7.3 Depth, length and names
+
+- Depth 3-4 levels; a group of about 10 items or fewer, a sub-group about 8 [M:E1, M:rule 20] PRIMARY (GitHub) + DESIGN.
+- Landing lists: about 7 links per list, with an introduction [D:DX-CH] PRIMARY (archived).
+- Nav names: the short title of the page, same form as siblings, under about 27-30 characters [M:E1]; the user's words, so search works [M:E9, M:rule 23].
+- Order inside a group: concept, reference, tasks (enable, use, manage, disable, delete), troubleshooting [D:GH-CM]; or by task frequency when data exists [U:§7.5 rule 38].
+- Search is navigation: use the user's words in titles; review zero-result searches [M:D6, M:E9]. The Dutch manual's search did not find content (review F-12) [O14].
+
+## 8. The 10 owner lessons: rule and check (question 7)
+
+"Script" = a check that a script can do; "Judge" = a fresh reviewer agent or a person decides with a fixed question. Lesson texts: inputs/skill-lessons.md.
+
+| # | Lesson | Rule | Check | Source and strength |
+|---|---|---|---|---|
+| 1 | Abstract symbol not understood | Each sign that carries meaning is one a new reader can name, or it has a visible label each time, or a legend on the same image. Decide per image: informative (legend, alt with meaning) or decorative (no meaning-carrying signs) | Script: each image has an entry in an image manifest (`images.yml`: file, kind informative/decorative, signs with meaning, alt, legend yes/no); an informative image without a legend entry for each sign fails. Judge: a fresh agent gets only the image and names each object; a sign it cannot name or names wrongly fails ("would a new reader name this object?") | R2:S1-S5 (NN/g icon usability: few icons are universal), O4 ("new information ... through text"), O9 EAA ("alternative presentation of any non-textual content", in scope only). PRIMARY + OPINION. The blind-naming agent is DESIGN, a weak proxy for people |
+| 2 | Jargon ("three amigos") | Replace a term with plain words when you can; else define it at its first use on each page (half a sentence) or link to the glossary. Never give a role, option or heading a nickname; say what each person brings | Script: for each term in the project term list with `explain: yes`, the first use on a page has a link or a definition pattern ("X is", "X:", "X (...)"); a term on the `banned` list (nicknames) fails. Judge: a fresh agent lists the words a new reader would not know | L:rule 13, R2:J1-J5, Google jargon page (R2:G5), STE 1.11. PRIMARY |
+| 3 | Process first, then roles | Organise by the process (goal); on each process page a roles table with a closed status column: required / optional (with what it adds) / not applicable. No top-level role catalogue that assumes every team has every role | Script: a page with `type: process` (or overview) has a table with a column whose values come from the closed set. Plan check: no nav group that is a role list placed before the processes. Judge: task questions per role are answered on the process page (the review found 26 of 48 partial or missing) | O6 (task focus), D:R55 (organise by task or scenario), M:E4 (no site splits by job title), O14. PRACTICE + EVIDENCE (weak) |
+| 4 | Parallel form | In a table or comparison: one sentence pattern per column, the same term for the same thing, the same order of parts in each row. Applies to all text | Script: per table column, flag a column where the first words mix classes (verb versus noun start), and flag synonyms from the term list in one table. Judge: a reviewer reads each column top to bottom | R2:C1-C8 (Microsoft and Google tables and lists), L:rule 16. PRIMARY. The script part is heuristic |
+| 5 | Board diagrams | A board diagram says in its title that it is one board; it names each column, shows which part (backlog, development) each column belongs to with a group label, and has a legend for the parts of a card | Script: the diagram spec (JSON or the SVG source) has a title, a group label for each column, and a legend entry for each card element. Judge: blind description test ("how many boards, which columns, what is on a card?") | R2:B1-B10, R1:S20 (signalling d = 0.70, spatial contiguity d = 0.82). PRIMARY + EVIDENCE |
+| 6 | Titles fit the context, no command names, siblings in one form | Task title = verb + object (NL object + infinitive), concept title = noun phrase; no code, slash command or product feature name; under 70 characters; does not repeat the parent; siblings in one nav group in one form | Script: H1 and nav titles: no backticks, no "/word", length < 70, first-word class equal among siblings (Dutch: infinitive at the end), no repeat of the parent title. Judge: does the title make sense alone in a search result? | L:M-head, L:G-head, O1, M:E1, R2:T1-T5. PRIMARY |
+| 7 | Depth on a technical subtopic (git) | When a subtopic is used by two or more processes and has more than one method: give it its own section (overview, one page per method with a visual, a comparison table), and link it from each process at the point of use with the method for that process | Plan check: the IA plan lists cross-cutting subtopics with the processes that use them; each process page links the subtopic page. Script: each page in the subtopic section has at least one inbound link from a process page | O5 ("Make connections"), M:E8 (pathfinder topics; establish context), D:GH-CM (category with concept, reference, procedures). OPINION + PRIMARY. The trigger "two processes and more than one method" is DESIGN |
+| 8 | No single rule without its alternatives | A recommendation ("always squash") states its condition and the cases where another action fits, in a decision table (situation, action, why). In a how-to, give the default path and a "When this does not fit" line with links (prescriptive, not a list of options) | Script: flag "always/never/altijd/nooit/alleen" in a recommendation outside a safety warning; the reviewer confirms a condition or a decision table is near. Judge: "which cases does this rule not cover?" | O5 Diátaxis ("must consider alternatives"), D:G-PRES (prescriptive docs recommend one way), O2 ("document the primary way only", "most likely method first"). PRIMARY; the two sources pull in opposite directions, so the rule combines them (DESIGN) |
+| 9 | Image review: max 2 rounds, check meaning | Each image request has at most 2 review rounds. Each round checks meaning first (what does each sign mean, does it match the text, would a new reader name it), then quality. After round 2: accept, replace with a drawn diagram, or remove; never a third round | Script: the image log has a round count per request; more than 2 fails. Judge: the round checklist has the meaning questions before the quality questions | Owner decision (inputs), R1:S30 (IGenBench: best model 0.49 whole-image correctness: generated images fail on meaning), inputs/image-review.md. PRIMARY (owner) + EVIDENCE |
+| 10 | Praise is not approval | The skill asks for approval with an explicit question that names what is approved ("Keur je de 12 pagina's van de sectie Werkprocessen goed? ja/nee") and records the answer with date and scope. "Mooi!" or "great" is not approval | Script: the run log or `approvals.md` has an entry (date, scope, words of the human) before a release step. Judge: none | Owner decision; update-docs step 5 ("Show the plan and stop"); M:A5 (AI pages need human sign-off). PRIMARY (owner) |
+
+## 9. Corrections to the earlier research (R1, R2) and to the brief
+
+| # | Earlier claim | Correction | Source |
+|---|---|---|---|
+| 1 | R1 §2.3: no GOV.UK writing rule could be confirmed | GOV.UK's 25-word sentence and 5-sentence paragraph limits are confirmed; "reading age 9" is still second-hand | L:§3.3 |
+| 2 | R1 §2.2: "No source gives an optimal page length" | Still no optimum, but there are limits: quickstart about 600 words (GitHub), procedures over 12 steps "probably too long" (Microsoft), KCS "a page or less", observed help pages 230-560 words | D:GH-QS, D:MS-QS, M:E6, U:§7.1 rule 12 |
+| 3 | Brief idea "Microsoft NL = je" | The Microsoft Dutch localisation guide defaults to "u" with a note on a trend to "je"; Dutch SaaS help mostly uses "je" | L:§7.1, U:§2.2 |
+| 4 | R1 [S16], language.md: Groene Boekje as the spelling reference (implicit) | woordenlijst.org is the official reference since 2026-08-01; the Microsoft NL guide still cites the 2015 Groene Boekje | L:TU-GB |
+| 5 | R1 §1.4: Information Mapping is OPINION | Now with evidence against a large effect: Jansen 2002 (Dutch readers) found hardly any effect | M:F3-F4 |
+| 6 | R1 §1.2: minimalism from Carroll and van der Meij 1996 | Effect sizes found: 1987 experiment n = 19, 40% less time; 2006 meta-analysis d = 1.12; all old training studies | M:G1-G3 |
+| 7 | R2 T1: Google infinitive task titles | Red Hat (procedure modules) and GitHub (categories) use gerunds: English has two schools; Dutch is not affected | O8, M:E1 |
+| 8 | R1 §8 conflict 1: contractions only Microsoft vs repo | Google also recommends contractions; Cloudflare avoids them; STE Issue 9 forbids them. The repo choice stays and is defensible | L:§1-2, D:CF-VT |
+| 9 | R1 §1.3: ISO/IEC/IEEE 26514:2022 | Still current; 26512:2026 published, 26513:2026 approved, 26511 under revision: do not cite those with a year without a new check | M:F6-F7 |
+| 10 | Diátaxis "Complex hierarchies" (landing pages) as a live source | The page is 404 on the live site; only an archived copy (2026-08-02) exists | D:DX-CH |
+| 11 | Common claim "60% of Dutch people understand only B1" | No source found; the government says "ongeveer 80%" understand B1; "95%" rejected by Jansen 2013. Do not use percentages in generated text | L:§5.2 |
+| 12 | Owner's manual practice "klik op" vs repo "select" | Both exist: practice in Dutch help is "klik op"/"tik op"; Microsoft NL rule says "selecteren, kiezen". A setting, not one rule | U:§2.2, L:MSNL 3.2 |
+| 13 | R1 §6.3 "doccheck is a floor" | Confirmed by the review: doccheck 0/0 while 26 of 48 task questions failed | O14 |
+
+## 10. Self-grill (34 questions)
+
+Confidence: H = high (PRIMARY or several sources agree), M = medium (PRACTICE or one strong source), L = low (DESIGN or weak evidence).
+
+| # | Question | Answer | Source | Conf. |
+|---|---|---|---|---|
+| 1 | Is Diátaxis enough as the type system? | No. Use it as the test of purpose and add landing, quickstart, troubleshooting, changelog, glossary, FAQ (restricted), API reference entries | §2.4; D:§5.2 | H |
+| 2 | One new skill or several? | Two writing skills plus the site skill(s) of lead B: `doc-manual` (end-user doc set) and `doc-devportal` (developer doc set). Both plan and assemble; the four page skills write. Reason: the reader, the word rules and the required pages differ (§2.2), and one skill with two modes would carry two large rule sets into every run | §2.2; Q1 allows more than one skill | M |
+| 3 | Is a user manual a new page type? | No, a composed set of the existing types plus overview/process pages and troubleshooting | M:F5, M:rule 25, U:§5.1 | H |
+| 4 | Do the existing skills need changes, or only new ones? | Small changes: an `audience` input (end-user/developer) for doc-howto, doc-tutorial and doc-reference; a summary box and front matter in the templates; a glossary entry template in doc-reference; a troubleshooting template (today only a table in doc-howto). Otherwise the new skills duplicate templates | §4.3; existing SKILL.md files | M |
+| 5 | What must be on every page? | type, owner, last_validated, applies to, a summary (what, who, when, what you need), and the type's required sections | §4.3; O13 | H for the fields, M for the box |
+| 6 | Should the "In het kort" box be kept? | Yes, with fixed fields per type and in one place (directly under the H1, before any picture). It follows the inverted pyramid, and the review passed it (A7). It must not echo the title | O7, O14, U:§7.1 rule 3 | M |
+| 7 | One actor per procedure? | Yes for steps: a step for another person becomes a hand-off line with a link ("Daarna maakt de Product Owner het item klaar: zie ..."). The repo already says "Name who does the action" | language.md; O16 | L (DESIGN) |
+| 8 | Default "je" or "u"? | No default without a signal; ask once per project. Suggest "je" for SaaS and developer docs, "u" for public-sector, finance and formal B2B. Never mix | U:§2.2, L:§8 | M |
+| 9 | "Klik op" or "selecteer"? | A setting. Default "kies" for list choices and device-neutral steps (short, B1), "klik op" when the product is desktop-only, "tik op" for mobile. Never two verbs for one platform | U:§2.2, L:MSNL 3.2 | M |
+| 10 | Bold or quotes for UI labels? | Bold (matches the repo's English rule and Google, Microsoft, Mollie); record it in the style file | U:§2.2, L:rule 9 | M |
+| 11 | Keep English nouns in Dutch end-user docs? | Only when the Dutch UI shows them; else the Dutch everyday word; explain each English term at first use. This changes language.md for the end-user profile | U:§7.3 rule 24, L:MSNL | M |
+| 12 | Is B1 measurable? | Not by a formula. Use the HAN checklist, doccheck sentence rules, optional LiNT-II as a red flag, and a task test | L:§4.2, L:§5 | H |
+| 13 | Can an agent stand in for readers in the task test? | Only as a proxy to find gaps before people test. CommunicatieRijk: AI review "kan een test met echte lezers niet vervangen"; digital.gov: test at least twice with people | L:CR-TEST, L:DG, O14 | H |
+| 14 | Are screenshots needed in a user manual? | Few. Only with a named function; text stays the master; scripted capture | U:S36, U:S43, O4 | M |
+| 15 | Are AI illustrations acceptable? | Only as decoration on landing pages, without meaning-carrying signs, max 2 review rounds; every diagram with meaning is drawn from code (SVG) | R1:S30, R1:S20, owner lessons 1, 9 | M |
+| 16 | Should the manual show planned features? | No. Document what exists; a preview has a status label; planned work goes to a roadmap, not the manual. Google "timeless documentation" | D:G-TIME, O14 (F-10) | M |
+| 17 | Is a last_validated date worth the cost? | Yes, if hand-set and checked in the build; the owner already decided this for the mesh manual | O13, D:MS-META | H |
+| 18 | Version the docs per product version? | No by default; only when users run several versions at once | M:B8-B10 | H |
+| 19 | FAQ page? | No by default; allowed for short-lived content, a stop-gap, or real questions that fit no page; each answer links to the owning page | M:H1-H3, O10 | M |
+| 20 | How long may a page be? | One purpose; task page warns above 600 words; quickstart about 600; procedures at most about 12 steps | §4.6 | M |
+| 21 | Generate API reference or write it? | Generate from OpenAPI/doc comments; write the descriptions in the source; fail on empty descriptions; doc-reference links to the generated page | D:R17-R18 | H |
+| 22 | Must code samples be tested? | Yes; record how (CI job, doctest) | D:R34, M:C6-C8 | H |
+| 23 | llms.txt worth it? | Cheap, optional, for developer docs only; Markdown twins first; promise no gains | D:AH-1, D:GO-AI, D:R40-R41 | M |
+| 24 | Does EAA apply? | Only for products and services in its scope (Article 2: e.g. consumer computers and OS, e-commerce, banking, e-books, transport). Then instructions must be available "via more than one sensory channel", in text formats for assistive formats, with alternatives for non-text content. Else WCAG 2.2 AA is still the target for the site | O9 | H (law text) |
+| 25 | What is missing that the owner did not name? | A term list (glossary source), an image manifest, an approval record, a style decision file, a task-test question set per audience, a contact/feedback route, a "what's new" page, an "about this manual" page without local paths | §8, §11; O14 (F-01) | M |
+| 26 | How to avoid mixed page types (review A5)? | Topic boundaries with a fixed order, front-matter type, and a check of allowed headings per type | O1, O14 | M |
+| 27 | How to stop leaks of local paths and placeholders? | Script: fail on "/home/", "C:\\", "TODO", "komt hier", "placeholder", "lorem" in built pages | O14 (F-01, F-02) | H |
+| 28 | Dutch UI with an English product UI? | Use the label exactly as on screen, bold; at first use add the Dutch meaning in parentheses; never translate a label in the step | U:§7.2 rule 22 (labels from the real UI); DESIGN for the parenthesis | L |
+| 29 | Who owns the docs after release? | An owner per page (front matter, CODEOWNERS), docs in the definition of done, update-docs audit each release | M:A1-A6 | M |
+| 30 | What metrics can a small team use? | Top tasks list, task test, zero-result searches, tickets by category; feedback widget optional, effects unproven | M:D2-D10 | M |
+| 31 | Should a reference page instruct? | No: describe ("The command deletes the cache"); steps go to a how-to | existing doc-reference rule; D:R20 | H |
+| 32 | How to write troubleshooting? | Title = exact error text or the user's words, "Error:" prefix in English; Applies to; cause (one per section); numbered fix; verify; still stuck. At the end of a page, own page from 5 | O3, D:CF-TS, M:rule 32 | H |
+| 33 | Does one source language suffice for a Dutch and English manual? | Yes for API docs and release notes; for an end-user manual with Dutch as the main market, write Dutch natively and translate to English with the same term list | L:rule 39 | L |
+| 34 | Are mood illustrations on every page "beautiful"? | They are decoration; coherence evidence says extra decoration hurts learning. Beauty comes from typography, spacing, consistent page anatomy and drawn diagrams (site lead B) | R1:S20 | M |
+
+## 11. Proposal: page types, templates and checks (DESIGN, built on sections 2-8)
+
+### 11.1 Skill structure
+
+| Skill | Job | Writes pages itself? | Uses |
+|---|---|---|---|
+| `doc-manual` (new) | Plan and assemble an end-user manual (handleiding): audiences, top tasks, processes, IA, page list with one type per page, term list, image manifest, approval; then calls the page skills; then runs the manual checks and the task test | Only the start page, process/overview pages, "about this manual", what's new | doc-tutorial, doc-howto, doc-reference, doc-explanation, doc-ui-text (labels), doc-changelog (what's new) |
+| `doc-devportal` (new; name open) | Plan and assemble developer docs: quickstart, auth, guides, reference from OpenAPI, errors and policies, webhooks, changelog, migration, Markdown twins, llms.txt | Quickstart and the landing page | doc-reference (API, errors, policies), doc-howto (guides, migration), doc-tutorial, doc-explanation, doc-code-comments (SDK reference), doc-changelog |
+| Site skill(s) (lead B) | Set up and build the site; the build check of front matter | No | — |
+| update-docs (exists) | Audit any doc set (ROT, grade) | No | Adds the new types to its classify table |
+
+The page skills get an `audience` input (end-user or developer) and the shared rules file of section 5.4; no template is copied into the new skills.
+
+### 11.2 Page types (closed list for front matter)
+
+`start`, `tutorial`, `how-to`, `process` (manual overview of one process with the roles table), `explanation`, `reference`, `glossary`, `troubleshooting`, `faq` (restricted), `whats-new` / `changelog`, `quickstart` (developer), `api-reference` (generated), `about`. Each maps to one writing skill.
+
+### 11.3 Checks (one script per new skill, or one `manualcheck.py` with profiles)
+
+| Check | Profile | Kind |
+|---|---|---|
+| Front matter: type in the list, owner, last_validated (real date, not in the future), applies_to, audience | both | Script |
+| Required and allowed headings per type, in order; no steps in reference or explanation topics | both | Script |
+| Title rules: no code or slash command, under 70 characters, sibling form per nav group, sentence case (Dutch: only the first capital), no parent repeat | both | Script |
+| Summary box present and not a title echo | manual | Script |
+| Procedures: at most about 12 steps, one actor, result lines | both | Script + Judge |
+| Term list: first-use definition or link, banned nicknames, synonyms in one page or table | both | Script |
+| UI labels: one markup, one menu-path symbol, the UI verb setting; labels against a label list when one exists | manual | Script |
+| je/u not mixed; "klik op"/"tik op" against the setting; Dutch title case; spaced compounds from a list; "geupdated"-type forms; formal words | Dutch | Script |
+| Absolute words in recommendations (lesson 8) | both | Script flag + Judge |
+| Images: manifest entry, alt present and at most 155 characters, legend per sign for informative images, no image in a procedure step unless its function is named, review rounds at most 2 | both | Script + Judge |
+| Leaks: local paths, TODO, placeholders, real-looking secrets, non-example domains | both | Script |
+| Timeless words outside changelog pages | both | Script |
+| Page length warnings (task 600 / 1,200; quickstart 600) | both | Script |
+| Process page has the roles table with the closed status set (lesson 3) | manual | Script |
+| Cross-cutting subtopics linked from each process (lesson 7) | manual | Script |
+| Approval record before release (lesson 10) | both | Script |
+| OpenAPI: description on each operation, parameter and schema property; each documented error has cause, fix, retry; deprecation fields | developer | Script |
+| Quickstart: auth section before the first request; a request block followed by a response block | developer | Script |
+| Code samples: intro sentence, expected output, test record | developer | Script + CI |
+| Task test: question set per audience (top tasks), first with a fresh agent (proxy), then with people; record found / correct / clicks | both | Judge + people |
+| doccheck (existing) | both | Script |
+
+### 11.4 What the skills must ask once per project (one message)
+
+Language(s) and the source language; je or u; the UI verb; bold or quotes (default bold); audiences and their top tasks; the product version; the owner; the contact route; output format and site tool (lead B). Store the answers in a style decision file (for example `docs/STYLE.md` or the project rules) so each later run starts from them [L:rule 43; R1:§7 item 5].
+
+## 12. Conflicts between sources
+
+| # | Topic | Side A | Side B | Choice |
+|---|---|---|---|---|
+| 1 | "click" | Google allows on desktop; Dutch help practice "klik op" | Microsoft, GOV.UK, Microsoft NL rule: "select"/"selecteren, kiezen" | Setting; default device-neutral |
+| 2 | Contractions | Google, Microsoft: use them | STE Issue 9, Cloudflare, repo: no | Repo rule |
+| 3 | Task title form (EN) | Google: bare infinitive | Red Hat, GitHub: gerund | Bare infinitive |
+| 4 | Prescriptive vs alternatives | Google: recommend one way; GitLab: primary way only | Diátaxis explanation: must consider alternatives; owner lesson 8 | Default path in how-to + "when this does not fit"; alternatives weighed in explanation or a decision table |
+| 5 | FAQ | GOV.UK: no FAQs | NN/g, Cloudflare: FAQ type, designed from real questions | No by default; restricted exceptions |
+| 6 | Troubleshooting place | Diátaxis: a how-to | GitHub, Cloudflare, GitLab, DITA 2.0: own type | Own type |
+| 7 | je or u | Rijksoverheid, Microsoft NL, Exact: u | Dutch SaaS help: je | Project setting |
+| 8 | Label markup in Dutch | Bold (Google, Mollie, Microsoft) | Quotes (Apple, Moneybird, bol, Exact) | Bold |
+| 9 | Paragraph length | STE: 6 sentences | GOV.UK: 5 | 6 (repo), warn above 5 for end users |
+| 10 | Generic types vs subject types | DITA, Diátaxis: generic types | Baker (EPPO): types should be subject-specific | Generic types + a subject-specific `process` type for manuals |
+| 11 | Banned filler words | Vercel: ban "easy", "simple", "quick" | Cloudflare, Google: not banned in the pages read | Ban in end-user docs (repo HOUSE-WORDS already has a list) |
+| 12 | Alt text size | Google: 155 characters | W3C: short alt + long description | Both (no conflict) |
+
+## 13. UNVERIFIED (not used as a base)
+
+From this file:
+1. That the "best" doc sites are best by measurement; only reputation [R1:§9 item 11].
+2. Any numeric target for "time to first call"; no study found [D:§8].
+3. Effects of feedback widgets and ticket deflection [M:§UNVERIFIED 3-4].
+4. That a fresh-agent blind naming test predicts human recognition of a symbol (DESIGN; untested).
+5. That a summary box ("In het kort") improves task success; supported only by the inverted-pyramid opinion and one review pass [O7, O14].
+6. That the page-length limits 600/1,200 words fit end-user manuals; derived from an 8-site sample [U:§7.1 rule 12].
+7. The 2026 status of the Microsoft Language Portal and the licence of the Microsoft terminology TBX [L:U-31, L:U-32].
+8. A Taalunie rule for capitals in document headings [L:U-27].
+9. The Material for MkDocs end-of-life date 2027-05-05 stated in ADR-0080 [O13]; for lead B to check.
+10. Microsoft Learn ms.topic values and a numeric freshness interval [D:§8, M:§UNVERIFIED 1].
+11. Apple's use of simplified UI graphics; no source [U:§8 item 6].
+12. Whether the EAA applies to the owner's products (scope depends on the product; not assessed).
+13. The exact wording of van der Meij and Carroll's (1995) principles [M:§UNVERIFIED 6].
+14. Procida's own view on release notes, landing pages and FAQ; a Hacker News claim is by another person [D:§8].
+15. How Stripe tests its doc samples [M:§UNVERIFIED 14].
+16. The Kantar study behind the B1 "80%" figure [L:UNVERIFIED].
+
+Each source file has its full UNVERIFIED list: sources/dev-docs.md §8 (15 items), sources/language.md (UNVERIFIED section), sources/manage-ia.md (20 items), sources/enduser-practice.md §8 (18 items).
+
+## 14. Sources
+
+The source registers with URL, page date, read date (2026-12-20), strength and read mode are in:
+- sources/dev-docs.md, "Source table" (ids D:GH-*, D:CF-*, D:G-*, D:MS-*, D:ST-*, D:VC-*, D:LLMS, D:AH-1, D:R-*, D:RFC-*, D:DX-*).
+- sources/language.md, "Source ids used in the rules at the end" (ids L:G-*, L:M-*, L:STE, L:ISO, L:GOV-*, L:CR-*, L:HAN, L:JANSEN2013, L:LINT, L:TU-*, L:TA-*, L:WL, L:MSNL, L:K8S, ...).
+- sources/manage-ia.md, sections 1-8 (ids M:A1-M:H6).
+- sources/enduser-practice.md, "0. Source index" (ids U:S01-U:S51).
+- sources/own-notes.md (ids O1-O16).
+- Earlier: inputs/doc-research.md §11 (R1:S1-S43) and inputs/doc-research-2.md §10 (R2 ids).
+
+Key primary sources read on 2026-12-20, with their page dates: Google style guide images (2026-10-09), UI elements (2026-10-09), procedures (2026-10-27), headings (2026-06-08); Microsoft Writing Style Guide formatting and headings (ms.date 2026-12-17), UI interactions (2026-10-30); Microsoft Dutch Localization Style Guide (PDF, Last-Modified 2025-02-06); ASD-STE100 Issue 9 (2025-01-15); ISO 24495-1:2023; Cloudflare style guide content types (2026-08-20); Red Hat modular docs (2026-03-13); Directive (EU) 2019/882 Annex I; Vale 3.32.0 release (2026-12-15); DITA 2.0 Beta 03 (2026-07-02); llmstxt.org v2.1 (November 2026); Ahrefs llms.txt study (2026-06-15); Apple Style Guide (June 2026).
