@@ -39,7 +39,7 @@ Select the mode from the repository. Do not ask.
 
    Some needs go to another skill and not into the plan. A user manual (handleiding, help centre) or a developer doc set (quickstart, authentication, guides, API reference, errors, SDKs) goes to `doc-manual`. A docs website goes to `doc-site`. A set together with its website goes to `doc-workflow`. Give such a need one row with the skill, and do not plan its pages. When that skill is not installed, list the need as an open question.
 
-   A set with a folder `docs/_meta/<set>/` belongs to `doc-manual`. In audit mode, check it with `python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py --profile end-user|developer --meta docs/_meta/<set>`. The script needs `pagecheck_rules.py`, `pagecheck_readers.py`, `pagecheck_voice.py`, `pagecheck_states.py`, `pagecheck_i18n.py`, `pagecheck_foreign.py`, and `foreignset.py` in the same folder. Give its summary line in the row of the set, and do not fix its pages.
+   A set with a folder `docs/_meta/<set>/` belongs to `doc-manual`. In audit mode, check it with `python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py --profile end-user|developer --meta docs/_meta/<set>`. The script needs `pagecheck_rules.py`, `pagecheck_readers.py`, `pagecheck_voice.py`, `pagecheck_states.py`, `pagecheck_content.py`, `pagecheck_i18n.py`, `pagecheck_foreign.py`, and `foreignset.py` in the same folder. Give its summary line in the row of the set, and do not fix its pages.
 
    List `CONTRIBUTING.md` and `AGENTS.md` when they are missing, but do not write them. They are out of scope.
    In audit mode, give each page one type, and mark each page that has content of more than one type.

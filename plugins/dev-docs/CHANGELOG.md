@@ -23,6 +23,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Site check B18: each screen image shows whole at 390, 820, and 1440 px. No element covers it, and no box cuts it.
 - A step without a screen yet shows the placeholder "Schermbeeld volgt" in the preview. A release build stops on it (A10).
 - "Batches of 2" in `gates.md`: start 2 reviewer agents, wait for both replies, then start the next 2.
+- Site checks B22 and B23. B22 checks the measure of running text: 80 characters on a line at most, and 45 on average. B23 checks each template from 320 to 1920 px in steps of 40 px. It also checks 200% and 400% zoom, and the text spacing of WCAG 1.4.12. It finds a sideways scroll, content under the sidebar or the TOC column, and a wrong breakpoint state (`layout.md`).
+- Six design variants of `doc-site`: folio, graphite, bloom, signal, meadow, and lumen. `scaffold.py --variant <name>` and `build_site.py --variant <name>` give a site the colours, the fonts, and the shapes of one variant. Each variant has open fonts on the own host, and passes each contrast pair in light and in dark. `site_variant.py --check` checks a variant, and `references/variants.md` describes each one. Without the option, a site keeps the base design.
+- Layout options of `doc-site` (`layout.md`, "Layout options"): nine groups with named values. The groups are for the header, the sidebar, the page navigation, the density, the start page, the cards, and the title block. Each design variant selects one value for each group, so the variants differ in structure too. One value gives the header a row of section tabs, and the sidebar then shows the section of the page.
 
 - Optimization run 1: new page checks in `pagecheck_voice.py`. PC-CHILD-STEP (error): a step for a child is one sentence of 12 words or fewer, with no question and no hint. PC-CHILD-END: a task page for a child ends with the help line. PC-HELP-SAME: the help sentence of a child is not the same on 3 pages or more.
 - More checks of run 1. PC-REPEAT: a sentence of 5 words or more stands on 3 pages at most. PC-ALT: the alt text says what the image shows. PC-IMG-SAME: a page shows each image once. PC-STILL: the list under "Lukt het nog niet?" has 4 items or fewer.
@@ -33,6 +36,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - PC-ORDER (DR-71, overview before detail): a table or a section of a reference page uses no term that only a later section explains. So the page gives each role with its goal before the matrix of roles for each work process. On an explanation or a process page, it is a warning.
 - `sitetokens.py --format report` prints each contrast pair of the palette, light and dark, with its ratio. The check NEUTRAL stops a page surface with an OKLCH chroma above 0.011.
 - The key `reference_text` in `style.md`, and design-log rows with the round `owner`. The reviewers compare a new version with the choice of the owner. No review round undoes that choice.
+- New `pagecheck_content.py` with content rules from a study of eight public doc sites and from the reviewer runs on a manual of 44 pages. PC-OUTCOMES (an error): a tutorial starts with `## Wat je leert` and 3 to 6 results. PC-CL-ORDER and PC-CL-BREAK: release notes give the newest version first, each with its date, and a breaking change first with a label. PC-REF-INDEX and PC-END: a long reference page starts with an index, and a reference page ends with a way on.
+- A track of tutorial pages: the optional column `track` of `plan.md`. PC-PLAN-TRACK checks that the pages of a track follow each other in one section. PC-TRACK-NEXT checks that each page links to the next one. `doc-site` reads the column for a step label (`doc-contract.md`).
+- More checks from the reviewer runs. PC-WRITER-NOTE (an error): no note of the writer in reader text. PC-COUNT: a number word before a list or a table gives the number of its items. PC-TERM-ORDER and PC-TERM-FIRST: a page defines a term at its first use, and a term of the glossary links to its row. PC-GLOSS-ORDER and PC-GLOSS-LOOP: the glossary is in alphabetical order, and no two rows point to each other as the word not to use.
+- Versions: the key `live_versions` of `style.md`. With 2 or more, PC-SINCE needs `applies_to` on each page and the label "Sinds versie 4.2" instead of "Nieuw" (DR-79). DR-80 says when a callout is a warning.
+- The new reviewer "Count and claim" of `gates.md`. The jargon test gets the glossary page and the new key `audience_line`. Each finding gets a severity, and a page fails only for a `blocks` finding. The blind symbol test takes a batch of 8 images under neutral names, and the brief makes the names. The legend `page` of `images.md` accepts the signs in a part of the page.
+- `doc-workflow` shows one table of site options at G-plan, with the default and the reason of each option (`run-steps.md`). The new keys of `style.md` are `latest_url`, `sdk_languages`, `markdown_actions`, and `feedback_endpoint`. A changed track goes back to row 3. The visual reviewers get three lines about the header, fixed boxes, and the first screen.
+- Site checks A38 to A42 in the new `sitecheck_structure.py`. A38: each nav has its own accessible name, and a page has one main. A39: each code block has one copy button. A40: the overview of a section lists each child page with a description of one sentence. A41: each page of a track shows "Stap 2 van 3" and links to the next page. A42: an old build shows the banner with a link to the newest version.
+- Site checks B24 to B26 for the chrome budget, in the new `sitebrowse_chrome.py`. B24: the header is one bar of 80 px or less. B25: only the header stays at the top of the screen. B26: no fixed element covers the text. B5 also counts the Tab stops before the content: 8 at most.
+- The step label of a track: a page of a track shows "Stap 2 van 3" ("Step 2 of 3") above the title. `scaffold.py` writes the tracks of `plan.md` into `src/nav.json`.
+- The banner of an old build. With `live_versions` 2 or more and a `latest_url` of another build, each page shows the version and a link to the newest version.
+- Each search result row shows the path of its page (its section) above the snippet. B7 checks the path line.
 
 ### Changed
 
@@ -53,7 +67,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The summary box of a how-to or a tutorial is only for a need before the start. A box with the need "niets" gives a warning.
 - A label with a placeholder (`{name} goedkeuren`) matches its filled form on a page.
 - The narrow variant of a `flow` or `lanes` diagram has one row for each step and uses the full width.
-- A preview build shows one slim phase line on each page, as the GOV.UK phase banner. It has a "Concept" tag and one short sentence, 48 px or less on a phone. It shows no badge on each page. A release build shows no draft mark.
+- A preview build shows one slim phase line on each page. It has a "Concept" tag and one short sentence, 48 px or less on a phone. It shows no badge on each page. A release build shows no draft mark.
 - A section of `plan.md` with 2 or more pages is a group in the sidebar of the site. A section of one page is a direct link with the page title. A section for a child is always a group.
 - B17 needs the answer page of each whole question in the first 3 results, and also types the words of the Synonyms table. Search terms weigh more than the body text.
 - A screen image shows at its CSS width with a 2x `srcset`, and keeps its space before it loads.
@@ -79,12 +93,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - Fixes from the demo of run 3. `pagecheck.py` accepts the columns `section_<lang>` and `banned_<lang>`, and the column `lang` of the Synonyms table. The 404 page of a second language needs no `source_commit`. A37 leaves the link "Start" alone. B14 measures the start page of each language. The screenshot set has the start page of a second language. The lead of a section overview has 100 characters or more (A4).
 - `page-types.md` and `doc-howto` give one block for each cause on a problem page, as `manual-pages.md` does. A task that the reader cannot undo has `undo: none` in the front matter. The review of a second language runs 3 times at most.
 - Fixes from review A of run 3. A missing screen is a hidden mark, not the visible text "Schermbeeld volgt later", on each page. A10 still stops a release with the mark. PC-DESC-SAME warns when more than 3 descriptions end with the same template sentence. PC-META also finds "Deze handleiding" and "In deze les". A company name without a channel is no help route. The summary box "In het kort" of the warm design is a quiet panel with a full 1 px border, without the side bar.
-- No thick border on one side of a rounded box (owner: no "half bananas"). A callout and a card have a full 1 px border in a tint of their colour (GitHub Primer). Site check A35 reads the CSS, and B19 reads the computed style in light and dark.
+- No thick border on one side of a rounded box (owner: no "half bananas"). A callout and a card have a full 1 px border in a tint of their colour. Site check A35 reads the CSS, and B19 reads the computed style in light and dark.
 - More languages. `scaffold.py --lang` takes a comma list (`nl,en,de`), the source first. Each language gets a picker label in its own language and its UI strings. A page that is not translated shows the source page with a plain notice. Site check A36 needs a search index for each language. A site with one language gets no picker and no extra step.
 - Translation state. `pagecheck_i18n.py` gives PC-TRANS-STALE (the source page changed after `source_commit`), PC-TRANS-MISSING, and PC-TRANS-SOURCE. `doc-workflow` translates only after the review of the source, with its own review.
 - More fixes from the demo of run 2. The menu of a second language takes the titles of the translated pages, and `section_<lang>` of `plan.md`. B16 searches each term in the index of its language. The links check allows a page that falls back to the source. The marker of the table of contents is straight, and the active menu item has no side bar. A35 lets a full border win over a bar in a CSS layer. The new warning PC-LEAD-DUP finds a first sentence that repeats the description.
 - Fixes from the demo of run 2. The i18n key `ds.problems` is in the schema. The Synonyms table of `task-test.md` goes into the site search. PC-REPEAT skips the help route under "Lukt het nog niet?". PC-SHOT-LABEL matches the whole label. PC-CAPTION warns on the caption "Voorbeeld" under a diagram.
 - The last paragraph of a step keeps the size of the step text, so a lettered choice no longer looks like a side note. The site footer styles moved to `components.css`, so each CSS file has fewer than 500 lines.
+- A card of a section overview shows the first sentence of the description of its page. A group of 5 pages or more shows its count.
+- The visual review brief and the rubric row Calm ask for the chrome. The header has no promotion or sign-up item, and no fixed box covers the text. At 390 px, the first screen shows the h1, the lead, and the start of the text.
+- `profiles.md` takes the site options of G-plan from `style.md` and `plan.md`, and asks the versions with `live_versions` and `latest_url`.
+- The row of tabs of `header=tabs` (Starlight) is one Tab stop. The arrow keys, Home, and End move between the tabs, so the header keeps 8 Tab stops or fewer (B5).
+- The sample tutorials of `doc-site` start with `## Wat je leert` (`What you will learn`) and 3 results (PC-OUTCOMES).
+- The skill text, the scripts, and the work notes name no studied site and no design system. The raw copies of the studied pages are not in the repository.
 
 #### Migrate from 2.3.0
 
@@ -97,6 +117,8 @@ Do these steps for a doc set of 2.3.0:
 5. On each page, remove the caption of each design image after the first. Change the caption "Ontwerp" to "Voorbeeld" (optional).
 6. Change each link to a page to the relative `.md` path (PC-LINK-FORM).
 7. For a site of 2.3.0, run `scaffold.py --meta-only`. Keep `index.md` in `docs/<set>/`, not in the content folder of the site.
+8. Give each tutorial the H2 `Wat je leert` (`What you will learn`) with 3 to 6 results, as its first H2 (PC-OUTCOMES). For 3 tutorials or more in a row, add the columns `translate` and `track` to `plan.md`.
+9. For a site with a track or with 2 live versions, run `scaffold.py --meta-only` again. It writes the tracks and the version.
 
 ### Fixed
 
@@ -106,10 +128,12 @@ Do these steps for a doc set of 2.3.0:
 - A `lanes` diagram with 2 or 3 roles and one branch fits both variants.
 - A table box has no round bottom corners, so the last line of a table is whole.
 - A release build stops on an example domain in the site URL, `robots.txt`, or the sitemap (A30). Step 2 of `doc-site` asks the site URL.
-- A page without the TOC rail (start, 404, overview) had its column at another x and width than a doc page. The difference was 94 px at 1440 px and 204 px at 1920 px. `theme.css` now gives the main pane of each page the place of the rail. In the static profile, the start page has the column of a doc page, and the rail comes from 3 sections, as the bar. The new check B20 of `sitebrowse.py` compares the column of each page within 1 px.
+- A page without the TOC rail (start, 404, overview) had its column at another x and width than a doc page. It was 94 px off at 1440 px. Each page now has one layout system: `layout.css`, the `LAYOUT` block of `site_theme.py`, and the new reference `layout.md`. The content starts one gutter after the sidebar and grows to the TOC column or the page padding, up to 960 px. Running text keeps a measure of about 66 characters, and wide blocks use the whole content area. B20 now measures the left edge and the right edge of the content on each page.
+- In the static profile, the rail comes from 3 sections, as the bar.
 - The bar "Op deze pagina" under 1152 px stayed hidden until the reader scrolled. A keyboard user at the top of a page could not reach it. The bar now shows from the top at each width. The new check B21 checks that the page navigation is visible at the top and that Tab reaches it.
 - An accessibility failure is no owner choice. B1 now fails each axe violation of a WCAG tag, also a moderate or minor one. `exclude` of `sitecheck.json` has no effect on the accessibility checks of `sitebrowse.py`. An owner row of the design log and an open point of `doc-workflow` cannot keep an accessibility failure.
-- B13 also makes 4 compare sheets with the top of each template and a line at the x of the column. The visual reviewer compares the page types on them. Each shot alone did not show the moved column.
+- B13 also makes 2 sweep sheets, light and dark. A sheet has one row for each template and one column for each width from 320 to 1920 px. Lines mark the content edges and the measure. The visual reviewer judges the layout across them. Each shot alone did not show a column that moved.
+- The breakpoints come from the content (`layout.md`). A card grid drops a column under the card minimum. A table becomes a stack under 36rem of content area (a container query). The wide diagram file shows when the content area has 680 px.
 - A chosen language is complete. PC-TRANS-MISSING is an error for each source page without a translation, and the release runs give it for each language of `languages`. A smaller scope comes only from the owner at G-plan, in the new optional column `translate` of `plan.md`. The new check PC-TRANS-LINK stops a translated page that links to a page without a translation. DR-34 changed to match.
 - The new reviewer "Translation review" of `gates.md` has a fixed question and a fixed fail rule. A fault that the source has too is a source finding and does not fail the translation. A fail after run 3 blocks G-release.
 - The overview page of a section in a second language had the section name of the source language (`/en/abonnement/` showed "Je abonnement"). `scaffold.py` now gives the sections of `src/nav.json` the column `section_<lang>` of `plan.md`. A37 also stops a translated page or an overview page with the title of its source page.
@@ -125,7 +149,7 @@ Do these steps for a doc set of 2.3.0:
 - The static profile shows a blockquote callout (`> **Let op**`, `> [!NOTE]`) as a callout. One wide SVG without a narrow variant goes into a box that scrolls sideways, and B3 names the file.
 - `sitebrowse.py` needs axe-core only for B1, and `profiles.md` gives the way to get axe-core and the fonts without npm. B2 also runs at 1440 px, and B14 checks the height of the hero at 1440 px. The hero image of the static profile no longer runs out of the page at 1440 px.
 - A4 counted the site title in the tab title of the static profile. `build_site.py` now writes `og:site_name`. A32 checks only the PNG files that a page shows as a screen image. An illustration no longer gets the frame of a screen image.
-- `sitecheck.json` of `build_site.py` gives paths that work from another `--out` folder. `site-checks.md` has a fix row for A16 and A17, and explains the compare sheets of B13. The check ranges of the scripts and of `site-checks.md` agree.
+- `sitecheck.json` of `build_site.py` gives paths that work from another `--out` folder. `site-checks.md` has a fix row for A16 and A17, and explains the sweep sheets of B13. The check ranges of the scripts and of `site-checks.md` agree.
 - DR-49 says how a matrix of roles shows a role that a process does not use ("–"). `diagram.py` names the key `type` when a spec has no `kind`. The Review mode of `doc-manual` marks the Audit rows 10, 11, R1, and R2 "not in scope".
 
 ## [2.3.0] - 2026-12-21

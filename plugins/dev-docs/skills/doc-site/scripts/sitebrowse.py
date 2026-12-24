@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sitebrowse: the browser checks B1-B21 on a built docs site (doc-site).
+"""sitebrowse: the browser checks B1-B26 on a built docs site (doc-site).
 
 Usage:
     python3 sitebrowse.py BUILD_DIR [--url URL] [--profile manual|developer] [--config sitecheck.json]
@@ -13,8 +13,9 @@ BUILD_DIR. It needs Playwright for Python with Chromium (else a Chromium on the 
 path of task-test.md for B16, else --task-test), and "exclude" (routes per check). B16 searches each
 search term of a page (meta search-terms) and each search word of the question set. B17 types the
 whole questions and the synonyms of src/search.json in the search box. B7, B16, and B17 are in
-sitebrowse_search.py. B13 writes to --out (default: screenshots/ of the site). B18 checks that each screen image shows whole. B20 and
-B21 (the column and the page navigation) are in sitebrowse_layout.py. B12 uses Lighthouse when found,
+sitebrowse_search.py. B13 writes to --out (default: screenshots/ of the site). B18 checks that each screen image shows whole. B21 (the page
+navigation) is in sitebrowse_layout.py; B20, B22, and B23 (the layout system) are in sitebrowse_sweep.py; B24 to B26 (the chrome budget)
+and the Tab stops of B5 are in sitebrowse_chrome.py. B12 uses Lighthouse when found,
 else it measures LCP and CLS in Chromium with a slow network and CPU.
 B2 checks 320 and 1440 px, and B14 also the hero height at 1440 px. Paths of sitecheck.json are relative to its folder.
 Exit code: 0 pass, 1 errors, 2 bad usage, 3 Playwright or Chromium missing, or axe-core with B1.
@@ -37,7 +38,9 @@ from urllib.parse import urlsplit
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import sitebrowse_js  # noqa: E402
-from sitebrowse_layout import b2_reflow, b3_diagrams, b20_column, b21_page_nav, compare_sheets  # noqa: E402
+from sitebrowse_layout import b2_reflow, b3_diagrams, b21_page_nav  # noqa: E402
+from sitebrowse_chrome import b24_header, b25_sticky, b26_cover, tab_stops  # noqa: E402
+from sitebrowse_sweep import b20_edges, b22_measure, b23_sweep, sweep_sheets  # noqa: E402
 from sitebrowse_search import b16_terms, b17_sentences, b7_search  # noqa: E402
 import sitecheck_nav as nav  # noqa: E402
 import sitecheck_rules as rules  # noqa: E402
@@ -53,7 +56,7 @@ HERO = "() => { const h = document.querySelector('.ds-hero, .ds-start-hero'); re
 INSTALL = ("Install it: python3 -m pip install playwright && python3 -m playwright install chromium "
            "(use the pin of assets/versions.json)")
 JS = sitebrowse_js.JS
-NO_EXCLUDE = {"B1", "B2", "B4", "B5", "B6", "B8", "B9", "B21"}  # WCAG 2.2 AA and the keyboard: never an owner choice
+NO_EXCLUDE = {"B1", "B2", "B4", "B5", "B6", "B8", "B9", "B21", "B23"}  # WCAG 2.2 AA and the keyboard: never an owner choice
 
 
 class Run:
@@ -121,6 +124,7 @@ def b5_keyboard(run: Run):
                 run.add(route, "error", "B5", f"{info['tag']} '{info['text']}': {why}")
             pg.keyboard.press("Tab")
     ctx.close()
+    tab_stops(run, run.templates)  # at most 8 Tab stops before the content (sitebrowse_chrome.py)
 
 
 def b6_menu(run: Run):
@@ -261,7 +265,7 @@ def b13_screens(run: Run):
                 count += 1
                 names.append(f"menu-390-{theme}.png")
             ctx.close()
-    names += compare_sheets(run, out, [(r, (r.strip("/").replace("/", "-").replace(".html", "") or "start")) for r in run.templates])
+    names += sweep_sheets(run, out, [(r, (r.strip("/").replace("/", "-").replace(".html", "") or "start")) for r in run.templates])
     # The reviewer opens each file of this list and names it in the report (site-rules.md, section 9).
     (out / "shots.txt").write_text("\n".join(names) + "\n", encoding="utf-8")
     run.add("-", "info", "B13", f"{len(names)} screenshots in {out}, listed in shots.txt")
@@ -285,7 +289,7 @@ def b14_start(run: Run):
         if size[0] > START_MAX_HEIGHT:  # run 1: 4351 px; demo 3b, the layout of the owner: about 2390 px
             run.add(route, "warning", "B14", f"At 390 px the start page is {size[0]} px high, {START_MAX_HEIGHT} at "
                                              "most: give fewer main topics or shorter summaries")
-        if size[1] > PHASE_MAX_HEIGHT:  # GOV.UK phase banner: one row
+        if size[1] > PHASE_MAX_HEIGHT:  # a slim phase banner: one row
             run.add(route, "warning", "B14", f"At 390 px the draft line is {size[1]:.0f} px high, "
                                              f"{PHASE_MAX_HEIGHT} at most: one tag and one short sentence")
     ctx.close()
@@ -340,8 +344,8 @@ def b19_bars(run: Run):
 
 CHECKS = {f"B{i}": f for i, f in enumerate([b1_axe, b2_reflow, b3_diagrams, b4_contrast, b5_keyboard, b6_menu, b7_search,
                                             b8_targets, b9_spacing, b10_print, b11_theme, b12_speed, b13_screens, b14_start,
-                                            b15_tables, b16_terms, b17_sentences, b18_whole, b19_bars, b20_column,
-                                            b21_page_nav], 1)}
+                                            b15_tables, b16_terms, b17_sentences, b18_whole, b19_bars, b20_edges,
+                                            b21_page_nav, b22_measure, b23_sweep, b24_header, b25_sticky, b26_cover], 1)}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

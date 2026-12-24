@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sitecheck: the stdlib checks A1-A37 on a built docs site (doc-site).
+"""sitecheck: the stdlib checks A1-A42 on a built docs site (doc-site).
 
 Usage:
     python3 sitecheck.py BUILD_DIR [--profile manual|developer] [--locales nl,en]
@@ -30,7 +30,7 @@ shows as a screen image (ds-figure--screen, img data-zoom) with pngcheck.py (sam
 or a cut screen crop is an error. A24 masks the confirmed labels of labels.md in the meta folder (the
 folder of plan.md) with mdxstrip.py --labels. A4 counts the tab title without " | <site title>" (og:site_name,
 else the key site_title of sitecheck.json). The paths of sitecheck.json are relative to its folder.
-A34 reads src/nav.json: when it has sections, each breadcrumb item is a link.
+A34 reads src/nav.json: when it has sections, each breadcrumb item is a link. A38 to A42 are in sitecheck_structure.py.
 Python standard library only. Exit code: 0 pass, 1 errors, 2 bad usage.
 """
 from __future__ import annotations
@@ -50,8 +50,9 @@ try:
     import sitecheck_rules as rules  # noqa: E402
     import sitecheck_nav as nav  # noqa: E402
     import sitecheck_css  # noqa: E402
+    import sitecheck_structure as structure  # noqa: E402
 except ImportError:  # a SKILL.md that names sitecheck.py must also name sitecheck_rules.py, sitecheck_nav.py, sitecheck_css.py
-    print("sitecheck: sitecheck_rules.py, sitecheck_nav.py, and sitecheck_css.py must be in the folder of sitecheck.py",
+    print("sitecheck: sitecheck_rules.py, sitecheck_nav.py, sitecheck_css.py, and sitecheck_structure.py must be in the folder of sitecheck.py",
           file=sys.stderr)
     sys.exit(2)
 
@@ -440,6 +441,7 @@ def run(args) -> tuple[list[tuple], int]:
     check_pairs(site, add)
     nav.check_plan(root, site.config, args.plan, site.base, add)
     nav.check_ui_language(site, add)  # A37: the menu and the breadcrumb in the language of the page
+    structure.check_site(site, add)  # A38 to A42: landmarks, copy buttons, overviews, tracks, the old-version banner
     source = pathlib.Path(args.source) if args.source else root.parent / "src" / "content" / "docs"
     plan = pathlib.Path(args.plan) if args.plan else (site.cfg_dir / site.config["plan"] if site.config.get("plan") else None)
     labels = plan.parent / "labels.md" if plan and (plan.parent / "labels.md").is_file() else None

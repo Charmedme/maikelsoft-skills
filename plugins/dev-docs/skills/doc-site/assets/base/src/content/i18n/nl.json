@@ -52,5 +52,9 @@
 	"ds.pages": "pagina's",
 	"ds.page": "pagina",
 	"ds.draftBar": "Deze handleiding is nog niet gecontroleerd.",
-	"ds.overviewLead": "Kies wat je wilt doen. De pagina's staan in de volgorde van het werk, van de eerste stap tot het laatste deel."
+	"ds.overviewLead": "Kies wat je wilt doen. De pagina's staan in de volgorde van het werk, van de eerste stap tot het laatste deel.",
+	"ds.step": "Stap {n} van {m}",
+	"ds.oldVersion": "Dit is versie {version} van deze documentatie. Er is een nieuwere versie.",
+	"ds.oldBuild": "Dit is een oude versie van deze documentatie. Er is een nieuwere versie.",
+	"ds.latest": "Naar de nieuwste versie"
 }

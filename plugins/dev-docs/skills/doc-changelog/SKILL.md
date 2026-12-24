@@ -54,6 +54,8 @@ With a call contract, the page has no H1 in the body: the title goes only in the
 ## [Unreleased]
 
 ## [1.4.0] - YYYY-MM-DD
+### Action required        (only with a breaking change)
+- **Breaking:** <What changed, and what the reader must do.>
 ### Added
 - <New feature, from the view of the user.>
 ### Changed
@@ -130,6 +132,7 @@ The "What is new" page tells end users what they can do now that they could not 
 <One to three sentences: the change and the benefit for the user. A link to the task page.>
 ~~~
 
-- Give the newest version first. Each entry has its date.
+- Give the newest version first. Each entry has its date in the heading, or on the line under the heading.
+- A change that the user must act on comes first in its version, under "Action required" ("Actie nodig"). In a doc set, the page check of `doc-manual` checks the order and the label (PC-CL-ORDER, PC-CL-BREAK).
 - Give only the changes that a user sees.
 - Name each screen, button, and setting as the UI does.

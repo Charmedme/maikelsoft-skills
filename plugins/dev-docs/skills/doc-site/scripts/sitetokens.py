@@ -19,7 +19,7 @@ import sys
 DEFAULT_ACCENT = "#1F4FD1"
 
 # (L, C) in OKLCH for each neutral role: light theme, dark theme (site-rules.md, section 3). The neutrals are
-# near-grey and slightly cool, on the logic of Radix slate and Tailwind zinc (chroma 0.004 or less for a surface,
+# near-grey and slightly cool, on the logic of the cool grey scales of common design systems (chroma 0.004 or less for a surface,
 # hue about 260 to 286): the page is bg, a raised panel is one step lighter in dark (surface, then sunken), and
 # a line is a visible step (border 1.5:1 on bg). Run 1 of 2026-12-22: the cream and brown surfaces of the old warm
 # design (chroma 0.02 at hue 75) read as "brownish grey" to the owner; run 3: the neutrals no longer take the hue
@@ -36,7 +36,7 @@ NEUTRALS = {
 }
 NEUTRAL_MAX_CHROMA = 0.011  # bg, surface, sunken, border: more chroma tints the page (the old dark bg had 0.0118)
 # Each neutral role (research-run3.md, R3-06 and R3-09): chroma 0.02 or less; a page bg 0.005 or less; and a role
-# with chroma over 0.005 has a cool hue (Radix slate, Primer, Tailwind zinc: 244 to 286), never a warm one.
+# with chroma over 0.005 has a cool hue (the cool grey scales of common design systems: 244 to 286), never a warm one.
 NEUTRAL_ROLE_MAX_CHROMA = 0.02
 BG_MAX_CHROMA = 0.005
 COOL_HUES = (240.0, 290.0)
@@ -76,7 +76,7 @@ RATIOS = [("text", "bg", 7.0), ("text", "surface", 7.0), ("muted", "bg", 4.5), (
           ("text", "sunken", 7.0), ("muted", "sunken", 4.5), ("accent", "sunken", 4.5), ("border-strong", "surface", 3.0),
           ("text", "accent-soft", 7.0), ("text", "note-bg", 7.0), ("accent", "sun-soft", 4.5),
           # The line between parts and the step from page to card: visible, not flat (review C of run 1: 1.35:1 and
-          # cards almost white on white; Primer border 1.43:1, Starlight gray-5 1.76:1, research-run2.md).
+          # cards almost white on white; a design system border of 1.43:1, Starlight gray-5 1.76:1, research-run2.md).
           ("border", "bg", 1.5), ("surface", "bg", 1.08)] + [
     (f"tone-{n}", bg, 4.5) for n in range(1, 7) for bg in ("bg", "surface", f"tone-{n}-soft")]
 
@@ -284,7 +284,7 @@ TYPE = {
     "developer": {"body": 16, "lead": 18, "h1": 33, "h1-mobile": 28, "h2": 23, "h3": 19, "small": 14, "xs": 12,
                   "code": 14, "nav": 15, "table": 14, "display": 40, "column": 720, "para-gap": 16},
 }
-# The spacing scale on a 4 px base: --ds-space-N is N x 4 px (Tailwind, Primer, Carbon). A margin, a padding,
+# The spacing scale on a 4 px base: --ds-space-N is N x 4 px (the common base of design systems). A margin, a padding,
 # or a gap of the stylesheets takes one of these tokens, not a loose value.
 SPACE = (1, 2, 3, 4, 5, 6, 8, 10, 12, 16)
 # Line heights: text, headings, and the short lines of a control or a label (WCAG 1.4.12: 1.5 or more for text).

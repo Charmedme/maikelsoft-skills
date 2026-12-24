@@ -22,7 +22,7 @@
 //   Figure component: the build copies the dark and the wide files next to it (defect S6 of demo 2);
 // - each table of the page text goes into a labelled scroll box. A table of 3 or more columns gets
 //   the column name on each cell, and the cell text in one element, so that it shows as a stack of
-//   cards under 600 px and a bold word stays in its line (review A of demo 2, N3).
+//   cards in a content area under 36rem and a bold word stays in its line (review A of demo 2, N3).
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
@@ -117,7 +117,7 @@ function route(file) {
 export function rewrite(html, ctx = {}) {
 	const lang = html.match(/<html[^>]*\slang="([^"]*)"/i)?.[1] ?? 'en';
 	// No page shows a visible placeholder: a child read "Schermbeeld volgt" as a broken page (review A of
-	// run 1), and GitHub Docs and GitLab show a screen only where it helps. The text step stays.
+	// run 1), and large public docs sites show a screen only where it helps. The text step stays.
 	const child = /data-reader="child"/.test(html);
 	html = html.replace(TODO_SHOT, (_, what, open) => placeholder(lang, what.replace(/[<>]/g, ''), open));
 	html = html.replace(/<!--[\s\S]*?-->/g, '');
@@ -169,7 +169,7 @@ function diagrams(svgs, dist, base, copies) {
 		const alt = get(img, 'alt') ?? '';
 		const title = get(img, 'title');
 		const pic = (theme) => {
-			const wide = small === 'narrow' && files[`wide-${theme}`] ? `<source media="(min-width: 72rem)" srcset="${url(`wide-${theme}`)}">` : '';
+			const wide = small === 'narrow' && files[`wide-${theme}`] ? `<source media="(min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem)" srcset="${url(`wide-${theme}`)}">` : '';
 			const tag = theme === 'light' ? img.replace(/\stitle="[^"]*"/, '') : img.replace(/\ssrc="[^"]*"/, ` src="${url(`${small}-dark`)}"`).replace(/\stitle="[^"]*"/, '');
 			return `<picture class="ds-figure__${theme}">${wide}${tag}</picture>`;
 		};

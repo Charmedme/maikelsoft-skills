@@ -23,7 +23,7 @@ BLOCKING = re.compile(r"abonnement|proefperiode|subscription|trial|betal|payment
 PROMISE = re.compile(r"\b(komt later|volgt later|volgt nog|later beschikbaar|wordt later (?:toegevoegd|aangevuld)|"
                      r"schermbeeld volgt|afbeelding volgt|komt binnenkort|coming later|will follow|to follow|"
                      r"available later|will be added|added later|screenshot follows)\b", re.I)
-# A first sentence about the page, not about the task (GOV.UK, Microsoft: start with what the reader can do).
+# A first sentence about the page, not about the task (public style guides: start with what the reader can do).
 META_LEAD = re.compile(r"^(deze pagina|op deze pagina|in deze pagina|dit artikel|in dit artikel|deze handleiding|in deze les|"
                        r"hier lees je|hier leest u|this page|on this page|this article|in this article|this guide|"
                        r"in this lesson|here you (?:can )?read)\b", re.I)

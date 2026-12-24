@@ -1,4 +1,5 @@
-"""Tests for plugins/dev-docs/skills/doc-site/scripts/sitebrowse_layout.py: B20 (one column) and B21 (the page navigation).
+"""Tests for plugins/dev-docs/skills/doc-site/scripts/sitebrowse_layout.py: B21 (the page navigation).
+B20, B22, and B23 (the layout system) are in test_sitebrowse_sweep.py.
 
 The tests serve small HTML pages and need Playwright for Python with a Chromium. Without them, the tests skip.
 Run: python3 -m unittest tests.test_sitebrowse_layout
@@ -54,19 +55,6 @@ class Layout(unittest.TestCase):
     def page(self, x=240, w=600, toc=True, css=""):
         return HEAD.replace("{css}", css) + (TOC if toc else "") + COLUMN.format(x=x, w=w)
 
-    def test_b20_the_same_column_with_and_without_toc_passes(self):
-        self.assertEqual(self.run_check({"/": self.page(toc=False), "/a/": self.page()}, "B20"), [])
-
-    def test_b20_a_page_without_toc_at_another_x_fails(self):
-        found = self.run_check({"/": self.page(x=300, toc=False), "/a/": self.page()}, "B20")
-        self.assertTrue(found, found)
-        self.assertEqual({(f[0], f[3]) for f in found}, {("/", "B20")})
-        self.assertIn("starts at x 300", found[0][4])
-
-    def test_b20_a_wider_column_fails_and_1_px_passes(self):
-        self.assertTrue(self.run_check({"/": self.page(w=640, toc=False), "/a/": self.page()}, "B20"))
-        self.assertEqual(self.run_check({"/": self.page(x=241, toc=False), "/a/": self.page()}, "B20"), [])
-
     def test_b21_a_visible_page_navigation_passes(self):
         self.assertEqual(self.run_check({"/a/": self.page()}, "B21"), [])
 
@@ -76,10 +64,9 @@ class Layout(unittest.TestCase):
         self.assertTrue(all("not visible at the top" in f[4] for f in found), found)
 
     def test_b21_has_no_exclusion_in_sitecheck_json(self):
-        cfg = {"exclude": {"B21": ["/a/"], "B20": ["/"]}}
+        cfg = {"exclude": {"B21": ["/a/"]}}
         hidden = self.page(css=".ds-toc { visibility: hidden; }")
         self.assertEqual(len(self.run_check({"/a/": hidden}, "B21", cfg)), 3)  # an accessibility error stays
-        self.assertEqual(self.run_check({"/": self.page(x=300, toc=False), "/a/": self.page()}, "B20", cfg), [])
 
     def test_b21_a_page_navigation_hidden_on_a_phone_fails(self):
         found = self.run_check({"/a/": self.page(css="@media (max-width: 500px) { .ds-toc { display: none; } }")}, "B21")
@@ -94,10 +81,6 @@ class Layout(unittest.TestCase):
         html = self.page(toc=False).replace('<h2 id="b">B</h2>', '<h2 id="b">B</h2><h2 id="c">C</h2>')
         found = self.run_check({"/a/": html}, "B21")
         self.assertEqual(len(found), 3, found)
-
-    def test_b20_without_a_page_navigation_the_first_page_is_the_reference(self):
-        found = self.run_check({"/": self.page(toc=False), "/b/": self.page(x=300, toc=False)}, "B20")
-        self.assertEqual({f[0] for f in found}, {"/b/"})
 
     def test_b21_a_page_with_one_section_needs_no_page_navigation(self):
         html = self.page(toc=False).replace('<h2 id="b">B</h2>', "")

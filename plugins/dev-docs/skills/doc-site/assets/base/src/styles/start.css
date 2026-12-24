@@ -36,7 +36,7 @@
 .ds-card-grid:has(.ds-card--tasks) {
 	align-items: stretch; /* the audience cards have the same height (demo 3b) */
 }
-/* The hero title is the one display size of the site: one step of the scale above the h1 (Stripe, GitHub Docs:
+/* The hero title is the one display size of the site: one step of the scale above the h1 (large public docs sites:
    the start page of a help site opens with a large title and the search box under it). */
 .ds-start-hero h1 {
 	font-size: var(--ds-text-display);
@@ -174,7 +174,7 @@
 	padding: 0;
 	margin: var(--ds-space-4) 0 0;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); /* 3 columns at 1440 px, 2 at 820 px */
+	grid-template-columns: repeat(auto-fill, minmax(min(var(--ds-card-min), 100%), 1fr)); /* layout.css: a column drops under the card minimum */
 	gap: var(--ds-space-2);
 }
 .ds-topics a {
@@ -239,10 +239,7 @@
 .sl-markdown-content .ds-start-topic > p + p {
 	margin-top: var(--ds-space-2);
 }
-/* The start page has a wide column: the draft line runs over its whole width. */
-body:has(.ds-start-topics) .ds-draft-bar {
-	max-width: none;
-}
+/* The draft line has the measure on each page, also here (layout.css, rule 3). */
 
 /* ---------- Help line ---------- */
 .ds-help {

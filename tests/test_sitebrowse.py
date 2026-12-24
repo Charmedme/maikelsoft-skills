@@ -81,7 +81,7 @@ class Browser(Base):
         self.assertEqual(code, 0, found)
         self.assertEqual([f["rule"] for f in found], ["B13"])
         shots = sorted(p.name for p in (self.tmp / "shots").glob("*.png"))
-        self.assertEqual(len(shots), 24)  # 3 templates (start, how-to, 404) x 3 widths x 2 themes, 2 menus, 4 compare sheets
+        self.assertEqual(len(shots), 22)  # 3 templates (start, how-to, 404) x 3 widths x 2 themes, 2 menus, 2 sweep sheets
         self.assertIn("taken-390-dark.png", shots)
         self.assertIn("menu-390-light.png", shots)
 

@@ -8,10 +8,10 @@ Research B measured these 4 sites on 2026-12-20 (B §4.1). Their values set the 
 
 | Site | Why | Values that the design uses |
 |---|---|---|
-| Cloudflare docs (Starlight) | A calm developer site on the same generator | Inter, 16/28 px body, 648 px text box, 84 characters per line, sidebar 300 px |
-| Linear docs | Strong identity with few means | Inter, 15/24 px, UI crops instead of full screenshots, TOC rail 250 px |
-| GOV.UK step by step | The model for a manual journey | 19/25 px body, one column, numbered steps on a line |
-| NL Design System handbook | Dutch public text for all readers | 19.2/28.8 px body, 76 characters per line |
+| Site A (a developer docs site built on Starlight) | A calm developer site on the same generator | Inter, 16/28 px body, 648 px text box, 84 characters per line, sidebar 300 px |
+| Site B (a product docs site) | Strong identity with few means | Inter, 15/24 px, UI crops instead of full screenshots, TOC rail 250 px |
+| Site C (a government design system) | The model for a manual journey | 19/25 px body, one column, numbered steps on a line |
+| Site D (a Dutch public design system handbook) | Dutch public text for all readers | 19.2/28.8 px body, 76 characters per line |
 
 ## 2. Fonts
 

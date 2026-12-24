@@ -50,6 +50,10 @@ With a call contract, the page has no H1 in the body: the title goes only in the
 
 In this tutorial, you <make X>. At the end, you have <visible result>.
 
+## What you will learn
+- <Verb and object: one result that the reader can do at the end.>
+- <3 to 6 results.>
+
 ## Before you start
 - <Exact tool and version.>
 - <Time: about N minutes.>
@@ -80,6 +84,7 @@ In this tutorial, you <make X>. At the end, you have <visible result>.
 ## Rules for this type
 
 - Give one path. Do not give options or alternatives.
+- Start with "What you will learn" (Dutch: "Wat je leert", or "Wat u leert"): 3 to 6 results, each with a verb first ("Create a board"). In Dutch, the infinitive comes last ("Een bord maken"). The reader then knows if the lesson fits. The page check of a doc set checks it (PC-OUTCOMES). A page for a child has no such list.
 - For a developer tutorial, make the tutorial safe to repeat. Use a new folder, test data, and a local or test environment. Never use production data. Pin the version of each tool and give the test data in the tutorial. The "Clean up" section removes each thing that the tutorial made, so that the learner can start again.
 - After a step that often fails, add one line: "If you see <message>, <fix>." The writer is responsible for the success of each step.
 - Show the expected result after each step, so that the reader knows that the step worked.

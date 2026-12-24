@@ -117,10 +117,13 @@ The reason: in run 1, a parent who was stuck had no next step (reviews A and B).
 
 | File | The site reads |
 |---|---|
-| `plan.md` | The columns of the table "Pages": `path`, `type`, `title` (the navigation label), `section` (the sidebar group), `reader`, `old_paths`, and `translate` (the scope of the owner). With more languages, `section_<lang>` gives the group name in that language. The groups have the order of the rows. Each old path gets a redirect |
+| `plan.md` | The columns of the table "Pages": `path`, `type`, `title` (the navigation label), `section` (the sidebar group). Also `reader`, `old_paths`, `translate` (the scope of the owner), `track`. With more languages, `section_<lang>` gives the group name in that language. The groups have the order of the rows. Each old path gets a redirect |
 | `index.md` | The parts of the start page: the title, the description, the lead (the first paragraph), and the hero image. Also the cards under the heading "Wat wil je doen?" ("What do you want to do?"), and the help line |
-| `style.md` | The decisions `pronoun`, `source_language`, and `tokens_file`, the column `banned` of the table "Terms" (the search synonyms), and `site_url` of the Design table |
+| `style.md` | The decisions `pronoun`, `source_language`, and `tokens_file`, the column `banned` of the table "Terms" (the search synonyms), and `site_url` of the Design table. It also reads the site options of G-plan: `live_versions`, `latest_url`, `sdk_languages`, `markdown_actions`, and `feedback_endpoint`. With `live_versions` 2 or more, an old build shows a banner with a link to `latest_url` |
 | `task-test.md` | The tables "Questions" and "Synonyms" (the search checks B16 and B17). A `gap` row has no answer page and no search words, because B16 needs a page for each search word |
+
+- The pages of one `track` follow each other in one section. The site shows "Stap <n> van <m>" ("Step <n> of <m>") above the title of each such page. The sidebar shows the track as one numbered group. The value `no` is no track.
+- The `description` of each page is also the one sentence of its card on the overview page of its section. So `doc-manual` writes a description that says what the reader finds on the page, without the name of the section.
 
 `doc-site` writes two parts of `style.md`: the Design table, and `tokens_file` with the path of its `tokens.css`, from the root of the repository (`docs-site/tokens.css`). `doc-manual` makes the diagrams with that file. The release run compares its hash with `tokens_hash` (PC-DRIFT).
 
@@ -140,3 +143,5 @@ Each rule of this file has a check of `doc-manual` and a check of `doc-site`. Bo
 | Example data | PC-EXAMPLE | A30 |
 | Contact data | PC-CONTACT | None: the site adds no contact data |
 | Question set | PC-TASKS | B16, B17 |
+| A track of pages | PC-PLAN-TRACK, PC-TRACK-NEXT | To add in `doc-site`: a check of the label "Stap <n> van <m>" and the next link |
+| More live versions | PC-SINCE (`applies_to` and the version labels) | To add in `doc-site`: a check of the banner of an old build, with its link to `latest_url` |

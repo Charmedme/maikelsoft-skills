@@ -2,7 +2,8 @@
 
 - B7: Ctrl+K and / open the search dialog. A click on the search box of the start page and the 404
   page opens it at 1440 px, and a tap opens it at 390 px (defect S2 of demo 2: the box did nothing).
-  Each known query of sitecheck.json "search" gives the expected page first.
+  Each known query of sitecheck.json "search" gives the expected page first. Each result row of the Pagefind UI
+  shows the path of its page above its snippet (src/pagefind-ui.mjs), so two pages with one title differ.
 - B16: each search term of a page (meta search-terms) and each search word of task-test.md finds a
   page with the Pagefind API.
 - B17: the reader types whole questions and other words. Each question of task-test.md, typed in the
@@ -26,6 +27,9 @@ import sitecheck_rules as rules
 JS = sitebrowse_js.JS
 TOP = 3  # B17: the answer page is in the first 3 results
 BOX = "ds-search-box button, .ds-search-box"
+# B7: the result rows of the Pagefind UI, and the rows with a path line.
+PATHS = ("() => { const rows = [...document.querySelectorAll('dialog[open] .pagefind-ui__result')]; return [rows.length, "
+         "rows.filter(r => (r.querySelector('[data-ds-result-path]')?.textContent || '').trim()).length]; }")
 
 
 def _path(url) -> str:
@@ -82,7 +86,8 @@ def b7_search(run):
                                                    "does not open the search (the click must not reach the window)")
             c2.close()
     lang = pg.evaluate("() => document.documentElement.lang")
-    for q in [*run.cfg.get("search", []), {"query": "zzqxjw"}]:  # the last query has no result: its message only
+    terms = [t.split(",")[0].strip() for t in list(getattr(run, "terms", {}).values()) if t.strip()][:1]
+    for q in [*run.cfg.get("search", []), *({"query": t} for t in terms), {"query": "zzqxjw"}]:  # the last query has no result: its message only
         run.goto(pg, route)
         pg.keyboard.press("Control+k")
         box = pg.locator("dialog[open] input:visible, [role=dialog] input:visible").first
@@ -99,6 +104,10 @@ def b7_search(run):
                 break
         if q.get("expect") and _path(first) != _path(q["expect"]):
             run.add(route, "error", "B7", f"Search '{q.get('query')}': first result {first}, expected {q['expect']}")
+        rows, paths = pg.evaluate(PATHS)
+        if rows > paths:
+            run.add(route, "error", "B7", f"Search '{q.get('query')}': {rows - paths} of {rows} result rows have no path "
+                                          "line (the section of the page above the snippet)")
         if lang.lower().startswith("nl") and (m := rules.EN_PHRASES.search(text)):
             run.add(route, "error", "B7", f"Search '{q.get('query')}': English result text '{m.group(0)}' on a Dutch page")
     ctx.close()

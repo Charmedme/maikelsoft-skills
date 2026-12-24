@@ -4,7 +4,7 @@
 Usage:
     python3 build_site.py --pages docs/manual --meta docs/_meta/manual --out docs-site
                           [--profile manual|developer] [--lang nl|en] [--title TEXT] [--product NAME]
-                          [--accent HEX] [--design calm|warm] [--site-url URL] [--version TEXT]
+                          [--accent HEX] [--design calm|warm] [--variant NAME] [--site-url URL] [--version TEXT]
                           [--report-url URL] [--fonts DIR] [--drafts] [--samples] [--force] [--today YYYY-MM-DD]
 
 Use it when the project allows no Node toolchain, with one language and fewer than about 60 pages
@@ -16,7 +16,8 @@ picture pair of diagram.py, and a stdlib search index with the Pagefind file nam
 (site_search.py), so that sitecheck.py and sitebrowse.py check it as they check a Starlight site.
 A page with status draft is left out, unless --drafts. --fonts is a folder with the woff2 files of
 the pinned @fontsource-variable packages; build_site.py checks their SHA-256 against
-assets/versions.json. --samples builds the sample manual of assets/samples/ (the visual review); the
+assets/versions.json. --variant gives the site one design variant of assets/variants with its own fonts
+(references/variants.md). --samples builds the sample manual of assets/samples/ (the visual review); the
 filled sample set goes into sample-set/ of --out.
 A foreign set (not made by doc-manual) works too: foreignset.py maps its front matter keys and type values
 (the Decisions fm_map and type_map of style.md come first), a page without a title takes its H1 with a
@@ -50,6 +51,7 @@ import site_search as search  # noqa: E402
 import site_html as sh  # noqa: E402
 import site_theme as theme  # noqa: E402
 import sitetokens  # noqa: E402
+import site_variant as svariant  # noqa: E402
 import foreignset  # noqa: E402
 from sitecheck_rules import TYPES  # noqa: E402  (the types of page-types.md, check A19)
 
@@ -247,7 +249,13 @@ class FontError(Exception):
 
 
 def fonts(args, dist: pathlib.Path, notes: list[str]) -> bool:
-    """Copy the woff2 files of --fonts after the SHA-256 check of versions.json. False without --fonts."""
+    """Copy the woff2 files of --fonts after the SHA-256 check of versions.json. False without --fonts.
+    A variant has its own font files and font faces (svariant.check compared their SHA-256), so False too."""
+    if args.variant:
+        (dist / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
+        for path in svariant.font_files(args.variant):
+            shutil.copyfile(path, dist / "assets" / "fonts" / path.name)
+        return False
     if not args.fonts:
         notes.append("note: no --fonts, so the site shows the fallback faces (Arial metrics), not Inter")
         return False
@@ -298,8 +306,8 @@ def neighbours(groups: list[dict], readers: dict, route: str):
 def build(args) -> tuple[int, list[str]]:
     """Build the site into args.out. Return (exit code, report lines)."""
     s = sh.STRINGS[args.lang]
-    themes = sitetokens.palette(args.accent, args.design)
-    problems = sitetokens.check(themes)
+    themes = svariant.themes(svariant.load(args.variant)) if args.variant else sitetokens.palette(args.accent, args.design)
+    problems = svariant.check(args.variant) if args.variant else sitetokens.check(themes)
     if problems:
         return 2, ["build_site: a contrast ratio fails: " + "; ".join(problems)]
     dist = args.out / "dist"
@@ -322,11 +330,14 @@ def build(args) -> tuple[int, list[str]]:
         with_fonts = fonts(args, dist, notes)
     except FontError as e:
         return 1, [f"build_site: font {e}"]
-    tokens = sitetokens.tokens_css(themes, args.profile, "inter", args.design)
+    tokens = tokens_css(args, themes)
     faces = re.sub(r"/\*.*?\*/", "", (ASSETS / "base" / "src" / "styles" / "fonts.css").read_text(encoding="utf-8"),
                    flags=re.DOTALL).strip() + "\n"
     light = "\n".join(f"\t--ds-{k}: {v};" for k, v in themes["light"].items()) + "\n"
-    files = {"tokens.css": tokens, "site.css": theme.css(light, faces, with_fonts), "site.js": theme.JS}
+    skin = svariant.static_css(args.variant) if args.variant else ""  # after the rules of the base, so the skin wins
+    options = svariant.layout(svariant.load(args.variant) if args.variant else None)  # the layout options of layout.md
+    tabbed = options["header"] == "tabs"
+    files = {"tokens.css": tokens, "site.css": theme.css(light, faces, with_fonts) + skin, "site.js": theme.JS}
     for name, text in files.items():
         (dist / "assets" / name).write_text(text, encoding="utf-8")
     index = pages[args.start_rel]
@@ -337,7 +348,7 @@ def build(args) -> tuple[int, list[str]]:
     words = index.title.split()
     product = args.product or (words[0] if len(words) == 2 and words[1].lower() in ("handleiding", "manual", "docs") else "")
     site = {"title": args.title or index.title, "product": product, "url": args.site_url, "version": args.version,
-            "report_url": args.report_url}
+            "report_url": args.report_url, "outline": options["outline"]}
     kinds: dict[str, str] = {}
     screen = lambda url: kinds[url] in SCREEN_KINDS if kinds.get(url) else smd.is_screen(url)  # noqa: E731
     for page in pages.values():
@@ -360,7 +371,8 @@ def build(args) -> tuple[int, list[str]]:
         out = dist / page.route.strip("/") / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(sh.shell(args.lang, s, site, page.route, body, sh.sidebar(groups, page.route), title,
-                                page.front.get("description", ""), meta), encoding="utf-8")
+                                page.front.get("description", ""), meta,
+                                sh.tabs(groups, page.route, site["title"]) if tabbed else ""), encoding="utf-8")
         plain = re.sub(r"</?(?:strong|em|code|a|kbd|span|mark|b|i|small)\b[^>]*>", "", page.html if not start else body)
         plain = re.sub(r"<[^>]+>", " ", plain)
         entries.append(search.page_entry(page.route, page.title, page.front.get("search_terms", ""),
@@ -369,7 +381,7 @@ def build(args) -> tuple[int, list[str]]:
     tasks = [x for c in start_data["cards"] for x in c["links"]]
     (dist / "404.html").write_text(sh.shell(args.lang, s, site, "/404.html", sh.not_found_body(s, site, tasks),
                                             sh.sidebar(groups, ""), f"{s['nf_title']} | {site['title']}",
-                                            s["nf_desc"], {}), encoding="utf-8")
+                                            s["nf_desc"], {}, sh.tabs(groups, "", site["title"]) if tabbed else ""), encoding="utf-8")
     (dist / "pagefind").mkdir()
     (dist / "pagefind" / "pagefind-entry.json").write_text(search.entry_json(args.lang, len(entries)), encoding="utf-8")
     (dist / "pagefind" / "index.json").write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")),
@@ -380,7 +392,9 @@ def build(args) -> tuple[int, list[str]]:
                                       + "</urlset>\n", encoding="utf-8")
     (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {args.site_url.rstrip('/')}/sitemap.xml\n",
                                      encoding="utf-8")
-    (dist / "favicon.svg").write_text(FAVICON.replace("{a}", themes["light"]["accent"]), encoding="utf-8")
+    mark = themes["light"]  # a variant has a brand colour with its own text colour
+    (dist / "favicon.svg").write_text(FAVICON.replace("{a}", mark.get("brand", mark["accent"])).replace("#fff", mark.get("on-brand", "#fff")),
+                                      encoding="utf-8")
     write_meta(args, themes, groups, nav, site["title"])
     if start_data["cards"] and not 8 <= plan.task_count(start_data) <= 12:
         notes.append("note: the start page has fewer than 8 or more than 12 tasks (site-rules.md, section 8)")
@@ -404,6 +418,13 @@ def site_path(path: pathlib.Path, out: pathlib.Path) -> str:
     return os.path.relpath(a, b).replace(os.sep, "/") if common != pathlib.Path(common.anchor) else a.as_posix()
 
 
+def tokens_css(args, themes: dict) -> str:
+    """tokens.css of the base design, or of the variant of --variant."""
+    if args.variant:
+        return svariant.tokens_css(args.variant, args.profile, args.design)
+    return sitetokens.tokens_css(themes, args.profile, "inter", args.design)
+
+
 def write_meta(args, themes: dict, groups: list[dict], nav: dict, title: str = "") -> None:
     """nav.json, sitecheck.json (the keys of build_site.py; other keys stay), tokens.css, and tokens.json.
     The paths in sitecheck.json are relative to its folder (site_path)."""
@@ -421,9 +442,9 @@ def write_meta(args, themes: dict, groups: list[dict], nav: dict, title: str = "
         if task_test.is_file():
             cfg["task_test"] = site_path(task_test, out)
     cfg_file.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (out / "tokens.css").write_text(sitetokens.tokens_css(themes, args.profile, "inter", args.design), encoding="utf-8")
-    (out / "tokens.json").write_text(json.dumps(sitetokens.tokens_json(themes, args.profile, "inter", args.design),
-                                                indent=2) + "\n", encoding="utf-8")
+    (out / "tokens.css").write_text(tokens_css(args, themes), encoding="utf-8")
+    data = svariant.tokens_json(args.variant, args.profile) if args.variant else sitetokens.tokens_json(themes, args.profile, "inter", args.design)
+    (out / "tokens.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def parse_args(argv):
@@ -438,6 +459,7 @@ def parse_args(argv):
     ap.add_argument("--product")
     ap.add_argument("--accent", default=sitetokens.DEFAULT_ACCENT)
     ap.add_argument("--design", choices=["calm", "warm"], default="calm")
+    ap.add_argument("--variant", choices=svariant.names(), help="a design variant with its own fonts (references/variants.md)")
     ap.add_argument("--site-url", default="https://docs.example.com")
     ap.add_argument("--version")
     ap.add_argument("--report-url")

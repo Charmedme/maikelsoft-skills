@@ -12,7 +12,7 @@
 /* ---------- Cards ---------- */
 .ds-card-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(var(--ds-card-min), 100%), 1fr)); /* layout.css */
 	gap: var(--ds-space-4);
 	margin-top: var(--ds-space-5);
 }

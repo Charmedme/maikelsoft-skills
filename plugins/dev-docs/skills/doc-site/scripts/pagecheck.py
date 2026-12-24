@@ -64,7 +64,7 @@ TABLES = {
                  "Open decisions": ["id", "question", "owner", "date", "status"],
                  "Try-it servers": ["url", "sandbox"], "Design": ["key", "value"]},
     "plan.md": {"Pages": ["path", "type", "title", "section", "audience", "owner", "writer", "process",
-                          "status", "old_paths", "reader?", "translate?"],
+                          "status", "old_paths", "reader?", "translate?", "track?"],
                 "Roles": ["id", "title", "page"], "Processes": ["id", "title", "page"],
                 "Subtopics": ["id", "title", "section", "used_by", "methods"]},
     "labels.md": {"Labels": ["label_nl", "label_en", "screen", "source?", "status?", "proposal?"]},

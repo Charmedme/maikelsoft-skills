@@ -94,7 +94,40 @@ def sidebar(plan_rows: list[dict[str, str]], langs: list[str] | None = None,
         for group in result:
             if "items" in group:
                 group["collapsed"] = True
-    return result, {"readers": readers, "planned": planned, "groups": sections}
+    data = {"readers": readers, "planned": planned, "groups": sections}
+    if steps := track_steps(plan_rows):
+        data["tracks"] = steps
+    return result, data
+
+
+def track_steps(plan_rows: list[dict[str, str]]) -> dict[str, dict]:
+    """The step label of each page of a track (the column track of plan.md; "no" is no track), for nav.json:
+    {link: {"n": 2, "m": 3, "next": the link of the next page, or ""}}. PageTitle.astro shows "Stap 2 van 3"
+    above the h1, and A41 checks the label and the link to the next page. A track of one page has no label."""
+    tracks: dict[str, list[str]] = {}
+    for row in plan_rows:
+        name = (row.get("track") or "").strip()
+        if name and name.lower() != "no":
+            tracks.setdefault(name, []).append(pages.url(row["path"]))
+    return {link: {"n": i + 1, "m": len(links), "next": links[i + 1] if i + 1 < len(links) else ""}
+            for links in tracks.values() if len(links) > 1 for i, link in enumerate(links)}
+
+
+def version_info(meta: pathlib.Path | None, site_url: str, version: str | None) -> dict:
+    """The banner of an old build, from the keys live_versions and latest_url of style.md (Decisions):
+    {"version": the version of this build, "latest_url": the build of the newest version}, or {} for no banner.
+    A build is old when the set has 2 live versions or more and latest_url is another build than site_url.
+    nav.json and sitecheck.json get the value: PageTitle.astro shows the banner, and A42 checks it."""
+    style = meta / "style.md" if meta else None
+    if style is None or not style.is_file():
+        return {}
+    keys = {(r.get("key") or "").strip(): (r.get("value") or "").strip()
+            for r in pages.table(style.read_text(encoding="utf-8"), "Decisions")}
+    live = int(keys["live_versions"]) if keys.get("live_versions", "").isdigit() else 1
+    latest = keys.get("latest_url", "")
+    if live < 2 or not re.match(r"^https?://", latest) or latest.rstrip("/") == (site_url or "").rstrip("/"):
+        return {}
+    return {"version": version or "", "latest_url": latest}
 
 
 def _section(group: dict, index: int, child: bool) -> dict:

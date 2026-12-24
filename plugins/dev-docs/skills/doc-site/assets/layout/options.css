@@ -1,0 +1,370 @@
+/* The layout options of doc-site (references/layout.md, "Layout options"). One block is one named value of one
+   group: it starts at its "@option group=value" line and ends at the next one. scaffold.py and build_site.py copy
+   the blocks of the values of a site into the site. The first value of a group is the base layout: it has no
+   block. Each rule has the selectors of the Starlight profile and of the static profile. A block keeps the rules
+   of layout.md: one left edge, the measure of running text, no sideways scroll of the page, a header of 80 px
+   at most, and a page navigation that shows from the top of the page. */
+
+/* @option header=tabs: the sections of the site are tabs in the header, and the sidebar shows the section of the page */
+.ds-tabs {
+	display: none;
+}
+@media (min-width: 50rem) {
+	:root {
+		--sl-nav-height: 5rem;
+		--ds-header: 5rem;
+	}
+	header.header {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) 2.25rem;
+		padding-block: 0;
+	}
+	header.header > .header {
+		height: auto;
+	}
+	.ds-header {
+		flex-wrap: wrap;
+		row-gap: 0;
+		align-content: stretch;
+	}
+	.ds-header > .ds-tabs {
+		flex: 0 0 100%;
+		height: 2.25rem;
+	}
+	/* The first tab starts at the left edge of the header. The small padding of the row keeps the focus ring whole. */
+	.ds-tabs {
+		display: flex;
+		align-items: stretch;
+		gap: var(--ds-space-6);
+		min-width: 0;
+		margin-inline: -0.25rem;
+		padding-inline: 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.ds-tabs a {
+		display: flex;
+		align-items: center;
+		border-bottom: 2px solid transparent;
+		color: var(--ds-muted);
+		font-size: var(--ds-text-small);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.ds-tabs a:hover {
+		color: var(--ds-text);
+	}
+	.ds-tabs a[aria-current='true'] {
+		border-bottom-color: var(--ds-accent);
+		color: var(--ds-text);
+		font-weight: 650;
+	}
+	/* The row cuts what is outside it, so the focus ring is inside the tab. */
+	.ds-tabs a:focus-visible {
+		outline-offset: -2px;
+	}
+	/* Under 64rem the row has less room: smaller tabs. When the tabs still do not fit, the row scrolls. */
+	@media (max-width: 63.99rem) {
+		.ds-tabs {
+			gap: var(--ds-space-4);
+		}
+		.ds-tabs a {
+			font-size: var(--ds-text-xs);
+		}
+	}
+	/* A page of a section: the sidebar shows this section, and the pages that are in no section. */
+	.sidebar-content:has(.top-level > li > details [aria-current='page']) .top-level > li:has(> details):not(:has([aria-current='page'])),
+	.ds-sidebar .top-level:has([aria-current='page']) > li:not(:has([aria-current='page'])) {
+		display: none;
+	}
+}
+
+/* @option sidebar=labels: each group is open, and its name is a small label, not a row */
+.sidebar-content .top-level > li > details > summary {
+	pointer-events: none;
+	padding-block: var(--ds-space-1);
+}
+.sidebar-content .top-level > li > details > summary .caret {
+	display: none;
+}
+.sidebar-content .top-level > li > details > summary .large,
+.ds-sidebar .large {
+	font-size: var(--ds-text-xs);
+	font-weight: 650;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ds-muted);
+}
+.sidebar-content .top-level > li > details > ul {
+	border-inline-start: 0;
+	padding-inline-start: 0;
+}
+/* A page that is in no group is a link, so it looks as the other links, not as a label. */
+.sidebar-content .top-level > li > a.large {
+	font-family: var(--ds-font-ui, var(--sl-font));
+	font-size: var(--ds-text-nav);
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* @option sidebar=tree: the pages of a group hang on a guide line under the name of the group */
+.sidebar-content .top-level > li > details > ul,
+.ds-sidebar .top-level > li > ul {
+	margin-inline-start: var(--ds-space-3);
+	padding-inline-start: var(--ds-space-2);
+	border-inline-start: 1px solid var(--ds-border-strong);
+}
+.sidebar-content .top-level > li > details > ul a,
+.ds-sidebar .top-level > li > ul a {
+	border-radius: 0 var(--ds-radius-control) var(--ds-radius-control) 0;
+}
+
+/* @option sidebar=boxed: each group stands in its own box */
+.sidebar-content .top-level > li:has(> details),
+.ds-sidebar .top-level > li {
+	margin-block: var(--ds-space-3);
+	padding: var(--ds-space-2);
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-bg);
+}
+
+/* @option outline=inline: the page navigation is a list under the title of the page, and there is no column on the right */
+:root {
+	--ds-outline: inline; /* B21 and B23 of sitebrowse.py read this name */
+}
+:root, :root[data-has-toc] {
+	--sl-mobile-toc-height: 0rem;
+}
+.right-sidebar-container, .ds-toc, .ds-tocbar {
+	display: none !important;
+}
+@media (min-width: 72rem) {
+	.main-pane,
+	:root[data-has-toc]:has(.right-sidebar-panel starlight-toc li:nth-child(3)) .main-pane {
+		width: min(100%, var(--ds-content-max) + 2 * var(--ds-gutter)) !important;
+	}
+	.ds-page {
+		grid-template-columns: minmax(0, var(--ds-content-max));
+	}
+}
+.ds-outline {
+	max-width: var(--ds-measure);
+	margin-top: var(--ds-space-5);
+	padding: var(--ds-space-3) var(--ds-space-4);
+	border: 1px solid var(--ds-outline-border, var(--ds-border));
+	background: var(--ds-outline-bg, transparent);
+	border-radius: var(--ds-radius-block);
+	font-family: var(--ds-font-ui, var(--sl-font));
+	font-size: var(--ds-text-small);
+}
+.ds-content > .ds-outline {
+	margin: 0 0 1.75rem;
+}
+.ds-outline__label {
+	margin: 0 0 var(--ds-space-1);
+	font-size: var(--ds-text-xs);
+	font-weight: 650;
+	color: var(--ds-muted);
+}
+.ds-outline ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	columns: 2 14rem;
+	column-gap: var(--ds-space-6);
+}
+.ds-outline li {
+	margin: 0;
+	break-inside: avoid;
+}
+.ds-outline a {
+	display: block;
+	padding-block: var(--ds-space-1);
+	color: var(--ds-link, var(--ds-accent));
+	text-underline-offset: 0.2em;
+}
+
+/* @option density=compact: less space between the blocks and in the rows */
+:root {
+	--ds-space-3: 0.625rem;
+	--ds-space-4: 0.75rem;
+	--ds-space-5: 1rem;
+	--ds-space-6: 1.25rem;
+	--ds-space-8: 1.5rem;
+	--ds-space-10: 2rem;
+	--ds-space-12: 2.25rem;
+	--ds-space-16: 3rem;
+	--ds-leading-body: 1.5;
+}
+body {
+	line-height: 1.5;
+}
+.ds-sidebar .top-level > li {
+	margin-bottom: 1rem;
+}
+.ds-sidebar a {
+	padding-block: 0.25rem;
+}
+
+/* @option density=spacious: more space between the blocks and in the rows */
+:root {
+	--ds-space-5: 1.5rem;
+	--ds-space-6: 1.75rem;
+	--ds-space-8: 2.5rem;
+	--ds-space-10: 3rem;
+	--ds-space-12: 3.75rem;
+	--ds-space-16: 5rem;
+	--ds-leading-body: 1.7;
+}
+.sidebar-content a, .ds-sidebar a {
+	padding-block: 0.5rem;
+}
+.ds-body > :is(h2, .sl-heading-wrapper.level-h2), .sl-markdown-content > .sl-heading-wrapper.level-h2 {
+	margin-top: var(--ds-space-16);
+}
+
+/* @option hero=text: the start page begins with the title, the lead, and the search field, with no picture */
+.ds-start-hero__picture, .ds-hero__art {
+	display: none !important;
+}
+.ds-start-hero, .ds-hero {
+	grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* @option hero=search: the start page begins with a large search field, with no panel and no picture */
+.ds-start-hero__picture, .ds-hero__art {
+	display: none !important;
+}
+.ds-start-hero, .ds-start-hero.ds-start-hero--warm, .ds-hero {
+	grid-template-columns: minmax(0, 1fr) !important;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none !important;
+	box-shadow: none;
+}
+.ds-start-hero .ds-search-box, .ds-hero .ds-searchbtn {
+	max-width: var(--ds-measure);
+	min-height: 4rem;
+	font-size: var(--ds-text-lead);
+}
+
+/* @option hero=none: the start page begins as a text page, with the title and the lead. The search is in the header */
+.ds-start-hero__picture, .ds-hero__art, .ds-start-hero .ds-search-box, .ds-hero .ds-searchbtn {
+	display: none !important;
+}
+/* The hero has no search field, so the search button of the header shows on the start page too. */
+:root:has(.ds-start-hero) header site-search > button[data-open-modal] {
+	visibility: visible;
+}
+.ds-start-hero, .ds-start-hero.ds-start-hero--warm, .ds-hero {
+	grid-template-columns: minmax(0, 1fr) !important;
+	padding: 0 0 var(--ds-space-6);
+	border: 0;
+	border-bottom: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: none !important;
+	box-shadow: none;
+}
+
+/* @option topics=rows: the topics of the start page are rows, one under the other, with a rule between them */
+.ds-start-topics, .sl-markdown-content .ds-start-topics, .ds-topics {
+	display: block;
+}
+.sl-markdown-content .ds-start-topics > .ds-start-topic {
+	padding-block: var(--ds-space-5);
+	border-top: 1px solid var(--ds-border);
+}
+.ds-topics a {
+	padding-inline: 0;
+	border-width: 1px 0 0;
+	border-radius: 0;
+	background: none;
+}
+
+/* @option topics=blocks: each topic of the start page is a block with its own ground, two on a row at most */
+.ds-start-topics, .sl-markdown-content .ds-start-topics {
+	grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+	gap: var(--ds-space-4);
+}
+.sl-markdown-content .ds-start-topics > .ds-start-topic {
+	padding: var(--ds-space-5);
+	border: 1px solid var(--ds-card-border, var(--ds-border));
+	border-radius: var(--ds-radius-card);
+	background: var(--ds-card-bg, var(--ds-surface));
+	height: 100%;
+}
+/* The last block of an odd number fills its row, so the grid has no hole. */
+.sl-markdown-content .ds-start-topics > .ds-start-topic:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+/* The heading of a block starts at the top of the block. */
+.sl-markdown-content .ds-start-topics > .ds-start-topic > :first-child,
+.sl-markdown-content .ds-start-topics > .ds-start-topic > :first-child > :is(h2, h3) {
+	margin-top: 0 !important;
+}
+.ds-topics a {
+	padding: 1.25rem;
+}
+
+/* @option cards=rows: a card is a row with its title on the left and its links on the right. In a narrow content area the title stands above the links */
+.ds-card-grid, .ds-card-grid:has(.ds-card--tasks), .ds-cards {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+}
+.ds-card-grid > .ds-card, .ds-cards > .ds-card {
+	display: block;
+	padding: var(--ds-space-5) 0;
+	border-width: 1px 0 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+/* The row has no box, so its parts start at the left edge of the content. */
+.ds-card-grid > .ds-card--tasks > .ds-card__head, .ds-card-grid > .ds-card--tasks > .ds-card__links {
+	padding-inline: 0;
+}
+@container (min-width: 42rem) {
+	.ds-card-grid > .ds-card, .ds-cards > .ds-card {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 1fr);
+		gap: var(--ds-space-2) var(--ds-space-8);
+		align-items: start;
+	}
+}
+
+/* @option cards=large: a card is large, with room for a sentence, and two cards stand on a row at most */
+:root {
+	--ds-card-min: 20rem;
+}
+.ds-card-grid, .ds-cards {
+	gap: var(--ds-space-6);
+}
+.ds-card:not(.ds-card--tasks) {
+	padding: var(--ds-space-8);
+}
+.ds-card--tasks .ds-card__head {
+	padding: var(--ds-space-6) var(--ds-space-8) var(--ds-space-3);
+}
+.ds-card--tasks .ds-card__links {
+	padding-inline: var(--ds-space-8);
+	padding-bottom: var(--ds-space-5);
+}
+.ds-card__title, .ds-card h3 {
+	font-size: var(--ds-text-h3);
+}
+
+/* @option title=rule: a rule closes the title block of a page */
+.ds-title-block, .ds-content > .ds-lead {
+	padding-bottom: var(--ds-space-5);
+	border-bottom: 1px solid var(--ds-border);
+}
+
+/* @option lead=large: the lead of a page is larger than the text */
+.ds-title-block .ds-lead, .ds-content > .ds-lead {
+	font-size: calc(1.15 * var(--ds-text-lead));
+	line-height: var(--ds-leading-snug);
+}

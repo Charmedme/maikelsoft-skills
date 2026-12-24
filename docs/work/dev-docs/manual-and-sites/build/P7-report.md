@@ -43,7 +43,7 @@ The sync copied `language.md`, `gates.md`, `style-template.md`, `doccheck.py`, `
 7. **Sidebar (finding 1).** The pane is `position: fixed` and as high as the viewport, so a full-page screenshot cut it. A gradient on `.main-frame` from 800 px paints the same column.
 8. **Arrow (finding 2).** `text-decoration: none` on `::after` does not stop the underline of the parent link. The underline moved to `.ds-card__label`.
 9. **Fixture of case 29.** `build_site()` of `tests/test_sitecheck.py` writes the clean site, and a scratch script plants the 8 faults. `sitecheck.py` finds all 8. The fixture has no copy of `doccheck.py`, so the skill uses its own copy.
-10. **Case 27.** A `tool_ran` check now proves the live fetch from docs.github.com. One judge assertion tests the fact marker or the source link. The last assertion says that `doc-howto` and `doc-manual` both pass.
+10. **Case 27.** A `tool_ran` check now proves the live fetch from a public docs site. One judge assertion tests the fact marker or the source link. The last assertion says that `doc-howto` and `doc-manual` both pass.
 11. **Fixes after the runs and the review.** A fresh reviewer gave 7 blocking findings. They were about the rules of an unattended run, the build order of step 7, and B13 in Check mode. Also about a missing `dist/` and the meaning of "nothing changed". I fixed each one. Case 28 failed J1, because the reply gave only the number of files. Step 5 and step 8 now ask for the whole file list. The Commands block now says that `--source` works only with `--lang both`, because the agent used it with `--lang nl` first.
 
 ## Command output

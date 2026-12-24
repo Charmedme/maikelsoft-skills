@@ -20,7 +20,7 @@
 }
 
 /* ---------- The phase line of a preview build (PageTitle.astro): a tag and one short sentence on one line,
-   under a 1 px rule, as the GOV.UK phase banner. No panel: the full bar took a third of a phone screen (run 1). */
+   under a 1 px rule, as a slim phase banner. No panel: the full bar took a third of a phone screen (run 1). */
 .ds-draft-bar {
 	display: flex;
 	align-items: baseline;
@@ -44,6 +44,29 @@
 	color: var(--ds-muted);
 	font-size: var(--ds-text-xs);
 	font-weight: 600;
+}
+
+/* The banner of an old build (A42) and the step label of a track page (A41): text on the page, no fixed bar
+   (B26), in the size of the meta row. The search result row shows the path of its page above the snippet (B7). */
+.ds-version-banner {
+	margin: 0 0 var(--ds-space-3);
+	padding: var(--ds-space-2) var(--ds-space-3);
+	border: 1px solid var(--ds-border-strong);
+	border-radius: var(--ds-radius-block, 8px);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-snug);
+	max-width: var(--ds-column);
+}
+.ds-track-step, .ds-overview__count {
+	margin: 0 0 var(--ds-space-1);
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	font-weight: 600;
+}
+.ds-result-path {
+	display: block;
+	color: var(--ds-muted);
+	font-size: var(--ds-text-xs);
 }
 
 /* ---------- Overview page of a section ---------- */
@@ -241,16 +264,7 @@
 .sl-markdown-content {
 	container-type: inline-size;
 }
-/* Each doc page has a wide main column, so that a screen can stand next to its step and each page starts
-   at the same x. Text blocks and the text of a step keep the line length of the profile (--ds-column). */
-:root {
-	--sl-content-width: min(56rem, 100%);
-}
-:root:not(:has(.ds-start-hero, .ds-dev-hero)) :is(.ds-title-block, .sl-markdown-content > :not(.ds-overview),
-	.sl-markdown-content > ol > li > :not(.ds-figure--screen), .pagination-links) {
-	max-width: var(--ds-column);
-}
-/* A page without the TOC rail has the same column as a doc page: theme.css, "TOC rail" (B20). */
+/* The width of the content area, the measure of the text blocks, and the wide blocks: layout.css. */
 /* A screen under its step shows at its CSS width: the width attribute of src/docs-html.mjs (half the pixels
    of a -2x file, 416 px high or less). It is never wider than the column. So a crop of 420 CSS px or more
    shows at 420 px or more at 1440 px (review A of demo 4, M1). No width: auto, because then a lazy image has
@@ -368,14 +382,16 @@
 	font-weight: 600;
 }
 
-/* A diagram pair shows at its natural width: the narrow file 340 px, the wide file 680 px from 72rem.
-   It is never scaled down, so its text stays 14 px (image-rules.md of doc-manual). */
+/* A diagram pair shows at its natural width: the narrow file 340 px, the wide file 680 px when the content
+   area has 680 px for it on each page (layout.md, "Breakpoints": 64rem to 72rem, and from 80rem). It is never
+   scaled down, so its text stays 14 px (image-rules.md of doc-manual). The media list is the same as the
+   source media of src/docs-html.mjs and Figure.astro. */
 .ds-figure--pair picture img {
 	width: 340px;
 	max-width: 100%;
 	height: auto;
 }
-@media (min-width: 72rem) {
+@media (min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem) {
 	.ds-figure--pair picture:has(source) img {
 		width: 680px;
 	}

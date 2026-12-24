@@ -27,6 +27,7 @@ export default defineConfig({
 				'./src/styles/components.css',
 				'./src/styles/start.css',
 				'./src/styles/sections.css',@@DESIGN_CSS@@
+				'./src/styles/layout.css',@@LAYOUT_CSS@@
 				'./src/styles/site.css',
 				'./src/styles/print.css',
 			],
@@ -34,7 +35,7 @@ export default defineConfig({
 				Head: './src/components/Head.astro',
 				Search: './src/components/Search.astro',
 				PageTitle: './src/components/PageTitle.astro',
-				Footer: './src/components/Footer.astro',
+				Footer: './src/components/Footer.astro',@@COMPONENTS@@
 			},
 			routeMiddleware: './src/route-data.ts',
 			tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },

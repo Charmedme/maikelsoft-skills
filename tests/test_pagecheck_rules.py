@@ -247,7 +247,7 @@ class BothSides(Fixture):
 
     def test_each_check_of_the_contract_exists_on_its_side(self):
         table = CONTRACT[CONTRACT.index("## Checks on both sides"):]
-        manual = " ".join((DOCS / "shared" / n).read_text(encoding="utf-8") for n in ("pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py"))
+        manual = " ".join((DOCS / "shared" / n).read_text(encoding="utf-8") for n in ("pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py", "pagecheck_content.py"))
         site = (DOCS / "skills" / "doc-site" / "scripts" / "sitecheck_rules.py").read_text(encoding="utf-8")
         site += (DOCS / "skills" / "doc-site" / "scripts" / "sitecheck.py").read_text(encoding="utf-8")
         for rule in re.findall(r"PC-[A-Z-]+[A-Z]", table):

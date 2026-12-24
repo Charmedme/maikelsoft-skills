@@ -5,7 +5,7 @@
 .starlight-aside {
 	--ds-callout: var(--ds-note);
 	--ds-callout-bg: var(--ds-note-bg);
-	/* A full 1 px border in a tint of the role colour, with the icon and the bold label (GitHub Primer). No thick
+	/* A full 1 px border in a tint of the role colour, with the icon and the bold label. No thick
 	   bar on one side: on a rounded box it bends into a curved shape at the corners (owner, run 2; A35). */
 	border: 1px solid color-mix(in srgb, var(--ds-callout) 45%, var(--ds-callout-bg));
 	border-radius: var(--ds-radius-block);
@@ -263,9 +263,10 @@
 .sl-markdown-content tr:nth-child(2n) {
 	background: none;
 }
-/* Under 600 px a table of 3 or more columns is a stack of cards: one card for each row, each cell
-   with its column name above the value. No row is a strip of one word for each line (B15). */
-@media (max-width: 37.49rem) {
+/* In a content area under 36rem (3 columns of --ds-cell-min, layout.css) a table of 3 or more columns is a stack
+   of cards: one card for each row, each cell with its column name above the value. No row is a strip of one
+   word for each line (B15). A container query: the table asks for the width of the content area. */
+@container (max-width: 35.99rem) {
 	.sl-markdown-content .ds-table--stack {
 		overflow: visible;
 		background: none;

@@ -12,9 +12,23 @@ import site from './site.json';
 // A manual shows one result for each page, without the sub-results of its headings: the headings of a
 // manual repeat on each page ("Stappen", "Controleren of het werkt"), so 3 or 4 rows for each page filled
 // a phone screen (review B of run 1). Developer docs keep the sub-results of their specific headings.
+// Each result row shows the path of its page (the meta value "path" of Breadcrumb.astro) above its snippet, so
+// two pages with one title differ in the list (B7). The path goes out of the metadata list, which shows the key.
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+function withPath(result) {
+	const path = result?.meta?.path;
+	if (!path) return result;
+	const { path: _, ...meta } = result.meta;
+	const line = `<span class="ds-result-path" data-ds-result-path>${escape(path)}</span> `;
+	return { ...result, meta, excerpt: line + result.excerpt };
+}
+
 export class PagefindUI extends Base {
 	constructor(opts) {
 		const sub = site.profile === 'developer' ? opts.showSubResults : false;
-		super({ ...opts, showSubResults: sub, processTerm: (term) => clean(term, document.documentElement.lang, words) });
+		const own = opts.processResult;
+		super({ ...opts, showSubResults: sub, processTerm: (term) => clean(term, document.documentElement.lang, words),
+			processResult: (result) => withPath(own ? own(result) ?? result : result) });
 	}
 }

@@ -18,14 +18,14 @@ Read this file in step 1 of each mode. It gives the design system of the scaffol
 
 ## 1. Visual target
 
-These 4 sites set the defaults.
+These 4 kinds of site set the defaults.
 
 | Site | Why | Values that the design uses |
 |---|---|---|
-| Cloudflare docs (Starlight) | A calm developer site on the same generator | Inter, 16/28 px body, 648 px text box, 84 characters per line, sidebar 300 px |
-| Linear docs | Strong identity with few means | Inter, 15/24 px, UI crops instead of full screenshots, TOC rail 250 px |
-| GOV.UK step by step | The model for a manual journey | 19/25 px body, one column, numbered steps on a line |
-| NL Design System handbook | Dutch public text for all readers | 19.2/28.8 px body, 76 characters per line |
+| Site A: a developer site on Starlight | A calm developer site on the same generator | Inter, 16/28 px body, 648 px text box, 84 characters per line, sidebar 300 px |
+| Site B: a product docs site | Strong identity with few means | Inter, 15/24 px, UI crops instead of full screenshots, TOC rail 250 px |
+| Site C: a public service guide | The model for a manual journey | 19/25 px body, one column, numbered steps on a line |
+| Site D: a Dutch public design handbook | Dutch public text for all readers | 19.2/28.8 px body, 76 characters per line |
 
 ## 2. Fonts
 
@@ -41,11 +41,11 @@ These 4 sites set the defaults.
 
 Each role is a semantic token in `tokens.css` and in the DTCG file `tokens.json`. The ratios use the WCAG formula. B4 checks them again in the browser.
 
-**Cool neutrals.** The neutrals are near grey and slightly cool, as Radix slate and Tailwind zinc. The formula is OKLCH with one fixed hue of 268 degrees and a fixed lightness `L` and chroma `C` for each role (next table). The neutrals do not take the hue of the accent: in run 2, an orange brand could tint the page brown. In dark, each raised part is a step of 0.03 to 0.04 in lightness above the part under it (R3-07).
+**Cool neutrals.** The neutrals are near grey and slightly cool, as the cool grey scales of common design systems. The formula is OKLCH with one fixed hue of 268 degrees and a fixed lightness `L` and chroma `C` for each role (next table). The neutrals do not take the hue of the accent: in run 2, an orange brand could tint the page brown. In dark, each raised part is a step of 0.03 to 0.04 in lightness above the part under it (R3-07).
 
 **Near grey (NEUTRAL).** `bg`, `surface`, `sunken`, and `border` have an OKLCH chroma of 0.011 or less, in light and in dark, for each design. Each neutral role has a chroma of 0.02 or less, and `bg` 0.005 or less. A role with a chroma above 0.005 has a hue from 240 to 290. The report ends with the line "warmest neutral hue" (R3-06, R3-09). The light page is almost white, and the dark page is almost black, never brown or olive. The reason: the cream surfaces of the old warm design (chroma 0.02 at hue 75, dark `bg` #16120D) read as "brownish grey" to the owner.
 
-Radix advises care with saturated greys for an app background, "especially in dark mode". IBM Carbon uses #FFFFFF and #F4F4F4 in light, and #161616 and #262626 in dark. `sitetokens.py` stops with exit 1 when a role has more chroma.
+Design systems advise care with saturated greys for an app background, most of all in dark mode. A large design system uses #FFFFFF and #F4F4F4 in light, and #161616 and #262626 in dark. `sitetokens.py` stops with exit 1 when a role has more chroma.
 
 **Each pair, each theme.** `python3 scripts/sitetokens.py --accent <hex> --design <design> --format report` prints each pair of the ratio list with its ratio and `pass` or `FAIL`, for light and dark. Put this output in the report of the site. The list has text, muted, accent, and `border-strong` on the page surfaces. It also has text on `accent-soft` and `note-bg`, each callout, each section colour, and the hero.
 
@@ -58,7 +58,7 @@ For each hue from 0 to 345 degrees, in steps of 15 degrees, in both designs, the
 - `border` on `bg`: 1.55 and 1.79 (the list asks 1.5)
 - `surface` on `bg`: 1.09 and 1.09 (the list asks 1.08)
 
-**Visible layers.** A card, the hero, and the sidebar differ from the page by a surface step of 1.08:1 or more. A line between parts has 1.5:1 or more on `bg`. The reason: with a step of 1.05 and a line of 1.35:1, the light theme of run 1 looked flat, "white on white" (review C). Primer uses a border of 1.43:1 and Starlight a gray of 1.76:1 (research-run2.md).
+**Visible layers.** A card, the hero, and the sidebar differ from the page by a surface step of 1.08:1 or more. A line between parts has 1.5:1 or more on `bg`. The reason: with a step of 1.05 and a line of 1.35:1, the light theme of run 1 looked flat, "white on white" (review C). A design system uses a border of 1.43:1 and Starlight a gray of 1.76:1 (research-run2.md).
 
 So each brand hue keeps the contrast rules.
 
@@ -110,7 +110,7 @@ Rules: one accent colour. A status colour appears only in a callout or a badge, 
 | Small (captions, meta) | 15 | 14 | 400 | 1.4 |
 | Code | 15 | 14 | 400 | 1.6 |
 
-The sizes follow one scale with the ratio 1.2 from the body size (Utopia: 1.2 to 1.25, R3-03). The text column is 624 px (manual) or 720 px (developer), so a line has 60 to 75 characters (R3-02). The site uses 3 weights only: 400, 600, and 700. Letter spacing: -0.01em on h1 and h2, 0 on body text.
+The sizes follow one scale with the ratio 1.2 from the body size (a fluid type scale uses 1.2 to 1.25, R3-03). Running text keeps the measure of `layout.md`: 32 times the body size (576 px manual, 512 px developer). So a line has about 66 characters and 75 at most. The site uses 3 weights only: 400, 600, and 700. Letter spacing: -0.01em on h1 and h2, 0 on body text.
 
 - **Spacing.** A 4 px scale: the token `--ds-space-N` is N x 4 px (4, 8, 12, 16, 20, 24, 32, 40, 48, 64). A margin or a padding of the stylesheets takes a token, not a loose value. So does a gap (R3-04). Paragraph gap 16 px (manual 20). 48 px before an h2, 32 px before an h3, 12 px between a heading and its text.
 - **Radius.** 6 px for controls and nav items, 8 px for code blocks and callouts, 12 px for cards.
@@ -121,16 +121,19 @@ The sizes follow one scale with the ratio 1.2 from the body size (Utopia: 1.2 to
 
 ## 5. Layout
 
-The breakpoints are the breakpoints of Starlight: 50rem (800 px) for the sidebar and 72rem (1152 px) for the TOC rail. The design follows them, because other values need copies of Starlight components, and such a copy breaks at a Starlight upgrade.
+`references/layout.md` has the layout system: four rules, the tokens, the breakpoints and the content that sets them, and the width of each block. `layout.css` of the scaffold applies it, and `site_theme.py` for the static profile. In short:
+
+- The content starts one gutter after the sidebar, on each page type. It never moves to the middle.
+- The content area grows to the TOC column, else to the right page padding, up to `--ds-content-max` (960 px).
+- Running text keeps the measure (about 66 characters). Tables, screen images, diagrams, code, and card grids can use the whole content area. They start at the text edge and grow to the right.
+- Breakpoints come from the content: the sidebar from 800 px, the TOC column from 1152 px. Card grids drop a column under `--ds-card-min`, and a table becomes a stack under 36rem of content area.
 
 | Width | Layout |
 |---|---|
-| 1152 px and more | Sidebar 280 px, main column of 896 px or less, TOC rail 240 px, gaps 48 px, total 1440 px or less. Text blocks keep the text column (manual 680 px, developer 720 px), so each page starts at the same x. A page without the rail (start, 404, overview) keeps the place of the rail empty. So its column has the same x and width as a doc page (B20) |
-| 800-1151 px | Sidebar and text. The TOC is a disclosure bar under the header, with the Starlight UI string of the page language ("Op deze pagina", "On this page"). It shows from the top of the page and is in the Tab order (B21) |
+| 1152 px and more | Sidebar 280 px, the content area, the TOC column of 240 px. The content area is 564 px at 1152 px and 960 px at most. A page without the TOC column has a wider content area, with the same left edge |
+| 800-1151 px | Sidebar and the content area. The TOC is a disclosure bar under the header, with the Starlight UI string of the page language ("Op deze pagina", "On this page"). It shows from the top of the page and is in the Tab order (B21) |
 | below 800 px | One column. The sidebar is a drawer behind "Menu". The header is one row |
-| 390 px and less | Side padding 16 px. Code scrolls in its own box. Under 600 px, a table of 3 or more columns is a stack of cards. A table of 2 columns scrolls in a labelled box |
-
-The screenshot at 820 px shows the sidebar and the TOC disclosure, not the TOC rail.
+| 390 px and less | Side padding 16 to 18 px (the gutter). Code scrolls in its own box. A table of 3 or more columns is a stack of cards under 36rem of content area. A table of 2 columns scrolls in a labelled box |
 
 **A step with a screen image.** The image stands under the text of its step, at each width, inside the text column. It shows at its CSS width: half the pixels of a `-2x` file, with the density descriptor `2x` in `srcset`, so it is sharp. It is 416 px high or less (352 px on a page for a child), and never wider than the column.
 
@@ -143,22 +146,24 @@ The scaffold gives these components and no others. A page uses only these.
 
 | Component | Spec |
 |---|---|
-| Header | 60 px high, `bg` with a bottom border. Site name in 17 px semibold, a search box with the hint "Ctrl K", the theme switch, the language switch |
+| Header | 60 px high, `bg` with a bottom border. Site name in 17 px semibold, a search box with the hint "Ctrl K", the theme switch, the language switch. The chrome budget: one bar of 80 px or less (B24), and no second bar that stays at the top (B25). No announcement strip, sign-up button, or product badge. No fixed box over the text (B26). At most 8 Tab stops before the content (B5) |
 | Sidebar | `surface` background. Group labels 15 px semibold `text`, sentence case. Items of 15 px (manual 16) with radius 6 and a padding of 6 by 12 px. A section of `plan.md` with 2 or more pages is a group. A section of one page is a direct link with the page title, in plan order, except a section for a child (A29). With more than 12 pages, only the group of the current page is open |
 | Active nav item | `accent-soft` background, `accent` text, and weight 600, so that colour is not the only sign. No bar on the side (A35) |
-| Title block | h1, a lead of one sentence, a meta row in 14 px `muted`. The meta row shows only real values: the check date only on a page with `status: ready`, and the edit link and "copy as Markdown" for developer docs. A preview build (`DOCS_SHOW_DRAFTS=1`) shows one phase line on each page (GOV.UK phase banner): a tag "Concept" and 8 words, one line at 390 px. A 1 px rule, no panel, no badge. A release build shows no line. `sitecheck.py --release` stops a release build with a draft page or the bar (A33) |
-| Callout | 4 kinds only: note, tip, caution, danger. A full 1 px border in a tint of the status colour and the tint background, no thick bar on one side (A35, GitHub Primer). An icon of 18 px and the label word in semibold. Padding 16 px and radius 8. One per screen at most |
+| Title block | h1, a lead of one sentence, a meta row in 14 px `muted`. The meta row shows only real values: the check date only on a page with `status: ready`, and the edit link and "copy as Markdown" for developer docs. A preview build (`DOCS_SHOW_DRAFTS=1`) shows one slim phase line on each page: a tag "Concept" and 8 words, one line at 390 px. A 1 px rule, no panel, no badge. A release build shows no line. `sitecheck.py --release` stops a release build with a draft page or the bar (A33) |
+| Step label | A page of a track shows "Stap 2 van 3" ("Step 2 of 3") above the h1, in 14 px semibold `muted`. The numbers come from the column `track` of `plan.md` (A41) |
+| Old-version banner | An old build shows one banner above the title on each page: the version and a link to the newest version. A 1 px `border-strong` box in 14 px text, not fixed (A42, B26) |
+| Callout | 4 kinds only: note, tip, caution, danger. A full 1 px border in a tint of the status colour and the tint background, no thick bar on one side (A35). An icon of 18 px and the label word in semibold. Padding 16 px and radius 8. One per screen at most |
 | Steps | Numbers of 28 px in a circle of `accent-soft`, a 2 px line between steps, the result line in `muted` under the step |
 | Code block | `surface` background, radius 8, a title bar with the file name or the language, a copy button. The theme of section 3, not a stock theme. Each syntax colour has 4.5:1 or more on the code background (B4). The copy button copies no prompt sign |
 | Table | Header row on `surface`, 15 px (developer 14), a 1 px line under each row, no zebra rows, no cell borders. Each table is in a box with `role="region"`, a label from the header row, and a fade at the edge when it scrolls. Under 600 px, a table of 3 or more columns is a stack of cards (B15). Each row is a card, with the column name above each value |
 | Card | Radius 12, a 1 px border, and a padding of 20 px. At least 240 px wide in a grid. A Lucide icon of 24 px in `accent` (`@lucide/astro` 1.94.0, ISC, stroke 1.75), a title of 18 px semibold, one line in `muted`. The whole card is one link. On hover: the border becomes `accent` |
 | Figure | The image or diagram, a caption in 15 px `muted`, an optional long description in a `details` element. A diagram pair of `diagram.py` shows the file of the active site theme, and the wide file from 1152 px. In Markdown, an image `<name>-narrow-light.svg` gives the same pair. A screen image has the frame and the zoom of "Screen images" under this table |
 | Breadcrumb | 14 px `muted`, a `/` separator in `border-strong`: the start page and the group. Each item is a link: the group links to the overview page of its section, in `accent`. The h1 names the page, so the trail stops at the group. It wraps and never cuts a word. A page on the top level of the sidebar shows only the start page. Then the h1 of each doc page starts at the same height |
-| Overview page of a section | `/<section>/` for each sidebar group of 2 or more pages without a page at that route (`src/pages/[...overview].astro`). The h1 is the section name. Task pages get a numbered card in plan order, and problem pages a "?" under "Lukt iets niet?". A panel in that colour shows the illustration of the slot, if there is one. On the overview of a section for a child, each card has a face: the first screen image of the page, else the icon. It is not in the search index |
+| Overview page of a section | `/<section>/` for each sidebar group of 2 or more pages without a page at that route (`src/pages/[...overview].astro`). The h1 is the section name, and task pages get a numbered card in plan order, and problem pages a "?" under "Lukt iets niet?". A panel in that colour shows the illustration of the slot, if there is one. On the overview of a section for a child, each card has a face: the first screen image of the page, else the icon. Each card has the first sentence of the description of its page, and a group of 5 pages or more shows its count (A40). It is not in the search index |
 | TOC rail | Only on a page with 3 h2 headings or more, at each width (`route-data.ts`). On such a page, the rail or the bar shows from the top of the page at each width, and Tab reaches it (B21). Never hide it until a scroll: run 3 did, and a keyboard user at the top of the page could not reach it. 240 px. Heading "On this page" from the UI strings, 13 px semibold `muted`. Items 14 px `muted`, the current item `accent` with a 2 px left bar |
 | Previous and next | Two cards of the card spec, side by side at 820 px and more, one column below. The label (Vorige, Volgende) in 13 px `muted`, the title in 16 px semibold. They follow `plan.md` and stay inside the pages of one reader: a page for a child never leads to a page for a parent |
 | Footer | 14 px `muted`: the version and the link "Klopt er iets niet?" or "Report an error", each only when the site has a real value. The owner is on the page "Over deze handleiding" |
-| Search dialog | A box of 640 px or less, radius 12, `bg`, a 1 px `border`. Results with the title in 15 px semibold and a snippet with the hit in `accent-soft`. Escape closes it, and the focus returns. Before the search, `src/pagefind-ui.mjs` drops the question words of `src/search.json` and replaces a banned word of the Terms table of `style.md` with its term. So a whole question finds its page (B17) |
+| Search dialog | A box of 640 px or less, radius 12, `bg`, a 1 px `border`. Results with the title in 15 px semibold and a snippet with the hit in `accent-soft`. Above the snippet, the path of the page (its section) in 13 px `muted` (B7). Escape closes it, and the focus returns. Before the search, `src/pagefind-ui.mjs` drops the question words of `src/search.json` and replaces a banned word of the Terms table of `style.md` with its term. So a whole question finds its page (B17) |
 | Language switch | A select in the header with the language names in their own language (Nederlands, English). It opens the same page in the other language |
 | 404 page | The site language, the h1 "Pagina niet gevonden" or "Page not found", the search box, and links to the start page and the top tasks. The page shows no task without a page yet |
 | Tabs, details, badge, kbd, UI label | Starlight components with the tokens. A badge only for "Optioneel" or "Optional", "Beta", or a version |
@@ -253,7 +258,7 @@ Step 7 of `doc-site`, and the Visual review mode. A fresh reviewer scores the sc
 
 **Screenshot set.** 5 templates at 390, 820, and 1440 px, light and dark: 30 images. The templates: the start page, a how-to page, a process or concept page, a reference page with a table, the 404 page. Each of these adds 6 images: a child page, a section overview, the API page, and a second start page. Each set adds the open menu at 390 px, light and dark: 2 images. B13 writes the list of the files to `shots.txt`.
 
-**Compare sheets.** B13 also makes 4 compare sheets, at 820 and 1440 px, in light and dark. A sheet has the top of each template, one under the other. A red line marks the x of the column of a doc page. On one shot alone, a column that moves between page types does not show (run 3).
+**Sweep sheets.** B13 also makes 2 sweep sheets, `sweep-light.png` and `sweep-dark.png`. A sheet has one row for each template and one column for each width from 320 to 1920 px. A blue line marks the left edge of the content, a red line the right edge, and a green line the measure. One shot alone does not show how the layout changes between widths and page types.
 
 `scaffold.py --meta` writes the routes as `templates` in `sitecheck.json`. Without them, `sitebrowse.py` takes the same kinds by doc type. `sitebrowse.py --checks B13` makes the set (step 7 of `SKILL.md`).
 
@@ -273,7 +278,7 @@ Both rubrics add 3 docs criteria:
 | Criterion | 3 | 2 | 1 |
 |---|---|---|---|
 | Reading comfort | Body size and line length match section 4, at each width | One template is too wide or too small | The text is hard to read at one width |
-| Calm | One accent, one callout per screen, at most one picture | One screen has a second callout or a strong colour | The page is busy or decorated |
+| Calm | One accent, one callout per screen, at most one picture. No promotion or sign-up item in the header, and no fixed box over the text. At 390 px, the first screen shows the h1, the lead, and the start of the text | One screen has a second callout or a strong colour | The page is busy or decorated, or the chrome takes the first screen |
 | Identity | 3 or more of 5 own choices. The choices: tinted neutrals with the accent, the font, the radius and cards, the code theme, the signature element | 1 or 2 own choices | No own choice: the site looks like a generic docs site (a stock Starlight, Docusaurus, or Material theme) |
 
 **Bar.** No criterion scores 1, Identity scores 3, and the average of the 9 criteria is 2.7 or more. An average of 2.5 can come by chance, and it does not make a site beautiful (review A of demo 4). Score each profile of the site on its own. G-design opens only at the bar. Up to 3 design rounds can change the CSS and the components of the site (step 7 of `SKILL.md`).
@@ -306,11 +311,12 @@ Run it once for each audience. A task passes when the agent finds the page and t
 You are a fresh reviewer. You did not build this site.
 Input: the screenshots in <folder> (name: <template>-<width>-<theme>.png, list: <folder>/shots.txt) and the sections 4 to 9 of <path of site-rules.md>.
 Open each file of shots.txt: each template, at each width, in light and in dark. Do not score from a sample.
-Compare the page types side by side on the compare sheets: the title and the text start on the red line on each template, with the same width. A template off the line scores Alignment 1.
+Judge the layout across the sweep sheets (sweep-light.png, sweep-dark.png) with the rules of <path of layout.md>: one blue line (left edge) on each template at each width, the content to the red line, the running text to the green line, each breakpoint change as layout.md says. A template off the blue line scores Alignment 1. An empty band, a jump between two widths, or a block that does not grow scores Density or Content fit 2 or 1.
 Rubric: if you have the skill ux-design:ui-craft, load it and use its mockup rubric and its set-level pass. Else use the built-in rubric of section 9. Add the 3 docs criteria of section 9.
 Question: "Score each criterion 1, 2, or 3, with one reason for each score. Give the average. Name each screenshot with a problem. Name each AI tell that you see."
 Design log: <path of design-log.md>. Do not ask to undo a fix of the log, unless its criterion scores 1.
 Focus (only after a stalled average): give findings for the criterion <weakest criterion> only.
+Chrome: name each promotion or sign-up item in the header, and each fixed box over the text. At 390 px, name each template where the first screen does not show the h1, the lead, and the start of the text.
 Use only the input. Do not change a file.
 Report: a table with criterion, score, and reason, then the average, then each finding as: screenshot, problem, fix.
 End with the list of the files that you opened.
@@ -335,13 +341,14 @@ docs-site/
 ├── src/content/docs/         pages of the root language, en/ for English, index.mdx, 404.mdx
 ├── src/content/i18n/nl.json  Dutch UI strings, with the Pagefind and Expressive Code keys
 ├── src/components/           Head (meta tags), Search (Ctrl K and /), PageTitle, Breadcrumb, Card, Footer, and more
-├── src/styles/               tokens.css (frozen at G-design), theme.css, components.css, content.css, fonts.css, print.css,
+├── src/styles/               tokens.css (frozen at G-design), theme.css, components.css, content.css, layout.css, print.css,
 │                             site.css (the fixes of this site: written once, never again, also not with --force)
 ├── tokens.json               the DTCG copy of the tokens
 ├── public/                   favicon.svg, robots.txt
 ├── scripts/                  doccheck.py, pagecheck.py, pagecheck_rules.py, pagecheck_readers.py, mdxstrip.py,
 │                             sitecheck.py, sitecheck_rules.py, sitecheck_nav.py, sitecheck_css.py, sitebrowse.py, sitebrowse_js.py,
-│                             sitebrowse_search.py, sitebrowse_layout.py, pngcheck.py, check-i18n.mjs
+│                             sitecheck_structure.py, sitebrowse_search.py, sitebrowse_layout.py, sitebrowse_sweep.py,
+│                             sitebrowse_chrome.py, pngcheck.py, check-i18n.mjs
 └── .github/workflows/        docs.yml (each pull request), docs-links.yml (lychee, weekly), in the Git root
 ```
 

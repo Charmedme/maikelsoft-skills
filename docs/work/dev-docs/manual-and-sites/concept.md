@@ -2,7 +2,7 @@
 
 Status: concept, version 5, approved by the owner on 2026-12-21 with one change: two new skills, not three (section 1.2). Date: 2026-12-21. Plugin: dev-docs 2.1.0. Owner decision Q1: the new skills go into dev-docs, not into a new plugin. The owner said "do not ask me questions", so each other decision has the recommended answer of the concept lead.
 
-Inputs: research A (writing), research B (sites), owner lessons 1-15, the review and verify reports of the Dutch manual, and `build_site.py` of the earlier run. Copies are in `sources/` next to this file, as `.txt` files so that the CI doccheck skips them. "A §5.4" means section 5.4 of research A, and "B §7.4" means section 7.4 of research B.
+Inputs: research A (writing), research B (sites), owner lessons 1-15, the review and verify reports of the Dutch manual, and `build_site.py` of the earlier run. Copies of the lessons, the reviews, and `build_site.py` are in `sources/` next to this file, as `.txt` files so that the CI doccheck skips them. The raw copies of research A and B are not in the repository. "A §5.4" means section 5.4 of research A, and "B §7.4" means section 7.4 of research B.
 
 This file gives the decisions. [The design file](design.md) gives the design system, the visual review, and the site checks. [The grill file](grill.md) gives the self-grill, the change log of the reviews, the checker rules, the formats, the headings, and the test plan.
 

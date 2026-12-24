@@ -1,9 +1,0 @@
-URL: https://vercel.com/geist/colors
-Fetched: 2026-12-22
-
-"100 - Default background" (Color 1, var(--ds-gray-100)); "On smaller UI elements like badges, you can use Color 2 or Color 3 as the background."
-"Color 4 - var(--ds-gray-400) - Default border". "Use solid gray by default."
-"Color 9 - var(--ds-gray-900) - Secondary text and icons". "Color 10 - var(--ds-gray-1000) - Primary text and icons".
-The page gives no hex values (CSS variables only). Secondary sources (search, unverified, not fetched): gray-1000 #171717, background-200 #fafafa, dark page #0A0A0A, dark text #EDEDED, dark default border #2E2E2E.
-
-Advice: Geist roles: step 1 page, 2-3 component fill, 4 border, 9 secondary text, 10 primary text; true neutral (no hue). Use the same ladder for the tokens (bg / surface / sunken / border / muted / text). Hex values are unverified: do not quote them as source.

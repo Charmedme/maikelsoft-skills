@@ -59,7 +59,7 @@ Put each open decision in one message. Give each decision a number, the recommen
 3. Click verb: nl=kies, en=select (recommended, the product runs on desktop and mobile).
 ```
 
-Write each answer in the Decisions table of `style.md`. Also ask which readers the product has: adults only, or also children (`manual-pages.md`, "Readers"). Ask if the product runs (`product_runs`), because the answer decides if a design image can go into a release.
+Write each answer in the Decisions table of `style.md`. Also ask which readers the product has: adults only, or also children (`manual-pages.md`, "Readers"). Ask for `audience_line`: one line about the reader and what the reader knows. The jargon test uses this line, so that no reviewer guesses the reader. Ask how many versions of the product the set covers at the same time (`live_versions`). Ask if the product runs (`product_runs`), because the answer decides if a design image can go into a release.
 
 Before the message of a Dutch manual, give `doc-ui-text` the labels of `labels.md` with no Dutch label, with their screens. Write each proposal in the `proposal` column. Give all proposals one `OPEN-n` row: "De Nederlandse labels zijn een voorstel". Show them as a table at G-plan:
 
@@ -80,6 +80,7 @@ Open decisions get few rows, so that the owner can answer them fast:
 - Give each page one type of `page-types.md`, and the writer of that type. Use the title rules of `page-types.md`.
 - Fill the Roles, Processes, and Subtopics tables. A subtopic with 2 or more processes in `used_by` and 2 or more methods gets its own section.
 - Set `reader` to `child` for each page for a child, and give those pages their own section.
+- Give 3 tutorials or more in a row in one section one `track`, and link each page of the track to the next one. Show the tracks at G-plan. When the owner says no, write `no` in `track` (PC-PLAN-TRACK).
 - Write the question set of `task-test.md`, with the search words of the reader. Each problem question needs a page in the plan. `pagecheck.py --plan` checks the plan and the question set together.
 - In Rewrite mode, put each old path of a moved page in `old_paths`.
 
@@ -134,6 +135,8 @@ python3 <skill folder>/scripts/doccheck.py --level standard <page>
 python3 <skill folder>/scripts/pagecheck.py --profile <p> --meta docs/_meta/<set> --content <content>
 ```
 
+For an `.mdx` page, run `python3 <skill folder>/scripts/mdxstrip.py <page.mdx> | python3 <skill folder>/scripts/doccheck.py --level standard` instead of doccheck on the file. A confirmed label of `labels.md` can have words that doccheck refuses, such as "I'll do this now". For each page, then give `mdxstrip.py --labels docs/_meta/<set>/labels.md`: the label is the text of the product, and the writer cannot change it.
+
 `<skill folder>` is the folder of `SKILL.md`. In Rewrite mode, add `--source <old page>` to doccheck, so that no fact, link, or anchor gets lost. Fix each error. Fix each warning, or give the reason to keep it in the report.
 
 ### Step 8: verify
@@ -142,6 +145,8 @@ python3 <skill folder>/scripts/pagecheck.py --profile <p> --meta docs/_meta/<set
 - Give each reviewer only the input of its row. A reviewer that sees the plan or this conversation reads as a writer, not as a new reader.
 - Run the source verifier also when a page names another product of `names` in `style.md`. Then ask it also to list each sentence about another product without a fact marker, because PC-FACT finds only the marked facts.
 - Run `pagecheck.py --list-absolutes` first, and give its output to the rule cases reviewer.
+- Give the jargon test the glossary page and `audience_line` of `style.md`. Use the severity of each finding for the fix pass (`gates.md`, "Verdicts").
+- Give the blind symbol test the images in batches of 8 at most, with the neutral names of "The blind symbol test brief" in `gates.md`.
 - Write the Run table of `verify.md`: the date, and `style_hash` as the SHA-256 of `style.md`. Add `tokens_hash` only when `tokens_file` in `style.md` has a value. This command gives the hash:
 
 ```sh

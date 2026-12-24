@@ -1,0 +1,116 @@
+/* The design variant "lumen" of doc-site: a dense developer look: near black and white, one golden yellow as a marker, compact rows, and labels in the code font.
+   tokens.json of this folder has the colour roles, the fonts, and the radii of the variant. scaffold.py and
+   build_site.py write them into tokens.css of the site (--variant lumen). This file has the font faces, the
+   type scale, and the skin tokens. skin.css of the folder above puts each token on the parts of both
+   profiles. Skin only: no size of a column, no grid, no breakpoint (references/variants.md). */
+
+@font-face { font-family: 'Source Sans 3 Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/source-sans-3-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Source Sans 3 Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/source-sans-3-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono Variable'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'JetBrains Mono Variable'; font-style: normal; font-display: swap; font-weight: 100 800; src: url('fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The fallback faces have metric overrides, so the swap to the font does not move the text. */
+@font-face { font-family: 'Source Sans 3 Fallback'; src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 93.18%; ascent-override: 109.46%; descent-override: 42.93%; line-gap-override: 0%; }
+@font-face { font-family: 'JetBrains Mono Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Menlo'), local('Consolas'); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%; }
+
+:root {
+	--ds-text-lead: calc(var(--ds-text-body) * 1.084);
+	--ds-text-h3: calc(var(--ds-text-body) * 1.175);
+	--ds-text-h2: calc(var(--ds-text-body) * 1.381);
+	--ds-text-h1: clamp(calc(var(--ds-text-body) * 1.622), calc(var(--ds-text-body) * 1.622 * 0.8 + 1.6vw), calc(var(--ds-text-body) * 1.906));
+	--ds-text-display: clamp(calc(var(--ds-text-body) * 1.622), calc(var(--ds-text-body) * 1.622 * 0.8 + 2.4vw), calc(var(--ds-text-body) * 2.24));
+	--ds-leading-body: 1.5;
+	--ds-leading-heading: 1.15;
+	--ds-para-gap: calc(var(--ds-text-body) * 0.8);
+	--sl-color-bg-sidebar: var(--ds-sidebar-bg, var(--ds-surface));
+	--ds-shadow-hover: none;
+	--ds-mark-doc: none;
+	--ds-hero-border: transparent;
+	--ds-summary-bg: var(--ds-surface);
+	--ds-font-label: var(--sl-font-mono);
+	--ds-label-case: uppercase;
+	--ds-label-tracking: 0.05em;
+	--ds-th-size: var(--ds-text-xs);
+	--ds-th-text: var(--ds-muted);
+	--ds-h1-weight: 700;
+	--ds-heading-weight: 700;
+	--ds-h1-tracking: -0.02em;
+	--ds-heading-tracking: -0.01em;
+	--ds-header-line: var(--ds-brand);
+	--ds-sidebar-bg: var(--ds-bg);
+	--ds-mark: var(--ds-brand);
+	--ds-mark-radius: 0;
+	--ds-mark-bg: var(--ds-brand);
+	--ds-mark-text: var(--ds-on-brand);
+	--ds-primary-bg: var(--ds-brand);
+	--ds-primary-text: var(--ds-on-brand);
+	--ds-primary-border: var(--ds-brand);
+	--ds-card-bg: var(--ds-surface);
+	--ds-step-font: var(--sl-font-mono);
+	--ds-step-line: var(--ds-border);
+	--ds-code-bar-bg: var(--ds-code-bar);
+	--ds-icon-bg: transparent;
+	--ds-icon-text: var(--ds-text);
+	--ds-icon-bg-2: transparent;
+	--ds-icon-text-2: var(--ds-text);
+	--ds-card-hover-border: var(--ds-text);
+}
+
+:root[data-theme='light'] {
+	--ds-shadow-hover: none;
+	--ds-primary-border: var(--ds-text);
+}
+
+/* A browser without JavaScript has no data-theme: it follows the system setting. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) {
+		--ds-shadow-hover: none;
+		--ds-primary-border: var(--ds-text);
+	}
+}
+
+/* ---------- The code block has its own roles, so its colours are the colours of this variant ---------- */
+.ds-code, .expressive-code {
+	--ds-surface: var(--ds-code-bg);
+	--ds-text: var(--ds-code-text);
+	--ds-muted: var(--ds-code-muted);
+	--ds-border: var(--ds-code-border);
+	--ds-border-strong: var(--ds-code-muted);
+	--ds-accent: var(--ds-code-kw);
+	--ds-tip: var(--ds-code-str);
+	--ds-caution: var(--ds-code-num);
+	--ds-fn: var(--ds-code-fn);
+	--ds-focus: var(--ds-code-text);
+}
+
+/* ---------- Skin rules of lumen ---------- */
+/* Compact rows: the menu and the tables. */
+.ds-sidebar a, .sidebar-content a {
+	padding-block: var(--ds-space-1);
+}
+.ds-table :is(th, td), .sl-markdown-content :is(th, td) {
+	padding-block: var(--ds-space-1);
+}
+/* A link gets the marker colour on hover. */
+.ds-body a:hover, .sl-markdown-content a:not(:where(.not-content *)):hover {
+	background: var(--ds-accent-soft);
+}
+.ds-callout__label, .starlight-aside__title {
+	font-family: var(--sl-font-mono);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	font-size: var(--ds-text-xs);
+}
+/* A group name of the menu keeps its small letters, so the reader finds it at a glance. */
+.ds-sidebar .large, .sidebar-content .large {
+	text-transform: none;
+	letter-spacing: 0;
+}
+/* The text font is narrow: at the text size of the profile, a line of the text column gets more than 75
+   characters. A little more letter spacing gives the running text the measure of the layout. Code keeps its
+   own spacing. */
+.ds-body, .sl-markdown-content {
+	letter-spacing: 0.015em;
+}
+:is(.ds-body, .sl-markdown-content) :is(code, kbd, samp, pre, .ds-code, .expressive-code) {
+	letter-spacing: 0;
+}

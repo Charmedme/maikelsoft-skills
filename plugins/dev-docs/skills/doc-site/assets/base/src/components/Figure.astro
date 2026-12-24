@@ -33,11 +33,11 @@ const size = (img: ImageMetadata) => ({ width: Math.round(img.width / scale), he
 	{pair ? (
 		<>
 			<picture class="ds-figure__light">
-				{wide && <source media="(min-width: 72rem)" srcset={wide.src} width={wide.width} height={wide.height} />}
+				{wide && <source media="(min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem)" srcset={wide.src} width={wide.width} height={wide.height} />}
 				<img src={light.src} alt={alt} width={light.width} height={light.height} loading={loading} decoding="async" />
 			</picture>
 			<picture class="ds-figure__dark">
-				{(wideDark ?? wide) && <source media="(min-width: 72rem)" srcset={(wideDark ?? wide)!.src} width={(wideDark ?? wide)!.width} height={(wideDark ?? wide)!.height} />}
+				{(wideDark ?? wide) && <source media="(min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem)" srcset={(wideDark ?? wide)!.src} width={(wideDark ?? wide)!.width} height={(wideDark ?? wide)!.height} />}
 				<img src={dark.src} alt={alt} width={dark.width} height={dark.height} loading={loading} decoding="async" />
 			</picture>
 		</>

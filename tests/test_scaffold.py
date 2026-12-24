@@ -42,7 +42,7 @@ class ProfileTests(ScaffoldTestCase):
               "scripts/check-i18n.mjs", "scripts/doccheck.py", "scripts/pagecheck.py",
               "scripts/pagecheck_rules.py", "scripts/pagecheck_readers.py", "scripts/pagecheck_voice.py", "scripts/pagecheck_i18n.py",
               "scripts/sitecheck_nav.py", "scripts/sitecheck_css.py",
-              "scripts/sitebrowse_js.py", "scripts/sitebrowse_layout.py", "src/nav.json", "src/docs-html.mjs", "src/styles/start.css",
+              "scripts/sitebrowse_js.py", "scripts/sitebrowse_layout.py", "scripts/sitebrowse_sweep.py", "src/styles/layout.css", "src/nav.json", "src/docs-html.mjs", "src/styles/start.css",
               "src/content/docs/index.mdx", "src/content/docs/404.mdx",
               ".github/workflows/docs.yml", ".github/workflows/docs-links.yml"]
 

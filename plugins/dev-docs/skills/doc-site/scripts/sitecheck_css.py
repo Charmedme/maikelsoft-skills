@@ -2,7 +2,7 @@
 
 A border of more than 1 px on one side of a box with a border-radius bends at the corners: the owner calls
 the shape a "half banana" (owner, run 2 of the optimization loop). A callout or a card gets a full 1 px border
-with a tint, an icon, and a bold label instead (GitHub Primer); a straight marker has no radius (GOV.UK inset
+with a tint, an icon, and a bold label instead; a straight marker has no radius (a plain inset
 text). The check reads each CSS file of the built site, also the CSS of Starlight and of the overrides. It joins
 the rules of one selector, and a BEM modifier (.card--tasks) also gets the radius of its block (.card).
 A rule with border-radius 0 or a full border of one width passes. Python standard library only.

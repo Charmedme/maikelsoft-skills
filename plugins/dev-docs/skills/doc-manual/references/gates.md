@@ -5,7 +5,7 @@ This file gives the fixed gate questions for the human and the briefs of the fre
 ## Contents
 
 - Gates: Answers, When nobody can answer
-- Reviewers: Batches of 2, The brief, Verdicts
+- Reviewers: Batches of 2, The brief, The blind symbol test brief, Verdicts
 
 ## Gates
 
@@ -67,8 +67,9 @@ Save the reply of each reviewer in `docs/_meta/<set>/reviews/<reviewer>.md`, wit
 
 | Reviewer | Input | Fixed question |
 |---|---|---|
-| Blind symbol test | One image as a PNG file, with no caption and no page. Render an SVG to PNG first (a Playwright screenshot of the file), because a reviewer cannot always render an SVG | "Name each object and each sign in this image. Say what each sign means." |
-| Jargon test | One page, or a batch of 8 pages at most, and the audience line | "List each word that a <audience> who is new to the product does not know. Give a verdict for each page." |
+| Blind symbol test | One image as a PNG file, or a batch of 8 images at most of one group, with no caption and no page. Render an SVG to PNG first (a Playwright screenshot of the file), because a reviewer cannot always render an SVG. "The blind symbol test brief" gives the names | "Name each object and each sign in this image. Say what each sign means. Judge each image on its own." |
+| Jargon test | One page, or a batch of 8 pages at most, the audience line (`audience_line` of `style.md`), and the glossary page | "List each word that a <audience> who is new to the product does not know. Is the word explained on the page, or linked to the glossary at its first use? Give each word a severity: blocks, slows, or nit. Give a verdict for each page." |
+| Count and claim | The pages, and the PNG of each image of these pages | "List each number word and each claim about all items ('vijf delen', 'elke kolom heeft een limiet'). Compare it with the list, the table, or the image that it names. Give each claim that does not match." |
 | Parallel form | The pages | "List each table column and each list where the items do not follow one sentence pattern." |
 | Rule cases | The output of `pagecheck.py --list-absolutes` and the pages | "Name each rule that says always or never. Give the case where another action fits, or say that the page gives it." |
 | Task test proxy | The built site or the pages, and the questions without the answer columns | "Answer each question from these pages only. First search with the words of the question, then use the navigation. Give the search words, the page, and the step." |
@@ -79,7 +80,7 @@ Save the reply of each reviewer in `docs/_meta/<set>/reviews/<reviewer>.md`, wit
 
 Select the reviewers by the work:
 
-- Each set: jargon test, parallel form, rule cases, and domain rules. A set with pages for children gets a second jargon test with the audience line "kind van 8 tot 12 jaar" on those pages. Its name is "Jargon test kind", and its reply file is `jargon-test-kind.md`.
+- Each set: jargon test, parallel form, rule cases, domain rules, and count and claim. A set with pages for children gets a second jargon test with the audience line "kind van 8 tot 12 jaar" on those pages. Its name is "Jargon test kind", and its reply file is `jargon-test-kind.md`.
 - Each set with how-to pages: procedure check.
 - Each informative image with signs: blind symbol test.
 - Each set with a fact marker: source verifier.
@@ -98,14 +99,29 @@ Use only the input. Do not change a file, except verify.md when the question say
 Report: the verdict (pass or fail), then each finding as: location, problem, fix.
 ```
 
+### The blind symbol test brief
+
+A file name can tell the meaning of an image, for example `rol-product-owner.png`. So the brief itself gives each image a neutral name. Do this in the brief, not in a note for the person who starts the agent:
+
+1. Copy each PNG of the batch to a temporary folder outside the repository, as `img-001.png`, `img-002.png`, and so on.
+2. Write the map of each neutral name to its file in `docs/_meta/<set>/reviews/blind-map.md`. Do not give this file to the reviewer.
+3. Give only the neutral paths in the line `Input` of the brief. Use the map to write each verdict in `images.md`.
+
+Some images explain their signs in the alt text (`legend` `alt` in `images.md`), or in a part of the page such as "Tekens in de beelden" (`legend` `page`). The owner can accept this form instead of a legend on the image. Then give the reviewer the image and that text, and ask: "Name each sign with the help of this text. Say what each sign means." The image passes when the reviewer names each sign correctly with the text.
+
 ### Verdicts
 
 - A reviewer row in `verify.md` has the verdict `pass` or `fail`, and the number of findings.
-- A blind symbol test fails when the reviewer cannot name a sign or gives a wrong meaning. Add a legend or change the sign. A pass is only a filter: the human still reviews the image.
+- A blind symbol test fails when the reviewer cannot name a sign or gives a wrong meaning. Add a legend or change the sign. A pass is only a filter: the human still reviews the image. A batch gives one verdict for each image, and `verify.md` gets one row for each batch with the number of images that fail.
 - The task test proxy fails when it cannot answer a question, or gives the wrong page. It runs 2 times at most, each time with a new agent. After run 2, list each failed question in the report. The proxy does not replace a test with real readers.
 - A jargon test of a batch gives one verdict for each page. Write one row for each batch in `verify.md`, with the number of pages that fail.
+- Each jargon finding has a severity. `blocks`: the reader cannot do the task or understand the sentence. `slows`: the reader understands it after a second look, or from the context. `nit`: a better word exists.
+- A page fails only for a `blocks` finding. Fix each `slows` finding, or list it with the reason to keep it. Give each `nit` in the report only. Write the counts in `findings` of `verify.md`: `2 blocks, 9 slows, 31 nit`. The reason: a run on a manual of 44 pages gave about 600 findings and a fail on each page. No fix pass could start from that list.
+- A word of the glossary without a link at its first use is a fault of the page, not of the word. Give the word a row in the Terms table with `explain` = yes. Then PC-TERMS checks each first use.
+- For a child, a `slows` finding also fails the page, because a child cannot guess a word from the context.
 - The jargon test for a child must pass. A finding about a step without its screen does not fail the page when an `OPEN-n` row of `style.md` names that screen. List it once in the report (demo of run 1, S10). After a fail, fix the words, and run the test again on the changed pages with a new agent. The verdict of the last run goes into `verify.md`. A fail after run 3 blocks G-release: list each word in the report (PC-CHILD in the release runs).
 - A translation review fails a page only for the finding types of its question. A fixed heading of `page-types.md` is never a finding. A source finding does not fail the translation: it goes to the source page, and the translation follows the fixed source (PC-TRANS-STALE). Run 3 failed 3 English runs on faults of the Dutch source and on fixed headings, so no run could pass.
 - After a fail of a translation review, fix the pages, and run the review again on the changed pages with a new agent. The verdict of the last run goes into `verify.md`. A fail after run 3 blocks G-release: list each finding in the report.
 - The source verifier writes one row for each fact in the Facts table of `verify.md`.
+- The count and claim reviewer fails when a number or a claim does not match its list, table, or image. `pagecheck.py` finds a number word before a list or a table (PC-COUNT). The reviewer finds the other cases, for example a number that only the image contradicts.
 - Fix each finding, or list it in the report with the reason to keep the text.

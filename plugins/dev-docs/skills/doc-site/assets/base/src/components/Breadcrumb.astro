@@ -3,7 +3,8 @@
 // it fits one line at 390 px and never cuts a word (site-rules.md, section 6). Each item is a link
 // (review C of demo 2): the group links to the overview page of its section, and it shows the
 // accent. A page on the top level of the sidebar shows the start page only, so that the h1 of each doc
-// page starts at the same height (visual review of demo 3).
+// page starts at the same height (visual review of demo 3). The labels of the trail also go into the search
+// index as the meta value "path": the search result row shows them above its snippet (src/pagefind-ui.mjs, B7).
 import { exists, sections } from '../site-pages';
 
 const { sidebar, locale } = Astro.locals.starlightRoute;
@@ -42,5 +43,6 @@ for (const label of trail(sidebar as Entry[], []) ?? []) {
 			</li>
 		))}
 	</ol>
+	<span hidden data-pagefind-ignore data-pagefind-meta="path">{items.length ? items.map((item) => item.label).join(' › ') : Astro.locals.t('ds.start')}</span>
 </nav>
 )}

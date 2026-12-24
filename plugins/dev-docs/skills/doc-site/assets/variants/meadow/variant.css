@@ -1,0 +1,100 @@
+/* The design variant "meadow" of doc-site: a soft and spacious look: much white, headings in forest green, a leaf green for the active parts, thin outlines, and dark code windows.
+   tokens.json of this folder has the colour roles, the fonts, and the radii of the variant. scaffold.py and
+   build_site.py write them into tokens.css of the site (--variant meadow). This file has the font faces, the
+   type scale, and the skin tokens. skin.css of the folder above puts each token on the parts of both
+   profiles. Skin only: no size of a column, no grid, no breakpoint (references/variants.md). */
+
+@font-face { font-family: 'Nunito Sans Variable'; font-style: normal; font-display: swap; font-weight: 200 1000; src: url('fonts/nunito-sans-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Nunito Sans Variable'; font-style: normal; font-display: swap; font-weight: 200 1000; src: url('fonts/nunito-sans-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Red Hat Mono Variable'; font-style: normal; font-display: swap; font-weight: 300 700; src: url('fonts/red-hat-mono-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Red Hat Mono Variable'; font-style: normal; font-display: swap; font-weight: 300 700; src: url('fonts/red-hat-mono-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The fallback faces have metric overrides, so the swap to the font does not move the text. */
+@font-face { font-family: 'Nunito Sans Fallback'; src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 100.74%; ascent-override: 100.25%; descent-override: 34.74%; line-gap-override: 0%; }
+@font-face { font-family: 'Red Hat Mono Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Menlo'), local('Consolas'); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 31.01%; line-gap-override: 0%; }
+
+:root {
+	--ds-text-lead: calc(var(--ds-text-body) * 1.095);
+	--ds-text-h3: calc(var(--ds-text-body) * 1.2);
+	--ds-text-h2: calc(var(--ds-text-body) * 1.44);
+	--ds-text-h1: clamp(calc(var(--ds-text-body) * 1.728), calc(var(--ds-text-body) * 1.728 * 0.8 + 1.6vw), calc(var(--ds-text-body) * 2.074));
+	--ds-text-display: clamp(calc(var(--ds-text-body) * 1.728), calc(var(--ds-text-body) * 1.728 * 0.8 + 2.4vw), calc(var(--ds-text-body) * 2.488));
+	--ds-leading-body: 1.7;
+	--ds-leading-heading: 1.2;
+	--ds-para-gap: calc(var(--ds-text-body) * 1.25);
+	--sl-color-bg-sidebar: var(--ds-sidebar-bg, var(--ds-surface));
+	--ds-shadow-hover: none;
+	--ds-mark-doc: none;
+	--ds-hero-border: transparent;
+	--ds-summary-bg: transparent;
+	--ds-h1-weight: 700;
+	--ds-heading-weight: 700;
+	--ds-h1-tracking: -0.02em;
+	--ds-heading-tracking: -0.01em;
+	--ds-header-line: var(--ds-bg);
+	--ds-sidebar-bg: var(--ds-bg);
+	--ds-link-line: var(--ds-accent);
+	--ds-link-weight: 600;
+	--ds-button-radius: 999px;
+	--ds-search-radius: var(--ds-radius-block);
+	--ds-step-bg: var(--ds-bg);
+	--ds-step-text: var(--ds-text);
+	--ds-step-ring: inset 0 0 0 1px var(--ds-border-strong);
+	--ds-step-weight: 700;
+	--ds-step-line: var(--ds-border);
+	--ds-mark: transparent;
+	--ds-th-bg: transparent;
+	--ds-table-border: transparent;
+	--ds-table-radius: 0;
+	--ds-primary-bg: var(--ds-text);
+	--ds-primary-text: var(--ds-bg);
+	--ds-code-bar-bg: var(--ds-code-bar);
+	--ds-callout-border: transparent;
+	--ds-callout-radius: 8px;
+	--ds-outline-bg: var(--ds-surface);
+	--ds-outline-border: transparent;
+	--ds-icon-bg: transparent;
+	--ds-icon-bg-2: transparent;
+	--ds-icon-text-2: var(--ds-accent);
+}
+
+:root[data-theme='light'] {
+	--ds-shadow-hover: 0 4px 14px rgb(0 0 0 / 8%);
+}
+
+/* A browser without JavaScript has no data-theme: it follows the system setting. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) {
+		--ds-shadow-hover: 0 4px 14px rgb(0 0 0 / 8%);
+	}
+}
+
+/* ---------- The code block has its own roles, so its colours are the colours of this variant ---------- */
+.ds-code, .expressive-code {
+	--ds-surface: var(--ds-code-bg);
+	--ds-text: var(--ds-code-text);
+	--ds-muted: var(--ds-code-muted);
+	--ds-border: var(--ds-code-border);
+	--ds-border-strong: var(--ds-code-muted);
+	--ds-accent: var(--ds-code-kw);
+	--ds-tip: var(--ds-code-str);
+	--ds-caution: var(--ds-code-num);
+	--ds-fn: var(--ds-code-fn);
+	--ds-focus: var(--ds-code-text);
+}
+
+/* ---------- Skin rules of meadow ---------- */
+/* A link is text with a green line under it. */
+.ds-body a, .sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-thickness: 1.5px;
+}
+.ds-body a:hover, .sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-color: var(--ds-accent);
+	text-decoration-thickness: 2.5px;
+}
+/* The headings have the forest green of the variant. A link is text with a green line under it, so a heading
+   and a link never look the same. */
+h1, .ds-title-block h1, .ds-start-hero h1, .ds-section-title,
+:is(.ds-body, .ds-start, .ds-card) :is(h2, h3),
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+	color: var(--ds-heading);
+}

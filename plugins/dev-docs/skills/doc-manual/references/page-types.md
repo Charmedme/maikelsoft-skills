@@ -20,16 +20,16 @@ Use only the types of this list. Each page has one type. `pagecheck.py` fails on
 | Type | Writer | Required parts, in order |
 |---|---|---|
 | `start` | doc-manual | Summary line, a hero image or an illustration, cards (6 or fewer), a link to the help route |
-| `tutorial` | doc-tutorial | Step groups with a result line each, next steps. Optional: summary box, before you start |
+| `tutorial` | doc-tutorial | What you will learn (3 to 6 results), step groups with a result line each, next steps. Optional: summary box, before you start |
 | `quickstart` | doc-tutorial | Summary box, authentication, one request, the response, next steps (2 or 3) |
 | `how-to` | doc-howto | Steps, make sure that it works, the "when this does not fit" line, related. Optional: summary box, before you start, roll back |
 | `process` | doc-manual | Summary box, the process in one diagram with a legend, the roles table, the tasks of the process as links |
 | `explanation` | doc-explanation | Summary line, the whole first, the parts, a decision table when a choice exists |
-| `reference` | doc-reference | One intro sentence, entries in one fixed format |
-| `glossary` | doc-reference | Entries: term, a definition in one sentence, the term in the other language, a link |
+| `reference` | doc-reference | One intro sentence, an index table at 8 entries or more, entries in one fixed format, related links at the end |
+| `glossary` | doc-reference | Entries in alphabetical order: term, a definition in one sentence, the term in the other language, a link |
 | `troubleshooting` | doc-howto | Symptom title, applies to, one block for each cause with its fix (or cause, fix, verify), still stuck |
-| `whats-new` | doc-changelog | Dated entries, newest first, in the words of the user |
-| `changelog` | doc-changelog | Keep a Changelog form. Each breaking change has a mark |
+| `whats-new` | doc-changelog | Dated entries, newest first, in the words of the user. The action for the user comes first in its version |
+| `changelog` | doc-changelog | Keep a Changelog form, newest first, each version with its date. A breaking change has a label and comes first in its version |
 | `api-reference` | generated | Comes from the OpenAPI file. Nobody writes it by hand |
 | `about` | doc-manual | Owner, check date, product version, how to report an error. No local paths. Also the Support page of developer docs |
 | `faq` | doc-howto | Only with a row `faq_reason` in `style.md`. Each answer links to the page that owns the topic |
@@ -126,6 +126,15 @@ The language of a page comes from the first folder of its path (`nl/` or `en/`).
 - An end-user tutorial has no number in a heading and no "Clean up" part (PC-PARTS). The steps of the site already have numbers, and a reader of a real household or team has no test data to remove.
 - The fix of a troubleshooting page (`Oplossing`, `Fix`) has 2 steps or more, or one step and a link to the steps (PC-DEADEND). A fix of one line ("Zet een nieuw wachtwoord") leaves the reader with no route. When the source does not give the steps, write a `TODO:` in a comment with `blocked_by`: the page then cannot go into a release.
 - The other types have free headings. PC-PARTS checks only the summary and that a reference or explanation page has no numbered steps.
+
+These rules of `pagecheck_content.py` add to the table:
+
+- A tutorial starts with the H2 `Wat je leert` (`Wat u leert` with "u", `What you will learn` in English). It is the first H2, before `Voorbereiding`. Under it is a list of 3 to 6 results that start with a verb: "Een bord maken", "Create a board". The reader then knows if the lesson fits, and when the lesson ends (PC-OUTCOMES).
+- The time of a tutorial stays in `Voorbereiding`. A tutorial for a child has no list of results. The strings of the heading are a one-way door.
+- A reference page with 8 entries or more starts with a table of the entries: the name and one line for each entry (PC-REF-INDEX). A reference page ends with `Zie ook` (`Related`) or a link to the next page, so that it is no dead end (PC-END).
+- Release notes give the newest version first. Each version has its date in the heading or on the line under it (PC-CL-ORDER). A breaking change has the label `**Breaking:**` (`**Brekende wijziging:**`). It comes first in its version, under `### Action required` (`### Actie nodig`) or as the first item. Only a security part can come before it (PC-CL-BREAK).
+- A glossary gives its terms in alphabetical order, in each group or table (PC-GLOSS-ORDER). Two rows that name each other as the word not to use leave the reader with no term (PC-GLOSS-LOOP).
+- With 2 or more versions in `live_versions` of `style.md`, each page has `applies_to`. A new item has the text label "Sinds versie 4.2" ("Since version 4.2"), never "Nieuw" alone and never only a colour (PC-SINCE).
 
 ## Pages for a child
 

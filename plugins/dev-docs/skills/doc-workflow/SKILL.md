@@ -52,15 +52,15 @@ The steps of a skill have their numbers and names from its `SKILL.md`. `<set>` i
 |---|---|---|---|---|
 | 1 | Select the set, the languages, and the site folder | This skill | The request, the repository | `run.md` has the Run table |
 | 2 | The facts, the labels, the screens, and one question round | `doc-manual` 1 to 3 (Read, Collect the facts, Ask once) | The request, the set | `style.md` has an answer for each decision |
-| 3 | The plan and the question set | `doc-manual` 4 (Plan) | `style.md`, the facts | The plan run of `pagecheck` shows 0 errors. Each child screen of the product has a page or an `OPEN-n` row. The Domain rules table has a rule for each process step (`manual-pages.md` of `doc-manual`, "Page content") |
-| 4 | Gate G-plan | `doc-manual` 5 (Gate G-plan) | `plan.md`, the label proposals, the contact data | `approvals.md` has a G-plan row with a yes, and a G-contact row for each contact address of a person |
+| 3 | The plan with its tracks, and the question set | `doc-manual` 4 (Plan) | `style.md`, the facts | The plan run of `pagecheck` shows 0 errors. Each child screen of the product has a page or an `OPEN-n` row. The Domain rules table has a rule for each process step (`manual-pages.md` of `doc-manual`, "Page content") |
+| 4 | Gate G-plan | `doc-manual` 5 (Gate G-plan) | `plan.md`, the label proposals, the contact data, the table of site options of `run-steps.md` | `approvals.md` has a G-plan row with a yes, and a G-contact row for each contact address of a person |
 | 5 | The site questions, the pins, the brand, and the dry run of the scaffold | `doc-site` 1 to 4 (Read, Ask once, Check the pins live, Brand), and the dry run of 5 (Scaffold) | `style.md`, `plan.md` | The dry run exits 0, and the Design table of `style.md` has the answers, also `site_url` (a URL or `open`) |
 | 6 | Gate G-install, then the scaffold, the install, and the first build | `doc-site` 5 (Scaffold) | The file list of the dry run | `approvals.md` has a G-install row with a yes. The build exits 0. `tokens_file` in `style.md` has a value |
 | 7 | The images and the pages, then the new labels | `doc-manual` 6 (Write) | `plan.md`, `tokens_file`, the content folder of the site | Each row of `plan.md` has its file with `status: draft`. The start page row has its source `docs/<set>/index.md`. The page run shows no PC-LABEL-NEW |
 | 8 | The checks of the pages | `doc-manual` 7 (Check) | The pages | doccheck and the page run of `pagecheck` show 0 errors |
 | 9 | The reviewers of the text | `doc-manual` 8 (Verify) | The pages, `task-test.md` | Each selected reviewer has its reply file, and `verify.md` has each verdict |
-| 10 | The site follows the set: `scaffold.py --meta-only`, the preview build, and the site checks | `doc-site` 6 (Check) | The pages, `plan.md`, the source of the start page | `sitecheck` and `sitebrowse` show 0 errors on the preview build |
-| 11 | The visual review, then gate G-design | `doc-site` 7 (Visual review) | The preview build | `approvals.md` has a G-design row with a yes |
+| 10 | The site follows the set: `scaffold.py --meta-only`, the preview build, and the site checks | `doc-site` 6 (Check) | The pages, `plan.md`, the source of the start page | `sitecheck` and `sitebrowse` show 0 errors on the preview build, for each check of `site-checks.md` of `doc-site`, also a new one. Each page of a track shows its step label |
+| 11 | The visual review, then gate G-design | `doc-site` 7 (Visual review) | The preview build, and the three lines of "The calls of a run" for the reviewers | `approvals.md` has a G-design row with a yes |
 | 12 | The pre-release run and the Audit, then gate G-release | `doc-manual` 9 (Gate G-release) | The preview, `verify.md` | `approvals.md` has a G-release row with a yes. The release run of `pagecheck` shows 0 errors |
 | 13 | The release build and its check | `doc-site`: `npm run build`, then 6 (Check) with `--release` | The pages with `status: ready` | `sitecheck --release` shows 0 errors |
 | 14 | One report | This skill | `run.md`, the evidence of each row | The human has the report |
@@ -81,6 +81,7 @@ A finding goes to the owner of its part ("Ownership" in `doc-contract.md`). The 
 | `doc-manual` found it (a PC, DR, or doccheck ID, or a reviewer), or `doc-site` returned it as a finding in the page text | `doc-manual` | Row 8. The page skill that wrote the page fixes it | The row that found it |
 | A screen image or a diagram that is wrong or cut, or that the page does not have | `doc-manual` | Row 7, for that image only | Row 8, then the row that found it |
 | A page to add, to remove, or to move | `doc-manual` | Row 3, then gate G-plan again (row 4) | Rows 7 to 10 for the changed pages |
+| A track that changes: a page that goes into a track or out of it, or a new order | `doc-manual` | Row 3, then gate G-plan again (row 4) | Rows 7 to 10 for the pages of the track. Row 10 writes the step labels again |
 | A draft page in the release build | `doc-manual` | Row 12, for that page | Row 13 |
 | Each other finding of `doc-site`: the layout, the theme, the navigation, the search, the rendering of a link or an image, or the build | `doc-site` | The same row. `doc-site` fixes the site and checks again | The next row |
 | The tokens file changed in a design round | Both | Row 7. `doc-manual` makes each diagram again with the new tokens | Row 10 |

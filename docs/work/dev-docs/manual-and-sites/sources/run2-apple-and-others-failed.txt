@@ -1,6 +1,0 @@
-URL: (failed or empty fetches, for the record)
-Fetched: 2026-12-22
-
-Failed: raw.githubusercontent.com/.../starlight/style/props.css (404; the file is in src/style/); m3.material.io/styles/color/roles (no body text for the fetcher); learn.microsoft.com/en-us/writing-style-guide-msft-internal/images-video/screenshots (login wall, Microsoft staff only); vetteteksten.nl/teksten-voor-kinderen-zo-doe-je-dat (HTTP 500); publicaties.vlaanderen.be/view-file/68871 (PDF, not readable); design-system.service.gov.uk/patterns/help-users-to/ (404); nngroup.com/articles/contact-us-page/ , inline-definitions-glossary/ , instructions-ux/ , search-synonyms/ (404 or no usable text); docs.github.com/.../product-callouts (404); plainlanguage.gov (redirect to digital.gov, no rules on jargon found); support.apple.com/guide/applestyleguide (only a table of contents); vercel.com/geist/colors has no hex values.
-
-Advice: Do not use these. Geist hex values and the Apple Style Guide procedure text are still open.

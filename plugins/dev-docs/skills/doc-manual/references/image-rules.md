@@ -215,7 +215,7 @@ The dark values: `bg` #0D1017, `surface` #161921, `text` #E6EAF0, `muted` #AAB1C
 
 An image request gets 2 review rounds at most (lesson 9). Each round has this order:
 
-1. **Meaning.** Run the blind symbol test of `gates.md`. The fresh reviewer gets only the image, with no caption and no page. When the reviewer cannot name a sign, or names it wrong, add a legend. Or use a sign that readers know (lesson 1).
+1. **Meaning.** Run the blind symbol test of `gates.md`. It needs a PNG of an SVG. `crops.py` makes it: a crop with `html` set to the SVG file and `selector` set to `svg`. A wider SVG than 640 px gives CROP-WIDE, and the PNG is still there. That error is for a step crop, not for the blind test. The fresh reviewer gets only the image, with no caption and no page, under a neutral name (`img-001.png`). When the reviewer cannot name a sign, or names it wrong, add a legend. Or use a sign that readers know (lesson 1). An illustration with `legend` `alt` or `page` goes to the test with the text that names its signs.
 2. **Quality.** Check the width, the text size, the colours, the alt text, and the crop.
 
 After round 2, stop. Write `verdict: open` when a finding is still open, and list the image in the report for the human. A pass of the blind test is a filter only: the human still reviews the image.

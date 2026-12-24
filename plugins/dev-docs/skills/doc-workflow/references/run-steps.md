@@ -6,6 +6,7 @@ This file gives the parts that `doc-workflow` needs to run its rows. These are t
 
 - The workflow call
 - The calls of a run
+- The site options at G-plan
 - run.md
 - Resume
 - A second language
@@ -50,10 +51,35 @@ A run without a return has 6 calls. Use one call for the rows that follow each o
 - A gate question ends the turn. In the same session, the answer of the human goes to the skill that asked. The skill writes the answer and continues its step, so do not call it again for the answer.
 - In a new session, call the skill for the step of the `waiting` gate. The skill asks its question again, because a yes counts only for the question that it asked last. For G-install, this is step 5 with a new dry run.
 - Call 4 keeps the preview build after the G-design answer. The release build is call 6.
+- Call 4 starts with `scaffold.py --meta-only`, which reads the tracks of `plan.md` again. The site then shows the step label of each track page.
+- Call 4 gives these three lines to the reviewers of the visual review, in the brief of each reviewer:
+
+```text
+The header has no sign-up item, no promotion strip, and no product badge.
+No fixed box (a banner, a consent box, a chat input) covers the text.
+At 390 px, the first screen shows the H1, the lead, and the start of the text.
+```
+
+- Call 1 gives the table of "The site options at G-plan" in the workflow call. `doc-manual` shows it in the G-plan message, so that the owner answers each option with the plan.
 - Call 4 returns the preview: the URL of `npm run preview`, or the path of `dist/` in the static profile. Call 5 gives it to the G-release question. Without a preview, give the commit.
 - In the static profile, call 2 has the steps 1 to 4. Call 4 starts with `build_site.py --drafts`, and call 6 builds without `--drafts`.
 - A return is a call for one row, with the findings in "Findings to fix".
 - In a developer set with an OpenAPI file, call 1 checks the file, and call 2 gives it to the scaffold. No call changes the file.
+
+## The site options at G-plan
+
+Some patterns help one kind of set only. The owner switches each option at G-plan, in the same answer as the plan. Fill in the default of each row from the plan and the profile, and give the reason. Write each answer in `style.md` or `plan.md`, in the key of the row.
+
+| Option | Key | Default | Reason |
+|---|---|---|---|
+| A sentence and a count for each child page on the overview of a section | None: `doc-site` reads the descriptions | On when the plan has 4 sections or more | The reader sees what is in a group before the click |
+| A track: "Stap 2 van 3" above the title, and one numbered group in the sidebar | `track` in `plan.md` | On for 3 tutorials or more in a row in one section | The reader knows where they are in the lesson, and how many pages come next |
+| Versions: a banner on an old build with a link to the newest, and "Sinds versie" labels | `live_versions`, `latest_url` | `1`: off | A reader of an old version knows that a newer one exists |
+| Code tabs for each language of the SDKs | `sdk_languages` | The SDK languages for developer docs with SDK pages, else empty | A developer reads the sample in their own language |
+| "Copy as Markdown" on each page, and a plain-text index of the site | `markdown_actions` | `yes` for developer docs, `no` for a manual | The AI tool of the reader gets the page as text |
+| A "Was this page helpful" vote | `feedback_endpoint` | `none`: the report link stays | The site sends no request to another host. A vote needs an endpoint on the host of the site |
+
+A small manual (12 pages or fewer) and a large section (25 pages or more) are no question: `doc-site` follows the plan. Write the answers in `approvals.md` with the G-plan row.
 
 ## run.md
 

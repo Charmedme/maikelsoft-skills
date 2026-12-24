@@ -6,7 +6,7 @@ Usage:
                         [--source nl|en] [--product NAME] [--title TITLE] [--accent HEX]
                         [--font inter|atkinson] [--site-url URL] [--version TEXT] [--owner NAME]
                         [--report-url URL] [--repo-url URL] [--meta DIR] [--pronoun je|u] [--samples]
-                        [--openapi FILE] [--design calm|warm] [--pages DIR] [--dry-run] [--force]
+                        [--openapi FILE] [--design calm|warm] [--variant NAME] [--pages DIR] [--dry-run] [--force]
                         [--today YYYY-MM-DD] [--meta-only]
     python3 scaffold.py --verify-fonts DIR
 
@@ -23,7 +23,8 @@ the sidebar groups and their order follow its rows, a section of reader child st
 its own (src/nav.json), and each old path of the column old_paths gets a redirect. The start page
 comes from index.md of the set (--pages, the content folder, or docs/<set>/): the lead line, the
 hero image, one card for each audience with its tasks, and the help line. --design warm gives the
-warm look for consumer and family apps. Owner, version, and the error link appear only when given. --pronoun sets the Dutch form of the
+warm look for consumer and family apps. --variant gives the site one design variant of assets/variants (its
+colours, fonts, and shapes; references/variants.md). Owner, version, and the error link appear only when given. --pronoun sets the Dutch form of the
 start page ("Waar begin je?" or "Waar begint u?"). Without it, the script reads the key
 pronoun of style.md in --meta, else it takes "je".
 --openapi (profile developer) adds the API reference page: Scalar inside the Starlight page
@@ -53,6 +54,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sitetokens  # noqa: E402
+import site_variant as svariant  # noqa: E402
 from scaffold_langs import LANG_CODE, extra_ui_strings, languages, locales, translate_sidebar  # noqa: E402
 import scaffold_pages as pages  # noqa: E402
 import scaffold_plan as splan  # noqa: E402
@@ -63,15 +65,15 @@ ASSETS = HERE.parent / "assets"
 BASE = ASSETS / "base"
 
 # The checkers that the CI of the site runs. They are copied from the scripts folder of the skill.
-CHECKERS = ("doccheck.py", "pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py", "pagecheck_voice.py", "pagecheck_states.py", "pagecheck_i18n.py",
+CHECKERS = ("doccheck.py", "pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py", "pagecheck_voice.py", "pagecheck_content.py", "pagecheck_states.py", "pagecheck_i18n.py",
             "mdxstrip.py", "sitecheck.py", "sitecheck_rules.py", "sitecheck_nav.py", "sitecheck_css.py", "sitebrowse.py", "sitebrowse_js.py",
-            "sitebrowse_search.py", "sitebrowse_layout.py", "pngcheck.py")
+            "sitebrowse_search.py", "sitebrowse_layout.py", "sitebrowse_sweep.py", "sitebrowse_chrome.py", "sitecheck_structure.py", "pngcheck.py")
 # --meta-only writes these files again after a change of plan.md or index.md, and no other file, so the
 # fixes of a site (components, styles, the exclusions of sitecheck.json) stay (defect S4 of demo 2).
 META_FILES = ("astro.config.mjs", "src/nav.json", "src/search.json")
 # The fixes of one site go into src/styles/site.css: the scaffold writes it once and never again (D10 of run 2).
 SITE_CSS = "site.css"
-META_KEYS = ("plan", "task_test", "templates")
+META_KEYS = ("plan", "task_test", "templates", "version")
 CHECKER_SOURCES = (HERE, HERE.parents[2] / "shared", HERE.parents[4] / "shared")
 PLACEHOLDER = re.compile(r"@@([A-Z_]+)@@")
 
@@ -185,15 +187,8 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
     out = args.out.resolve()
     product = args.product = args.product or ("Planbord" if args.samples else "")  # Planbord: the sample product
     langs = languages(args.lang, args.source)
-    args.font = args.font or sitetokens.DESIGN_FONT[args.design]
-    font_packages = sitetokens.font_packages(args.font, args.design)
-    for font_package in font_packages:
-        if font_package not in versions["packages"]:
-            raise UsageError(f"--font {args.font}: pin {font_package} in assets/versions.json first (step 3)")
-    themes = sitetokens.palette(args.accent, args.design)
-    problems = sitetokens.check(themes)
-    if problems:
-        raise UsageError("contrast: " + "; ".join(problems))
+    look = svariant.look(args, versions["packages"])  # the base design, or the variant of --variant (variants.md)
+    themes, font_packages = look.themes, look.font_packages
     files: dict[pathlib.Path, str | pathlib.Path] = {}
     notes: list[str] = []
     root = git_root(out)
@@ -228,7 +223,7 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
         "PROFILE": args.profile, "SITE_URL": args.site_url.rstrip("/"),
         "TITLE": json.dumps(titles[langs[0]] if len(langs) == 1 else titles, ensure_ascii=False),
         "LOCALES": json.dumps(locales(args.lang, args.source), ensure_ascii=False),
-        "SIDEBAR": json.dumps(sections, ensure_ascii=False, indent="\t").replace("\n", "\n\t\t\t"),
+        "SIDEBAR": json.dumps(look.sidebar(sections), ensure_ascii=False, indent="\t").replace("\n", "\n\t\t\t"),
         "REDIRECTS": json.dumps(read_redirects(args.meta)),
         "LAST_UPDATED": "true" if args.profile == "developer" else "false",
         "EDIT_LINK": f"editLink: {{ baseUrl: {json.dumps(args.repo_url)} }},\n\t\t\t" if args.repo_url else "",
@@ -237,7 +232,8 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
         "SITE_DIR": site_dir,
         # The font stylesheets of the pinned packages, and the extra stylesheet of the warm design (site-rules.md, 6a).
         "FONT_CSS": "".join(f"'{name}/{sitetokens.FONT_CSS[name]}',\n\t\t\t\t" for name in font_packages),
-        "DESIGN_CSS": "\n\t\t\t\t'./src/styles/warm.css'," if args.design == "warm" else "",
+        "DESIGN_CSS": ("\n\t\t\t\t'./src/styles/warm.css'," if args.design == "warm" else "") + look.css,
+        "LAYOUT_CSS": look.layout_css, "COMPONENTS": look.components,  # the layout options (layout.md)
         "PAGECHECK_PROFILE": "developer" if args.profile == "developer" else "end-user",
         "PLAYWRIGHT_PY": versions["tools"]["playwright"]["version"],
         "LYCHEE": versions["tools"]["lychee"]["version"],
@@ -258,11 +254,8 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
             files[out / name.removesuffix(".tmpl")] = render(src.read_text(encoding="utf-8"), values, name)
         else:
             files[out / rel] = src
-    light, dark = themes["light"], themes["dark"]
-    files[out / "src" / "styles" / "tokens.css"] = sitetokens.tokens_css(themes, args.profile, args.font, args.design)
-    files[out / "src" / "styles" / "code-light.json"] = json.dumps(sitetokens.code_theme(light, "light"), indent=2) + "\n"
-    files[out / "src" / "styles" / "code-dark.json"] = json.dumps(sitetokens.code_theme(dark, "dark"), indent=2) + "\n"
-    files[out / "tokens.json"] = json.dumps(sitetokens.tokens_json(themes, args.profile, args.font, args.design), indent=2) + "\n"
+    light = themes["light"]
+    files.update(look.files(out, args.profile, args.font, args.design))  # tokens.css, the code themes, tokens.json
     files[out / "src" / "styles" / SITE_CSS] = ("/* The fixes of this site (design rounds, a local style). scaffold.py writes this file once\n"
                                               "   and never again, also not with --force or --meta-only. */\n")
     files[out / "package.json"] = package_json(args.profile, product, versions, bool(args.openapi), font_packages)
@@ -271,6 +264,8 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
     extra = [f"/{lang}/404/" for lang in langs[1:]]
     exclude = {check: list(extra) for check in ("A8", "A13", "A15", "A23")} if extra else {}
     config = {"exclude": exclude, "image_kb_warn": 300, "image_kb_fail": 600, "js_kb_warn": 200}
+    if version := splan.version_info(args.meta, args.site_url, args.version):  # the banner of an old build (A42)
+        nav["version"] = config["version"] = version
     if plan_rows:  # sitecheck A29 and the screenshot set of B13 read these
         config["templates"] = splan.templates(plan_rows, nav.get("groups")) + [f"/{x}/" for x in langs[1:2]]  # D14
         if plan_file and args.meta:
@@ -290,9 +285,10 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
     files[out / "sitecheck.json"] = json.dumps(config, indent=2) + "\n"
     files[out / "src" / "site.json"] = json.dumps({
         "product": product, "profile": args.profile, "design": args.design, "languages": langs,
+        **look.site,
         "version": args.version or "", "owner": args.owner or "", "report_url": args.report_url or ""},
         indent=2, ensure_ascii=False) + "\n"
-    logo = favicon(light["accent"], light["on-accent"])
+    logo = favicon(light.get("brand", light["accent"]), light.get("on-brand", light["on-accent"]))
     files[out / "public" / "favicon.svg"] = logo
     files[out / "public" / "robots.txt"] = (f"User-agent: *\nAllow: /\n\n"
                                            f"Sitemap: {args.site_url.rstrip('/')}/sitemap-index.xml\n")
@@ -428,6 +424,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     ap.add_argument("--report-url", help="the link to report an error (default: none, so no link)")
     ap.add_argument("--design", choices=["calm", "warm"], default="calm",
                     help="calm (default) or warm: illustration, icon cards, warmer palette (apps for families)")
+    ap.add_argument("--variant", choices=svariant.names(), help="a design variant: its colours, fonts, and shapes "
+                    "replace the look of the base design (references/variants.md); --accent and --font do not apply")
     ap.add_argument("--pages", type=pathlib.Path, help="the folder of the pages of the set, with index.md")
     ap.add_argument("--repo-url", help="the edit link base, for example https://github.com/org/repo/edit/main/docs-site/")
     ap.add_argument("--meta", type=pathlib.Path, help="the meta folder of the set (plan.md)")
@@ -464,7 +462,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         if args.verify_fonts is not None:
-            problems = verify_fonts(args.verify_fonts)
+            problems = verify_fonts(args.verify_fonts) + svariant.verify_site(args.verify_fonts)
             for line in problems:
                 print(f"error: {line}")
             print(f"{len(problems)} font problems.")

@@ -50,9 +50,9 @@ def page(route, title, h1, kind, body, lang="nl", host="https://docs.example.com
 <a class="brand" href="/">Planbord</a>
 <button class="search-open" type="button" aria-label="Zoeken (Ctrl+K)">Zoeken</button>
 <select class="theme" aria-label="Thema kiezen"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select>
-<button class="menu" type="button" aria-expanded="false" aria-controls="zijbalk">Menu</button>
+<button class="menu ds-menubtn" type="button" aria-expanded="false" aria-controls="zijbalk">Menu</button>
 </header>
-<nav id="zijbalk" aria-label="Hoofdmenu"><ul>
+<nav id="zijbalk" class="ds-sidebar" aria-label="Hoofdmenu"><ul>
 <li><a href="/">Start</a></li>
 <li><a href="/taken/">Taken beheren</a></li>
 <li><a href="/over/">Over deze handleiding</a></li>
@@ -105,7 +105,7 @@ TASKS = """<p>Een taak is een kaart op het bord. Lees ook <a href="/over/#fout-m
 </table></div>
 <p>Je kunt de taken ook met de API lezen:</p>
 <div class="expressive-code"><figure class="frame"><figcaption class="header"><span class="title">Terminal</span></figcaption><pre data-language="sh"><code>curl http://localhost:8080/api/taken
-token: ${{ secrets.TOKEN }}</code></pre></figure></div>
+token: ${{ secrets.TOKEN }}</code></pre><div class="copy"><button type="button" title="Kopieer" data-code="curl">Kopieer</button></div></figure></div>
 <p>Meer hulp vind je op <a href="https://hulp.planbord.nl/">de hulpsite van het Planbord</a>.</p>"""
 ABOUT = """<h2 id="eigenaar-en-versie">Eigenaar en versie</h2>
 <p>Team Docs is de eigenaar van deze handleiding. Je leest versie 4.2.</p>
@@ -124,14 +124,18 @@ header button, header select { min-width: 32px; min-height: 32px; font: inherit;
 .brand { display: inline-block; min-height: 24px; font-weight: 700; }
 nav ul { margin: 0; padding: 8px 16px; list-style: none; }
 nav a { display: inline-block; min-height: 24px; padding: 4px 0; }
-main { max-width: 680px; margin: 0 auto; padding: 16px; }
+html { --ds-gutter: clamp(1rem, 0.5714rem + 2.1429vw, 2.5rem); --ds-measure: 576px; --ds-content-max: 60rem; --ds-card-min: 14rem; }
+nav.ds-sidebar { position: fixed; top: 64px; bottom: 0; left: 0; width: 280px; overflow-y: auto; }
+main { margin: 0 0 0 calc(280px + var(--ds-gutter)); width: calc(100% - 280px - 2 * var(--ds-gutter)); max-width: var(--ds-content-max); padding: 16px 0; }
+main > :is(h1, h2, p, ul) { max-width: var(--ds-measure); }
 [id] { scroll-margin-top: 96px; }
 .menu { display: none; }
-@media (max-width: 1023px) { header .menu { display: inline-block; } nav { display: none; } nav.open { display: block; } }
+@media (max-width: 799px) { header .menu { display: inline-block; } nav { display: none; } nav.open { display: block; background: var(--bg); width: 100%; } main { margin-left: var(--ds-gutter); width: calc(100% - 2 * var(--ds-gutter)); } }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; }
 th, td { padding: 4px 8px; text-align: left; border: 1px solid var(--muted); }
 pre { overflow-x: auto; padding: 12px; background: var(--surface); border-radius: 8px; }
+.copy button { min-width: 32px; min-height: 32px; }
 figure { margin: 16px 0; }
 figure svg, main img { max-width: 100%; height: auto; }
 .cards { display: grid; gap: 12px; }

@@ -2,8 +2,8 @@
 
 The look is the design system of site-rules.md on the tokens of sitetokens.py: the brand-tinted
 neutrals, Inter and JetBrains Mono, the radii, the code theme, the header line and the h2 mark, and
-the task path (the step circles). The breakpoints are the Starlight breakpoints of site-rules.md
-section 5: 50rem for the sidebar, 72rem for the TOC rail. The script has the theme select, the
+the task path (the step circles). The layout is the layout system of references/layout.md, with the
+same tokens as layout.css of the scaffold (LAYOUT below): 50rem for the sidebar, 72rem for the TOC column. The script has the theme select, the
 menu, the search dialog (Ctrl K and /), the copy button, and the current TOC item. It loads no file
 from another host. Python standard library only.
 """
@@ -33,8 +33,13 @@ def css(light_roles: str, fallback_faces: str, fonts: bool) -> str:
     """The site CSS: the font faces, the light roles for a browser without JavaScript, and the rules."""
     head = (font_faces() if fonts else "") + fallback_faces
     head += "@media (prefers-color-scheme: light) {\n:root:not([data-theme]) {\n" + light_roles + "}\n}\n"
-    return head + RULES
+    return head + LAYOUT + RULES
 
+
+# The layout tokens of references/layout.md. tests/test_site_layout.py keeps them equal to layout.css of the scaffold.
+LAYOUT = """
+:root{--ds-gutter:clamp(1rem, 0.5714rem + 2.1429vw, 2.5rem);--ds-measure:calc(32 * var(--ds-text-body));--ds-content-max:60rem;--ds-toc-width:15rem;--ds-card-min:14rem;--ds-cell-min:12rem;--ds-column:var(--ds-measure)}
+"""
 
 RULES = """
 :root{color-scheme:dark;--ds-header:3.75rem;--ds-mono:var(--sl-font-mono),ui-monospace,monospace}
@@ -71,7 +76,7 @@ svg.ds-icon{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor
 .ds-theme .ds-chev{position:absolute;right:0.625rem;top:50%;width:1rem;height:1rem;margin-top:-0.5rem;pointer-events:none;color:var(--ds-muted)}
 kbd{font-family:var(--ds-mono);font-size:0.8125rem;padding:0.05rem 0.375rem;border:1px solid var(--ds-border-strong);border-radius:4px;background:var(--ds-surface);color:var(--ds-text)}
 /* layout */
-.ds-layout{display:grid;grid-template-columns:17.5rem minmax(0,1fr);min-height:calc(100vh - var(--ds-header));background:linear-gradient(90deg,var(--ds-surface) 0 17.5rem,var(--ds-border) 17.5rem calc(17.5rem + 1px),transparent 0)}
+.ds-layout{display:grid;grid-template-columns:17.5rem minmax(0,1fr);min-height:calc(100vh - var(--ds-header));background:linear-gradient(90deg,var(--ds-sidebar-bg,var(--ds-surface)) 0 17.5rem,var(--ds-border) 17.5rem calc(17.5rem + 1px),transparent 0)}
 .ds-sidebar{position:sticky;top:var(--ds-header);height:calc(100vh - var(--ds-header));overflow-y:auto;padding:1.5rem 1rem 3rem}
 .ds-sidebar ul{list-style:none;margin:0;padding:0}
 .ds-sidebar .top-level>li{margin-bottom:1.5rem}
@@ -79,9 +84,12 @@ kbd{font-family:var(--ds-mono);font-size:0.8125rem;padding:0.05rem 0.375rem;bord
 .ds-sidebar a{display:block;padding:0.375rem 0.75rem;margin:0.0625rem 0;border-radius:var(--ds-radius-control);color:var(--ds-text);text-decoration:none;font-size:var(--ds-text-nav);line-height:1.45;position:relative;transition:background-color var(--ds-motion)}
 .ds-sidebar a:hover{background:var(--ds-sunken)}
 .ds-sidebar a[aria-current='page']{background:var(--ds-accent-soft);color:var(--ds-accent);font-weight:600}.ds-sidebar__theme{display:none}
-main{min-width:0;padding:2.5rem 3rem 4rem}
-.ds-page{display:grid;grid-template-columns:minmax(0,var(--ds-column)) 15rem;gap:3rem;justify-content:center;max-width:calc(var(--ds-column) + 18rem);margin:0 auto}
-.ds-page--narrow{grid-template-columns:minmax(0,var(--ds-column));max-width:var(--ds-column)}
+main{min-width:0;padding:2.5rem var(--ds-gutter) 4rem}
+.ds-page{display:grid;grid-template-columns:minmax(0,var(--ds-content-max)) var(--ds-toc-width);column-gap:var(--ds-gutter);justify-content:start}
+.ds-page:not(:has(>.ds-toc)),.ds-page--narrow{grid-template-columns:minmax(0,var(--ds-content-max))}
+.ds-body{container-type:inline-size}
+.ds-content>:is(h1,h2,p,.ds-lead,.ds-meta,.ds-crumbs,.ds-tocbar),.ds-body>*,.ds-body>:is(ol,ul)>li>:not(.ds-figure,figure,.ds-code,.ds-table){max-width:var(--ds-measure)}
+.ds-body>:is(.ds-table,table,figure,.ds-figure,picture,img,iframe,pre,.ds-code,.ds-cards,.ds-topics),.ds-body>:is(ol,ul):has(>li>.ds-figure),.ds-body>:is(ol,ul):has(>li>.ds-figure)>li{max-width:none}
 .ds-notfound .ds-searchbtn{width:100%;max-width:32rem;height:3rem;margin:0.5rem 0 1.5rem}
 .ds-content{min-width:0}
 .ds-toc{position:sticky;top:calc(var(--ds-header) + 2.5rem);align-self:start;max-height:calc(100vh - 6rem);overflow-y:auto;font-size:0.875rem}
@@ -160,7 +168,7 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 :root:not([data-theme]) .ds-figure__dark{display:none}
 .ds-figure .ds-diagram{width:100%;height:auto}
 .ds-figure .ds-diagram--wide{display:none}
-@media (min-width:72rem){.ds-figure .ds-diagram--wide{display:block}.ds-figure .ds-diagram--tall{display:none}}
+@container (min-width:42.5rem){.ds-figure .ds-diagram--wide{display:block}.ds-figure .ds-diagram--tall{display:none}}
 .ds-figure .ds-diagram--tall{max-width:20rem}
 .ds-figure--scroll .ds-scroll{overflow-x:auto;max-width:100%}
 .ds-figure--scroll .ds-scroll img{max-width:none}
@@ -210,7 +218,7 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 .ds-card li a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.625rem 0;color:var(--ds-text);text-decoration:none}
 .ds-card li a:hover{color:var(--ds-accent);text-decoration:underline}
 .ds-card li a svg{color:var(--ds-accent);width:1rem;height:1rem}
-.ds-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr));gap:0.75rem}
+.ds-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--ds-card-min)),1fr));gap:0.75rem}
 .ds-topics a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.875rem 1rem;border:1px solid var(--ds-border);border-radius:var(--ds-radius-block);background:var(--ds-surface);color:var(--ds-text);text-decoration:none;transition:border-color var(--ds-motion)}
 .ds-topics a:hover{border-color:var(--ds-accent)}
 .ds-topics b{display:block;font-size:1.0625rem;font-weight:600}
@@ -222,9 +230,9 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 .ds-news{list-style:none;margin:0;padding:0;border-top:1px solid var(--ds-border)}
 .ds-news li{display:grid;grid-template-columns:11rem 1fr;gap:1rem;padding:0.875rem 0;border-bottom:1px solid var(--ds-border)}
 .ds-news time{font-size:0.9375rem;color:var(--ds-muted)}
-@media (min-width:60rem){.ds-hero{grid-template-columns:minmax(0,1fr) 10rem;gap:1.5rem;padding:2rem}.ds-hero h1{font-size:2rem}.ds-hero .ds-lead{font-size:1.1875rem;margin-bottom:1.25rem}.ds-hero__art{display:block}.ds-topics{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* widths of site-rules.md section 5 */
-@media (max-width:71.99rem){.ds-page{grid-template-columns:minmax(0,var(--ds-column));max-width:var(--ds-column)}.ds-toc{display:none}.ds-tocbar{display:block}}
+@media (min-width:60rem){.ds-hero{grid-template-columns:minmax(0,1fr) 10rem;gap:1.5rem;padding:2rem}.ds-hero h1{font-size:2rem}.ds-hero .ds-lead{font-size:1.1875rem;margin-bottom:1.25rem}.ds-hero__art{display:block}}
+/* breakpoints of references/layout.md */
+@media (max-width:71.99rem){.ds-page{grid-template-columns:minmax(0,var(--ds-content-max))}.ds-toc{display:none}.ds-tocbar{display:block}}
 @media (max-width:49.99rem){
 .ds-layout{display:block;background:none}
 .ds-menubtn{display:inline-flex}
@@ -237,7 +245,7 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 .ds-sidebar__theme .ds-theme{display:flex;gap:0.75rem;font-size:0.9375rem;color:var(--ds-text)}
 .ds-sidebar__theme .ds-sr{position:static;width:auto;height:auto;margin:0;clip:auto;overflow:visible}
 .ds-sidebar a{padding:0.5rem 0.75rem}
-main{padding:1.5rem 1rem 3rem}
+main{padding:1.5rem var(--ds-gutter) 3rem}
 .ds-hero{padding:1.5rem;margin-bottom:2rem}
 .ds-hero h1{font-size:1.875rem}
 .ds-hero .ds-lead{font-size:1.1875rem;margin-bottom:1.25rem}
@@ -245,7 +253,7 @@ main{padding:1.5rem 1rem 3rem}
 .ds-start h2{margin-top:2rem}
 .ds-news li{grid-template-columns:1fr;gap:0}
 }
-@media (max-width:37.49rem){
+@container (max-width:35.99rem){
 .ds-table--stack{border:0;overflow:visible}
 .ds-table--stack table,.ds-table--stack tbody,.ds-table--stack tr,.ds-table--stack td{display:block;width:100%}
 .ds-table--stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

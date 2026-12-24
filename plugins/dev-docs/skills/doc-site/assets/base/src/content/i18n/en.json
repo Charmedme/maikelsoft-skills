@@ -23,5 +23,9 @@
 	"ds.pages": "pages",
 	"ds.page": "page",
 	"ds.draftBar": "This guide is not checked yet.",
-	"ds.overviewLead": "Choose what you want to do. The pages are in the order of the work, from the first step to the last part."
+	"ds.overviewLead": "Choose what you want to do. The pages are in the order of the work, from the first step to the last part.",
+	"ds.step": "Step {n} of {m}",
+	"ds.oldVersion": "This is version {version} of these docs. There is a newer version.",
+	"ds.oldBuild": "This is an old version of these docs. There is a newer version.",
+	"ds.latest": "Go to the newest version"
 }

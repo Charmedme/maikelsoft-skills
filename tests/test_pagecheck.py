@@ -130,7 +130,8 @@ Per ongeluk gedaan? Zet de branch dan terug.
 ## Zie ook
 - [Werken met het bord](../kanban/index.md)
 """, search_terms="werk, taak, mijn branch is oud")
-ROLES_NL = page("Rollen", "reference", "Deze lijst geeft elke rol van het team.\n\n| Rol | Taak |\n|---|---|\n| Productowner | Zet de volgorde. |\n",
+ROLES_NL = page("Rollen", "reference", "Deze lijst geeft elke rol van het team.\n\n| Rol | Taak |\n|---|---|\n| Productowner | Zet de volgorde. |\n"
+                "\n## Zie ook\n- [Werken met het bord](../kanban/index.md)\n",
                 search_terms="werk, taak, ik weet niet wie de volgorde zet")
 QUICK_EN = page("Make your first call", "quickstart", SUMMARY_EN.format("get a first answer from the API.") + """## Authentication
 Each request sends the key in a header. This command stores the key:
@@ -207,7 +208,7 @@ class Fixture(unittest.TestCase):
         if not dev:
             self.write_meta("task-test.md", TASK_TEST)
         self.write_meta("facts.md", "# Facts\n\n" + table("Facts", ["id", "fact", "url", "fetched", "condition"],
-                        ("F1", "GitHub bewaart een branch 90 dagen.", "https://docs.github.com/x", "2026-12-20", "")))
+                        ("F1", "GitHub bewaart een branch 90 dagen.", "https://help.example.com/x", "2026-12-20", "")))
         self.write_meta("images.md", "# Images\n\n" + table(
             "Images", ["file", "kind", "signs", "alt", "legend", "source", "rounds", "verdict"],
             ("img/bord.svg", "diagram", "kolom, kaart", "Het bord", "yes", "bord.json", "1", "pass"),

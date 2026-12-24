@@ -29,6 +29,8 @@ Each skill that has this file applies the section "Facts" to each page that it w
 - **DR-6 One term for one thing.** Use the terms of the Terms table in `style.md`. Do not use a word from its `banned` column, and do not use a nickname. Check: the jargon test.
 - **DR-7 Explain at first use.** On each page, the first use of a term with `explain` = yes links to the glossary. Or the same line explains the term: "**Three amigos**: a meeting of three roles". In a table, a glossary link for the term in one row of the table is enough. The term in alt text or in the text of a link to another page does not count as its first use. Check: PC-TERMS.
 - **DR-8 Say who brings what.** When a text names a role or a meeting, say what each person brings or does.
+- **DR-77 Define before use.** A page that defines a term gives the definition at the first use of the term, not after it. A term of the glossary links to its row at its first use on each page. The exception is a term with `explain` = no in the Terms table. Check: PC-TERM-ORDER, PC-TERM-FIRST, PC-TERMS.
+- **DR-78 One term to use.** A glossary gives its terms in alphabetical order. A row that says "niet gebruiken" ("do not use") points to the term to use. Two rows never point to each other in this way, because then the reader has no term. Check: PC-GLOSS-ORDER, PC-GLOSS-LOOP.
 
 ### Timeless text
 
@@ -60,7 +62,17 @@ Each skill that has this file applies the section "Facts" to each page that it w
 - **DR-71 Overview before detail.** Explain each part before the table or the section that combines the parts. A reference page first gives each role with its goal, and then the matrix of roles for each work process. A table or a section uses no term that only a later section explains. Check: PC-ORDER. It is an error on a reference page and a warning on an explanation or a process page.
 - **DR-73 Only what the reader needs.** A status note says what the reader must know now: "Een item met (gepland) bestaat nog niet." Reader text has no design date and no history of versions. That history goes on the page "Wat is nieuw". Check: PC-HISTORY.
 - **DR-74 Friendly, specific titles.** A title names the topic in the words of the reader: "Voor wie is deze handleiding?", not "Wat is dit?" or "Overzicht". Check: PC-TITLE-VAGUE.
-- **DR-68 Say it once.** A sentence of 5 words or more stands on 3 pages at most. Some sentences fit every page, for example "Dit geldt voor: Household in de browser". Such a sentence is filler: say it once, on the about page or the start page. Mailchimp: "Put the most important information first". Check: PC-REPEAT.
+- **DR-68 Say it once.** A sentence of 5 words or more stands on 3 pages at most. Some sentences fit every page, for example "Dit geldt voor: Household in de browser". Such a sentence is filler: say it once, on the about page or the start page. Put the most important information first. Check: PC-REPEAT.
+- **DR-75 Counts that match.** A number word in the text gives the number of items of its list, its table, or its image. "Het bord heeft vijf delen" needs five parts in the image too. A claim about all items ("elke kolom heeft een limiet") holds for each item. Check: PC-COUNT and the count and claim reviewer.
+- **DR-76 Reader text only.** A page has no note of the writer for the team: "Wij vonden geen bron", "Dit is nog een open vraag in het ontwerp". Put such a note in the report, or in an `OPEN-n` row of `style.md`. Give the reader the fact that holds now. Check: PC-WRITER-NOTE.
+
+### Versions
+
+- **DR-79 Name the version.** A set with 2 or more versions in `live_versions` of `style.md` gives `applies_to` on each page. A new item has the label "Sinds versie 4.2" ("Since version 4.2") as plain text next to the item. Do not write "Nieuw" alone, because the label is wrong after the next release. Do not mark the version only with a colour. Check: PC-SINCE.
+
+### Callouts
+
+- **DR-80 Callout use.** A warning callout (`:::caution` or `:::danger`) is for a risk of data loss, or for a step that the reader cannot undo. A note or a tip gives a fact that helps but that the task does not need. Give one callout for each screen at most. A page with a callout in each part trains the reader to skip them. Check: the parallel form reviewer.
 
 ### Example data
 
@@ -102,7 +114,7 @@ These rules apply when the audience is `end-user`.
 - **DR-43 No local data.** An end-user page has no `localhost`, no file path of a developer, and no command line. Check: PC-LEAK.
 - **DR-44 Page length.** A task page gives a warning above 600 words, and a second warning above 1,200 words. Split such a page by task or by variant. Check: PC-LEN.
 - **DR-45 Screen image.** A how-to or a tutorial with 4 steps or more shows the screen of the task (`image-rules.md`). Use a screenshot, a crop, a screen from the design, or for a terminal task the commands in code. The first screen from the design on a page has the caption "Voorbeeld" ("Example"), so that the reader does not take it for the app. On a page for a child, it is "Zo ziet het er ongeveer uit", and the next design screens have none. Write the alt text for the reader of the page, and show each image once on a page (PC-SHOT, PC-IMG, PC-IMG-SAME).
-- **DR-69 Short "still stuck" list.** The list under "Lukt het nog niet?" ("Still stuck?") has 4 items or fewer, the most likely cause first. A troubleshooting page has a symptom title and one heading for each cause (iFixit). Give 5 problems or more of one topic pages of their own. GitLab: "If a page has five or more troubleshooting topics, put those topics on a separate page". Check: PC-STILL.
+- **DR-69 Short "still stuck" list.** The list under "Lukt het nog niet?" ("Still stuck?") has 4 items or fewer, the most likely cause first. A troubleshooting page has a symptom title and one heading for each cause. Give 5 problems or more of one topic pages of their own, because a long list of causes makes the reader search. Check: PC-STILL.
 - **DR-67 One caption and one language.** A page for a child gives the caption of a design image once, under its first screen. The same caption under each step is noise. The text in an image is in the language of the page. Check: PC-IMG, with the column `lang` of `images.md`.
 - **DR-46 Start image.** The start page has one hero image or illustration. Check: PC-SHOT.
 - **DR-47 No code names.** Use the words of the screen, not a name from the code: "Wacht op goedkeuring", not "PendingApproval". Check: PC-CODE-NAME.
@@ -116,7 +128,7 @@ These rules apply when the audience is `end-user`.
 These rules apply to a page with `reader: child`, for a child of about 8 to 12 years. The level is A2: lower than the B1 of `language.md`. "Pages for a child" in `page-types.md` gives the form of the page.
 
 - **DR-60 Short steps.** 5 steps at most, one action in each step, and a screen image for each step: the crop of the part that the step names. A page shows each image once (DR-45). Check: PC-CHILD, PC-IMG.
-- **DR-70 One sentence for each step.** A step for a child is one sentence of 12 words or fewer, with the action first: "Kies **Klaar melden**". Put a condition, a hint, or a second action into its own step, or onto one line after the steps. Examples: "Moet er een foto bij?" and "Dat is de knop met drie streepjes". The reason: children skip long instructions (NN/g), and a group 8 reader reads 12 words in a sentence (Netwerk Mediawijsheid, Wikikids). Check: PC-CHILD-STEP (error).
+- **DR-70 One sentence for each step.** A step for a child is one sentence of 12 words or fewer, with the action first: "Kies **Klaar melden**". Put a condition, a hint, or a second action into its own step, or onto one line after the steps. Examples: "Moet er een foto bij?" and "Dat is de knop met drie streepjes". The reason: children skip long instructions (NN/g), and a group 8 reader reads 12 words in a sentence (Netwerk Mediawijsheid). Check: PC-CHILD-STEP (error).
 - **DR-61 Short words.** 12 words or fewer in a sentence. Use short, common words. A word of more than 15 letters is a warning. Check: PC-CHILD.
 - **DR-62 Concrete words.** Name what the child sees and does: "de knop", "je lijst", "je munten". Do not use an abstract term ("beoordeling", "saldo", "deeltaak"), unless the screen shows it. Then explain it in the same sentence. Check: the jargon test with the audience "kind van 8 tot 12 jaar".
 - **DR-63 Own path.** A page for a child links only to pages for children, the start page, and the glossary. Check: PC-READER.

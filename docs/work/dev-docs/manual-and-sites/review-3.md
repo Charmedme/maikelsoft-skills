@@ -82,7 +82,7 @@ Location: grill PC-LEAK.
 
 The rule gives an error for a host in a code block that is not an example domain or in `allowed_domains`. `git clone https://github.com/org/repo` and `curl https://api.example-product.com` are normal. An empty `allowed_domains` at the start makes the first page fail.
 
-**Fix.** Let the allowed hosts default to the hosts of `facts.md`, the servers of the OpenAPI file, and a short list (github.com, gitlab.com, npmjs.com). Or make this part a warning.
+**Fix.** Let the allowed hosts default to the hosts of `facts.md`, the servers of the OpenAPI file, and a short list of code hosts. Or make this part a warning.
 
 ### N5. PC-LABELS gives an error for bold that is not a label (minor)
 
@@ -173,7 +173,7 @@ The design file fixes the name of the TOC disclosure as "Op deze pagina". The En
 
 What works:
 - The values are specific and checkable. It has a colour table with contrast for both themes and a type table for each profile. It also has spacing, radius, shadow, focus, and motion rules.
-- The visual target uses measured numbers. They come from Cloudflare, Linear, GOV.UK, and the NL Design System, and I confirmed the first two against research B.
+- The visual target uses measured numbers. They come from Site A, Site B, Site C, and Site D, and I confirmed the first two against research B.
 - The component specs have details that make a site look designed.
   - A 3 px bar on the active item, so that colour is not the only sign.
   - Numbered steps in circles with a connecting line.

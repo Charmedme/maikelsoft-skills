@@ -8,6 +8,8 @@
 // The overview of a section for a child gives each card a face (review A of demo 4, M5): the first screen
 // image of the page (a crop of the step), else the icon of the section. The page is for a child too
 // (reader child), so its targets are 44 px or more.
+// Each card has the first sentence of the description of its page, and a group of 5 pages or more shows its count
+// (A40), so the reader sees what is in the group before the click.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { getCollection } from 'astro:content';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
@@ -62,6 +64,8 @@ const groups = [
 	{ heading: '', list: items.filter((i) => !isProblem(i)) },
 	{ heading: Astro.locals.t('ds.problems'), list: items.filter(isProblem) },
 ].filter((g) => g.list.length);
+const COUNT_FROM = 5;
+const sentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? text;
 const lead = Astro.locals.t('ds.overviewLead').replace('{count}', String(items.length)).replace('{label}', section.label);
 ---
 
@@ -85,6 +89,7 @@ const lead = Astro.locals.t('ds.overviewLead').replace('{count}', String(items.l
 		)}
 		{groups.map((group) => (<>
 		{group.heading && <h2 class="ds-overview__heading">{group.heading}</h2>}
+		{group.list.length >= COUNT_FROM && <p class="ds-overview__count" data-ds-count>{group.list.length} {Astro.locals.t('ds.pages')}</p>}
 		<ol class:list={['ds-overview__list', group.heading && 'ds-overview__list--help']}>
 			{group.list.map(({ link, page }) => (
 				<li>
@@ -95,7 +100,7 @@ const lead = Astro.locals.t('ds.overviewLead').replace('{count}', String(items.l
 							</span>
 						)}
 						<span class="ds-overview__title">{link.label}</span>
-						{page?.data.description && <span class="ds-overview__text">{page.data.description}</span>}
+						{page?.data.description && <span class="ds-overview__text">{sentence(page.data.description)}</span>}
 						<ArrowRight size={18} aria-hidden="true" />
 					</a>
 				</li>

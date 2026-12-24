@@ -1,0 +1,121 @@
+/* The design variant "folio" of doc-site: a calm editorial look, set like a printed manual: serif headings and text, and one deep petrol blue for links.
+   tokens.json of this folder has the colour roles, the fonts, and the radii of the variant. scaffold.py and
+   build_site.py write them into tokens.css of the site (--variant folio). This file has the font faces, the
+   type scale, and the skin tokens. skin.css of the folder above puts each token on the parts of both
+   profiles. Skin only: no size of a column, no grid, no breakpoint (references/variants.md). */
+
+@font-face { font-family: 'Newsreader Variable'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('fonts/newsreader-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Newsreader Variable'; font-style: normal; font-display: swap; font-weight: 200 800; src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Gelasio Variable'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/gelasio-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Gelasio Variable'; font-style: normal; font-display: swap; font-weight: 400 700; src: url('fonts/gelasio-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Gelasio Variable'; font-style: italic; font-display: swap; font-weight: 400 700; src: url('fonts/gelasio-latin-ext-wght-italic.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Gelasio Variable'; font-style: italic; font-display: swap; font-weight: 400 700; src: url('fonts/gelasio-latin-wght-italic.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Libre Franklin Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/libre-franklin-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Libre Franklin Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/libre-franklin-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inconsolata Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/inconsolata-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Inconsolata Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/inconsolata-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The fallback faces have metric overrides, so the swap to the font does not move the text. */
+@font-face { font-family: 'Newsreader Fallback'; src: local('Times New Roman'), local('Liberation Serif'), local('Times'); size-adjust: 105.32%; ascent-override: 70.26%; descent-override: 25.64%; line-gap-override: 0%; }
+@font-face { font-family: 'Gelasio Fallback'; src: local('Times New Roman'), local('Liberation Serif'), local('Times'); size-adjust: 109.69%; ascent-override: 84.78%; descent-override: 31%; line-gap-override: 0%; }
+@font-face { font-family: 'Libre Franklin Fallback'; src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 103.33%; ascent-override: 93.88%; descent-override: 24.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Inconsolata Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Menlo'), local('Consolas'); size-adjust: 83.32%; ascent-override: 103.22%; descent-override: 22.8%; line-gap-override: 0%; }
+
+:root {
+	--ds-text-lead: calc(var(--ds-text-body) * 1.118);
+	--ds-text-h3: calc(var(--ds-text-body) * 1.25);
+	--ds-text-h2: calc(var(--ds-text-body) * 1.562);
+	--ds-text-h1: clamp(calc(var(--ds-text-body) * 1.953), calc(var(--ds-text-body) * 1.953 * 0.8 + 1.6vw), calc(var(--ds-text-body) * 2.441));
+	--ds-text-display: clamp(calc(var(--ds-text-body) * 1.953), calc(var(--ds-text-body) * 1.953 * 0.8 + 2.4vw), calc(var(--ds-text-body) * 3.052));
+	--ds-leading-body: 1.6;
+	--ds-leading-heading: 1.15;
+	--ds-para-gap: calc(var(--ds-text-body) * 1.1);
+	--sl-color-bg-sidebar: var(--ds-sidebar-bg, var(--ds-surface));
+	--ds-shadow-hover: none;
+	--ds-mark-doc: none;
+	--ds-hero-border: transparent;
+	--ds-summary-bg: var(--ds-surface);
+	--ds-font-ui: 'Libre Franklin Variable', 'Libre Franklin Fallback', system-ui, sans-serif;
+	--ds-h1-weight: 500;
+	--ds-heading-weight: 500;
+	--ds-h1-tracking: -0.015em;
+	--ds-heading-tracking: -0.01em;
+	--ds-strong-weight: 700;
+	--ds-label-case: uppercase;
+	--ds-label-tracking: 0.07em;
+	--ds-th-size: var(--ds-text-xs);
+	--ds-th-bg: transparent;
+	--ds-th-text: var(--ds-muted);
+	--ds-th-weight: 600;
+	--ds-th-line: var(--ds-text);
+	--ds-table-border: transparent;
+	--ds-table-radius: 0;
+	--ds-header-line: var(--ds-bg);
+	--ds-sidebar-bg: var(--ds-bg);
+	--ds-nav-active-bg: transparent;
+	--ds-nav-active-weight: 600;
+	--ds-nav-hover-bg: var(--ds-surface);
+	--ds-callout-radius: 0;
+	--ds-step-bg: transparent;
+	--ds-step-text: var(--ds-text);
+	--ds-step-ring: inset 0 0 0 1px var(--ds-border-strong);
+	--ds-step-font: var(--ds-font-display);
+	--ds-step-weight: 500;
+	--ds-step-line: var(--ds-border);
+	--ds-mark: transparent;
+	--ds-icon-bg: transparent;
+	--ds-icon-bg-2: transparent;
+	--ds-icon-text-2: var(--ds-accent);
+	--ds-card-hover-border: var(--ds-text);
+	--ds-code-bar-bg: transparent;
+}
+
+:root[data-theme='light'] {
+	--ds-shadow-hover: none;
+}
+
+/* A browser without JavaScript has no data-theme: it follows the system setting. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) {
+		--ds-shadow-hover: none;
+	}
+}
+
+/* ---------- The code block has its own roles, so its colours are the colours of this variant ---------- */
+.ds-code, .expressive-code {
+	--ds-surface: var(--ds-code-bg);
+	--ds-text: var(--ds-code-text);
+	--ds-muted: var(--ds-code-muted);
+	--ds-border: var(--ds-code-border);
+	--ds-border-strong: var(--ds-code-muted);
+	--ds-accent: var(--ds-code-kw);
+	--ds-tip: var(--ds-code-str);
+	--ds-caution: var(--ds-code-num);
+	--ds-fn: var(--ds-code-fn);
+	--ds-focus: var(--ds-code-text);
+}
+
+/* ---------- Skin rules of folio ---------- */
+/* The lead is the one italic line of a page. */
+.ds-lead {
+	font-style: italic;
+	color: var(--ds-muted);
+}
+/* A callout stands between two rules, as an aside in a book: no box and no bar on a side. */
+.ds-callout, .starlight-aside {
+	border-width: 1px 0;
+}
+.ds-table th, .sl-markdown-content th {
+	border-bottom-width: 2px;
+}
+/* The name of the site gets smaller on a narrow screen, so the header shows the whole name. */
+.ds-brand, .site-title {
+	font-size: clamp(1rem, 0.75rem + 1.2vw, var(--ds-text-lead));
+}
+/* A label in capitals is one size smaller. */
+.ds-sidebar .large, .sidebar-content .large, .ds-toc h2, starlight-toc h2 {
+	font-size: var(--ds-text-xs) !important;
+}
+/* The code font has small letters. This property gives them the height of the letters of other code fonts. */
+:is(code, kbd, samp, pre) {
+	font-size-adjust: 0.52;
+}

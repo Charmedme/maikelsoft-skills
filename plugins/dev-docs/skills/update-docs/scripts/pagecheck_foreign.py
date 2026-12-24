@@ -26,6 +26,7 @@ SMALL = {"nl": set("de het een en van je niet op met voor dat die naar bij als o
 SRC_ALL = re.compile(r"""!\[([^\]]*)\]\(\s*<?([^)\s>]+)|<img\b[^>]*?src=["']([^"']+)["']""", re.I)
 NOT_FILE = re.compile(r"^([a-z][a-z0-9+.-]*:|/|#|\{|data:)", re.I)
 OWNER_ROUNDS = re.compile(r"\+\s*\d+\s*(owner|eigenaar)", re.I)
+SIGNS_HEADING = re.compile(r"^(tekens|symbolen|signs|symbols)\b", re.I)  # legend 'page': the page explains the signs
 
 
 def read_page(p, meta):
@@ -166,10 +167,11 @@ def images(p, meta):
                 out.append(rules.finding(p, n, "error", "PC-IMG", f"Image '{src}' has no row in images.md"))
                 continue
             signs, legend = row["signs"].strip().lower(), row["legend"].strip().lower()
-            in_alt = legend == "alt" and row["kind"] == "illustration" and alt.strip()  # owner lesson 12
+            in_alt = row["kind"] == "illustration" and ((legend == "alt" and alt.strip()) or (legend == "page" and any(
+                SIGNS_HEADING.match(h) for _, h in p.h2 + p.h3)))  # owner lesson 12; the reviewer runs of 2026-12-24
             if row["kind"] != "decorative" and signs not in ("", "none") and legend not in ("yes", "ja") and not in_alt:
                 out.append(rules.finding(p, n, "error", "PC-IMG", f"Image '{src}' has signs and no legend: a legend on the "
-                                         "image, or legend 'alt' and the signs in the alt text of an illustration"))
+                                         "image, or legend 'alt' (the alt text) or 'page' (a heading 'Tekens in de beelden') for an illustration"))
             rounds = re.match(r"\s*(\d+)", row["rounds"])
             if rounds and int(rounds.group(1)) > 2:
                 extra = " (a round that the owner asks for counts apart: write '2+1 owner')" \

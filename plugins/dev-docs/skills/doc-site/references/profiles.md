@@ -41,7 +41,7 @@ The site has the design system of `site-rules.md`: the tokens of `sitetokens.py`
 | Sidebar, previous and next | `astro.config.mjs` and `src/nav.json` from `plan.md` | `nav.json` of the site folder, from `plan.md` of `--meta` at each build |
 | Start page | `index.mdx` from `index.md` | `--start FILE`, else `index.md` of `--pages`, rendered at each build |
 | Search | Pagefind | A small index with Dutch word forms (`kolommen` finds `kolom`), accents folded, and parts of compound words. It has the file names and the JavaScript API of Pagefind, so A15, B7, and B16 check it |
-| Diagrams of `diagram.py` | `Figure` component | An image of `<name>-wide-light.svg` or `<name>-narrow-light.svg` becomes the picture pair: the file of the site theme, and the wide file from 1152 px. One SVG wider than 720 px without the pair goes into a scroll box at its natural width, so its text keeps its size. B3 measures it at that width. The pair stays the first choice |
+| Diagrams of `diagram.py` | `Figure` component | An image of `<name>-wide-light.svg` or `<name>-narrow-light.svg` becomes the picture pair, with the file of the site theme. The wide file shows when the content area has 680 px (`layout.md`, "Breakpoints"). One SVG wider than 720 px without the pair goes into a scroll box at its natural width, so its text keeps its size. B3 measures it at that width. The pair stays the first choice |
 | Screen images | `docs-html.mjs` | `ds-figure--screen` for a row of `images.md` with kind `screenshot` or `mockup`. Without a row: a name with `-2x` or `@2x`, or a `screenshots/` folder. An illustration gets no screen frame, and A32 skips it |
 | Fonts | npm packages | `--fonts DIR` with the woff2 files of the font pins of `versions.json` (8 files of 4 packages). The script checks the SHA-256 of `assets/versions.json`. Without `--fonts`, the site shows the fallback face |
 | Draft pages | `DOCS_SHOW_DRAFTS=1` | `--drafts` |
@@ -90,8 +90,8 @@ In Check mode, these rows cannot pass on a foreign set. Report them as "not in s
 | Aspect | manual | developer |
 |---|---|---|
 | Body text | 18 px, line height 1.7 | 16 px, line height 1.7 |
-| Line length | 60-75 characters (`max-width: 68ch`, about 680 px at 18 px) | Up to 85 characters |
-| Text column | 680 px | 720 px |
+| Line length | About 66 characters, 75 at most (`--ds-measure`, 576 px at 18 px) | About 66 characters, 75 at most (512 px at 16 px) |
+| Content area | Up to the TOC column or the page padding, 960 px at most (`layout.md`) | The same |
 | Start page | From `index.md`: "Wat wil je doen?" (with "u": "Wat wilt u doen?") with one card for each audience, in the first screen at 390 px | Quickstart card first, then guides, API reference, SDKs, changelog |
 | Signature element | The task path: numbered circles on a 2 px line | The first call card: a request and its response in the hero |
 | Page actions | Check date of a page with `status: ready`, "Klopt er iets niet?" link with `--report-url` | Last updated, edit link, copy page as Markdown |
@@ -108,6 +108,7 @@ The pronoun of the Dutch start page comes from `pronoun` in `style.md`. `scaffol
 - **Readers.** A section with `reader: child` ("Voor kinderen") is a group of its own. `src/nav.json` names it, and previous and next stay inside the pages of one reader.
 - **New pages.** A link of `plan.md` without a page yet gets no sidebar entry. After a change of `plan.md`, `index.md`, or the Terms of `style.md`, run `scaffold.py --meta-only`. It keeps the fixes of the site.
 - **Start page.** `index.md` gives the title, the lead line, the hero image, one card for each audience with its tasks, and the help line (`site-rules.md`, section 8). Without `index.md`, the cards come from the how-to pages of `plan.md`.
+- **Tracks and versions.** `src/nav.json` gets the step of each page of a track (`tracks`). An old build gets `version` in `src/nav.json` and `sitecheck.json`: `live_versions` is 2 or more, and `latest_url` is another build than `--site-url`.
 - **Checks.** `sitecheck.json` gets `plan`, `task_test`, and the screenshot `templates`. A29 checks the sidebar order, and B16 checks the search words.
 
 Without `plan.md`, the scaffold makes one group for each section folder that has pages, in the order below.
@@ -119,7 +120,7 @@ Without `plan.md`, the scaffold makes one group for each section folder that has
 
 ## The questions of step 2
 
-Ask the open questions in one message, each with the recommended answer. Take an answer that `style.md` already has, and do not ask it again. Write the answers in the Design table of `docs/_meta/<set>/style.md`, and the other answers in the report.
+Ask the open questions in one message, each with the recommended answer. Take an answer that `style.md` already has, and do not ask it again. In a run of `doc-workflow`, the owner answers the site options at G-plan (`run-steps.md` of `doc-workflow`). Read these answers in `style.md` and `plan.md`, and do not ask them again. Write the answers in the Design table of `docs/_meta/<set>/style.md`, and the other answers in the report.
 
 | Question | Recommended answer | Goes to |
 |---|---|---|
@@ -127,7 +128,10 @@ Ask the open questions in one message, each with the recommended answer. Take an
 | Languages and the source language | `languages` and `source_language` of `style.md` | `--lang nl|en|both`, `--source` |
 | Dutch pronoun | `pronoun` of `style.md`, else `je` | `--pronoun` |
 | Public or internal | Public | The report: an internal site needs a host with sign-in, which the person sets up at the deploy |
-| Versions | One version. Versions only when two major versions are live | The report |
+| Versions | One version (`live_versions` 1). Versions only when two major versions are live. Then `latest_url` names the build of the newest version | `live_versions` and `latest_url` in Decisions. An old build shows the banner (A42) |
+| Tracks | A track for 3 tutorials or more in a row in one section, unless the owner says no | The column `track` of `plan.md`. The site shows "Stap 2 van 3" (A41) |
+| Overview cards | One sentence for each child page, and a count on a group of 5 pages or more. No question: the descriptions of the pages give the text | The descriptions in the front matter (A40) |
+| Code tabs, Markdown actions, feedback | `sdk_languages` for developer docs with SDK pages, `markdown_actions` `yes` for developer docs, `feedback_endpoint` `none` | Decisions of `style.md`. A vote needs an endpoint on the host of the site (A27) |
 | Brand colour | The accent of `DESIGN.md` or `tokens.json`, else #1F4FD1 | `accent` in Design, `--accent` |
 | Font | Inter. Atkinson Hyperlegible Next for readers with low vision. A brand font without a pin: the font of the design profile, and the brand font goes into the report as an upgrade candidate | `font` in Design, `--font` |
 | Design profile | `warm` for an app for families or consumers, else `calm` (`site-rules.md`, section 6a) | `design` in Design, `--design` |

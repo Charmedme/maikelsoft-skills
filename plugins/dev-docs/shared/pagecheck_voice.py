@@ -21,8 +21,12 @@ try:  # the state rules of run 3 (PC-PROMISE, PC-UNDO, PC-CAUSE, PC-COVER-BLOCK)
     import pagecheck_states as states
 except ImportError:  # pragma: no cover
     states = None
+try:  # the content rules of 2.4.0 (PC-OUTCOMES, PC-CL-ORDER, PC-PLAN-TRACK, PC-GLOSS-ORDER, ...)
+    import pagecheck_content as page_content
+except ImportError:  # pragma: no cover
+    page_content = None
 
-CHILD_STEP_WORDS = 12  # Wikikids: "Maak zinnen niet langer dan twaalf woorden"; group 8 reads 12 words a sentence
+CHILD_STEP_WORDS = 12  # a reader of group 8 reads 12 words in a sentence; a longer step loses the child
 REPEAT_MIN_WORDS = 5  # a shorter sentence ("Lukt het niet?") may repeat: it is a fixed line of the template
 REPEAT_MAX_PAGES = 3  # the same sentence on more pages is filler (demo 4: "Dit geldt voor: ..." on 24 pages)
 HELP_MAX_PAGES = 2  # the same sentence that a child says to the parent, on more pages, reads as a template
@@ -211,7 +215,7 @@ def history(p, meta):
     return [rules.finding(p, n, "warning", "PC-HISTORY", f"'{m.group()}' is a date or a version: say only what the "
                           "reader needs, for example 'an item marked (gepland) does not exist yet'")
             for n, t in p.prose if not t.lstrip().startswith(("#", "!", "<", "import ")) and not SOURCE_LINE.match(_plain(t))
-            and (m := HISTORY.search(_plain(t)))]
+            and (m := HISTORY.search(_plain(t))) and not (page_content and page_content.since_ok(meta, _plain(t)))]
 
 
 def vague_titles(p, meta):
@@ -336,12 +340,13 @@ def lead_repeat(p, meta):
 
 
 PAGE_RULES = (lead_repeat, child_step, child_end, images, still_stuck, order, captions, history, vague_titles, start_topics,
-              placeholders, shot_label, term_links, child_positive) + (states.PAGE_RULES if states else ())
+              placeholders, shot_label, term_links, child_positive) + (states.PAGE_RULES if states else ()) + (
+    page_content.PAGE_RULES if page_content else ())
 
 
 def plan_rules(meta):
-    """The plan rules of the state module (PC-COVER-BLOCK)."""
-    return states.cover(meta) if states else []
+    """The plan rules of the state module (PC-COVER-BLOCK) and of the content module (PC-PLAN-TRACK)."""
+    return (states.cover(meta) if states else []) + (page_content.plan_rules(meta) if page_content else [])
 
 
 def repeats(pages, meta):

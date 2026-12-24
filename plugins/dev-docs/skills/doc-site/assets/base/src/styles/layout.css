@@ -1,0 +1,99 @@
+/* The layout system of the docs site: references/layout.md of doc-site has each rule, its source, and the
+   breakpoint table. The tokens are in the first block and nowhere else. A brand changes no layout token.
+
+   The rules:
+   1. The content starts at one gutter after the sidebar (or after the screen edge without the sidebar), on each
+      page type. It never moves to the middle.
+   2. The content area grows to the next element on the right: the "On this page" column, else the right
+      page padding. --ds-content-max stops it on a very wide screen; the free space is then on the right.
+   3. Running text keeps the measure (--ds-measure, about 66 characters). A wide block (a table, a screen, a
+      diagram, code, a card grid, the topics of the start page) can use the whole content area.
+   4. A breakpoint is where the content breaks, not a device width (layout.md, "Breakpoints"). */
+
+/* ---------- Layout tokens ---------- */
+:root {
+	/* The gutter between the sidebar and the content, between the content and the TOC column, and the page
+	   padding: 16 px at 320 px to 40 px at 1440 px (a linear clamp() between two widths). */
+	--ds-gutter: clamp(1rem, 0.5714rem + 2.1429vw, 2.5rem);
+	/* The prose measure: 32 times the body size (576 px manual, 512 px developer), about 66 characters and 75 at
+	   most (the typographic range is 45 to 75 characters, 66 the ideal; WCAG 1.4.8 asks 80 at most). */
+	--ds-measure: calc(32 * var(--ds-text-body));
+	/* The content area on a very wide screen: 60rem (960 px). The widest blocks of strong documentation sites
+	   are 768 to 960 px at 1920 px (research-layout.md). A wider table or screen is harder to scan. */
+	--ds-content-max: 60rem;
+	/* The column minimums: the TOC column (its text 200 px), a card of a grid, and a table column. */
+	--ds-toc-width: 15rem;
+	--ds-card-min: 14rem;
+	--ds-cell-min: 12rem;
+	/* The older name of the measure. The other stylesheets of the scaffold use it for text blocks. */
+	--ds-column: var(--ds-measure);
+	/* Starlight reads these two. */
+	--sl-content-width: var(--ds-content-max);
+	--sl-content-pad-x: var(--ds-gutter);
+}
+/* Starlight gives a page without the sidebar a content width of 67.5rem (Page.astro). Each page has one maximum. */
+html:root:not([data-has-sidebar]) {
+	--sl-content-width: var(--ds-content-max);
+}
+
+/* ---------- Rule 1 and 2: the content area ---------- */
+.content-panel {
+	padding-inline: var(--ds-gutter);
+}
+.main-pane .sl-container {
+	max-width: var(--sl-content-width);
+	margin-inline: 0;
+}
+/* The bar "On this page" under 72rem starts at the same left edge as the content (rule 1). */
+mobile-starlight-toc summary {
+	padding-inline: var(--ds-gutter);
+}
+/* From 72rem the TOC column stands right after the content area, not at the right edge of the screen. The
+   content area is the rest of the row, up to --ds-content-max. Starlight 0.43.3 (TwoColumnContent.astro)
+   gives the main pane a width that centres the text and moves the TOC to the screen edge: replaced here. */
+@media (min-width: 72rem) {
+	.main-pane {
+		width: min(100%, var(--ds-content-max) + 2 * var(--ds-gutter)) !important;
+	}
+	:root[data-has-toc]:has(.right-sidebar-panel starlight-toc li:nth-child(3)) .main-pane {
+		width: min(100% - var(--ds-toc-width), var(--ds-content-max) + 2 * var(--ds-gutter)) !important;
+	}
+	.right-sidebar-container {
+		width: var(--ds-toc-width) !important;
+		flex: none;
+		margin-inline-start: 0 !important;
+	}
+	:root[data-has-toc]:not(:has(.right-sidebar-panel starlight-toc li:nth-child(3))) .right-sidebar-container {
+		display: none;
+	}
+}
+
+/* ---------- Rule 3: prose at the measure, wide blocks at the content width ---------- */
+/* Previous and next is a wide block: two cards side by side keep a title on one line. The text of a card in a
+   wide grid keeps the measure. */
+.ds-title-block,
+.sl-markdown-content > *,
+.sl-markdown-content :is(.ds-start-topics, .ds-topics, .ds-card-grid, .ds-overview) p {
+	max-width: var(--ds-measure);
+}
+.sl-markdown-content > :is(.ds-table, table, figure, .ds-figure, picture, img, iframe, pre, .expressive-code,
+	.ds-card-grid, .ds-topics, .ds-start-topics, .ds-start-hero, .ds-dev-hero, .ds-overview, .ds-call) {
+	max-width: none;
+}
+/* A list (the steps of a task) keeps the measure, so the text of a step does too. A screen, a diagram, a table,
+   or code in a step breaks out to the right edge of the content area: the negative end margin adds the room
+   between the measure and the content edge (100cqi is the width of the content area, the query container). */
+.sl-markdown-content > :is(ol, ul) > li > :is(.ds-figure, figure, .expressive-code, .ds-table) {
+	margin-inline-end: min(0px, var(--ds-measure) - 100cqi);
+	max-width: none;
+}
+
+/* ---------- Rule 4: the blocks find their own breakpoints in the content area ---------- */
+/* The content area is a query container: a block asks for its own width, not for the screen width. */
+.sl-markdown-content {
+	container-type: inline-size;
+}
+/* A card grid and the topics of the start page drop a column when a card would be narrower than --ds-card-min:
+   repeat(auto-fit, minmax(min(var(--ds-card-min), 100%), 1fr)) in components.css and start.css (an intrinsic grid: no media query). */
+/* A table scrolls in its own box (content.css, .ds-table). A table of 3 or more columns becomes a stack
+   under 3 times --ds-cell-min of content width (36rem): content.css, "@container". */

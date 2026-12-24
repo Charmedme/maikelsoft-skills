@@ -1,6 +1,6 @@
 # Research of optimization run 1: better manual texts, layout, and colours
 
-Run 1 of 3, 2026-12-22. The owner gave 3 points. The layout of demo 3b is the best. The texts of demo 3 are better than those of demo 4. The brownish grey colours are not nice. This file gives each finding of the research, its source, and the rule of the skill that it changes. The excerpts of the sources are in `sources/run1-<slug>.txt`, each with its URL and the fetch date.
+Run 1 of 3, 2026-12-22. The owner gave 3 points. The layout of demo 3b is the best. The texts of demo 3 are better than those of demo 4. The brownish grey colours are not nice. This file gives each finding of the research, its source, and the rule of the skill that it changes. The raw excerpts of the sources are not in the repository.
 
 ## Points of run 1
 
@@ -23,25 +23,25 @@ Two read-only agents compared the demos page by page.
 
 | No | Source | Advice | Rule in the skills |
 |---|---|---|---|
-| F1 | Wikikids, "Schrijftips" (`run1-wikikids-schrijftips.txt`) | "Maak zinnen niet langer dan twaalf woorden." Use active sentences and avoid compound sentences | DR-70 and PC-CHILD-STEP: a child step is one sentence of 12 words or fewer (R1-1) |
-| F2 | Netwerk Mediawijsheid, "8 vuistregels" (`run1-mediawijsheid-kinderen.txt`) | Group 4 reads 6 words in a sentence, group 6 reads 9, and group 8 reads 12. Put new information in a new sentence. No long intro, and no opening question, because children find it patronizing | DR-70: one action and one sentence for each step, the condition in a step of its own (R1-1) |
-| F3 | NN/g, "Children's UX" (`run1-nng-children.txt`) | Children skip long paragraphs of instructions, they struggle with error messages, and a text for another school grade puts them off | DR-70 and PC-CHILD-STEP for the steps, DR-64 and PC-CHILD-END for the help line on each child page (R1-1, R1-5) |
-| F4 | GitHub Docs, "Best practices" (`run1-github-docs-best-practices.txt`) | "Provide initial context." "Use one idea per sentence." "Do not highlight more than 10% of the total text" | "Page content" in `manual-pages.md`: the first line gives the condition or the rule with an example (R1-3). The 10% limit is not used: in a manual each UI label is bold (see "Not used") |
-| F5 | Mailchimp, "Writing for Accessibility" (`run1-mailchimp-accessibility.txt`) | "Put the most important information first." Make true lists. Use descriptive text, not "click here" | DR-68 and PC-REPEAT: a line that fits every page says nothing first (R1-4) |
-| F6 | GitLab, "Troubleshooting" topic type (`run1-gitlab-troubleshooting.txt`) | "If a page has five or more troubleshooting topics, put those topics on a separate page." With more causes, use a table | DR-69 and PC-STILL: 4 items or fewer under "Lukt het nog niet?" (R1-6) |
-| F7 | iFixit, "Create a Troubleshooting Page" (`run1-ifixit-troubleshooting.txt`) | The title is the symptom that the user sees. Each heading is a cause, with the solution under it | DR-69 and "Page content": a symptom title and one heading for each cause |
-| F8 | INSTRKTIV on IEC/IEEE 82079-1:2019 (`run1-instrktiv-82079.txt`) | Step instructions have "preliminary information, instructional steps, and completion information". Use consistent terms | "Page content": the end of a task has a result line, then the route when it fails (R1-5) |
-| F9 | NN/g, "Help and Documentation" (`run1-nng-help-docs.txt`) | Help gives concrete steps for the task of the user, and more than the obvious information | "Page content": each child task gets its own page, and the domain rules give the facts that are not obvious (R1-2, R1-3) |
-| F10 | GOV.UK step by step navigation (`run1-gov-uk-step-by-step.txt`) | A step holds only the context that the reader must have before the action, or the conditions of the task | DR-70: a hint goes out of the step (R1-1) |
-| F11 | digital.gov plain language (`run1-digital-gov-plain.txt`) | Active voice, present tense, no hidden verbs | Already in `language.md`: no change |
-| F12 | Direct Duidelijk (`run1-direct-duidelijk.txt`) and vet-simpel (`run1-vet-simpel-jip.txt`) | Write as you talk to the reader, with an example for a hard topic, and with no patronizing tone | "Page content": a rule with a concrete example (R1-3). The help sentence is in the words of the child (PC-HELP-SAME) |
-| F13 | Radix Colors, "Composing a palette" and "Understanding the scale" (`run1-radix-composing.txt`, `run1-radix-scale.txt`) | A neutral grey "will work well with any hue". A tinted grey is subtle. "Be careful when using saturated grays for your app background, especially in dark mode." White for the light app background | NEUTRAL in `sitetokens.py`: the page surfaces have an OKLCH chroma of 0.011 or less (R1-10) |
-| F14 | IBM Carbon, "Color" (`run1-carbon-color.txt`) | The backgrounds are #FFFFFF and #F4F4F4 in light, and #161616 and #262626 in dark, with each layer one step lighter and few other colours | The new neutrals: light `bg` #FDFDFF and `surface` #F4F6FB, and dark `bg` #101214, `surface` #191B1E, `sunken` #212327, one step lighter each (R1-10) |
-| F15 | Starlight, "CSS and Styling" (`run1-starlight-css.txt`) and Tailwind colours (`run1-tailwind-colors.txt`) | The Starlight theme grey has chroma 0.016 at hue 270. The Tailwind grey-50 is oklch(98.5% 0.002 247) | The light `bg` has chroma 0.002, the dark roles 0.006 to 0.009 (R1-10) |
-| F16 | Refactoring UI, notes (`run1-refactoring-ui-notes.txt`) | "warm greys => saturate with yellow", "cool greys => saturate with blue", "neutral greys => 0 saturation" | The cause of the brown look: the warm design saturated the greys with yellow (hue 75). The new default tints the greys with the accent hue, near zero (R1-10) |
-| F17 | Primer (`run1-primer-color.txt`), Atlassian (`run1-atlassian-color.txt`) | Neutral backgrounds, with one accent for links, selection, and focus | One accent, and `border-strong` for the border of a control (3:1) |
-| F18 | WCAG 2.2, "Understanding SC 1.4.11" (`run1-wcag-non-text.txt`) | A visual cue with meaning has 3:1 or more, with no rounding (2.999:1 fails) | `border-strong` has 3:1 or more on `bg` and on `surface`. `--format report` prints each pair with two decimals (R1-10) |
-| F19 | web.dev, "prefers-color-scheme" (`run1-web-dev-dark.txt`) | A dark theme uses a light text that is not pure white, against glow, and it dims the images | Dark text #E9EBEF, not white, and the screen in dark at 85% brightness, a value between glare and dull (R1-9) |
+| F1 | Site L, a writing guide for children | A sentence is 12 words or fewer. Use active sentences and avoid compound sentences | DR-70 and PC-CHILD-STEP: a child step is one sentence of 12 words or fewer (R1-1) |
+| F2 | A Dutch media literacy site, 8 rules of thumb | Group 4 reads 6 words in a sentence, group 6 reads 9, and group 8 reads 12. Put new information in a new sentence. No long intro, and no opening question, because children find it patronizing | DR-70: one action and one sentence for each step, the condition in a step of its own (R1-1) |
+| F3 | NN/g, "Children's UX" | Children skip long paragraphs of instructions, they struggle with error messages, and a text for another school grade puts them off | DR-70 and PC-CHILD-STEP for the steps, DR-64 and PC-CHILD-END for the help line on each child page (R1-1, R1-5) |
+| F4 | Site C, a large public docs site, best practices | Give initial context. Use one idea per sentence. Do not highlight more than 10% of the total text | "Page content" in `manual-pages.md`: the first line gives the condition or the rule with an example (R1-3). The 10% limit is not used: in a manual each UI label is bold (see "Not used") |
+| F5 | Site I (a mail service): writing for accessibility | Put the most important information first. Make true lists. Use descriptive link text, not "click here" | DR-68 and PC-REPEAT: a line that fits every page says nothing first (R1-4) |
+| F6 | Site J (a code hosting docs site): troubleshooting topic type | A page with five or more troubleshooting topics puts those topics on a separate page. With more causes, use a table | DR-69 and PC-STILL: 4 items or fewer under "Lukt het nog niet?" (R1-6) |
+| F7 | Site K (a repair guide site): a troubleshooting page | The title is the symptom that the user sees. Each heading is a cause, with the solution under it | DR-69 and "Page content": a symptom title and one heading for each cause |
+| F8 | INSTRKTIV on IEC/IEEE 82079-1:2019 | Step instructions have "preliminary information, instructional steps, and completion information". Use consistent terms | "Page content": the end of a task has a result line, then the route when it fails (R1-5) |
+| F9 | NN/g, "Help and Documentation" | Help gives concrete steps for the task of the user, and more than the obvious information | "Page content": each child task gets its own page, and the domain rules give the facts that are not obvious (R1-2, R1-3) |
+| F10 | Site A, a government design system, step by step navigation | A step holds only the context that the reader must have before the action, or the conditions of the task | DR-70: a hint goes out of the step (R1-1) |
+| F11 | A government plain language guide | Active voice, present tense, no hidden verbs | Already in `language.md`: no change |
+| F12 | A Dutch plain language guide and a Dutch writing blog | Write as you talk to the reader, with an example for a hard topic, and with no patronizing tone | "Page content": a rule with a concrete example (R1-3). The help sentence is in the words of the child (PC-HELP-SAME) |
+| F13 | Site D, a colour system, on composing a palette and on the scale | A neutral grey works well with any hue. A tinted grey is subtle. A saturated grey is risky for an app background, especially in dark mode. White for the light app background | NEUTRAL in `sitetokens.py`: the page surfaces have an OKLCH chroma of 0.011 or less (R1-10) |
+| F14 | Site F, a design system, colour page | The backgrounds are #FFFFFF and #F4F4F4 in light, and #161616 and #262626 in dark, with each layer one step lighter and few other colours | The new neutrals: light `bg` #FDFDFF and `surface` #F4F6FB, and dark `bg` #101214, `surface` #191B1E, `sunken` #212327, one step lighter each (R1-10) |
+| F15 | Starlight, "CSS and Styling", and Site E, a CSS framework, colour page | The Starlight theme grey has chroma 0.016 at hue 270. The grey-50 of Site E is oklch(98.5% 0.002 247) | The light `bg` has chroma 0.002, the dark roles 0.006 to 0.009 (R1-10) |
+| F16 | Refactoring UI, notes | "warm greys => saturate with yellow", "cool greys => saturate with blue", "neutral greys => 0 saturation" | The cause of the brown look: the warm design saturated the greys with yellow (hue 75). The new default tints the greys with the accent hue, near zero (R1-10) |
+| F17 | Site B, a design system, and Site M, a design system | Neutral backgrounds, with one accent for links, selection, and focus | One accent, and `border-strong` for the border of a control (3:1) |
+| F18 | WCAG 2.2, "Understanding SC 1.4.11" | A visual cue with meaning has 3:1 or more, with no rounding (2.999:1 fails) | `border-strong` has 3:1 or more on `bg` and on `surface`. `--format report` prints each pair with two decimals (R1-10) |
+| F19 | web.dev, "prefers-color-scheme" | A dark theme uses a light text that is not pure white, against glow, and it dims the images | Dark text #E9EBEF, not white, and the screen in dark at 85% brightness, a value between glare and dull (R1-9) |
 
 ## Owner feedback during run 1
 
@@ -63,10 +63,10 @@ The owner sent 5 more points through the coordinator. Each is a rule, and 4 have
 
 ## Not used
 
-- The 10% bold limit of GitHub Docs (F4). A manual shows each UI label in bold (`label_markup` = bold). A child page with 3 labels in 30 words already has 10%. The limit gives noise.
+- The 10% bold limit of Site C (F4). A manual shows each UI label in bold (`label_markup` = bold). A child page with 3 labels in 30 words already has 10%. The limit gives noise.
 - The text-wrap balance of demo 3b on the previous and next cards. `sections.css` turned it off on purpose: a balanced title breaks too early. This was a fix of an earlier round, so the design log keeps it.
-- The Material Design and Apple HIG pages on dark mode gave no text to the fetch tool (a page that needs JavaScript). ISO and the PDF of tekom on 82079-1 were not readable. The summary of INSTRKTIV stands in for them, and it is a secondary source.
-- The GOV.UK writing guidelines moved, and the new pages gave 404. Earlier runs used the GOV.UK design system.
+- The dark mode pages of two large design systems gave no text to the fetch tool (a page that needs JavaScript). ISO and the PDF of tekom on 82079-1 were not readable. The summary of INSTRKTIV stands in for them, and it is a secondary source.
+- The writing guidelines of Site A moved, and the new pages gave 404. Earlier runs used the design system of Site A.
 
 ## Check of the new rules on the two demos
 

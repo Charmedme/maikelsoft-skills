@@ -97,7 +97,15 @@ def human_date(day: str, s: dict) -> str:
     return f"{d.day} {s['months'].split()[d.month - 1]} {d.year}"
 
 
-def shell(lang: str, s: dict, site: dict, route: str, body: str, nav: str, title: str, desc: str, meta: dict) -> str:
+def tabs(groups: list[dict], current: str, label: str) -> str:
+    """The section tabs of the layout option header=tabs: one link to the first page of each group."""
+    links = "".join(f'<a href="{esc(g["items"][0]["link"])}"{" aria-current=true" if any(i["link"] == current for i in g["items"]) else ""}>'
+                    f'{esc(g["label"])}</a>' for g in groups if g["items"])
+    return f'<nav class="ds-tabs" aria-label="{esc(label)}">{links}</nav>'
+
+
+def shell(lang: str, s: dict, site: dict, route: str, body: str, nav: str, title: str, desc: str, meta: dict,
+          bar: str = "") -> str:
     """One HTML page: head, header, sidebar, main, search dialog."""
     canonical = site["url"].rstrip("/") + route
     tags = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in meta.items() if v)
@@ -118,7 +126,7 @@ def shell(lang: str, s: dict, site: dict, route: str, body: str, nav: str, title
 <header class="ds-header"><button type="button" class="ds-btn ds-menubtn" aria-expanded="false" aria-controls="ds-nav">{icon("menu")}{s["menu"]}</button>
 <a class="ds-brand" href="/"><span class="ds-brand__mark">{MARK}</span><span>{esc(site["title"])}</span></a>
 <div class="ds-header__end"><button type="button" class="ds-searchbtn" data-search aria-label="{s["search_in"]}" aria-keyshortcuts="Control+K /">{icon("search")}<span class="label">{s["search"]}</span><kbd>Ctrl K</kbd></button>
-{theme_box}</div></header>
+{theme_box}</div>{bar}</header>
 <div class="ds-layout"><nav class="ds-sidebar" id="ds-nav" aria-label="{s["nav"]}">{nav}<div class="ds-sidebar__theme"></div></nav>
 <main id="inhoud" tabindex="-1"{reader}>{body}</main></div>
 <dialog class="ds-search" aria-label="{s["search_in"]}"><div class="ds-search__bar">{icon("search")}<input type="search" aria-label="{s["search_in"]}" placeholder="{s["search_in"]}" autocomplete="off"><button type="button" class="ds-btn ds-search__close">{s["close"]}</button></div>
@@ -157,6 +165,9 @@ def doc_body(s: dict, site: dict, page, group: str, prev, nxt) -> str:
     bar = (f'<details class="ds-tocbar"><summary>{s["toc"]}</summary><nav aria-label="{s["toc"]}"><ul>'
            + "".join(f'<li><a href="#{a}">{esc(NO_MD.sub("", t))}</a></li>' for t, a in h2)
            + "</ul></nav></details>") if len(h2) >= 3 else ""
+    if site.get("outline") == "inline" and bar:  # the layout option outline=inline (layout.md): a list under the title
+        rail, bar = "", (f'<nav class="ds-outline" aria-label="{s["toc"]}"><p class="ds-outline__label" aria-hidden="true">{s["toc"]}</p><ol>'
+                         + "".join(f'<li><a href="#{a}">{esc(NO_MD.sub("", t))}</a></li>' for t, a in h2) + "</ol></nav>")
     crumbs = (f'<nav class="ds-crumbs" aria-label="{s["crumbs"]}"><ol><li><a href="/">{s["home"]}</a></li>'
               + (f"<li>{esc(group)}</li>" if group else "") + "</ol></nav>")
     meta = ""

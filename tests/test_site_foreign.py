@@ -316,16 +316,16 @@ class Docs(unittest.TestCase):
         self.assertIn("registry.npmjs.org/axe-core/-/axe-core-", self.profiles)
         self.assertIn("tar -xzf", self.profiles)
 
-    def test_site_checks_has_the_a16_fix_and_the_compare_sheets(self):
+    def test_site_checks_has_the_a16_fix_and_the_sweep_sheets(self):
         self.assertRegex(self.checks, r"\| A16, A17 \| .*1200 px")
-        self.assertIn("compare-", self.checks)
+        self.assertIn("sweep-light.png", self.checks)
 
     def test_the_check_ranges_agree(self):
-        self.assertIn("A1-A37", (SCRIPTS / "sitecheck.py").read_text(encoding="utf-8").splitlines()[1])
-        self.assertIn("B1-B21", (SCRIPTS / "sitebrowse.py").read_text(encoding="utf-8").splitlines()[1])
-        self.assertIn("A1 to A37", self.checks)
-        self.assertIn("B1 to B21", self.checks)
-        for b in ("B20", "B21"):
+        self.assertIn("A1-A42", (SCRIPTS / "sitecheck.py").read_text(encoding="utf-8").splitlines()[1])
+        self.assertIn("B1-B26", (SCRIPTS / "sitebrowse.py").read_text(encoding="utf-8").splitlines()[1])
+        self.assertIn("A1 to A42", self.checks)
+        self.assertIn("B1 to B26", self.checks)
+        for b in ("B20", "B21", "B22", "B23", "B24", "B25", "B26", "A38", "A39", "A40", "A41", "A42"):
             self.assertIn(f"| {b} |", self.checks)
 
 
