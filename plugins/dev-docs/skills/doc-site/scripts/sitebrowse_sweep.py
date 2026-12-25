@@ -20,7 +20,7 @@ import pathlib
 
 TOLERANCE = 1.5  # px: sub-pixel rounding of the clamp() gutter
 EDGE_WIDTHS = (390, 820, 1152, 1440, 1920)
-MEASURE_WIDTHS = (390, 1152, 1440)
+MEASURE_WIDTHS = (390, 1024, 1152, 1280, 1440)  # 1024 and 1280: a TOC column or a panel beside the text (AP7)
 SWEEP = tuple(range(320, 1921, 40))
 SHEET_WIDTHS = (320, 390, 640, 800, 1024, 1152, 1280, 1440, 1920)
 SHEET_SCALE = 0.3

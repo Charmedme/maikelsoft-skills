@@ -67,7 +67,8 @@ BASE = ASSETS / "base"
 # The checkers that the CI of the site runs. They are copied from the scripts folder of the skill.
 CHECKERS = ("doccheck.py", "pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py", "pagecheck_voice.py", "pagecheck_content.py", "pagecheck_states.py", "pagecheck_i18n.py",
             "mdxstrip.py", "sitecheck.py", "sitecheck_rules.py", "sitecheck_nav.py", "sitecheck_css.py", "sitebrowse.py", "sitebrowse_js.py",
-            "sitebrowse_search.py", "sitebrowse_layout.py", "sitebrowse_sweep.py", "sitebrowse_chrome.py", "sitecheck_structure.py", "pngcheck.py")
+            "sitebrowse_search.py", "sitebrowse_layout.py", "sitebrowse_sweep.py", "sitebrowse_chrome.py", "sitebrowse_page.py",
+            "sitecheck_structure.py", "sitepublish.py", "pngcheck.py")
 # --meta-only writes these files again after a change of plan.md or index.md, and no other file, so the
 # fixes of a site (components, styles, the exclusions of sitecheck.json) stay (defect S4 of demo 2).
 META_FILES = ("astro.config.mjs", "src/nav.json", "src/search.json")
@@ -220,7 +221,7 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
     if args.openapi:
         sections = api_sidebar(sections, langs)
     values = {
-        "PROFILE": args.profile, "SITE_URL": args.site_url.rstrip("/"),
+        "PROFILE": args.profile, "SITE_URL": args.site_url.rstrip("/"), "BASE": splan.base_path(args.site_url),
         "TITLE": json.dumps(titles[langs[0]] if len(langs) == 1 else titles, ensure_ascii=False),
         "LOCALES": json.dumps(locales(args.lang, args.source), ensure_ascii=False),
         "SIDEBAR": json.dumps(look.sidebar(sections), ensure_ascii=False, indent="\t").replace("\n", "\n\t\t\t"),
@@ -266,6 +267,7 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
     config = {"exclude": exclude, "image_kb_warn": 300, "image_kb_fail": 600, "js_kb_warn": 200}
     if version := splan.version_info(args.meta, args.site_url, args.version):  # the banner of an old build (A42)
         nav["version"] = config["version"] = version
+    nav["versions"] = splan.version_links(args.meta)  # the version picker of Footer.astro
     if plan_rows:  # sitecheck A29 and the screenshot set of B13 read these
         config["templates"] = splan.templates(plan_rows, nav.get("groups")) + [f"/{x}/" for x in langs[1:2]]  # D14
         if plan_file and args.meta:
@@ -302,9 +304,9 @@ def build_plan(args: argparse.Namespace) -> tuple[dict[pathlib.Path, str | pathl
             data = {**data, "start": start if index == 0 else splan.start_of(lang, prefix, start, index_file, lambda t: render(t, page_values, "index.md"))}
         data = {**data, "design": args.design,
                 "topics": splan.topics(sections, prefix, nav.get("groups")) if plan_rows else []}
-        files[folder / "index.mdx"] = pages.start_page(args.profile, lang, titles[lang], page_values, data, prefix,
-                                                     pronoun)
-        files[folder / "404.mdx"] = pages.not_found_page(args.profile, lang, page_values, data, prefix, pronoun, langs[1:] if index == 0 else ())
+        files[folder / "index.mdx"] = splan.rebase_page(pages.start_page(args.profile, lang, titles[lang], page_values, data,
+                                                                         prefix, pronoun), values["BASE"])
+        files[folder / "404.mdx"] = splan.rebase_page(pages.not_found_page(args.profile, lang, page_values, data, prefix, pronoun, langs[1:] if index == 0 else ()), values["BASE"])
     if (content / "index.md").is_file():
         notes.append("src/content/docs/index.md exists: index.mdx replaces it. Remove index.md (git rm), "
                      "else the build has two start pages")

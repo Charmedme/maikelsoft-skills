@@ -36,7 +36,7 @@ A meta folder with a `run.md` is a run of this skill: continue it here. For anot
 - The skill of a gate asks its fixed question and writes the answer in `approvals.md`. Stop after the question. A gate row is `done` only with a yes of the human. A no keeps the row `waiting`: stop. A list of changes goes back to the owner of each change, then the skill asks the same gate again.
 - At most 2 agents run at the same time in the whole run. Start agents in batches of 2: start 2, wait for both replies, then start the next batch ("Batches of 2" in `gates.md`). An `Agent` call can return at once with a launch receipt. Then wait for the completion notices before you start more. The reviewers of `doc-manual` and of `doc-site` count together, so finish row 9 before row 10.
 - A row is `done` on its evidence: the summary line of the checker that the skill ran, or the row of the file. A sentence of a skill about the quality is no evidence.
-- **Owner choices first.** Put the feedback of the owner on an earlier version into the run before the plan (row 3). Write a text choice as a row `reference_text` in the Decisions table of `style.md`, with the path of the pages. Write a look choice as a row with the round `owner` in `design-log.md` (`site-rules.md` of `doc-site`, "The design log"). The reviewers of rows 9 and 11 get these rows and compare the new version with the reference, side by side. The reason: a fresh reviewer has no memory, and without the row a later round undoes what the owner chose.
+- **Owner choices first.** Put the feedback of the owner on an earlier version into the run before the plan (row 3). In the workflow call of row 2, `doc-manual` writes a text choice as the row `reference_text` of `style.md`, with the path of the pages. In row 5, `doc-site` writes a look choice as a row with the round `owner` in `design-log.md` (`site-rules.md` of `doc-site`, "The design log"). The reviewers of rows 9 and 11 get these rows and compare the new version with the reference, side by side. A fresh reviewer has no memory: without the row, a later round undoes what the owner chose.
 
 ## Steps
 
@@ -107,7 +107,7 @@ Never write a yes that the human did not give. The report lists each open gate. 
 
 ## Gotchas
 
-- A no at G-install is an answer, not an error. Row 6 stays `waiting`. Stop, and give the two ways to continue: a yes at a later time, or the content only with `doc-manual`.
+- A no at G-install is an answer, not an error. Row 6 stays `waiting`. Stop, and give the two ways to continue: a yes at a later time, or the content only with `doc-manual`. Give them as information, not as a question, and recommend neither way. Name the answer of each gate that the run reached: "G-plan: ja", "G-install: nee". Write no page: the human starts the way of their choice in a new request (eval 32).
 - An `index.md` in the content folder of the site gives the note "index.mdx replaces it", and the build stops on two start pages. Move the file to `docs/<set>/`. Without a source, the next `--meta-only` run writes a start page without the lead and the hero.
 - After a compaction, the text of a skill can be gone. Call the skill of the open row again with the workflow call.
 - Rows 9 and 11 need the `Agent` tool for their fresh reviewers. A session without it, for example a sub-agent, stops at row 9. The report says that the run needs a main session.

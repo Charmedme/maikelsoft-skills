@@ -100,15 +100,33 @@ def cause_blocks(p, meta):
     return out
 
 
+ITEM_WORDS = re.compile(r"\b(items?|kaart(en)?|cards?|tickets?|issues?|taak|taken|tasks?|stor(y|ies)|bugs?|status|kolom|"
+                        r"column|branch|pull request|sprint|release|project|backlog)\b", re.I)
+ITEM_STATES = re.compile(r"\b(blocked|geblokkeerd|plan|inactive|niet actief|cancel+ed|opgezegd|suspended|opgeschort)\b", re.I)
+
+
+def _blocks(r, labels):
+    """True when the row is a state that stops the work of the reader. 'Blocked' on an item, a card, or a column is a
+    state of the work, not of the reader (feedback B-14: a board column 'Geblokkeerd'); a word that is a label of the
+    product is a word of the screen. The column 'blocks' with 'no' or 'nee' is the answer of the writer."""
+    text = f"{r.get('feature', '')} {r.get('source', '')}"
+    if r.get("blocks", "").strip().lower() in ("no", "nee") or not BLOCKING.search(text):
+        return False
+    rest = ITEM_STATES.sub(" ", text) if ITEM_WORDS.search(text) else text
+    rest = " ".join(w for w in rest.split() if w.lower().strip("*`'\"") not in labels)
+    return bool(BLOCKING.search(rest))
+
+
 def cover(meta):
     """PC-COVER-BLOCK: a feature where the work of the reader stops has a page, also with an open question."""
     f = meta.file("task-test.md")
     paths = {rules.stem(r["path"]) for r in meta.t("plan.md", "Pages")}
+    labels = {r.get(k, "").strip().lower() for r in meta.t("labels.md", "Labels") for k in ("label_nl", "label_en")} - {""}
     return [rules.finding(f, r["_line"], "error", "PC-COVER-BLOCK", f"'{r['feature']}' stops the work of the reader: give "
                           "it a short page (what the reader sees, what still works, what to do, the help route), "
                           "also while its OPEN-n question is open")
             for r in meta.t("task-test.md", "Coverage")
-            if BLOCKING.search(f"{r.get('feature', '')} {r.get('source', '')}")
+            if _blocks(r, labels)
             and rules.stem(r.get("page", "").split("#")[0]) not in paths]  # a section of a page (page.md#anchor) is a page too
 
 

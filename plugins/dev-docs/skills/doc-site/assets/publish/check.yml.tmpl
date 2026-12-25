@@ -1,0 +1,41 @@
+# Docs check (doc-site, references/publish.md). Made by sitepublish.py. Each action is pinned to a commit SHA.
+name: Docs check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@@@SHA_CHECKOUT@@ # @@VER_CHECKOUT@@
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@@@SHA_SETUP_PYTHON@@ # @@VER_SETUP_PYTHON@@
+        with:
+          python-version: '3.12'
+@@SETUP@@      - name: doccheck on the Markdown pages
+        run: find @@PAGES_DIR@@ -name '*.md' -print0 | xargs -0 -r python3 @@SITE_DIR@@/scripts/doccheck.py --level standard
+      - name: Unit tests of the repository
+        run: if [ -d tests ]; then python3 -m unittest discover -s tests; fi
+      - name: Build (a missing file stops the build)
+        run: |
+          set -o pipefail
+          @@BUILD@@ 2>&1 | tee build.log
+          if grep -E '^missing image:|\[(WARN|ERROR)\].*(not found|missing|does not exist)' build.log; then
+            echo "The build has a missing file"; exit 1
+          fi
+      - name: Link check with anchors, root-absolute links, and local paths (A7, A43, A44)
+        run: python3 @@SITE_DIR@@/scripts/sitecheck.py @@SITE_DIR@@/dist --profile @@PROFILE@@ --site-url @@SITE_URL@@
+      - name: pagecheck on the pages
+        run: python3 @@SITE_DIR@@/scripts/pagecheck.py --profile @@PAGECHECK_PROFILE@@

@@ -107,6 +107,7 @@ The keys of Decisions, with their values and the recommended answer:
 | `audience_line` | One line in the source language: who reads the set, and what the reader already knows | Ask it in step 3. The jargon test of `gates.md` uses it as `<audience>`, so that no reviewer guesses the reader |
 | `live_versions` | The number of product versions that the set describes at the same time | `1`. With 2 or more, each page has `applies_to`, and a new item has the label "Sinds versie 4.2" (DR-79, PC-SINCE). `doc-site` then shows a banner on an old build |
 | `latest_url` | The URL of the build of the newest version, or empty | Empty. Needed when `live_versions` is 2 or more: the banner of an old build links to it |
+| `version_links` | The build of each live version, for the version picker in the footer: `label URL`, separated by commas | Empty. Needed when `live_versions` is 2 or more: `2.0 https://example.org/, 1.0 https://example.org/1.0/` |
 | `sdk_languages` | Comma list of the languages of the code samples (`curl, python, typescript`), or empty | Developer docs with an OpenAPI file or SDK pages: the languages of the SDKs. Else empty |
 | `markdown_actions` | `yes` or `no`: a "Copy as Markdown" action on each page and a plain-text index of the site | `yes` for developer docs, `no` for a manual |
 | `feedback_endpoint` | A URL on the host of the site that takes the "Was this page helpful" vote, or `none` | `none`: the report link of the about page stays the route |
@@ -116,7 +117,7 @@ The keys of Decisions, with their values and the recommended answer:
 | `tokens_file` | A path from the root of the repository (`docs-site/tokens.css`), or empty | Empty until `doc-site` makes the site |
 | `faq_reason` | The reason for a FAQ page, or empty | Empty: no FAQ page |
 | `title_verbs` | Comma list of English verbs | Empty: `pagecheck.py` uses its default list |
-| `names` | Comma list of proper nouns | The product names and the names of other products in the text |
+| `names` | Comma list of proper nouns | The name of the own product first, then the names of other products in the text. PC-FACT reads a claim about a name after the first one as a fact |
 | `reference_text` | The path of pages that the owner chose as the best text, or empty | Empty: no reference. With a path, the reviewers of the text compare the new pages with it, side by side |
 | `allowed_domains` | Comma list of hosts | The hosts of the product |
 | `screens_from_design` | `yes` or `no` | `no`. `yes` only when the owner confirms that the design files show the product as it ships. Then a `mockup` image can go into a release |

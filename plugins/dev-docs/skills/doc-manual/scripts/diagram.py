@@ -20,9 +20,15 @@ light and a dark file.
 The rules: DG-SPEC (the spec form), DG-TITLE (a title and an alt text; a board
 title says one board), DG-GROUP (each board column has a group with a label),
 DG-LEGEND (each sign has a legend entry, each card part a label), DG-ACCENT (one
-accent element at most), DG-TEXT (text 14 px or more at the shown width, and
-each word fits its box), DG-WIDTH (720 px or less; the layout fits), DG-COLOR
-(contrast of the token colours), and in check mode DG-SVG, DG-BG, and DG-VAR.
+accent element at most), DG-TEXT (the script draws text at 14 px; on the screen
+no text is under 12 px; each word fits its box; no CLI flag as a label),
+DG-WIDTH (720 px or less; the layout fits), DG-LINE (no line lies on the line of
+another lane), DG-COLOR (contrast of the token colours), and in check mode
+DG-SVG, DG-BG, and DG-VAR. A legend names only the signs that the drawing uses.
+
+A diagram that is wider than its column shrinks to 86 % at most. The rest
+scrolls sideways: the frame has overflow-x, the image a min-width (owner, trial
+manual, 2026-12-24). DG-TEXT measures the text at that scale.
 
 Exit code: 0 pass, 1 errors, 2 bad usage or a file that is missing or not valid.
 """
@@ -54,6 +60,22 @@ ONE_BOARD = re.compile(r"\b(één|eén|een|1|one|a single)\s+(bord|board)\b", re
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_WIDTH = 720
 COLUMN_390 = 358  # the text column at a 390 px screen: 390 - 2 x 16 px side padding
+MIN_SHOWN = 12  # px: no text on the screen is smaller (owner, trial manual)
+SHRINK = 0.86  # a wide diagram shrinks to this scale at most, then its frame scrolls sideways
+FLAG = re.compile(r"(?:^|[\s(\[`])--?[A-Za-z][\w-]*")  # a CLI option such as --force or -n is no label for a reader
+
+
+def labels_of(spec: dict) -> list[str]:
+    """Each text of a spec that the drawing shows (not the title, the description, or the legend)."""
+    out = []
+    for key in ("steps", "lanes", "columns", "groups", "branches", "commits", "tags", "card"):
+        for item in spec.get(key, []) if isinstance(spec.get(key), list) else []:
+            for k in ("text", "actor", "label", "part", "example"):
+                if isinstance(item, dict) and isinstance(item.get(k), str):
+                    out.append(item[k])
+            for card in item.get("cards", []) if isinstance(item, dict) else []:
+                out += [card] if isinstance(card, str) else [v for v in card.values() if isinstance(v, str)] if isinstance(card, dict) else []
+    return out
 
 
 def luminance(hex_colour: str) -> float:
@@ -141,6 +163,9 @@ def validate(spec: dict) -> list[tuple[str, str]]:
     for e in entries if isinstance(entries, list) else []:
         if isinstance(e, dict) and e.get("sign") not in SIGNS[kind]:
             err.append(("DG-LEGEND", f'{e.get("sign")!r} is not a sign of a {kind}: use {", ".join(sorted(SIGNS[kind]))}'))
+    for text in labels_of(spec):
+        if FLAG.search(text):
+            err.append(("DG-TEXT", f'{text!r} has a CLI flag: say in words what the step does, and give the command on the page'))
     if kind in ("flow", "lanes"):
         err += _validate_steps(spec)
     elif kind == "board":
@@ -172,9 +197,16 @@ def validate(spec: dict) -> list[tuple[str, str]]:
             if c.get("merge") and c["merge"] not in seen_b:
                 err.append(("DG-SPEC", f'commit {c.get("id")!r} merges {c["merge"]!r}, which has no commit before it'))
             seen_b.add(c.get("branch"))
+        order = [c.get("branch") for c in spec["commits"]]
+        for b in spec["branches"]:
+            if b.get("id") not in order:
+                err.append(("DG-SPEC", f'branch {b.get("id")!r} has no commit'))
         for b in spec["branches"][1:]:
             if b.get("from") not in ids:
                 err.append(("DG-SPEC", f'branch {b.get("id")!r} needs "from": the branch that it starts from'))
+            elif b.get("id") in order and b["from"] not in order[:order.index(b["id"])]:
+                err.append(("DG-SPEC", f'branch {b["id"]!r} starts at a commit dot of {b["from"]!r}: give {b["from"]!r} '
+                                       "a commit before the first commit of the branch"))
         if spec.get("accent") and spec["accent"] not in {c.get("id") for c in spec["commits"]}:
             err.append(("DG-ACCENT", f'accent {spec["accent"]!r} is not a commit ID'))
     return err
@@ -207,14 +239,16 @@ def _validate_steps(spec: dict) -> list[tuple[str, str]]:
     return err
 
 
-def render(spec: dict, narrow: bool, width: int, pal: dict, theme: str) -> tuple[str | None, list[tuple[str, str]]]:
-    """Draw one variant. Returns the SVG text, or None and the errors."""
+def render(spec: dict, narrow: bool, width: int, pal: dict, theme: str, used_out: set | None = None) -> tuple[str | None, list[tuple[str, str]]]:
+    """Draw one variant. Returns the SVG text, or None and the errors. used_out gets the signs that the variant draws."""
     base = pal["dark" if theme == "dark" else "light"]
     svg = Svg(width, base)
     try:
         y = DRAW[spec["kind"]](svg, spec, narrow, title_block(svg, spec["title"]))
         meanings = {e["sign"]: e["meaning"] for e in spec.get("legend", [])}
         used = sorted(svg.signs)
+        if used_out is not None:
+            used_out.update(used)
         missing = [s for s in used if s not in meanings]
         if missing:
             return None, [("DG-LEGEND", f"sign {s!r} is in the drawing but has no legend entry") for s in missing]
@@ -239,13 +273,72 @@ def _font_size(el, rules: dict, root_size: float) -> float:
 
 
 SCROLL_MAX = 1440  # px: a scroll box shows a wider diagram, but not one wider than a desktop screen
+NS = "{http://www.w3.org/2000/svg}"
+
+
+def _segments(d: str) -> list[tuple[str, float, float, float]]:
+    """The straight horizontal ('h', y, x1, x2) and vertical ('v', x, y1, y2) parts of a path with absolute commands."""
+    out, x, y, sx, sy = [], 0.0, 0.0, 0.0, 0.0
+    for cmd, args in re.findall(r"([MLHVCZmlhvcz])([^MLHVCZmlhvcz]*)", d):
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+(?:e-?\d+)?", args)]
+        if cmd.islower() and cmd not in "z":
+            return out  # a relative path: not a line of the drawing (the tag shapes of the script)
+        nx, ny = x, y
+        if cmd == "M" and len(n) >= 2:
+            nx, ny = n[-2], n[-1]
+            sx, sy = nx, ny
+        elif cmd == "L" and len(n) >= 2:
+            nx, ny = n[-2], n[-1]
+        elif cmd == "H" and n:
+            nx = n[-1]
+        elif cmd == "V" and n:
+            ny = n[-1]
+        elif cmd == "C" and len(n) >= 6:
+            nx, ny = n[-2], n[-1]
+            x, y = nx, ny
+            continue
+        elif cmd in "Zz":
+            nx, ny = sx, sy
+        if cmd in "LHVZz" and abs(ny - y) < 0.5 and abs(nx - x) > 0.5:
+            out.append(("h", y, min(x, nx), max(x, nx)))
+        elif cmd in "LHVZz" and abs(nx - x) < 0.5 and abs(ny - y) > 0.5:
+            out.append(("v", x, min(y, ny), max(y, ny)))
+        x, y = nx, ny
+    return out
+
+
+def line_overlaps(root) -> list[tuple[str, str]]:
+    """DG-LINE: a line of the drawing that lies on a line of another lane (not the lines of the legend, not a filled
+    shape). Two lines of the same lane (data-lane) may touch, and so may two lines of one colour without a lane (the
+    shared stem of a split in a flow)."""
+    legend_items = {id(el) for g in root.iter() if g.get("data-legend") for el in g.iter()}
+    lines = []
+    for el in root.iter():
+        if id(el) in legend_items or el.get("fill", "none") != "none" or "s-border " in el.get("class", "") + " ":
+            continue  # the legend, a filled shape, and the thin rule above the legend
+        if el.tag == f"{NS}path":
+            segs = _segments(el.get("d", ""))
+        elif el.tag == f"{NS}line":
+            segs = _segments(f'M{el.get("x1", 0)} {el.get("y1", 0)} L{el.get("x2", 0)} {el.get("y2", 0)}')
+        else:
+            continue
+        lines += [(set(el.get("data-lane", "").split()), el.get("stroke", ""), s) for s in segs]
+    for i, (lane_a, ink_a, a) in enumerate(lines):
+        for lane_b, ink_b, b in lines[i + 1:]:
+            other = (lane_a and lane_b and not (lane_a & lane_b)) or ink_a != ink_b  # a shared stem of one split is fine
+            if other and a[0] == b[0] and abs(a[1] - b[1]) < 1 and min(a[3], b[3]) - max(a[2], b[2]) > 4:
+                axis = "y" if a[0] == "h" else "x"
+                return [("DG-LINE", f"two lines lie on each other at {axis}={a[1]:g} from {max(a[2], b[2]):g} to "
+                                    f"{min(a[3], b[3]):g}: move one line to its own lane, or give the bend its own track")]
+    return []
 
 
 def check_svg(path: pathlib.Path, column: int, inline: bool = False, scroll: bool = False) -> list[tuple[str, str]]:
     """Check an SVG file: written by hand from the template, or by this script. inline: the page has the SVG in its
     HTML, so var() works (no DG-VAR). scroll: the page shows the SVG at its natural width in a box that scrolls
-    sideways, so DG-TEXT measures the text at scale 1 and DG-WIDTH does not apply (image-rules.md)."""
-    ns = "{http://www.w3.org/2000/svg}"
+    sideways, so DG-TEXT measures the text at scale 1 and DG-WIDTH does not apply (image-rules.md). Without --scroll,
+    a diagram that is wider than the column shrinks to 86 % at most and then scrolls (SHRINK)."""
+    ns = NS
     root = ET.parse(path).getroot()
     err = []
     vb = [float(v) for v in root.get("viewBox", "0 0 0 0").replace(",", " ").split()]
@@ -262,18 +355,27 @@ def check_svg(path: pathlib.Path, column: int, inline: bool = False, scroll: boo
         err.append(("DG-VAR", "var() without a hex fallback renders black outside a browser: write the hex value"))
     css = " ".join(el.text or "" for el in root.iter(f"{ns}style"))
     rules = {sel.strip(): float(size) for sel, size in re.findall(r"([.\w-]+)\s*\{[^}]*font-size:\s*([\d.]+)", css)}
-    scale = min(1.0, column / width) if width and not scroll else 1.0
+    fit = column / width if width else 1.0
+    scale = 1.0 if scroll else min(1.0, max(fit, SHRINK))
     root_size = float(re.sub(r"px$", "", root.get("font-size", "16")))
-    small = [(_font_size(el, rules, root_size) * scale, "".join(el.itertext())[:40]) for el in root.iter(f"{ns}text")]
-    small = sorted(s for s in small if s[0] < SIZE - 0.01)
+    legend_items = {id(el) for g in root.iter() if g.get("data-legend") for el in g.iter()}
+    texts = [(el, "".join(el.itertext())) for el in root.iter(f"{ns}text")]
+    small = sorted((_font_size(el, rules, root_size) * scale, t[:40]) for el, t in texts)
+    small = [s for s in small if s[0] < MIN_SHOWN - 0.01]
     if small:
-        where = "at the natural width" if scroll else f"in a {column} px column"
-        err.append(("DG-TEXT", f'{len(small)} text(s) under {SIZE} px {where}, the smallest is {small[0][0]:.1f} px ("{small[0][1]}")'))
+        where = "at the natural width" if scroll else f"in a {column} px column" + (
+            f" at {SHRINK:.0%} (the frame scrolls sideways)" if fit < SHRINK else "")
+        err.append(("DG-TEXT", f'{len(small)} text(s) under {MIN_SHOWN} px {where}, the smallest is {small[0][0]:.1f} px ("{small[0][1]}")'))
+    flags = [t for el, t in texts if id(el) not in legend_items and FLAG.search(t)]
+    if flags:
+        err.append(("DG-TEXT", f'{len(flags)} label(s) with a CLI flag, for example {flags[0][:40]!r}: say in words what the step does'))
     signs = {el.get("data-sign") for el in root.iter() if el.get("data-sign")}
     entries = {el.get("data-legend") for el in root.iter() if el.get("data-legend")}
     for s in sorted(signs - entries):
         err.append(("DG-LEGEND", f"sign {s!r} has no legend entry"))
-    return err
+    for s in sorted(entries - signs):
+        err.append(("DG-LEGEND", f"the legend names {s!r}, and the drawing has no such sign: remove the entry"))
+    return err + line_overlaps(root)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -321,13 +423,16 @@ def main(argv: list[str] | None = None) -> int:
         errors.append(("DG-WIDTH", f"--width is {MAX_WIDTH} or less, --narrow-width {COLUMN_390} or less"))
     layouts = ["wide", "narrow"] if args.layout == "both" else [args.layout]
     themes = ["light", "dark"] if args.theme == "both" else [args.theme]
-    outputs = {}
+    outputs, used = {}, set()
     for layout in layouts if not errors else []:
         for theme in themes:
-            text, found = render(spec, layout == "narrow", args.narrow_width if layout == "narrow" else args.width, pal, theme)
+            text, found = render(spec, layout == "narrow", args.narrow_width if layout == "narrow" else args.width, pal, theme, used)
+            found += line_overlaps(ET.fromstring(text)) if text else []
             errors += [e for e in found if e not in errors]
             suffix = f"-{layout}" + ("" if theme == "auto" else f"-{theme}")
             outputs[(spec_path.stem + suffix + ".svg")] = text
+    unused = sorted({e.get("sign") for e in spec.get("legend", []) if isinstance(e, dict)} - used) if outputs and not errors else []
+    errors += [("DG-LEGEND", f"the legend names {s!r}, and no variant draws it: remove the entry") for s in unused]
     for rule, msg in errors:
         print(f"{spec_path}: error {rule} {msg}")
     if errors:

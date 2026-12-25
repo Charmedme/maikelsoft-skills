@@ -47,8 +47,27 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - The step label of a track: a page of a track shows "Stap 2 van 3" ("Step 2 of 3") above the title. `scaffold.py` writes the tracks of `plan.md` into `src/nav.json`.
 - The banner of an old build. With `live_versions` 2 or more and a `latest_url` of another build, each page shows the version and a link to the newest version.
 - Each search result row shows the path of its page (its section) above the snippet. B7 checks the path line.
+- Glossary rules of the owner. PC-GLOSS-FORM: each glossary entry is a heading `### Term`, not a table row, because the site gives an ID only to a heading. PC-GLOSS-SIZE: split a glossary of more than 400 lines by letter or by topic, before the cap of 500 lines.
+- PC-TOOL: a tutorial explains each tool that it needs before its first command, and gives the install command. It explains a word such as "plugin" at its first use. The jargon test reads a tool that the page does not explain as a `blocks` finding.
+- PC-FACT gives a warning for a claim about another product without a fact marker. Such a claim has a name of `names` and a version, a number with a unit, or a price in the same sentence. The first name of `names` is the own product.
+- `pagecheck.py --max-per-rule N` shows at most N findings for each rule. A front-matter key that is missing on 4 pages or more gives one PC-FM finding with the page count. `--summary` ends with the number of pages without a type.
+- Diagram rules of the owner in `diagram.py`. A legend entry for a sign that no variant draws is an error (DG-LEGEND). A label with a command option such as `--force` is an error (DG-TEXT). A branch starts at a commit dot of its source branch (DG-SPEC). The new DG-LINE finds a line on the line of another lane.
+- English guidance for a Dutch set in `manual-pages.md`, from a fresh review of the English demo pages. It covers the help line of a child, the English question order, and topic titles of process pages. It also covers the reason for the Dutch word in an English glossary.
+- The static profile of `doc-site` has the parts of the Starlight profile. A page of a track shows "Stap 2 van 3" and links to the next page of the track. An old build shows the version banner, and each search result shows the path of its page. The section tabs are one Tab stop with the arrow keys. The option `density` changes the static site too. A41, A42, and B7 also check a static build.
+- The version picker of `doc-site`. With 2 live versions or more, the footer of each page lists the build of each version (the key `version_links` of `style.md`). The pages of a track have their step number in the sidebar.
+- A site under a sub-path (`https://owner.github.io/repo/`): `scaffold.py` writes `base` in `astro.config.mjs`, and `build_site.py` puts each root-absolute URL under the path. New site checks: A43 finds a root-absolute URL outside the base path, and A44 an absolute local path in a built file. A45 needs a link on each heading of the page text.
+- New browser checks in `sitebrowse_page.py`. B27: at 390 px, the page text starts in the first screen. B28: the heading scale and the space above an h2. B29: the panes of the API reference page. B8 warns for a menu, search, or theme control under 44 px at 390 px. B22 also measures at 1024 and 1280 px.
+- The mode Publish of `doc-site` and the new `sitepublish.py` (`references/publish.md`). It writes `check.yml` for each pull request and `deploy.yml` for GitHub Pages, with the checks before the deploy. Its privacy pass finds local paths, a commit email that is not a noreply address, images that git does not track, and ImageMagick in CI.
 
 ### Changed
+
+- A35 and B19 also stop an inset `box-shadow` on one side of a rounded box. It bends into the same curved shape as a thick side border. The active menu item of the signal variant has no coloured line now, only a tint and bold text.
+- A diagram pair of `doc-site` shrinks to 86 % of its natural width at most, and then its frame scrolls sideways (both profiles). The English 404 heading is "Common tasks", and a start page without steps has no path label. The site folds a long inline page outline (more than 6 sections). The static search also finds a page by a synonym of the set. With a design variant, each diagram file of the build gets the text font of the variant.
+- The current section tab of `header=tabs` has a tint and bold text, not a line under it. The open group of `sidebar=boxed` has no box, so the active item is not a box in a box. On load, the sidebar scrolls the current page into view.
+- With more section tabs than the row holds, the row puts the current tab in view, and each side with more tabs fades. On a phone under 400 px, the site name is one step smaller and can take two lines, so the header never cuts it.
+- `sitecheck.py` finds `plan.md` and `task-test.md` also after the site folder moved. Its count of pages and the count of `sitebrowse.py` now say what they count.
+- A diagram that is wider than its column shrinks to 86 % at most, and then its frame scrolls sideways. DG-TEXT measures the text at that scale, and no text shows under 12 px. Before, the minimum was 14 px at the width of the column.
+- The fixed lines of a template, such as a sentence at the same place on each role page, are no PC-REPEAT finding.
 
 - Fixes from the demo of run 1. A start topic shows its "Lees verder" link once. The 44 px target rule of a child page leaves the overview rows alone. The child overview shows a face for each topic only from 820 px, so a title keeps its width on a phone. The placeholder of a missing screen reads "Schermbeeld volgt later:". The new check PC-CURLY stops a `{name}` placeholder in the text.
 - The palette of the warm design has no cream or brown surfaces. All designs use near-grey neutrals with a trace of the accent hue: light `bg` #FDFDFF, dark `bg` #101214 for the default accent. The hero is a soft tint of the accent. Each pair passes WCAG in light and dark.
@@ -151,6 +170,12 @@ Do these steps for a doc set of 2.3.0:
 - A4 counted the site title in the tab title of the static profile. `build_site.py` now writes `og:site_name`. A32 checks only the PNG files that a page shows as a screen image. An illustration no longer gets the frame of a screen image.
 - `sitecheck.json` of `build_site.py` gives paths that work from another `--out` folder. `site-checks.md` has a fix row for A16 and A17, and explains the sweep sheets of B13. The check ranges of the scripts and of `site-checks.md` agree.
 - DR-49 says how a matrix of roles shows a role that a process does not use ("–"). `diagram.py` names the key `type` when a spec has no `kind`. The Review mode of `doc-manual` marks the Audit rows 10, 11, R1, and R2 "not in scope".
+- PC-STEP-ONE no longer reports the bullets after a step that ends with a choice ("Kies een van deze:"). PC-IMG no longer takes the row of another image with the same file name. Two rows that match only by the end of the path give an error with both paths. PC-REPEAT quotes the sentence up to a word, with "...".
+- PC-COVER-BLOCK no longer reports "geblokkeerd" on an item, a card, or a column, or a word that is a label of `labels.md`. The column `blocks` with `no` in Coverage stops a wrong finding.
+- `doc-workflow` no longer writes `style.md` or `design-log.md` itself for the choices of the owner: `doc-manual` and `doc-site` write them in their rows.
+- `image-rules.md` gives the way out when the Python Playwright package cannot start its browser: `crops.py`, or the headless Chromium of the system.
+- The Review mode of `doc-manual` also runs `pagecheck.py --plan`, so it finds a roles page before the processes. Step 3 asks no question of `doc-site`, such as the site URL. After a no at G-install, `doc-workflow` writes no page and names the answer of each gate.
+- Eval set: the built site of case 29 was not in git, because the root `.gitignore` has `dist/`. The `tool_ran` checks of case 32 did not match the tool log.
 
 ## [2.3.0] - 2026-12-21
 

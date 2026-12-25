@@ -60,7 +60,7 @@ Put the image after the step, indented under it, with an alt text that says what
 3. When the part of the step is not at the top of the screen, use a Playwright script with `page.locator("<selector>").screenshot({ path })`. It crops the image to the element.
 4. Make one screenshot for each language, from the UI in that language.
 
-Use the Playwright version of the project (`npx playwright --version`). Do not install Playwright without the approval of the person. Done when each screenshot has its row in `images.md`, with `kind` `screenshot` and the `captured` date.
+Use the Playwright version of the project (`npx playwright --version`). Do not install Playwright without the approval of the person. The Python Playwright package can fail to start its browser: the Chromium build of the package is not installed, or it is another build. Then use `crops.py`, or the headless Chromium of the system: `chromium --headless --screenshot=<file.png> --window-size=800,500 <url>`. Do not install a second browser to fix it. Done when each screenshot has its row in `images.md`, with `kind` `screenshot` and the `captured` date.
 
 The command is not in `allowed-tools`, so the person approves each run. The command runs a browser against the product, and the person knows which product and which data it opens.
 
@@ -100,7 +100,10 @@ A `mockup` blocks the release while the product runs (`product_runs: yes` in `st
 
 Make each diagram with `scripts/diagram.py` from a spec (the next section). Write the SVG by hand from the template of this file only for a kind that the script does not draw.
 
-- The natural width is 720 px or less. Text is 14 px or more on the screen, in Inter. A diagram at 390 px gets the narrow variant, because a scaled-down wide diagram shows its text under 14 px.
+- The natural width is 720 px or less. The script draws text at 14 px, in Inter, and no text shows under 12 px.
+- A diagram that is wider than its column shrinks to 86 % at most. Then its frame scrolls sideways (owner decision of 2026-12-24). The frame has `overflow-x: auto`, and the image has a `min-width` of 86 % of its natural width. A diagram at 390 px gets the narrow variant, because a phone reader does not scroll a diagram when another way exists.
+- A legend names only the signs that the diagram uses. A label says in words what a step does: no command option such as `--force` as a label. Give the command on the page.
+- In a git diagram, a branch starts at a commit dot of the branch that it comes from. A line never lies on the line of another lane: each lane has its own line, and a fork or a merge crosses to it.
 - Lines are 1.5 px in `muted`. Boxes have radius 8 and a `surface` fill.
 - The diagram has a background rect in `bg` as its first shape. Without it, the text of one theme can show on the page colour of the other theme.
 - Each colour is a hex value from the site tokens. A `var()` without a hex value renders black outside a browser.
@@ -167,12 +170,13 @@ Write the meaning for the layout of both variants: "Pijl terug van stap 4 naar s
 |---|---|
 | DG-TITLE | The title or the description is missing, or a board title does not say one board ("Eén bord met ...", "One board with ...") |
 | DG-GROUP | A board column has no group, a group has no label, or the columns of a group are not next to each other |
-| DG-LEGEND | A sign in the drawing has no legend entry, or a card part has no label |
+| DG-LEGEND | A sign has no legend entry, a legend entry names a sign that no variant draws, or a card part has no label |
 | DG-ACCENT | More than one element is in accent |
-| DG-TEXT | A word does not fit its box at 14 px, or a text shows under 14 px in the column. The width estimate is characters x 0.55 x size, with a 10% margin |
+| DG-TEXT | A word does not fit its box at 14 px, or a label has a command option. Or a text shows under 12 px in the column after the shrink to 86 %. The width estimate is characters x 0.55 x size, with a 10% margin |
+| DG-LINE | A line lies on the line of another lane, or two lines of other colours lie on each other |
 | DG-WIDTH | The width is over 720 px, or a box gets less than 96 px. The message gives the number of steps in a row that fit |
 | DG-COLOR | A token colour has too little contrast: text 4.5:1, lines and the accent 3:1 |
-| DG-SPEC | The spec has a wrong form, a `next` that is not a later step, or an arrow that runs through a step |
+| DG-SPEC | The spec has a wrong form, a `next` that is not a later step, or an arrow that runs through a step. Or a branch has no commit dot to start at |
 | DG-SVG, DG-BG, DG-VAR | In check mode: a `role="img"`, a title, a `desc`, or the background rect is missing. Or a `var()` has no hex value |
 
 Make the files with `--theme both`. Put the narrow light file on the page as a Markdown image, with the description as its alt text and the path `../img/<name>-narrow-light.svg`. The site shows the variant of the width and the theme ("Images" in `doc-contract.md`). Done when `--check` shows 0 errors on each file. Keep the spec next to the images, so that the next change starts from the spec.

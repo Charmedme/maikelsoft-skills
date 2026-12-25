@@ -30,7 +30,7 @@ Each skill that has this file applies the section "Facts" to each page that it w
 - **DR-7 Explain at first use.** On each page, the first use of a term with `explain` = yes links to the glossary. Or the same line explains the term: "**Three amigos**: a meeting of three roles". In a table, a glossary link for the term in one row of the table is enough. The term in alt text or in the text of a link to another page does not count as its first use. Check: PC-TERMS.
 - **DR-8 Say who brings what.** When a text names a role or a meeting, say what each person brings or does.
 - **DR-77 Define before use.** A page that defines a term gives the definition at the first use of the term, not after it. A term of the glossary links to its row at its first use on each page. The exception is a term with `explain` = no in the Terms table. Check: PC-TERM-ORDER, PC-TERM-FIRST, PC-TERMS.
-- **DR-78 One term to use.** A glossary gives its terms in alphabetical order. A row that says "niet gebruiken" ("do not use") points to the term to use. Two rows never point to each other in this way, because then the reader has no term. Check: PC-GLOSS-ORDER, PC-GLOSS-LOOP.
+- **DR-78 One term to use.** A glossary gives its terms in alphabetical order. A row that says "niet gebruiken" ("do not use") points to the term to use. Two rows never point to each other in this way, because then the reader has no term. Each entry is a heading, not a table row, so that a link can go to it. Check: PC-GLOSS-ORDER, PC-GLOSS-LOOP, PC-GLOSS-FORM.
 
 ### Timeless text
 
@@ -38,7 +38,7 @@ Each skill that has this file applies the section "Facts" to each page that it w
 
 ### Facts
 
-- **DR-10 Live facts.** Fetch each fact about another product live (`WebFetch`), not from memory. Such a fact is about a host, an API, a plan, a price, or a version. Check: PC-FACT and the source verifier.
+- **DR-10 Live facts.** Fetch each fact about another product live (`WebFetch`), not from memory. Such a fact is about a host, an API, a plan, a price, or a version. A sentence with the name of another product and a claim (a version, a number with a unit, a price, "ondersteunt") has a fact marker. Check: PC-FACT and the source verifier.
   - Mark the fact. In a doc set, write a row in `facts.md` with the URL and the fetch date, and put the marker of DR-11 after the sentence. Outside a doc set, link the source in the sentence.
   - In the report, give the URL and the fetch date of each fact that you fetched.
 - **DR-11 Fact marker.** Put the marker after the sentence, on the same line: `<!-- fact:F12 -->` in a `.md` page, `{/* fact:F12 */}` in an `.mdx` page. The reader does not see the marker. The syntax is a one-way door, because the checkers find the facts by it.

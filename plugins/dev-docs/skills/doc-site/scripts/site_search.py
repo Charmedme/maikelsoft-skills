@@ -72,10 +72,22 @@ def stems(text: str) -> list[str]:
     return sorted({stem(w) for w in words(text) if w not in STOP or len(w) > 3})
 
 
-def page_entry(url: str, title: str, terms: str, heads: str, body: str) -> dict:
-    """The index entry of one page: the texts for the excerpt and the stems of each field."""
-    return {"u": url, "t": title, "x": " ".join(body.split())[:6000],
+def page_entry(url: str, title: str, terms: str, heads: str, body: str, path: str = "") -> dict:
+    """The index entry of one page: the texts for the excerpt, the path line (the section of the page, B7), and
+    the stems of each field."""
+    return {"u": url, "t": title, "p": path, "x": " ".join(body.split())[:6000],
             "s": {"t": stems(title), "k": stems(terms), "h": stems(heads), "x": stems(body)}}
+
+
+def add_synonyms(entries: list[dict], synonyms: dict[str, str]) -> None:
+    """A word of the reader (the Synonyms table of task-test.md, a banned word of style.md) finds the pages
+    of its term: each field with the stem of the term also gets the stem of the word (B17)."""
+    for word, term in synonyms.items():
+        mine, theirs = stem(term), stem(word)
+        for entry in entries:
+            for field, pool in entry["s"].items():
+                if mine in pool and theirs not in pool:
+                    pool.append(theirs)
 
 
 def score(entry: dict, query: str) -> float:
@@ -168,6 +180,6 @@ export async function search(query) {
   }
   hits.sort((a, b) => b.total - a.total || a.p.t.length - b.p.t.length);
   return {results: hits.map(({p, total}) => ({id: p.u, score: total,
-    data: async () => ({url: p.u, meta: {title: p.t}, excerpt: excerpt(p.x, terms)})}))};
+    data: async () => ({url: p.u, meta: {title: p.t, path: p.p || ''}, excerpt: excerpt(p.x, terms)})}))};
 }
 """

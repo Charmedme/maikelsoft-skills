@@ -90,3 +90,32 @@ class Templates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VersionsAndBase(unittest.TestCase):
+    def test_version_links_need_two_live_versions(self):
+        rows = "| live_versions | 2 |\n| version_links | 2.0 https://a.invalid/, 1.0 https://a.invalid/1.0/ |\n"
+        self.assertEqual(splan.version_links(style(rows)), [{"label": "2.0", "url": "https://a.invalid/"},
+                                                           {"label": "1.0", "url": "https://a.invalid/1.0/"}])
+        self.assertEqual(splan.version_links(style(rows.replace("| 2 |", "| 1 |"))), [])
+
+    def test_the_footer_has_the_version_picker(self):
+        footer = (BASE / "components" / "Footer.astro").read_text(encoding="utf-8")
+        self.assertIn('<nav class="ds-versions" aria-label={t(\'ds.versions\')}>', footer)
+        for lang in ("nl", "en"):
+            self.assertIn('"ds.versions"', (BASE / "content" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+
+    def test_base_path_and_the_links_of_a_generated_page(self):
+        self.assertEqual(splan.base_path("https://owner.example.io/repo"), "/repo/")
+        self.assertEqual(splan.base_path("https://docs.example.com"), "/")
+        page = '[Lees](/klussen/) <a href="/en/">x</a> {"href": "/a/"} [Ext](https://x.invalid/)'
+        self.assertEqual(splan.rebase_page(page, "/repo/"), '[Lees](/repo/klussen/) <a href="/repo/en/">x</a> '
+                                                            '{"href": "/repo/a/"} [Ext](https://x.invalid/)')
+        self.assertEqual(splan.rebase_page(page, "/"), page)
+        self.assertIn("base: '@@BASE@@'", (SKILL / "assets" / "base" / "astro.config.mjs.tmpl").read_text(encoding="utf-8"))
+
+    def test_a_track_page_gets_its_number_in_the_sidebar(self):
+        rows = [row("aan-de-slag/a.md", track="s"), row("aan-de-slag/b.md", track="s"), row("aan-de-slag/c.md")]
+        items, _ = splan.sidebar(rows)
+        group = next(i for i in items if "items" in i)
+        self.assertEqual([i.get("attrs") for i in group["items"]], [{"data-ds-step": "1"}, {"data-ds-step": "2"}, None])

@@ -182,7 +182,8 @@ def start_page(profile: str, lang: str, title: str, values: dict[str, str], data
         picture += f" caption={_js(hero['caption'])}" if hero and hero.get("caption") else ""
         page += (f"<StartHero title={_js(title)} product={_js(values['PRODUCT'])} lead={_js(lead)} "
                  f"search={_js(t['search'])} design={_js(data.get('design', 'calm'))}{picture} "
-                 f"pathLabel={_js(t['path_label'])} steps={{{_js(steps)}}} />\n\n")
+                 + (f"pathLabel={_js(t['path_label'])} steps={{{_js(steps)}}} " if steps else "")  # no label without steps
+                 + "/>\n\n")
         page += f"## {start.get('choose') or t['choose']}\n\n"
         if cards:
             page += "<CardGrid>\n" + "".join(

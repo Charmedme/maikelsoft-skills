@@ -35,6 +35,24 @@ class CurvedBar(unittest.TestCase):
         self.assertEqual(rules(".card{border-radius:12px}\n.card--tasks{border-top:4px solid blue}"), ["A35"])
         self.assertEqual(rules(".x{border-radius:4px}\n.x{border-bottom:2px solid}"), ["A35"])
 
+    def test_an_inset_shadow_on_one_side_of_a_rounded_box_fails(self):
+        # The trial manual: the active menu item had inset 3px accent and a radius, a coloured half-moon.
+        self.assertEqual(rules(".nav a[aria-current]{border-radius:6px;box-shadow:inset 3px 0 0 var(--ds-accent)}"), ["A35"])
+        self.assertEqual(rules(".a{border-radius:4px}\n.a{box-shadow:0 1px 2px #0003, inset 0 -0.125rem 0 red}"), ["A35"])
+
+    def test_an_inset_ring_a_straight_inset_line_and_an_outer_shadow_pass(self):
+        self.assertEqual(rules(".a{border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,red 40%,transparent)}"), [])
+        self.assertEqual(rules(".a{border-radius:0;box-shadow:inset 0 -2px 0 red}"), [])
+        self.assertEqual(rules("header{box-shadow:inset 0 3px 0 red}"), [])
+        self.assertEqual(rules(".a{border-radius:8px;box-shadow:0 4px 12px rgb(0 0 0 / 20%)}"), [])
+
+    def test_the_variant_css_passes(self):
+        variants = SCRIPTS.parent / "assets" / "variants"
+        css = (variants / "skin.css").read_text(encoding="utf-8")
+        for name in ("folio", "graphite", "bloom", "signal", "meadow", "lumen"):
+            with self.subTest(variant=name):
+                self.assertEqual(rules(css + (variants / name / "variant.css").read_text(encoding="utf-8")), [])
+
     def test_full_border_straight_marker_and_transparent_side_pass(self):
         self.assertEqual(rules(".a{border:1px solid red;border-radius:8px}"), [])
         self.assertEqual(rules(".a{border-inline-start:4px solid red;border-radius:0}"), [])

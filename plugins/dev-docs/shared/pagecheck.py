@@ -429,12 +429,12 @@ def check(argv=None):
     ap.add_argument("--today", type=rules.date, default=dt.date.today(), help="the date of today (YYYY-MM-DD)")
     ap.add_argument("--format", choices=["text", "json"], default="text")
     ap.add_argument("--summary", action="store_true", help="one line for each rule: the count and the first examples")
+    ap.add_argument("--max-per-rule", type=int, default=0, help="show at most N findings for each rule (0: all)")
     ap.add_argument("--no-meta", action="store_true", help="a set without meta files: a default meta in memory")
     ap.add_argument("--write-meta", type=pathlib.Path, help="write the default meta of the set to this folder")
     args = ap.parse_args(argv)
-    fmt = "summary" if args.summary else args.format
-    if args.pre and not args.release:
-        raise UsageError("--pre works only with --release")
+    fmt, foreign.MAX_PER_RULE = ("summary" if args.summary else args.format), max(0, args.max_per_rule)
+    if args.pre and not args.release: raise UsageError("--pre works only with --release")  # noqa: E701
     if args.today is None:
         raise UsageError("--today needs a YYYY-MM-DD date")
     name = "plan" if args.plan else "pre" if args.pre else "release" if args.release else \
@@ -472,7 +472,7 @@ def check(argv=None):
          "pagecheck_readers.py is not in the folder of pagecheck.py: the reader rules did not run")]
     if name in ("pre", "release"):
         found = plan_rules(meta) + found + release_rules(pages, meta)
-    return (1 if any(f[2] == "error" for f in found) else 0), found, name, fmt
+    return (1 if any(f[2] == "error" for f in found) else 0), foreign.group_fm(found), name, fmt
 
 
 def main(argv=None):
@@ -488,7 +488,7 @@ def main(argv=None):
         print(json.dumps([dict(zip(("file", "line", "severity", "rule", "message"), f)) for f in found],
                          indent=2, ensure_ascii=False))
     else:
-        for line in foreign.summary(found) if fmt == "summary" else (f"{f}:{n}: {s.upper()} {r} {m}" for f, n, s, r, m in found):
+        for line in foreign.output(found, fmt):
             print(line)
         errors = sum(f[2] == "error" for f in found)
         print(f"pagecheck: {errors} errors, {sum(f[2] == 'warning' for f in found)} warnings | run={name}")

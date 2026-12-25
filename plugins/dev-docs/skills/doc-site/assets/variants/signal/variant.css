@@ -119,9 +119,10 @@ site-search dialog {
 	--ds-focus: var(--ds-page-accent);
 	color: var(--ds-page-text);
 }
-/* The active page of the menu has a tint and a straight line under it. */
-.ds-sidebar a[aria-current='page'], .sidebar-content a[aria-current='page'] {
-	box-shadow: inset 0 -2px 0 var(--ds-accent);
+/* The active page of the menu has a tint and bold text, and no coloured edge (an inset line bends on a rounded item). */
+/* The current section tab in the navy band: a light tint of the band text, so the white text keeps its contrast. */
+.ds-tabs {
+	--ds-tab-active-bg: color-mix(in srgb, currentColor 18%, transparent);
 }
 /* The label of a callout is a filled tag in the status colour. */
 .ds-callout__label, .starlight-aside__title {

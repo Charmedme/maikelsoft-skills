@@ -66,7 +66,7 @@ JS = {
       const nav = [...document.querySelectorAll('nav, [role="navigation"]')].filter(shown).length;
       const w = document.documentElement.clientWidth;
       const cut = [...document.querySelectorAll('table')].filter(t => t.getBoundingClientRect().right > w + 1).length;
-      const ext = [...document.querySelectorAll('main a[href^="http"]')];
+      const ext = [...document.querySelectorAll('main a[href^="http"]')].filter(shown);  // a hidden link prints no target
       const shownUrl = ext.filter(a => /attr|http/.test(getComputedStyle(a, '::after').content) || a.textContent.includes(a.href)).length;
       return {nav, cut, ext: ext.length, shownUrl}; }""",
     "start": """(re) => { const rx = new RegExp(re, 'i'); const h = [...document.querySelectorAll('h1, h2, h3')].find(e => rx.test(e.textContent));

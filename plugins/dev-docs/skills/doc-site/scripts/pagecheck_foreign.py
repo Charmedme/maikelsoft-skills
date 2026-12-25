@@ -58,7 +58,7 @@ def page_rules(p, meta):
     if not p.type and not p.type_raw:
         out.append(rules.finding(p, 1, "error", "PC-FM", f"No type in the front matter or plan.md: {TYPE_RULES} did not run"))
     return out + roles(p, meta) + images(p, meta) + page_images(p, meta) + files(p, meta) + procedure(p, meta) \
-        + glossary_terms(p, meta)
+        + glossary_terms(p, meta) + glossary_form(p, meta) + tutorial_tools(p, meta) + fact_marks(p, meta)
 
 
 def roles(p, meta):
@@ -93,6 +93,7 @@ def roles(p, meta):
     return out
 
 
+CHOICE = re.compile(r"\b(een van|één van|one of|either|kies uit|choose from|of|or)\b[^:]*:\s*$", re.I)  # options follow
 TWO_ACTIONS = re.compile(r",\s*(en|and)\s+(kies|tik|typ|druk|klik|zet|select|tap|type|press|click)\b", re.I)
 SUB_ACTION = re.compile(r"^\s+[-*]\s+(kies|tik|typ|druk|klik|zet|vul|open|select|tap|type|press|click|enter|fill in)\b", re.I)
 
@@ -101,13 +102,14 @@ def procedure(p, meta):
     """PC-STEP-ONE: one action in each step of an adult page (the child rule is PC-CHILD-STEP), and the actions of a
     step as sub-steps a, b, c, not as bullets (language.md). The demo of run 3 had both faults on 8 Dutch pages. Two
     short actions on one screen stay one step ("Kies X en kies Y", Microsoft); a second clause after a comma
-    ("Open de klus, en kies ...") is a second step."""
+    ("Open de klus, en kies ...") is a second step. Bullets under a step that ends with a choice ("Kies een van
+    deze:", "Do one of these:") are options, not actions: the reader does one of them (fresh review, finding 7)."""
     if p.fm.get("reader", "").strip().lower() == "child":
         return []
     out, step = [], 0
     for n, t in p.prose:
         if rules.NUMBERED.match(t):
-            step = n
+            step = 0 if CHOICE.search(t) else n
             if TWO_ACTIONS.search(re.sub(r"\*\*[^*]+\*\*", "X", t)):
                 out.append(rules.finding(p, n, "warning", "PC-STEP-ONE", "The step has two actions: give each action its "
                                                                          "own step (language.md, procedures)"))
@@ -148,11 +150,35 @@ def files(p, meta):
     return out
 
 
+def _clean(s):
+    return re.sub(r"^(\.{1,2}/|/)+", "", s.strip())
+
+
+def image_row(rows, src, p, meta):
+    """Return (row, note) for an image path of a page. An exact path wins, then the path from the content folder,
+    then a row whose path ends with the same part. Two rows that match only by the end are not a match: the note
+    names them (fresh review, finding 9: 'img/a.png' of one section took the row of another section)."""
+    a = _clean(src)
+    files = [(r, _clean(r["file"])) for r in rows if r.get("file", "").strip()]
+    try:
+        root = getattr(meta, "content", None)
+        full = (p.path.parent / src.strip()).resolve().relative_to(root.resolve()).as_posix() if root else ""
+    except (ValueError, OSError):
+        full = ""
+    for key in (a, full):
+        exact = [r for r, f in files if key and f == key]
+        if exact:
+            return exact[0], ""
+    loose = [r for r, f in files if a.endswith("/" + f) or f.endswith("/" + a) or (full and full.endswith("/" + f))]
+    if len({_clean(r["file"]) for r in loose}) > 1:
+        return None, " (" + ", ".join(sorted({r["file"].strip() for r in loose})) + " match only by the end: give the full path)"
+    return (loose[0], "") if loose else (None, "")
+
+
 def images(p, meta):
     """PC-IMG: a row in images.md, a legend for signs (on the image, or in the alt text of an illustration), the
     review rounds, and the alt length."""
     out, rows = [], meta.t("images.md", "Images")
-    clean = lambda s: re.sub(r"^(\.{1,2}/|/)+", "", s.strip())
     for n, t in p.prose:
         found = list(rules.IMAGE_MD.findall(t))
         for tag in rules.IMAGE_HTML.findall(t):
@@ -160,11 +186,9 @@ def images(p, meta):
             alt = re.search(r"alt=[\"']([^\"']*)", tag)
             found += [(alt.group(1) if alt else "", src.group(1))] if src else []
         for alt, src in found:
-            a = clean(src)
-            row = next((r for r in rows if r["file"] and (a == clean(r["file"]) or a.endswith("/" + clean(r["file"]))
-                                                           or clean(r["file"]).endswith("/" + a))), None)
+            row, note = image_row(rows, src, p, meta)
             if row is None:
-                out.append(rules.finding(p, n, "error", "PC-IMG", f"Image '{src}' has no row in images.md"))
+                out.append(rules.finding(p, n, "error", "PC-IMG", f"Image '{src}' has no row in images.md{note}"))
                 continue
             signs, legend = row["signs"].strip().lower(), row["legend"].strip().lower()
             in_alt = row["kind"] == "illustration" and ((legend == "alt" and alt.strip()) or (legend == "page" and any(
@@ -186,11 +210,13 @@ def images(p, meta):
 def page_images(p, meta):
     """PC-IMG: an image is in the language of the page (the row of images.md has lang). PC-PROCESS-IMG: a process
     page of a manual shows the diagram of its process (diagram.py)."""
-    rows = {r["file"].strip().lstrip("./"): r for r in meta.t("images.md", "Images")}
+    table = meta.t("images.md", "Images")
+    rows = {r["file"].strip().lstrip("./"): r for r in table}
     src_re = re.compile(r"""!\[[^\]]*\]\(\s*<?([^)\s>]+)|src=\{?["']([^"']+)""")
-    out, srcs = [], [(n, re.sub(r"^(\.{1,2}/|/)+", "", a or b)) for n, t in p.prose for a, b in src_re.findall(t)]
-    for n, src in srcs:
-        row = next((r for f, r in rows.items() if f and (src == f or src.endswith("/" + f))), None)
+    out, raw = [], [(n, a or b) for n, t in p.prose for a, b in src_re.findall(t)]
+    srcs = [(n, _clean(s)) for n, s in raw]
+    for n, s in raw:
+        row, src = image_row(table, s, p, meta)[0], _clean(s)
         if row and row.get("lang") and row["lang"].strip().lower().split("-")[0] != p.lang:
             out.append(rules.finding(p, n, "error", "PC-IMG", f"'{src}' is in '{row['lang']}', the page in '{p.lang}': "
                                                              "crop it again with replace (image-rules.md)"))
@@ -310,4 +336,164 @@ def summary(found, examples=3):
     for (rule, sev), hits in sorted(groups.items(), key=lambda x: (x[0][1] != "error", -len(x[1]), x[0][0])):
         out.append(f"{rule} {sev}: {len(hits)} on {len({h[0] for h in hits})} file(s)")
         out += [f"  {h[0]}:{h[1]}: {h[4]}" for h in hits[:examples]]
+    untyped = {f[0] for f in found if f[3] == "PC-FM" and f[4].startswith("No type in the front matter")}
+    if untyped:  # fresh review, finding 4: the total that a writer needs before the type rules can run
+        out.append(f"Pages without a type: {len(untyped)} ({TYPE_RULES} did not run on them)")
+    return out
+
+
+# Set-level output: PC-FM per key, --max-per-rule ---------------------------------
+
+MAX_PER_RULE = 0  # pagecheck.py sets it from --max-per-rule; 0 is no cap
+FM_MISSING = re.compile(r"^Front matter has no (.+)$")
+
+
+def group_fm(found, least=4):
+    """PC-FM: a key that is missing on 4 pages or more gives one finding with the page count, not one line for each
+    page (feedback B-5 of the trial: 44 pages gave 44 lines for the same key). A key of fewer pages stays on its page."""
+    pages = {}
+    for f in found:
+        m = FM_MISSING.match(f[4]) if f[3] == "PC-FM" else None
+        for key in re.findall(r"'([^']+)'", m.group(1)) if m else []:
+            pages.setdefault(key, []).append(f)
+    many = {k for k, v in pages.items() if len(v) >= least}
+    if not many:
+        return found
+    out = []
+    for f in found:
+        m = FM_MISSING.match(f[4]) if f[3] == "PC-FM" else None
+        if not m:
+            out.append(f)
+            continue
+        rest = [k for k in re.findall(r"'([^']+)'", m.group(1)) if k not in many]
+        if rest:
+            out.append(f[:4] + ("Front matter has no " + ", ".join(f"'{k}'" for k in rest),))
+    for key in sorted(many):
+        hits = pages[key]
+        names = ", ".join(h[0] for h in hits[:3])
+        out.append((hits[0][0], hits[0][1], "error", "PC-FM", f"Front matter has no '{key}' on {len(hits)} pages "
+                                                              f"({names}, ...): add the key to each page"))
+    return out
+
+
+def output(found, fmt):
+    """The text lines of the run: the summary, or one line for each finding with at most MAX_PER_RULE for each rule."""
+    if fmt == "summary":
+        return summary(found)
+    lines, seen = [], Counter()
+    for f, n, s, r, m in found:
+        seen[r] += 1
+        if not MAX_PER_RULE or seen[r] <= MAX_PER_RULE:
+            lines.append(f"{f}:{n}: {s.upper()} {r} {m}")
+    lines += [f"{r}: {c - MAX_PER_RULE} more finding(s) not shown (--max-per-rule {MAX_PER_RULE})"
+              for r, c in seen.items() if MAX_PER_RULE and c > MAX_PER_RULE]
+    return lines
+
+
+# Glossary, tools of a tutorial, and facts without a marker -----------------------
+
+GLOSS_HEAD = re.compile(r"^\|\s*\**(term|term_nl|term_en|begrip|woord|word|naam)\**\s*\|", re.I)
+GLOSS_WARN, GLOSS_MAX = 400, 500  # lines: split the glossary before the 500-line cap of a file
+
+
+def glossary_form(p, meta):
+    """PC-GLOSS-FORM: a glossary entry is a heading ('### Term'), never a table row, because the page builder gives an
+    id only to a heading, and a link to the term needs that id (owner, trial manual, 2026-12-24). PC-GLOSS-SIZE: a
+    glossary near 500 lines is split, by letter (begrippen/a-k.md, begrippen/l-z.md) or by topic page."""
+    if p.type != "glossary":
+        return []
+    out = [rules.finding(p, n, "error", "PC-GLOSS-FORM", "A glossary entry is a heading ('### Term'), not a table row: "
+                                                         "the site gives an id only to a heading, so a link to the term needs it")
+           for n, t in p.prose if GLOSS_HEAD.match(t.strip())][:1]
+    size = len(p.lines)
+    if size > GLOSS_WARN:
+        out.append(rules.finding(p, 1, "error" if size > GLOSS_MAX else "warning", "PC-GLOSS-SIZE", f"The glossary has "
+                                 f"{size} lines: split it by letter (a-k, l-z) or by topic, one page for each part, and "
+                                 "keep each link to a term on its new page"))
+    return out
+
+
+SHELL = re.compile(r"^\s*(```|~~~)\s*(sh|bash|shell|console|zsh|powershell|pwsh|ps1?|cmd|bat|terminal)\b", re.I)
+BUILTIN = {"cd", "ls", "dir", "mkdir", "cp", "mv", "rm", "echo", "export", "set", "cat", "type", "pwd", "sudo", "exit"}
+INSTALL = re.compile(r"\b(install|installeer|installeren|plugin add|add-plugin|brew|winget|choco|apt(-get)?|pip3?|npm i|"
+                     r"npx|dotnet tool|go install|cargo install)\b", re.I)
+PREP = re.compile(r"^(voorbereiding|wat je nodig hebt|wat u nodig hebt|what you need|before you (begin|start)|"
+                  r"prerequisites|vereisten)\b", re.I)
+TOOL_WORDS = re.compile(r"\b(plugin|plug-in|extensie|extension|cli|terminal|opdrachtregel|command line)\b", re.I)
+NEEDS_TOOL = re.compile(r"\b(plugins?|plug-ins?|extensies?|extensions?|cli|terminal|app|programma|program|tool|"
+                        r"geïnstalleerd|installed|software)\b", re.I)  # the preparation names a tool to install
+DEFINES = re.compile(r"\b(is een|is a|is an|zijn|are|betekent|means)\b|\*\*[^*]+\*\*\s*:|\]\([^)]*(begrippen|glossary)", re.I)
+
+
+def tutorial_tools(p, meta):
+    """PC-TOOL: a tutorial or quickstart explains each tool that it needs (what the tool is, what a plugin is) before
+    its first command, and gives the install command (owner, trial manual, 2026-12-24: all 3 jargon runs found this
+    blocking). Warnings: the reviewer of the jargon test decides. A command without its tool explained is a finding
+    of the profile end-user only: a developer knows curl or git."""
+    if p.type not in ("tutorial", "quickstart"):
+        return []
+    out, before, fence, said, prep, in_prep, needs = [], [], None, set(), None, False, False
+    has_install = False
+    for n, t in p.body():
+        s = t.strip()
+        if fence:
+            if s.startswith(fence):
+                fence = None
+            elif fence_shell and s and not said & {"_cmd"}:
+                word = re.sub(r"^[$>]\s*", "", s).split()[:1]
+                tool = word[0].lower() if word else ""
+                if tool and tool not in BUILTIN and meta.profile == "end-user" and not any(tool in b.lower() for b in before):
+                    out.append(rules.finding(p, n, "warning", "PC-TOOL", f"'{tool}' runs here and the page does not "
+                                             "say what it is: explain the tool in a sentence before its first command"))
+                said.add("_cmd")
+            has_install |= bool(fence_shell and INSTALL.search(s))
+            continue
+        if s.startswith(("```", "~~~")):
+            fence, fence_shell = s[:3], bool(SHELL.match(s))
+            said.discard("_cmd")
+            continue
+        if s.startswith("#"):
+            in_prep = bool(PREP.match(s.lstrip("#").strip()))
+            prep = n if in_prep else prep
+        elif in_prep and (NEEDS_TOOL.search(rules.CODE_SPAN.sub(" x ", s)) or "`" in s):
+            needs = True
+        has_install |= bool(INSTALL.search(s)) and "](" in s  # a link to the install page counts
+        before.append(s)
+        m = TOOL_WORDS.search(rules.CODE_SPAN.sub(" ", s)) if not s.startswith("#") else None
+        if m and m.group(1).lower() not in said:
+            said.add(m.group(1).lower())
+            if not DEFINES.search(s):
+                out.append(rules.finding(p, n, "warning", "PC-TOOL", f"First use of '{m.group(1)}': say what it is in "
+                                         "this sentence, or link it to the glossary"))
+    if prep and needs and not has_install:
+        out.append(rules.finding(p, prep, "warning", "PC-TOOL", "The preparation names what the reader needs and gives no "
+                                 "install command: give the command of each tool, or a link to its install page"))
+    return out
+
+
+CLAIM = re.compile(r"\b(v?\d+\.\d+(\.\d+)?|\d+\s?(%|mb|gb|kb|ms|sec|seconds?|seconden|minuten|minutes?|dagen|days?|uur|"
+                   r"hours?|euro|users?|gebruikers)|€\s?\d+|\$\s?\d+|gratis|free|ondersteunt|supports?|vereist|requires?|"
+                   r"maximaal|at most|limiet|limit)\b", re.I)
+
+
+def fact_marks(p, meta):
+    """PC-FACT (warning): a sentence with the name of another product (names of style.md) and a claim (a version, a
+    number with a unit, a price, 'supports', 'requires') in the same sentence or table cell, and no fact marker. The
+    own product is the first name of 'names' and the name in applies_to. A list number and a code span are no claim."""
+    listed = meta.listv("names")
+    own = {w.lower() for w in re.findall(r"[A-Za-z][\w-]+", p.fm.get("applies_to", "") + " " + " ".join(listed[:1]))}
+    names = [x for x in listed[1:] if x and not ({w.lower() for w in x.split()} & own)]
+    if not names:
+        return []
+    out = []
+    for n, t in p.prose:
+        if rules.FACT.search(p.lines[n - 1]) or (n < len(p.lines) and rules.FACT.search(p.lines[n])) \
+                or t.lstrip().startswith(("!", "#", "<")):
+            continue
+        plain = re.sub(r"^\s*(\d+[.)]|[-*])\s+", "", rules.CODE_SPAN.sub(" ", re.sub(r"\]\([^)]*\)", "]", t)))
+        parts = [s for cell in plain.split("|") for s in re.split(r"(?<=[.!?])\s+", cell)]
+        name = next((x for s in parts for x in names if re.search(rf"\b{re.escape(x)}\b", s) and CLAIM.search(s)), None)
+        if name:
+            out.append(rules.finding(p, n, "warning", "PC-FACT", f"A claim about '{name}' has no fact marker: add "
+                                     "<!-- fact:Fn --> and its row in facts.md, or remove the claim"))
     return out

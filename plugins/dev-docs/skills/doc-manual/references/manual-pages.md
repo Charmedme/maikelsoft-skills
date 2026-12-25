@@ -100,7 +100,7 @@ The owner liked the texts of demo 3 more than those of demo 4, with the same pag
 - **Choices inside a step.** When the reader picks one of 2 or 3 ways, give them as a list under the step: "- Kies **Goedkeuren** als het deel goed is." Each line starts with the action and ends with its condition (demo 3).
 - **Words for a child.** Explain a hard word in the sentence where it first comes: "Je ouder kijkt je klus na. Dat betekent: je ouder kijkt of het goed is." A link to the glossary goes to the term itself: `begrippen.md#nakijken` (PC-TERM-LINK, WCAG 3.1.3).
 - **Questions and steps for a child.** Ask a question to a child without a negated must: "Kijkt je ouder je klus na?", not "Moet je ouder je klus niet nakijken?" (PC-CHILD-NEG). Give one action in each child step: "Typ je naam" and "Kies **Opslaan**" are two steps (PC-CHILD-STEP).
-- **The glossary.** Give each term of the Terms table with `explain = yes` its own row with an anchor. Add each product word that the pages use, for example "klus" and "punten". Demo 3 had 17 terms and run 1 had 8.
+- **The glossary.** Give each term of the Terms table with `explain = yes` its own heading (`### Klus`), because the site gives an ID only to a heading. Add each product word that the pages use, for example "klus" and "punten". Demo 3 had 17 terms and run 1 had 8.
 - **The screen of a step.** The screen under a step shows the button or the field that the step names. The alt text names it too (PC-SHOT-LABEL). When no screen shows it, leave the image out and keep the text step. A wrong screen is worse than none: use a screen only when it helps the reader find a small or hidden part.
 - **The menu of the app.** The first step that opens a menu of the app says where the menu is: "Kies links in het menu **Taken**." The words of the app and the words of the manual can differ ("Taken" in the app, "Klussen" in the manual). Then say once which is which (review B, run 1).
 
@@ -177,3 +177,12 @@ A rule states its condition and the cases where another action fits (lesson 8). 
 ## Two languages
 
 The translation rules are DR-30 to DR-35 of `doc-rules.md`. For a manual, the other language uses the labels of its own UI from `labels.md`, not a translation of the source label.
+
+An English page of a Dutch set reads as English, not as a translation. The English review of run 3 found the same faults on many pages:
+
+- End a page for a child with `Still stuck? Ask your parent: "..."`. Ask a question in English word order: "Do you need to send a photo?", not "Must you send a photo?"
+- Write "on" or "next to" for a place on the screen, not "at" (Dutch "bij"): "On your chore, select **Done**."
+- Give a process page a topic title: "How chores work", not "Work with chores".
+- A glossary in English says one time, under its H1, why each entry gives the Dutch word. For example: "The Dutch word is the word on the Dutch screen."
+- On a page whose task is to cancel, the cancel steps are in `Steps`. `Undo` tells how to reverse the result of the steps.
+- The line "If this does not apply" names the page for another case of the same task. Put a page about another feature under `Related`.

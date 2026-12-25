@@ -72,7 +72,7 @@ The parts of a site can have another structure, and the four rules stay. A layou
 | Group | Values | What changes |
 |---|---|---|
 | `header` | `bar`, `tabs` | `tabs`: from 800 px, the header has a second row with one tab for each section. A tab goes to the first page of its section. On a page of a section, the sidebar shows that section and the pages that are in no section. The header is 80 px high |
-| `sidebar` | `list`, `labels`, `boxed`, `tree` | `labels`: each group is open, and its name is a small label. `boxed`: each group stands in its own box. `tree`: the pages of a group hang on a guide line under the name of the group |
+| `sidebar` | `list`, `labels`, `boxed`, `tree` | `labels`: each group is open, and its name is a small label. `boxed`: each closed group stands in its own box, and the open group has no box. `tree`: the pages of a group hang on a guide line under the name of the group |
 | `outline` | `rail`, `inline` | `inline`: the page navigation is a list under the title of the page, at each width. There is no column on the right and no bar, so the content area grows to the page padding |
 | `density` | `standard`, `compact`, `spacious` | The spacing tokens and the line height of the text. The text size and the measure stay |
 | `hero` | `image`, `text`, `search`, `none` | The start of the start page. `text`: no picture. `search`: a large search field, no panel, no picture. `none`: the title and the lead only, and the search button of the header shows |
@@ -93,8 +93,9 @@ For `outline=inline`, `PageTitle.astro` and `build_site.py` write the list. `src
 - The content keeps one left edge on each page type, and the page never scrolls sideways.
 - The page navigation shows from the top of the page at each width (B21). It is the column, the bar, or the list under the title. The option `outline=inline` sets `--ds-outline` on `:root`, and B21 and B23 read it.
 - The header is 80 px high at most. Under 800 px, the tabs hide, and the menu button opens all sections.
-- When the tabs do not fit their row, the row scrolls. The page does not.
-- In the Starlight profile, the row of tabs is one Tab stop, and the arrow keys move between the tabs. So the header has 8 Tab stops or fewer (B5).
+- When the tabs do not fit their row, the row scrolls. The page does not. The script of the row puts the current tab in view, and each side with more tabs fades. A test with 9 sections at 800 and 1024 px: the row scrolls, the current tab shows whole, and the page has no sideways scroll. Above 7 sections, think of fewer sections before you use the tabs.
+- In both profiles, the row of tabs is one Tab stop, and the arrow keys, Home, and End move between the tabs. So the header has 8 Tab stops or fewer (B5).
+- The option `density` changes the static profile too: the margins and gaps of its rules use the space tokens.
 - A box has a full border or no border. No box has a thick border on one side.
 
 **Add a value.** Add the name to `LAYOUT_GROUPS`, and a block to `options.css` that starts with the line `/* @option <group>=<value>: <what it does> */`. Build one site of each profile with the value. Then run all checks of `sitebrowse.py`.
@@ -116,7 +117,7 @@ For `outline=inline`, `PageTitle.astro` and `build_site.py` write the list. `src
 `sitebrowse_sweep.py` has the checks of these rules. `site-checks.md` has the rows and the fixes.
 
 - **B20 (edges):** the left edge of rule 1 (also of the bar "On this page") and the right edge of rule 2, within 1.5 px. At 390, 820, 1152, 1440, and 1920 px, on each page in light and each template in dark.
-- **B22 (measure):** at 390, 1152, and 1440 px, each page: the 4 longest paragraphs. A full line of more than 80 characters is an error, more than 75 a warning. With room for the measure, an average full line of fewer than 45 characters is an error. A text block wider than the measure is an error.
+- **B22 (measure):** at 390, 1024, 1152, 1280, and 1440 px, each page. At 1024 and 1280 px, a TOC column or a panel beside the text can make the text too narrow. B22 reads the 4 longest paragraphs. A full line of more than 80 characters is an error, more than 75 a warning. With room for the measure, an average full line of fewer than 45 characters is an error. A text block wider than the measure is an error.
 - **B23 (sweep):** each template from 320 to 1920 px in steps of 40 px. Also at 200% and 400% zoom, and with the text spacing of WCAG 1.4.12 at 320 and 1280 px. B23 finds these faults:
   - a sideways scroll of the page
   - content under the sidebar or under the TOC column

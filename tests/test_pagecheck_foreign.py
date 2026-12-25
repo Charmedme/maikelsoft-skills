@@ -308,14 +308,53 @@ class DemoGaps(Foreign):
         self.assertEqual(len(self.messages("PC-STEP-ONE")), 1)
         self.write("a.md", fm() + "## Stappen\n\n1. Kies **Gegeven**.\n2. Kies het kind en de dag.\n")
         self.assertEqual(self.messages("PC-STEP-ONE"), [])
-        self.write("a.md", fm() + "## Stappen\n\n1. Kies een van deze:\n   - Kies **Ja**.\n   - Kies **Nee**.\n")
+        self.write("a.md", fm() + "## Stappen\n\n1. Open de klus:\n   - Kies **Ja**.\n   - Kies **Nee**.\n")
         self.assertEqual(len(self.messages("PC-STEP-ONE")), 1)
+
+    def test_bullets_after_a_choice_are_options(self):
+        """Fresh review, finding 7: the reader does one of the bullets, so they are no second action."""
+        self.with_meta()
+        for intro in ("Kies een van deze:", "Do one of these:", "Kies wat past, ja of nee:"):
+            self.write("a.md", fm() + f"## Stappen\n\n1. {intro}\n   - Kies **Ja**.\n   - Kies **Nee**.\n")
+            self.assertEqual(self.messages("PC-STEP-ONE"), [], intro)
 
     def test_a_glossary_term_has_a_row_in_terms(self):
         self.with_meta(terms=[("Klus", "Chore", "Een taak.", "no", "")])
         self.write("g.md", fm(type="glossary", title="Begrippen") + "## Klus\n\nEen taak.\n\n## Dagenreeks\n\nDagen op rij.\n")
         found = self.messages("PC-TERMS")
         self.assertTrue(any("'Dagenreeks'" in m for m in found) and not any("'Klus'" in m for m in found), found)
+
+
+class ReviewFindings(Foreign):
+    """The findings of the fresh review of the pagecheck side that were left open: 4 (summary total), 9 (image row
+    match), and 14 (the quote of PC-REPEAT)."""
+
+    def test_summary_gives_the_pages_without_a_type(self):
+        for i in range(2):
+            self.write(f"p{i}.md", "---\ntitle: Pagina\n---\n\nTekst.\n")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                pagecheck.main(["--profile", "end-user", "--no-meta", "--content", str(self.content), "--summary"])
+            except SystemExit:
+                pass
+        self.assertIn("Pages without a type: 2", out.getvalue())
+
+    def test_an_image_row_needs_the_full_path_when_two_rows_end_the_same(self):
+        self.with_meta(images=[("kids/img/a.png", "illustration", "", "Kind", "", "x", "1", "pass"),
+                               ("parents/img/a.png", "illustration", "", "Ouder", "", "x", "1", "pass")])
+        self.write("kids/img/a.png", "")
+        self.write("parents/img/a.png", "")
+        self.write("kids/p.md", fm() + "![Kind](img/a.png)\n")
+        self.assertEqual([m for m in self.messages("PC-IMG") if "no row" in m], [])
+        self.write("kids/p.md", fm() + "![Kind](a.png)\n")
+        self.write("kids/a.png", "")
+        found = [m for m in self.messages("PC-IMG") if "no row" in m]
+        self.assertTrue(found and "match only by the end" in found[0], found)
+
+    def test_repeat_quote_is_cut_at_a_word(self):
+        self.assertEqual(pagecheck.rules.short("Een zin die " + "heel " * 30 + "lang is.", 30), "Een zin die heel heel heel ...")
+        self.assertEqual(pagecheck.rules.short("Kort.", 30), "Kort.")
 
 
 class Search(Foreign):
@@ -338,7 +377,7 @@ class Tools(unittest.TestCase):
             svg = pathlib.Path(d) / "a.svg"
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1010 200" width="1010">'
                            '<title>T</title><desc>D</desc><rect width="1010" height="200" fill="var(--bg)"/>'
-                           '<text font-size="14">Kolom</text></svg>', encoding="utf-8")
+                           '<text font-size="13">Kolom</text></svg>', encoding="utf-8")
             plain = {r for r, _ in diagram.check_svg(svg, 358)}
             self.assertTrue({"DG-WIDTH", "DG-VAR", "DG-TEXT"} <= plain, plain)
             self.assertEqual({r for r, _ in diagram.check_svg(svg, 358, inline=True, scroll=True)}, set())

@@ -109,7 +109,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/oascheck.py <openapi file> [--errors <error 
 
 For an `.mdx` page, "Step 7" in `references/set-workflow.md` gives the doccheck command. `pagecheck.py` needs `pagecheck_rules.py`, `pagecheck_readers.py`, `pagecheck_voice.py`, `pagecheck_states.py`, `pagecheck_content.py`, `pagecheck_i18n.py`, `pagecheck_foreign.py`, and `foreignset.py` in the same folder. `diagram.py` needs `diagram_draw.py` and `diagram_layouts.py`, and `image-rules.md` gives its spec.
 
-`crops.py` makes the screen images at device scale 2, light and dark, from a design file or the running product, and `pngcheck.py` checks each image. Exit code 3 of `crops.py` means that Playwright or Chromium is missing. Exit code 0 is a pass, 1 is errors, and 2 is bad usage or a missing file. Outside Claude Code, use the path of the `scripts` folder of this skill. The output format is Markdown, so this skill does not ask the format question.
+`crops.py` makes the screen images at device scale 2, light and dark, from a design file or the running product, and `pngcheck.py` checks each image. Exit code 3 of `crops.py` means that Playwright or Chromium is missing. Exit code 0 is a pass, 1 is errors, and 2 is bad usage or a missing file. Outside Claude Code, use the path of the `scripts` folder of this skill. The output is Markdown: do not ask the format question.
 
 `oascheck.py` never changes the OpenAPI file. `developer-pages.md` gives its rules and the YAML case (exit code 3).
 
@@ -125,7 +125,7 @@ In Review mode, "Review mode" in `set-workflow.md` gives the rows that are "not 
 | 2 | A term has plain words, or a definition at its first use on each page. Say what each person brings | PC-TERMS and the jargon test |
 | 3 | The process comes first, then the roles of the process: required, or optional with what it adds | PC-ROLES, PC-PLAN-ORDER, and the task test proxy |
 | 4 | One sentence pattern for each table column, one term for one thing, one order of parts | The parallel form reviewer and PC-TERMS |
-| 5 | A board diagram says that it is one board, names each column and its part, and has a legend for a card | PC-IMG, `diagram.py` (DG-TITLE, DG-GROUP, DG-LEGEND), and the blind symbol test |
+| 5 | A board diagram says that it is one board, names each column and its part, and has a legend for a card. No line lies on another lane | PC-IMG, `diagram.py` (DG-TITLE, DG-GROUP, DG-LEGEND, DG-LINE), and the blind symbol test |
 | 6 | A title describes the task or the topic, has no command name, and has the form of its siblings | PC-TITLE-CODE, PC-TITLE-FORM, PC-CASE |
 | 7 | A cross-cutting subtopic has its own section, a visual for each method, and a link from each process | PC-PLAN-SUB, PC-LINKS, PC-METHOD-IMG |
 | 8 | A rule with "always" or "never" states its condition and the cases where another action fits | The rule cases reviewer, with `--list-absolutes` |
@@ -143,9 +143,9 @@ In Review mode, "Review mode" in `set-workflow.md` gives the rows that are "not 
 | 20 | A problem page gives the steps of the fix, or a link to them | PC-DEADEND and the task test proxy |
 | 21 | A list of values is one table with the Dutch names, not a heading for each value | PC-VALUES |
 | 22 | Contact data of a person shows only after a yes at G-contact. A process page shows its diagram | PC-CONTACT, PC-PROCESS-IMG |
-| 23 | A tutorial starts with its results. Release notes are newest first, with a breaking change first | PC-OUTCOMES, PC-CL-ORDER, PC-CL-BREAK |
+| 23 | A tutorial starts with its results and explains its tools. Release notes are newest first, with a breaking change first | PC-OUTCOMES, PC-TOOL, PC-CL-ORDER, PC-CL-BREAK |
 | 24 | No note of the writer. A number matches its list, table, and image | PC-WRITER-NOTE, PC-COUNT, the count and claim reviewer |
-| 25 | A term has its definition at its first use. The glossary is in alphabetical order, with no loop | PC-TERM-ORDER, PC-TERM-FIRST, PC-GLOSS-ORDER, PC-GLOSS-LOOP |
+| 25 | A term has its definition at its first use. The glossary has a heading for each term, in alphabetical order, with no loop | PC-TERM-ORDER, PC-TERM-FIRST, PC-GLOSS-* |
 | R1 | Each selected reviewer ran as its own agent | Each selected reviewer has its reply file of `gates.md`. A missing file fails the row |
 | R2 | Each page skill wrote its own pages | Each page of a page skill has the checker line and the line `Contract: 2` that the skill returned |
 | R3 | The input files did not change | `git status` and `git diff` show no change outside the meta folder and the content folder |
@@ -155,12 +155,12 @@ A row that fails blocks G-release. List it in the report with the fix.
 ## Gotchas
 
 - `pagecheck.py` takes `--profile end-user` for the profile `manual`.
-- The tool output cuts a page run of more than 30 KB. Give `--summary` (the count and 3 examples of each rule).
+- The tool output cuts a page run of more than 30 KB. Give `--summary` or `--max-per-rule 20`.
 - The blind symbol test needs a PNG of an SVG: "Review rounds" in `image-rules.md` says how `crops.py` makes it.
-- A G-plan row with the words `open` passes the page run, but fails the release run. This is correct: an unattended run stops before step 9.
+- A G-plan row with the words `open` passes the page run and fails the release run, so an unattended run stops before step 9.
 - After a change to `style.md`, the hash in `verify.md` is old, and PC-DRIFT fails. Run step 8 again.
 - `doc-manual` does not change a UI label or the OpenAPI file. Put an unclear label in the report as a product finding for `doc-ui-text`. For the OpenAPI file, follow DR-56.
 - A body H1 gives two H1 headings on the site, and an unquoted value with `: ` stops the site build. Write the title only in the front matter, and quote such a value (PC-H1, PC-FM).
-- A label from a design file is not confirmed. Give it an `OPEN-n` status in `labels.md`, and a Dutch proposal. The pages use the proposal and stay drafts until the product shows the Dutch label, which is correct.
+- A label from a design file is not confirmed. Give it an `OPEN-n` status in `labels.md`, and a Dutch proposal. The pages use the proposal and stay drafts until the product shows the Dutch label.
 - A relative route (`../klusjes/een-klusje-maken/`) breaks on the site, because the site serves each page one folder deeper than its file. Link to the `.md` file: `../klusjes/een-klusje-maken.md`. The site rewrites it to the route (PC-LINK-FORM, `page-types.md`).
 - Screenshots need the Playwright command of `image-rules.md`. It is not in `allowed-tools`, so the person approves each run.

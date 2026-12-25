@@ -34,6 +34,7 @@ const meta = updated || (developer && (route.editUrl || route.entry.body));
 // The layout option outline=inline (layout.md): the sections of the page as a list under the title.
 const inline = (site as Record<string, any>).layout?.outline === 'inline';
 const outline = inline ? (route.toc?.items ?? []).filter((item) => item.slug !== '_top') : [];
+const fold = outline.length > 6; // a long list (a glossary) is folded, so the text starts in the first screen (B27)
 type Step = { n: number; m: number; next: string };
 const navData = nav as { tracks?: Record<string, Step>; version?: { version: string; latest_url: string } };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -79,8 +80,17 @@ const oldText = old && (old.version ? t('ds.oldVersion').replace('{version}', ol
 		)}
 		{outline.length > 0 && (
 			<nav class="ds-outline" aria-label={t('tableOfContents.onThisPage')}>
-				<p class="ds-outline__label" aria-hidden="true">{t('tableOfContents.onThisPage')}</p>
-				<ol>{outline.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
+				{fold ? (
+					<details class="ds-outline__fold">
+						<summary class="ds-outline__label">{t('tableOfContents.onThisPage')} ({outline.length})</summary>
+						<ol>{outline.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
+					</details>
+				) : (
+					<>
+						<p class="ds-outline__label" aria-hidden="true">{t('tableOfContents.onThisPage')}</p>
+						<ol>{outline.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
+					</>
+				)}
 			</nav>
 		)}
 		{data.search_terms && <p class="ds-terms" aria-hidden="true" data-pagefind-weight="7">{data.search_terms}</p>}

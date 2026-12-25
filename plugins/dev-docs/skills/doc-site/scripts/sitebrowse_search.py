@@ -3,7 +3,8 @@
 - B7: Ctrl+K and / open the search dialog. A click on the search box of the start page and the 404
   page opens it at 1440 px, and a tap opens it at 390 px (defect S2 of demo 2: the box did nothing).
   Each known query of sitecheck.json "search" gives the expected page first. Each result row of the Pagefind UI
-  shows the path of its page above its snippet (src/pagefind-ui.mjs), so two pages with one title differ.
+  shows the path of its page above its snippet (src/pagefind-ui.mjs; static profile: site.js), so two pages with one
+  title differ.
 - B16: each search term of a page (meta search-terms) and each search word of task-test.md finds a
   page with the Pagefind API.
 - B17: the reader types whole questions and other words. Each question of task-test.md, typed in the
@@ -21,6 +22,7 @@ import re
 from urllib.parse import urlsplit
 
 import sitebrowse_js
+import sitebrowse_page
 import sitecheck_nav as nav
 import sitecheck_rules as rules
 
@@ -28,12 +30,22 @@ JS = sitebrowse_js.JS
 TOP = 3  # B17: the answer page is in the first 3 results
 BOX = "ds-search-box button, .ds-search-box"
 # B7: the result rows of the Pagefind UI, and the rows with a path line.
-PATHS = ("() => { const rows = [...document.querySelectorAll('dialog[open] .pagefind-ui__result')]; return [rows.length, "
+PATHS = ("() => { const rows = [...document.querySelectorAll('dialog[open] .pagefind-ui__result, dialog.ds-search[open] li')]; return [rows.length, "
          "rows.filter(r => (r.querySelector('[data-ds-result-path]')?.textContent || '').trim()).length]; }")
 
 
+PREFIX = [""]  # the sub-path of a site under a base (/repo/), set by each check from the canonical link
+
+
 def _path(url) -> str:
-    return re.sub(r"index\.html$", "", urlsplit(url or "").path)
+    """The route of a URL, without index.html and without the sub-path of the site."""
+    path = re.sub(r"index\.html$", "", urlsplit(url or "").path)
+    return path[len(PREFIX[0]):] if PREFIX[0] and path.startswith(PREFIX[0] + "/") else path
+
+
+def _prefix(run) -> None:
+    root = getattr(run, "root", None)
+    PREFIX[0] = sitebrowse_page.base_of(root).rstrip("/") if root else ""
 
 
 def _ui_search(run, pg, route: str, query: str) -> list[str] | None:
@@ -64,6 +76,7 @@ def _ui_search(run, pg, route: str, query: str) -> list[str] | None:
 
 
 def b7_search(run):
+    _prefix(run)
     ctx, pg = run.page()
     route = run.routes[0]
     for key in ("Control+k", "/"):
@@ -115,6 +128,7 @@ def b7_search(run):
 
 def b16_terms(run):
     """Each search term of a page (meta search-terms) and each search word of task-test.md finds a page."""
+    _prefix(run)
     def fallback(route):  # an untranslated page under /en/ has the terms of its source page: the source index has them
         seg, _, rest = route.strip("/").partition("/")
         return bool(rest) and (run.root / seg).is_dir() and len(seg) <= 3 and run.terms.get(f"/{rest}/") == run.terms[route]
@@ -147,6 +161,7 @@ def b16_terms(run):
 
 def b17_sentences(run):
     """Whole questions and synonyms, typed in the search box of the site as a reader does."""
+    _prefix(run)
     questions = [(q, page) for q, page, sev in run.task_search if sev == "warning" and page]
     words = {}
     path = run.root.parent / "src" / "search.json"

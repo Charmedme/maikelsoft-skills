@@ -48,6 +48,9 @@
 
 /* The banner of an old build (A42) and the step label of a track page (A41): text on the page, no fixed bar
    (B26), in the size of the meta row. The search result row shows the path of its page above the snippet (B7). */
+.ds-version-banner a {
+	color: var(--ds-link, var(--ds-accent));
+}
 .ds-version-banner {
 	margin: 0 0 var(--ds-space-3);
 	padding: var(--ds-space-2) var(--ds-space-3);
@@ -184,7 +187,7 @@
 }
 /* The problem pages of a section: after the tasks, under their own heading, a question mark instead of a number. */
 .ds-overview__heading {
-	margin: var(--ds-space-4) 0 0;
+	margin: var(--ds-space-10) 0 0;
 	font-size: var(--ds-text-h3);
 }
 .ds-overview__list--help a::before {
@@ -390,6 +393,14 @@
 	width: 340px;
 	max-width: 100%;
 	height: auto;
+}
+/* A diagram wider than its column shrinks to 86 % of its natural width at most (text 14 px drawn, 12 px shown).
+   Then its frame scrolls sideways (site-rules.md, section 7; B3). */
+.ds-figure--diagram picture {
+	overflow-x: auto;
+}
+.ds-figure--diagram picture img {
+	min-width: calc(var(--ds-natural, 0px) * 0.86);
 }
 @media (min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem) {
 	.ds-figure--pair picture:has(source) img {

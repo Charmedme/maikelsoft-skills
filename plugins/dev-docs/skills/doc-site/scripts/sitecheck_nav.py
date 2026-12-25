@@ -87,9 +87,10 @@ def check_plan(root: pathlib.Path, config: dict, plan_arg: str, base: str, add) 
     rel = plan_arg or config.get("plan", "")
     if not rel:
         return
-    plan = pathlib.Path(rel) if plan_arg else (config_dir(root, config) / rel)
+    plan = pathlib.Path(rel) if plan_arg else config_path(root, config, rel)
     if not plan.is_file():
-        add(str(plan), 0, "error", "A29", "plan.md is not found: give --plan, or fix the key plan of sitecheck.json")
+        add(str(plan), 0, "error", "A29", f"plan.md is not found at {plan} (the key plan of sitecheck.json is relative to "
+                                          "the folder of sitecheck.json): give --plan, or fix the key")
         return
     # The start page first; an old start page with the splash template has no sidebar.
     for page in [root / "index.html", *sorted(root.rglob("index.html"))]:
@@ -106,8 +107,21 @@ def config_dir(root: pathlib.Path, cfg: dict) -> pathlib.Path:
     return pathlib.Path(cfg.get("_dir") or root.parent)
 
 
+def config_path(root: pathlib.Path, cfg: dict, rel: str) -> pathlib.Path:
+    """A path of sitecheck.json, relative to its folder. A site folder that moved after the scaffold keeps a path that
+    no longer resolves: then the part from docs/_meta/ on is tried under each folder above the site folder."""
+    path = config_dir(root, cfg) / rel
+    if path.is_file() or "docs/_meta/" not in rel.replace("\\", "/"):
+        return path
+    tail = "docs/_meta/" + rel.replace("\\", "/").split("docs/_meta/", 1)[1]
+    for folder in [config_dir(root, cfg), *config_dir(root, cfg).resolve().parents]:
+        if (folder / tail).is_file():
+            return folder / tail
+    return path
+
+
 def _task_test(root: pathlib.Path, cfg: dict, given: str) -> pathlib.Path | None:
-    path = pathlib.Path(given) if given else (config_dir(root, cfg) / cfg["task_test"] if cfg.get("task_test") else None)
+    path = pathlib.Path(given) if given else (config_path(root, cfg, cfg["task_test"]) if cfg.get("task_test") else None)
     return path if path is not None and path.is_file() else None
 
 

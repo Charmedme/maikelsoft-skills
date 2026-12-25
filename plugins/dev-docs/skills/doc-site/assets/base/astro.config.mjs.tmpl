@@ -8,6 +8,8 @@ import docsHtml from './src/docs-html.mjs';
 @@PLUGIN_IMPORTS@@
 export default defineConfig({
 	site: '@@SITE_URL@@',
+	// The path of the site URL: a site under /repo/ (a project site) needs it for each link (check A43).
+	base: '@@BASE@@',
 	trailingSlash: 'always',
 	// The search UI drops the question words and replaces a synonym before Pagefind searches (src/pagefind-ui.mjs).
 	vite: { resolve: { alias: [{ find: /^@pagefind\/default-ui$/, replacement: fileURLToPath(new URL('./src/pagefind-ui.mjs', import.meta.url)) }] } },

@@ -81,8 +81,9 @@ class Svg:
         self._low(y + h)
         self.items.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx}" {self._paint(fill, stroke, sw, dash, sign)}/>')
 
-    def path(self, d, stroke="muted", sw=1.5, arrow=False, dash=False, sign=None, fill=None):
+    def path(self, d, stroke="muted", sw=1.5, arrow=False, dash=False, sign=None, fill=None, lane=None):
         end = ' marker-end="url(#dg-arrow)"' if arrow else ""
+        end += f' data-lane="{escape(lane)}"' if lane else ""  # DG-LINE: a line may lie on the line of its own lane
         self.items.append(f'<path d="{d}" {self._paint(fill, stroke, sw, dash, sign)}{end}/>')
 
     def circle(self, cx, cy, r, fill="accent-soft", stroke=None, sw=2, sign=None):

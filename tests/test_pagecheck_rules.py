@@ -250,6 +250,7 @@ class BothSides(Fixture):
         manual = " ".join((DOCS / "shared" / n).read_text(encoding="utf-8") for n in ("pagecheck.py", "pagecheck_rules.py", "pagecheck_readers.py", "pagecheck_content.py"))
         site = (DOCS / "skills" / "doc-site" / "scripts" / "sitecheck_rules.py").read_text(encoding="utf-8")
         site += (DOCS / "skills" / "doc-site" / "scripts" / "sitecheck.py").read_text(encoding="utf-8")
+        site += (DOCS / "skills" / "doc-site" / "scripts" / "sitecheck_structure.py").read_text(encoding="utf-8")  # A38-A42
         for rule in re.findall(r"PC-[A-Z-]+[A-Z]", table):
             self.assertIn(f'"{rule}"', manual)
         for rule in re.findall(r"\bA\d+\b", table):

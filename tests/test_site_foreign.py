@@ -321,11 +321,11 @@ class Docs(unittest.TestCase):
         self.assertIn("sweep-light.png", self.checks)
 
     def test_the_check_ranges_agree(self):
-        self.assertIn("A1-A42", (SCRIPTS / "sitecheck.py").read_text(encoding="utf-8").splitlines()[1])
-        self.assertIn("B1-B26", (SCRIPTS / "sitebrowse.py").read_text(encoding="utf-8").splitlines()[1])
-        self.assertIn("A1 to A42", self.checks)
-        self.assertIn("B1 to B26", self.checks)
-        for b in ("B20", "B21", "B22", "B23", "B24", "B25", "B26", "A38", "A39", "A40", "A41", "A42"):
+        self.assertIn("A1-A45", (SCRIPTS / "sitecheck.py").read_text(encoding="utf-8").splitlines()[1])
+        self.assertIn("B1-B29", (SCRIPTS / "sitebrowse.py").read_text(encoding="utf-8").splitlines()[1])
+        self.assertIn("A1 to A45", self.checks)
+        self.assertIn("B1 to B29", self.checks)
+        for b in ("B20", "B21", "B22", "B23", "B24", "B25", "B26", "B27", "B28", "B29", "A38", "A39", "A40", "A41", "A42", "A43", "A44", "A45"):
             self.assertIn(f"| {b} |", self.checks)
 
 

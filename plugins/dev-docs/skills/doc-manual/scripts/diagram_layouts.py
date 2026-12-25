@@ -352,8 +352,8 @@ def draw_git(svg: Svg, spec: dict, narrow: bool, top: float) -> float:
         idx = [i for i, c in enumerate(commits) if c["branch"] == b]
         if len(idx) > 1:
             (x1, y1), (x2, y2) = pos[idx[0]], pos[idx[-1]]
-            svg.path(f"M{x1:g} {y1:g} L{x2:g} {y2:g}", sw=2)
-    def bend(a: tuple, b: tuple, at_start: bool, sign: str) -> None:
+            svg.path(f"M{x1:g} {y1:g} L{x2:g} {y2:g}", sw=2, lane=b)
+    def bend(a: tuple, b: tuple, at_start: bool, sign: str, lanes_of: str) -> None:
         """A curve between two lanes over one short step, and a straight part on the lane of the other end."""
         (x1, y1), (x2, y2) = a, b
         if narrow:
@@ -366,14 +366,14 @@ def draw_git(svg: Svg, spec: dict, narrow: bool, top: float) -> float:
             k = x1 + d if at_start else x2 - d
             curve = (f"M{x1:g} {y1:g} C{x1 + d / 2:g} {y1:g} {x1 + d / 2:g} {y2:g} {k:g} {y2:g} H{x2:g}" if at_start
                      else f"M{x1:g} {y1:g} H{k:g} C{k + d / 2:g} {y1:g} {k + d / 2:g} {y2:g} {x2:g} {y2:g}")
-        svg.path(curve, sw=2, sign=sign)
+        svg.path(curve, sw=2, sign=sign, lane=lanes_of)
 
     for b, src in ((b["id"], b.get("from")) for b in spec["branches"]):
         if src:
-            bend(pos[last_before(src, first[b])], pos[first[b]], True, "fork")
+            bend(pos[last_before(src, first[b])], pos[first[b]], True, "fork", f"{src} {b}")
     for i, c in enumerate(commits):
         if c.get("merge"):
-            bend(pos[last_before(c["merge"], i)], pos[i], False, "merge")
+            bend(pos[last_before(c["merge"], i)], pos[i], False, "merge", f'{c["merge"]} {c["branch"]}')
     for i, c in enumerate(commits):
         x, y = pos[i]
         if c["id"] == hot:

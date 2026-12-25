@@ -1,6 +1,6 @@
 # Site checks
 
-Read this file before step 6 (Check) and step 7 (the screenshot set). Two scripts check a built site. `sitecheck.py` reads the HTML with the Python standard library and runs A1 to A42. `sitebrowse.py` opens the pages in Chromium and runs B1 to B26. Both read the build folder (`dist/` of the site) and write nothing in the site, except the screenshots of B13.
+Read this file before step 6 (Check) and step 7 (the screenshot set). Two scripts check a built site. `sitecheck.py` reads the HTML with the Python standard library and runs A1 to A45. `sitebrowse.py` opens the pages in Chromium and runs B1 to B29. Both read the build folder (`dist/` of the site) and write nothing in the site, except the screenshots of B13.
 
 ## Contents
 
@@ -25,6 +25,9 @@ python3 <skill>/scripts/sitebrowse.py dist --profile manual|developer --checks B
 - `sitebrowse.py` serves `dist` on a local port. With `--url`, it opens a running preview instead.
 - `--checks B1,B4` runs only these checks. B13 writes the screenshot set to `--out`, else to `screenshots/` of the site. In Check mode, give an `--out` folder outside the repository, or leave B13 out, because Check mode changes no file.
 - `--format json` gives one object for each finding, for a script.
+- The summary lines count the pages in different ways. `sitecheck.py` counts each HTML file, with `404.html` and each redirect page: "pages=112 (with 404.html)". `sitebrowse.py` opens only the content pages: "pages=111 (no 404.html, no redirect)". So a difference of one or more is correct.
+- The paths `plan` and `task_test` of `sitecheck.json` are relative to the folder of `sitecheck.json`. A site folder can move after the scaffold. Then the scripts try the part from `docs/_meta/` on, in each folder above the site folder. The A29 message gives the path that it tried.
+- A site under a sub-path (the site URL `https://owner.example.io/repo/`) has the base path `/repo/`. Without `--base`, `sitecheck.py` takes it from the canonical link of `index.html`. `sitebrowse.py` serves the site under that path too.
 - `exclude` of `sitecheck.json` has no effect on A38, B1, B2, B4, B5, B6, B8, B9, B21, and B23. An accessibility failure (WCAG 2.2 AA, the keyboard) is an error on each page, never a choice of the owner.
 - `--release` is for the release build (`npm run build` after G-release). A draft page or the draft bar of a preview build is then an error (A33). An example domain in the HTML, `robots.txt`, or the sitemap is an error (A30). An `OPEN-n` code anywhere in the HTML and the placeholder of a missing screen are errors too (A10).
 
@@ -39,13 +42,13 @@ The scripts read these files of the site folder, the parent of `dist`:
 | `src/content/docs/` | A24, A32 | The Markdown source (`--source`). A24 runs `doccheck.py`, and `mdxstrip.py` first for an `.mdx` page |
 | `labels.md` | A24 | In the folder of `plan.md`. `mdxstrip.py --labels` masks each confirmed label in bold, so doccheck does not judge a word of the product. A label with an `OPEN-n` status stays in the check |
 | `src/styles/tokens.css` | A28 | The tokens of the site |
-| `src/nav.json` | A34, A40, A41 | The sections of `plan.md`. With sections, each breadcrumb item must be a link. `groups`: the child pages of each overview (A40). `tracks`: the step of each page of a track (A41) |
+| `src/nav.json` (static profile: `nav.json` of the site folder) | A34, A40, A41 | The sections of `plan.md`. With sections, each breadcrumb item must be a link. `groups`: the child pages of each overview (A40). `tracks`: the step of each page of a track (A41) |
 | `sitecheck.json`, key `version` | A42 | Only in an old build: `{"version", "latest_url"}`, from `live_versions` and `latest_url` of `style.md` (`scaffold.py --meta`) |
 | `src/search.json` | B17 | The synonyms that the search box replaces |
 | `task-test.md` | B16, B17 | The tables "Questions" and "Synonyms" (`--task-test` or the key `task_test`) |
 | `node_modules/axe-core/axe.min.js` | B1 | axe-core, with the exact pin of `package.json`. `--axe` gives another path. Only B1 needs it |
 
-Without `templates`, B6 and B13 take the start page and the 404 page. They also take the first page of each kind: how-to, process or explanation, reference or glossary, page for a child, and API reference. `sitecheck.py` needs `sitecheck_rules.py`, `sitecheck_nav.py`, `sitecheck_css.py`, and `sitecheck_structure.py` (A38 to A42) in its folder. `sitebrowse.py` imports them too, and `sitebrowse_js.py`, `sitebrowse_layout.py` (B21), `sitebrowse_sweep.py` (B20, B22, B23, the sweep sheets), and `sitebrowse_chrome.py` (B24 to B26, the Tab stops of B5).
+Without `templates`, B6 and B13 take the start page and the 404 page. They also take the first page of each kind: how-to, process or explanation, reference or glossary, page for a child, and API reference. `sitecheck.py` needs `sitecheck_rules.py`, `sitecheck_nav.py`, `sitecheck_css.py`, and `sitecheck_structure.py` (A38 to A45) in its folder. `sitebrowse.py` imports them too, and `sitebrowse_js.py`, `sitebrowse_layout.py` (B21), and `sitebrowse_sweep.py` (B20, B22, B23, the sweep sheets). It also imports `sitebrowse_chrome.py` (B24 to B26, the Tab stops of B5) and `sitebrowse_page.py` (B27 to B29, the 44 px warning of B8, the server).
 
 | Exit code | `sitecheck.py` | `sitebrowse.py` |
 |---|---|---|
@@ -87,7 +90,7 @@ Without `templates`, B6 and B13 take the start page and the 404 page. They also 
 | A32 | Each PNG of the source that a page shows as a screen image (`ds-figure--screen`, `img[data-zoom]`) is complete (`pngcheck.py`). An illustration, or a PNG that no page shows, is not checked. PNG-EMPTY: content is less than 1.5% of the pixels, or one side is more than half empty. PNG-CUT: content crosses an edge. Both are errors. PNG-SCALE (a warning): the name has no `-2x` |
 | A33 | With `--release`: no page with `status: draft`, except the start page and an overview page. No draft bar of a preview build |
 | A34 | Each breadcrumb item is a link or the current page, when `src/nav.json` has sections |
-| A35 | No CSS rule gives a rounded box a border of more than 1 px on one side. Such a border bends at the corners into a curved bar. The check reads each CSS file of `dist/`, also the CSS of Starlight. A rule with radius 0 passes |
+| A35 | No CSS rule gives a rounded box a border of more than 1 px on one side. Such a border bends at the corners into a curved bar. An inset `box-shadow` with an offset of more than 1 px (`inset 3px 0 0`) draws the same bar, so it is an error too. An inset ring with offset 0 (`inset 0 0 0 1px`) passes. The check reads each CSS file of `dist/`, also the CSS of Starlight. A rule with radius 0 passes |
 | A36 | A site with 2 or more languages has a Pagefind index for each language (`pagefind/pagefind-entry.json`). Pagefind splits the index by the `lang` of each page, so a wrong `lang` gives a missing index |
 | A37 | On a page of a second language, each link of the menu and the breadcrumb to a translated page shows the title of that page. The label of the source language there is an error, once for each link. A page that is not translated yet keeps its source title. A translated page or an overview page with the title of its source page is an error too |
 | A38 | Each `nav` has an accessible name (`aria-label` or `aria-labelledby`), and no two navs of a page have the same name. The page has exactly one `main`. Starlight writes the page navigation two times: the column and the bar of a small screen. These two and the list of `outline=inline` count as one nav, because one of them shows at a width. An accessibility rule: `exclude` has no effect |
@@ -95,6 +98,9 @@ Without `templates`, B6 and B13 take the start page and the 404 page. They also 
 | A40 | The overview page of a section lists each child page of `src/nav.json` that the build has (a draft only in a preview build). Each card has a description of one sentence |
 | A41 | The tracks come from `tracks` of `src/nav.json` (the column `track` of `plan.md`). Each page of a track shows the label "Stap N van M" ("Step N of M") above the h1, with the numbers of the plan. Each page except the last has a next link (`rel="next"`) to the next page of the track |
 | A42 | In an old build (key `version` of `sitecheck.json`), each page shows the banner (`data-ds-version-banner`) with a link to `latest_url` |
+| A43 | A site under a sub-path has no root-absolute URL outside its base path in the HTML and the CSS (`href`, `src`, `srcset`, `url()`). Such a URL (`/assets/site.css` under `/repo/`) works only at the root of the host. A full URL to another build of the same host (`latest_url`) is no internal link for A7 |
+| A44 | No built file has an absolute path of the computer of the writer: `/home/name/`, `/Users/name/`, `C:\Users\`, or `file:///`. Such a path shows a user name, and its link does not work on the host |
+| A45 | Each h2 and h3 of the page text with an id has a link to itself after it, with a name for a screen reader. Starlight writes it (`sl-anchor-link`), and `site_markdown.py` writes it in the static profile (`ds-anchor`). A link with only an icon and no text fails |
 
 The checks A9, A10, A11, A25, and A26 read only the text outside `pre` and `code`. `sitecheck.py` needs `pngcheck.py` in its folder for A32, and `sitebrowse.py` needs `sitebrowse_search.py` for B7, B16, and B17. A4 and A14 compare the pages of one language. A Starlight fallback page in a second language has the title of its source page. `scaffold.py` excludes the 404 page `/<lang>/404/` of each second language from A8, A13, A15, and A23.
 
@@ -104,30 +110,33 @@ The checks A9, A10, A11, A25, and A26 read only the text outside `pre` and `code
 |---|---|
 | B1 | axe-core with the tags wcag2a, wcag2aa, wcag21aa, wcag22aa: 0 violations of any impact, in the light and the dark theme. A moderate or minor violation of a WCAG rule is a failure too |
 | B2 | At 320 px and at 1440 px, no page scrolls sideways |
-| B3 | Diagrams fit their column at 820 px and wider. SVG text is 14 px or more at 1440 px and 12 px or more at 390 px. The message names the SVG file. One SVG in a scroll box (`ds-figure--scroll`) scrolls on purpose: B3 measures its text at the width of the box content, its natural width |
+| B3 | Diagrams fit their column at 820 px and wider. SVG text is 14 px or more at 1440 px and 12 px or more at 390 px, measured at the shown size. A diagram pair shrinks to 86 % of its natural width at most, and then its frame scrolls on purpose. The message names the SVG file. One SVG in a scroll box (`ds-figure--scroll`) scrolls on purpose: B3 measures its text at the width of the box content, its natural width |
 | B4 | Contrast of body text, muted text, links, navigation items, and callout text, in both themes |
 | B5 | The skip link is the first Tab stop. Each focus is visible and not under the sticky header. At most 8 Tab stops come before the content. At 390 px, B5 counts the stops before the first stop in `main`. At 1440 px, it counts the stops of the header, because the sidebar comes before `main` |
 | B6 | At 390 px, each template has a visible menu button. It opens and closes with Enter and Escape, `aria-expanded` or the popover state changes, and the focus returns |
 | B7 | Ctrl+K and `/` open the search. A click at 1440 px and a tap at 390 px on the search box of the start page and the 404 page open it. Each known query (with Dutch word forms) gives the expected page first, with result text in the page language. Each result row shows the path of its page (its section) above the snippet, so two pages with one title differ |
-| B8 | Navigation links, buttons, and tabs are 24 by 24 px or larger |
+| B8 | Navigation links, buttons, and tabs are 24 by 24 px or larger. At 390 px, the menu button, the search button, and the theme control are 44 by 44 px or larger, else a warning |
 | B9 | The text spacing of WCAG 1.4.12 clips no text |
 | B10 | Print: no navigation, no cut table, link targets shown |
 | B11 | The theme choice stays across pages, with no flash of the wrong theme |
 | B12 | Lighthouse (mobile) on the start page and one long page: LCP 2.5 s or less, CLS 0.1 or less. Without Lighthouse, Chromium measures LCP and CLS with a slow network and CPU, and the finding names the method |
-| B13 | Screenshots at 390, 820, and 1440 px, light and dark, of each template, and the open menu at 390 px, for the visual review. Also 2 sweep sheets (`sweep-light.png`, `sweep-dark.png`): one row for each template, one column for each width from 320 to 1920 px. A blue line marks the left edge of the content, a red line the right edge, and a green line the measure (`layout.md`, "Checks") |
+| B13 | The templates are the routes of `templates` in `sitecheck.json`, else the defaults above. Screenshots at 390, 820, and 1440 px, light and dark, of each template, and the open menu at 390 px, for the visual review. Also 2 sweep sheets (`sweep-light.png`, `sweep-dark.png`): one row for each template, one column for each width from 320 to 1920 px. A blue line marks the left edge of the content, a red line the right edge, and a green line the measure (`layout.md`, "Checks"). The sweep sheets are the compare sheets of the visual review: they put the templates side by side at each width. B13 has no other compare template |
 | B14 | Manual profile: at 390 px, the start page shows its "Wat wil je doen?" choices (or the older "Waar begin je?") in the first screen. A warning when the start page is higher than 3200 px, or the draft line of a preview build higher than 48 px. At 1440 px, the hero of the start page is 360 px high or less (`site-rules.md`, section 8), else an error |
 | B15 | At 390 px, each table fits its box or its box scrolls. A row that shows as a table row is 200 px high or less, and a cell is 80 px wide or more. A stack of cards passes |
 | B16 | Each search term of a page (`search_terms`) and each search word of `task-test.md` finds a page with the Pagefind index of the site. No hit is an error. The answer page out of the first 5 results is a warning |
 | B17 | Each question of `task-test.md`, typed as a whole sentence in the search box, shows its answer page in the first 3 results, else an error. Each synonym of `src/search.json` (a banned word of `style.md`) gives the same first page as its term. Each synonym of the Synonyms table of `task-test.md` shows the first page of its word in the first 3 results. One line counts the questions that pass |
 | B18 | At 390, 820, and 1440 px, each screen image in `main` (`.ds-figure--screen img`, `img[data-zoom]`) shows whole. An ancestor that cuts it (overflow hidden or clip, `clip-path`, `contain: paint`) is an error. Another element over a point of a 5 by 5 grid inside it, or a part outside the viewport, is an error too |
-| B19 | In light and dark, no element in the templates has a border-radius and a border of more than 1 px on one side only. B19 reads the computed style. A35 checks the CSS text |
+| B19 | In light and dark, no element in the templates has a border-radius and a border of more than 1 px on one side only. An inset `box-shadow` with an offset of more than 1 px on such an element fails too. B19 reads the computed style. A35 checks the CSS text |
 | B20 | At 390, 820, 1152, 1440, and 1920 px, B20 measures the content of each page. It starts one gutter after the sidebar, or after the screen edge without the sidebar, and the bar "On this page" starts there too. It ends one gutter before the TOC column, else one gutter before the screen edge or at `--ds-content-max`. The tolerance is 1.5 px, for each page in light and the templates in dark, with the tokens of the page. It skips the API reference page (`layout.md`, rules 1 and 2) |
 | B21 | A page with 3 or more sections (h2) shows its page navigation ("Op deze pagina") at the top at 390, 820, and 1440 px. It is on the screen, not hidden, and not under another element. A page with these sections and no page navigation fails too. A start page or an overview page lists topics, not sections: B21 skips it. On the templates, Tab from the top reaches it |
-| B22 | At 390, 1152, and 1440 px, on each page, the 4 longest paragraphs of running text. A full line of more than 80 characters is an error (WCAG 1.4.8), more than 75 a warning. When the content area has room for the measure, an average full line under 45 characters is an error. A text block wider than `--ds-measure` is an error. A paragraph with `white-space: pre-line` (the summary box) has its line breaks on purpose: B22 skips it |
+| B22 | At 390, 1024, 1152, 1280, and 1440 px, on each page, the 4 longest paragraphs of running text. A full line of more than 80 characters is an error (WCAG 1.4.8), more than 75 a warning. When the content area has room for the measure, an average full line under 45 characters is an error. A text block wider than `--ds-measure` is an error. A paragraph with `white-space: pre-line` (the summary box) has its line breaks on purpose: B22 skips it |
 | B23 | Each template from 320 to 1920 px in steps of 40 px, and at 200% and 400% zoom of a 1280 px window. Also with the text spacing of WCAG 1.4.12 at 320 and 1280 px. No sideways scroll, no content under the sidebar or the TOC column, and the edges of B20. The sidebar and the menu button, the search label, and the TOC column and the bar change at the breakpoints of `layout.md`. No card is under `--ds-card-min`, and a table wider than its box scrolls in it. A start page that hides the header search (its hero has the search) has no search label finding |
 | B24 | At 390 and 1440 px, the header of each template is one bar of 80 px or less |
 | B25 | At 390 and 1440 px, at the top of the page and after a scroll, only one bar stays at the top: the header. The bar "On this page" of a small screen (B21) joins the header as one band of 120 px or less. A second fixed or sticky bar is an error |
 | B26 | No fixed or sticky element covers the text of `main`: a banner, a consent box, a chat input, or a feedback box. B26 looks at 390 and 1440 px, at the top of the page and after a scroll. The header band, the sidebar, and the TOC column are beside the text (B20, B23) |
+| B27 | At 390 by 844 px, the page text starts in the first screen. The first block of the text (a paragraph, a list, a table, code, or a figure) has its top inside the viewport. An open list of links or a high title block before the text pushes it down. The start page is not checked |
+| B28 | At 1280 px, the h1 is 1.25 times the h2 or more, and the h2 is 1.15 times the h3 or more. The space above an h2 is 2 times the space under it or more. The API reference page has the type scale of Scalar: B28 skips it |
+| B29 | On the API reference page (developer profile), at 1024 and 1280 px, two panes side by side give the text pane 400 px or more. Else the page must show one column. Today `scalar.css` shows one column at each width, so B29 guards that choice |
 
 ## Fixes
 
@@ -151,7 +160,7 @@ Fix the cause in the site, then run the script again.
 | B6 | Use the start page and the 404 page of the scaffold: they are doc pages with the menu, not splash pages |
 | B15 | `src/docs-html.mjs` and `content.css` of the scaffold make the box and the cards. A table in raw HTML needs the same box |
 | B16 | Add the word to `search_terms` of the answer page. That belongs to `doc-manual`: list it with the page |
-| B19 | Give the box a full 1 px border, or make the marker straight with `border-radius: 0` (A35) |
+| B19 | Give the box a full 1 px border, or make the marker straight with `border-radius: 0` (A35). For an inset `box-shadow` on a rounded item, remove the coloured edge: give a tint and bold text |
 | B20, B23 | Use `layout.css` of the scaffold (`layout.md`). Remove each rule of `site.css` that centres the content, or sets a width or a margin on the content area of one page type. Change a token on `:root` instead. Check the result on the sweep sheets of B13 |
 | B21 | Remove each rule that hides the page navigation until a scroll, or under a width. `theme.css` of the scaffold shows it from the top at each width |
 | B22 | Give the text block the measure: remove its `max-width: none`, or move a wide block into the list of wide blocks of `layout.css` (rule 3). A long line in the page text is no fault of the page: the measure sets the line length |
@@ -171,3 +180,10 @@ Fix the cause in the site, then run the script again.
 | A40 | Give the child page a description in its front matter (`doc-manual`). The card shows its first sentence. A missing card: run `scaffold.py --meta-only` |
 | A41, A42 | Run `scaffold.py --meta-only`, so that `src/nav.json` gets the tracks of `plan.md` and `sitecheck.json` the version of `style.md`. The next link comes from the sidebar order: a track page and its next page are in one section |
 | B24, B25, B26 | Remove the second row of the header, the announcement strip, the sign-up button, and each fixed box. A notice goes in the text, under the h1. A feedback link goes in the footer |
+| A43 | Give the site URL with its path to the scaffold (`--site-url https://owner.example.io/repo/`). `astro.config.mjs` then gets `base`, and `src/docs-html.mjs` puts each root-absolute link of a component under it. `build_site.py` does the same for the static profile |
+| A44 | Find the path in the source, the config, or a script, and make it relative. Run the privacy pass of `publish.md` before the first push |
+| A45 | Starlight: keep its heading links (do not remove `sl-anchor-link`). Static profile: build again with `build_site.py` |
+| B27 | Remove the open list before the text, or fold it into a control. Keep the title block short: breadcrumb, step label, h1, lead |
+| B28 | Change the heading tokens (`--ds-text-h1`, `--ds-text-h2`, `--ds-text-h3`) or the margins of the h2, not one page |
+| B29 | Keep the one-column rule of `scalar.css` for the sections of the API page |
+| B8 warning | Give the control a height and a width of 2.75rem at 390 px |

@@ -475,6 +475,22 @@
 	color: var(--ds-accent);
 	text-underline-offset: 0.2em;
 }
+.ds-versions { /* the version picker: a label, then the builds; the version of this build in bold */
+	display: flex;
+	gap: var(--ds-space-2);
+}
+.ds-versions ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-1) var(--ds-space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-site-footer .ds-versions a[aria-current] {
+	color: var(--ds-text);
+	font-weight: 650;
+}
 
 @media (max-width: 24.375rem) {
 	:root {

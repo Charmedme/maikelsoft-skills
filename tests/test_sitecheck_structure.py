@@ -1,5 +1,6 @@
 """Tests for doc-site/scripts/sitecheck_structure.py: A38 (nav names, one main), A39 (copy buttons), A40 (the
-overview of a section), A41 (the step label of a track), and A42 (the banner of an old build).
+overview of a section), A41 (the step label of a track), A42 (the banner of an old build), A43 (a root-absolute URL
+outside the base path), A44 (an absolute local path), and A45 (a link on each heading).
 Each test breaks one part of the fixture site of _sitecheck_helpers.py.
 Run: python3 -m unittest tests.test_sitecheck_structure
 """
@@ -121,3 +122,44 @@ class Structure(SiteTest):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class PathsAndAnchors(SiteTest):
+    """A43 (a root-absolute URL outside the base path), A44 (an absolute local path), A45 (a link on each heading)."""
+
+    def found(self, rule, *extra):
+        return [f for f in self.rules(*extra)[2] if f["rule"] == rule]
+
+    def test_the_fixture_site_passes(self):
+        self.assertEqual([f for f in self.rules()[2] if f["rule"] in ("A43", "A44", "A45")], [])
+
+    def test_a43_a_root_link_outside_the_base_path_fails(self):
+        found = self.found("A43", "--base", "/repo/")
+        self.assertTrue(found and "outside the base path /repo/" in found[0]["message"], found)
+
+    def test_a44_a_local_path_in_a_built_file_fails(self):
+        self.edit("dist/over/index.html", "</main>", '<img src="file:///home/someone/shot.png" alt="x"></main>')
+        found = self.found("A44")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("file:///", found[0]["message"])
+
+    def test_a45_a_heading_without_its_link_fails_and_a_named_link_passes(self):
+        body = '<div class="sl-markdown-content"><h2 id="deel">Deel</h2><p>Tekst.</p></div></main>'
+        self.edit("dist/over/index.html", "</main>", body)
+        self.assertEqual(len(self.found("A45")), 1)
+        self.edit("dist/over/index.html", '<h2 id="deel">Deel</h2>', '<h2 id="deel">Deel</h2><a class="sl-anchor-link" '
+                  'href="#deel"><span aria-hidden="true">#</span><span class="sr-only">Kopje: Deel</span></a>')
+        self.assertEqual(self.found("A45"), [])
+
+    def test_a45_an_icon_link_without_a_name_fails(self):
+        body = ('<div class="sl-markdown-content"><h3 id="stap">Stap</h3><a href="#stap"><span aria-hidden="true">#</span>'
+                '</a><p>Tekst.</p></div></main>')
+        self.edit("dist/over/index.html", "</main>", body)
+        self.assertEqual(len(self.found("A45")), 1)
+
+
+class BasePath(SiteTest):
+    def test_the_base_path_comes_from_the_canonical_link_of_the_start_page(self):
+        import sitecheck_structure  # noqa: PLC0415
+        self.assertEqual(sitecheck_structure.base_of("https://owner.example.io/repo/"), "/repo/")
+        self.assertEqual(sitecheck_structure.base_of("https://docs.example.com/"), "/")

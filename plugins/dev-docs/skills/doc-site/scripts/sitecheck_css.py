@@ -5,7 +5,9 @@ the shape a "half banana" (owner, run 2 of the optimization loop). A callout or 
 with a tint, an icon, and a bold label instead; a straight marker has no radius (a plain inset
 text). The check reads each CSS file of the built site, also the CSS of Starlight and of the overrides. It joins
 the rules of one selector, and a BEM modifier (.card--tasks) also gets the radius of its block (.card).
-A rule with border-radius 0 or a full border of one width passes. Python standard library only.
+A rule with border-radius 0 or a full border of one width passes. An inset box-shadow with an offset of more than
+1 px (inset 3px 0 0 accent) draws the same bar on one side, so it counts as a side border too (owner, trial manual).
+An inset ring with offset 0 (inset 0 0 0 1px) is a full border and passes. Python standard library only.
 """
 from __future__ import annotations
 
@@ -64,7 +66,21 @@ def _keys(selector: str) -> set[str]:
 
 ALL = re.compile(r"(?:^|;)\s*border\s*:\s*([^;]+)", re.I)
 DECL = re.compile(r"(?:^|;)\s*(border(?:-(?:left|right|top|bottom|inline-start|inline-end|block-start|block-end))?"
-                  r"(?:-width)?|border(?:-[a-z]+)*-radius)\s*:\s*([^;]+)", re.I)
+                  r"(?:-width)?|border(?:-[a-z]+)*-radius|box-shadow)\s*:\s*([^;]+)", re.I)
+
+
+def inset_offset(value: str) -> float:
+    """The largest x or y offset in px of an inset shadow in a box-shadow value (0: no one-side inset shadow)."""
+    flat = value
+    while re.search(r"\([^()]*\)", flat):  # var(), color-mix() and rgb() hold no offset
+        flat = re.sub(r"[\w-]*\([^()]*\)", " c ", flat)
+    best = 0.0
+    for part in flat.split(","):
+        if re.search(r"\binset\b", part, re.I):
+            nums = [float(n) * (16 if u in ("rem", "em") else 1) for n, u in re.findall(r"(-?[\d.]+)(px|rem|em)?\b", part)
+                    if n not in ("-", ".")]
+            best = max([best] + [abs(n) for n in nums[:2]])
+    return best
 
 
 def _layers_first(css: str) -> str:
@@ -103,12 +119,20 @@ def check_css(css: str) -> list[tuple[int, str, str, str]]:
                 name = name.lower()
                 if name.endswith("radius"):
                     s["radius"] = _radius(value)
+                elif name == "box-shadow":
+                    s["shadow"], s["shadow_line"] = inset_offset(value), line
                 elif name in ("border", "border-width"):
                     s["side"] = 0.0  # one width for each side: no bar
                 elif not re.search(r"\btransparent\b", value):
                     s["side"], s["line"] = _px(value), line
     out = []
     for sel, s in state.items():
+        if s.get("shadow", 0) > 1 and s["radius"] != 0:
+            bend = max((state[k]["radius"] or 0.0) for k in _keys(sel) if k in state)
+            if bend > 0:
+                out.append((s["shadow_line"], "error", "A35", f"'{sel[:60]}' has an inset box-shadow of {s['shadow']:g} px "
+                                                              "on one side and a radius: a curved bar. Give no coloured "
+                                                              "edge: a tint and bold text"))
         if s["side"] <= 1 or s["radius"] == 0:  # no bar, or this selector makes it a straight marker
             continue
         bend = max((state[k]["radius"] or 0.0) for k in _keys(sel) if k in state)

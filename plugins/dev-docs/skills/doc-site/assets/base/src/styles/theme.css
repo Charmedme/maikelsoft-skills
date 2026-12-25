@@ -114,6 +114,18 @@ header.header {
 	color: var(--ds-text);
 	gap: var(--ds-space-2);
 }
+/* A narrow phone (under 400 px): the site name is one step smaller and can take two lines, so the header shows the whole
+   name and never cuts it. :root gives the rule the weight to win over a variant size. */
+@media (max-width: 24.99rem) {
+	:root .site-title, :root .ds-brand {
+		font-size: var(--ds-text-small);
+		line-height: 1.2;
+	}
+	:root .site-title span, :root .ds-brand span:last-child {
+		white-space: normal;
+		text-overflow: clip;
+	}
+}
 /* The logo mark is decoration next to the site name, so it is a CSS image and not an img. */
 .site-title::before {
 	content: '';
@@ -280,6 +292,23 @@ starlight-theme-select select, starlight-lang-select select {
 }
 /* No bar on the left of the active item: beside a rounded item it read as the curved shape that the owner does not
    want (review C, run 2). The weight 600 is the sign that is not a colour. */
+
+/* A page of a track: its step number in a small circle in front of the link, so the track is one numbered group. The
+   number is hidden from a screen reader (the empty text after the slash): the page shows "Stap 2 van 3". */
+.sidebar-content a[data-ds-step], .ds-sidebar a[data-ds-step] {
+	display: flex;
+	align-items: baseline;
+	gap: var(--ds-space-2);
+}
+.sidebar-content a[data-ds-step]::before, .ds-sidebar a[data-ds-step]::before {
+	content: attr(data-ds-step) / '';
+	flex: none;
+	min-width: 1.25rem;
+	color: var(--ds-muted);
+	font-size: var(--ds-text-xs);
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
 
 /* ---------- TOC rail ---------- */
 /* The widths of the content area and the TOC column are in layout.css. */

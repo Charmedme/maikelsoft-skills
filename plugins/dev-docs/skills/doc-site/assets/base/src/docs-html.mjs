@@ -24,7 +24,7 @@
 //   the column name on each cell, and the cell text in one element, so that it shows as a stack of
 //   cards in a content area under 36rem and a bold word stays in its line (review A of demo 2, N3).
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -140,6 +140,16 @@ export function rewrite(html, ctx = {}) {
 	return html.slice(0, start) + body + (end < 0 ? '' : html.slice(end));
 }
 
+// A site under a sub-path (astro.config.mjs base '/repo/'): a root-absolute link of a component (a route of nav.json)
+// goes under that path too, so the site works on the host (check A43). Astro gives its own links the base already.
+export function rebase(html, base = '/') {
+	if (base === '/') return html;
+	const fix = (url) => (url.startsWith('/') && !url.startsWith('//') && !url.startsWith(base) ? base + url.slice(1) : url);
+	return html
+		.replace(/(\s(?:href|src|action|poster)=")([^"]*)"/gi, (m, a, url) => a + fix(url) + '"')
+		.replace(/(\ssrcset=")([^"]*)"/gi, (m, a, set) => a + set.split(',').map((s) => s.replace(/^(\s*)(\S+)/, (x, sp, u) => sp + fix(u))).join(',') + '"');
+}
+
 async function files(dir, ext = '.html', skip = ['_astro', 'pagefind', 'scalar']) {
 	const out = [];
 	if (!existsSync(dir)) return out;
@@ -149,6 +159,28 @@ async function files(dir, ext = '.html', skip = ['_astro', 'pagefind', 'scalar']
 		else if (entry.name.endsWith(ext)) out.push(path);
 	}
 	return out;
+}
+
+/** The text font of a design variant (src/styles/variant/variant.css), for the diagrams: an SVG in an img loads no
+ * font of the page, so the build puts the latin file of the font into each diagram file as a data URL. */
+async function variantFont(srcDir) {
+	const css = join(srcDir, 'styles', 'variant', 'variant.css');
+	if (!existsSync(css)) return null;
+	const face = [...(await readFile(css, 'utf8')).matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0])
+		.find((f) => !/Mono|Fallback/.test(f) && /url\('fonts\/[^']*latin-wght[^']*'\)/.test(f) && /U\+0000/.test(f));
+	const file = face?.match(/url\('(fonts\/[^']+)'\)/)?.[1];
+	return file ? (await readFile(join(srcDir, 'styles', 'variant', file))).toString('base64') : null;
+}
+
+/** Put the font of the variant into each diagram file of the build, so its text uses the font of the site. */
+async function embedFont(dist, font) {
+	for (const file of await files(dist, '.svg', [])) {
+		if (!/-(narrow|wide)-(light|dark)\b/.test(basename(file))) continue;
+		const svg = await readFile(file, 'utf8');
+		if (svg.includes('DS Diagram') || !/font-family="/.test(svg)) continue;
+		const style = `<style>@font-face{font-family:'DS Diagram';font-weight:100 900;src:url(data:font/woff2;base64,${font}) format('woff2')}</style>`;
+		await writeFile(file, svg.replace(/font-family="/g, `font-family="'DS Diagram', `).replace(/(<svg\b[^>]*>)/, `$1${style}`));
+	}
 }
 
 /** The diagram pair of a Markdown image <name>-narrow-light.svg or <name>-wide-light.svg. */
@@ -168,13 +200,16 @@ function diagrams(svgs, dist, base, copies) {
 		};
 		const alt = get(img, 'alt') ?? '';
 		const title = get(img, 'title');
+		// The natural width of the SVG: the image shrinks to 86 % of it at most, then its frame scrolls (B3).
+		const natural = Number(readFileSync(files[`${small}-light`] ?? files[`${small}-dark`], 'utf8').match(/<svg\b[^>]*\swidth="([\d.]+)/)?.[1]) || 0;
+		const style = natural ? ` style="--ds-natural: ${natural}px"` : '';
 		const pic = (theme) => {
 			const wide = small === 'narrow' && files[`wide-${theme}`] ? `<source media="(min-width: 64rem) and (max-width: 71.99rem), (min-width: 80rem)" srcset="${url(`wide-${theme}`)}">` : '';
-			const tag = theme === 'light' ? img.replace(/\stitle="[^"]*"/, '') : img.replace(/\ssrc="[^"]*"/, ` src="${url(`${small}-dark`)}"`).replace(/\stitle="[^"]*"/, '');
+			const tag = (theme === 'light' ? img.replace(/\stitle="[^"]*"/, '') : img.replace(/\ssrc="[^"]*"/, ` src="${url(`${small}-dark`)}"`).replace(/\stitle="[^"]*"/, '')).replace(/^<img\b/, `<img${style}`);
 			return `<picture class="ds-figure__${theme}">${wide}${tag}</picture>`;
 		};
 		const caption = title ? `<figcaption>${title}</figcaption>` : '';
-		return `<figure class="ds-figure ds-figure--pair" data-alt="${attr(alt)}">${pic('light')}${pic('dark')}${caption}</figure>`;
+		return `<figure class="ds-figure ds-figure--pair ds-figure--diagram" data-scroll-figure data-alt="${attr(alt)}">${pic('light')}${pic('dark')}${caption}</figure>`;
 	};
 }
 
@@ -204,16 +239,18 @@ export default function docsHtml() {
 					const html = await readFile(file, 'utf8');
 					// Site fix of run 2b: a fallback page /<lang>/x/ has no source of its own. Its links resolve from the
 					// source page x, under /<lang>/, so they stay in the language of the reader.
-					const key = page.slice(base.length - 1) || '/';
+					const key = (page.startsWith(base) ? page.slice(base.length - 1) : page) || '/';  // dist has no base folder
 					const fb = !sources.has(key) && key.match(/^\/([a-z]{2,3}(?:-[A-Z]{2})?)\/(.*)$/);
 					const source = sources.get(key) ?? (fb ? sources.get('/' + fb[2]) : undefined);
-					const next = rewrite(html, { source, base: fb && source ? base + fb[1] + '/' : base, diagram });
+					const next = rebase(rewrite(html, { source, base: fb && source ? base + fb[1] + '/' : base, diagram }), base);
 					if (next !== html) await writeFile(file, next);
 				}
 				for (const [from, to] of copies) {
 					await mkdir(dirname(to), { recursive: true });
 					await copyFile(from, to);
 				}
+				const font = await variantFont(srcDir);
+				if (font) await embedFont(dist, font);
 			},
 		},
 	};

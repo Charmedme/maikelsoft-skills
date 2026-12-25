@@ -9,6 +9,8 @@ from another host. Python standard library only.
 """
 from __future__ import annotations
 
+import re
+
 LATIN = ("U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,"
          "U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD")
 LATIN_EXT = ("U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,"
@@ -33,7 +35,19 @@ def css(light_roles: str, fallback_faces: str, fonts: bool) -> str:
     """The site CSS: the font faces, the light roles for a browser without JavaScript, and the rules."""
     head = (font_faces() if fonts else "") + fallback_faces
     head += "@media (prefers-color-scheme: light) {\n:root:not([data-theme]) {\n" + light_roles + "}\n}\n"
-    return head + LAYOUT + RULES
+    return head + LAYOUT + spaced(RULES)
+
+
+SPACE_REM = {"0.75": 3, "1": 4, "1.25": 5, "1.5": 6, "2": 8, "2.5": 10, "3": 12, "4": 16}
+
+
+def spaced(rules: str) -> str:
+    """The rules with the space tokens in each margin and gap of 0.75rem or more (--ds-space-N of tokens.css, the same
+    values). So the layout option density (options.css) changes the static profile as it changes Starlight."""
+    def value(m: re.Match) -> str:
+        return re.sub(r"(?<![\w.-])(\d+(?:\.\d+)?)rem\b",
+                      lambda n: f"var(--ds-space-{SPACE_REM[n.group(1)]})" if n.group(1) in SPACE_REM else n.group(0), m.group(0))
+    return re.sub(r"(?<![\w-])(?:margin(?:-[a-z]+)?|(?:row-|column-)?gap):[^;}]+", value, rules)
 
 
 # The layout tokens of references/layout.md. tests/test_site_layout.py keeps them equal to layout.css of the scaffold.
@@ -83,6 +97,7 @@ kbd{font-family:var(--ds-mono);font-size:0.8125rem;padding:0.05rem 0.375rem;bord
 .ds-sidebar .large{display:block;padding:0 0.75rem 0.375rem;font-size:0.8125rem;font-weight:650;color:var(--ds-text);letter-spacing:0.01em}
 .ds-sidebar a{display:block;padding:0.375rem 0.75rem;margin:0.0625rem 0;border-radius:var(--ds-radius-control);color:var(--ds-text);text-decoration:none;font-size:var(--ds-text-nav);line-height:1.45;position:relative;transition:background-color var(--ds-motion)}
 .ds-sidebar a:hover{background:var(--ds-sunken)}
+.ds-sidebar a[data-ds-step]{display:flex;align-items:baseline;gap:0.5rem}.ds-sidebar a[data-ds-step]::before{content:attr(data-ds-step) / '';flex:none;min-width:1.25rem;color:var(--ds-muted);font-size:0.8125rem;font-weight:650;font-variant-numeric:tabular-nums}
 .ds-sidebar a[aria-current='page']{background:var(--ds-accent-soft);color:var(--ds-accent);font-weight:600}.ds-sidebar__theme{display:none}
 main{min-width:0;padding:2.5rem var(--ds-gutter) 4rem}
 .ds-page{display:grid;grid-template-columns:minmax(0,var(--ds-content-max)) var(--ds-toc-width);column-gap:var(--ds-gutter);justify-content:start}
@@ -110,11 +125,18 @@ main{min-width:0;padding:2.5rem var(--ds-gutter) 4rem}
 h1,h2,h3,h4{color:var(--ds-text);font-weight:650;line-height:1.3;text-wrap:balance}
 h1{font-size:var(--ds-text-h1);font-weight:700;line-height:1.2;letter-spacing:-0.015em;margin:0 0 0.75rem}
 .ds-lead{font-size:var(--ds-text-lead);line-height:1.6;color:var(--ds-text);margin:0 0 1.5rem}
+.ds-track-step{margin:0 0 0.25rem;color:var(--ds-muted);font-size:0.875rem;font-weight:600}
+.ds-version-banner{margin:0 0 0.75rem;padding:0.5rem 0.75rem;border:1px solid var(--ds-border-strong);border-radius:var(--ds-radius-block);font-size:0.875rem;line-height:1.5;max-width:var(--ds-column)}
+.ds-versions{display:flex;gap:0.5rem}.ds-versions ul{display:flex;flex-wrap:wrap;gap:0.25rem 1rem;list-style:none;margin:0;padding:0}
+.ds-versions a[aria-current]{font-weight:650;color:var(--ds-text)}
 .ds-meta{font-size:0.875rem;color:var(--ds-muted);margin:-0.75rem 0 1.5rem}
 .ds-body h2{font-size:var(--ds-text-h2);letter-spacing:-0.01em;margin:3rem 0 0.75rem}
 .ds-body h2::before,.ds-start h2::before{content:'';display:block;width:1.75rem;height:3px;border-radius:2px;background:var(--ds-accent);margin-bottom:1.25rem}
 .ds-body h3{font-size:var(--ds-text-h3);font-weight:600;line-height:1.35;margin:2rem 0 0.75rem}
 .ds-body h4{font-size:1.125rem;margin:1.5rem 0 0.5rem}
+.ds-heading{position:relative}.ds-heading>h2,.ds-heading>h3{padding-inline-end:2rem}
+.ds-anchor{position:absolute;inset-inline-end:0;bottom:0;display:grid;place-items:center;width:1.5rem;height:1.5rem;color:var(--ds-muted);text-decoration:none;opacity:0}
+.ds-heading:hover .ds-anchor,.ds-anchor:focus-visible{opacity:1}
 .ds-body p,.ds-body ul,.ds-body ol,.ds-body blockquote{margin:0 0 var(--ds-para-gap)}
 .ds-body ul,.ds-body ol{padding-left:1.5rem}
 .ds-body li{margin:0.375rem 0}
@@ -172,6 +194,7 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 .ds-figure .ds-diagram--tall{max-width:20rem}
 .ds-figure--scroll .ds-scroll{overflow-x:auto;max-width:100%}
 .ds-figure--scroll .ds-scroll img{max-width:none}
+.ds-figure--diagram picture{display:block;overflow-x:auto}.ds-figure--diagram picture img{min-width:calc(var(--ds-natural,0px)*.86)}
 /* pager and footer */
 .ds-pager{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:3.5rem}
 .ds-pager a{display:flex;flex-direction:column;gap:0.125rem;padding:1rem 1.25rem;border:1px solid var(--ds-border);border-radius:var(--ds-radius-card);text-decoration:none;color:var(--ds-text);transition:border-color var(--ds-motion),box-shadow var(--ds-motion)}
@@ -192,6 +215,7 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 .ds-search ul{list-style:none;margin:0;padding:0.25rem 0.5rem 0.75rem;overflow-y:auto;max-height:26rem}
 .ds-search li a{display:block;padding:0.625rem 0.75rem;border-radius:var(--ds-radius-block);text-decoration:none;color:var(--ds-text)}
 .ds-search li a:hover,.ds-search li a:focus-visible{background:var(--ds-surface)}
+.ds-search .p{display:block;font-size:0.8125rem;color:var(--ds-muted)}
 .ds-search .t{display:block;font-size:0.9375rem;font-weight:600;color:var(--ds-accent)}
 .ds-search .x{display:block;font-size:0.875rem;line-height:1.5;color:var(--ds-muted)}
 .ds-search mark{background:var(--ds-accent-soft);color:var(--ds-text);border-radius:3px;padding:0 0.1em}
@@ -235,9 +259,10 @@ code{font-family:var(--ds-mono);font-size:0.875em}
 @media (max-width:71.99rem){.ds-page{grid-template-columns:minmax(0,var(--ds-content-max))}.ds-toc{display:none}.ds-tocbar{display:block}}
 @media (max-width:49.99rem){
 .ds-layout{display:block;background:none}
-.ds-menubtn{display:inline-flex}
+.ds-menubtn{display:inline-flex;height:2.75rem}
 .ds-header{padding:0 0.75rem;gap:0.5rem}
-.ds-header .ds-searchbtn{width:2.5rem;padding:0;justify-content:center}
+.ds-header .ds-searchbtn{width:2.75rem;height:2.75rem;padding:0;justify-content:center}
+@media (max-width:24.99rem){:root .ds-brand{font-size:0.875rem;line-height:1.2;white-space:normal}:root .ds-brand span:last-child{white-space:normal;text-overflow:clip}}
 .ds-header .ds-searchbtn .label,.ds-header .ds-searchbtn kbd,.ds-header .ds-theme{display:none}
 .ds-sidebar{display:none;position:fixed;inset:var(--ds-header) 0 0 0;z-index:25;height:auto;background:var(--ds-surface)}
 .ds-sidebar[data-open]{display:block}
@@ -264,7 +289,7 @@ main{padding:1.5rem var(--ds-gutter) 3rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
 @media print{
-.ds-header,.ds-sidebar,.ds-toc,.ds-tocbar,.ds-pager,.ds-crumbs,.ds-search,.ds-skip,.ds-copy,.ds-searchbtn{display:none !important}
+.ds-header,.ds-sidebar,.ds-toc,.ds-tocbar,.ds-pager,.ds-crumbs,.ds-search,.ds-skip,.ds-copy,.ds-searchbtn,.ds-versions,.ds-version-banner{display:none !important}
 .ds-layout,.ds-page{display:block;max-width:none}
 main{padding:0}
 body{background:#fff;color:#000;font-size:11pt}
@@ -315,7 +340,7 @@ JS = """(() => {
     if (q !== input.value.trim()) return;
     const data = await Promise.all(r.results.slice(0, 8).map(x => x.data()));
     status.textContent = data.length ? (r.results.length === 1 ? S.one : S.many.replace('[COUNT]', r.results.length)) : S.none.replace('[SEARCH_TERM]', q);
-    list.innerHTML = data.map(d => '<li><a href="' + esc(d.url) + '"><span class="t">' + esc(d.meta.title) + '</span><span class="x">' + d.excerpt + '</span></a></li>').join('');
+    list.innerHTML = data.map(d => '<li><a href="' + esc(d.url) + '">' + (d.meta.path ? '<span class="p" data-ds-result-path>' + esc(d.meta.path) + '</span>' : '') + '<span class="t">' + esc(d.meta.title) + '</span><span class="x">' + d.excerpt + '</span></a></li>').join('');
   };
   if (dialog) {
     input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
@@ -335,6 +360,25 @@ JS = """(() => {
     (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => {
       const was = b.textContent; b.textContent = b.dataset.copied; setTimeout(() => { b.textContent = was; }, 1500); }, () => {});
   }));
+  const here = nav && nav.querySelector('[aria-current="page"]');
+  if (here && nav.scrollHeight > nav.clientHeight) { const box = nav.getBoundingClientRect(), item = here.getBoundingClientRect();
+    if (item.bottom > box.bottom || item.top < box.top) nav.scrollTop += item.top - box.top - box.height / 3; }
+  document.querySelectorAll('.ds-tabs').forEach(row => {
+    const tabs = [...row.querySelectorAll('a')];
+    row.addEventListener('keydown', e => {
+      const at = tabs.indexOf(document.activeElement), keys = {ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1};
+      if (at < 0 || !(e.key in keys)) return;
+      e.preventDefault();
+      const next = tabs[(keys[e.key] + tabs.length) % tabs.length];
+      tabs.forEach(a => { a.tabIndex = a === next ? 0 : -1; }); next.focus();
+    });
+    const mark = () => { const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1, start = row.scrollLeft > 1;
+      if (end || start) row.dataset.more = end && start ? 'both' : end ? 'end' : 'start'; else delete row.dataset.more; };
+    const current = row.querySelector('[aria-current]');
+    const box = row.getBoundingClientRect(), tab = current && current.getBoundingClientRect();
+    if (tab && tab.right > box.right) row.scrollLeft += tab.left - box.left - 16;
+    mark(); row.addEventListener('scroll', mark, {passive: true}); addEventListener('resize', mark);
+  });
   const links = [...document.querySelectorAll('.ds-toc a')];
   if (links.length && 'IntersectionObserver' in window) {
     const mark = id => links.forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));

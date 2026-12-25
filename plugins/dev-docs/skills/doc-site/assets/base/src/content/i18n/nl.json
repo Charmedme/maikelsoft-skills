@@ -56,5 +56,6 @@
 	"ds.step": "Stap {n} van {m}",
 	"ds.oldVersion": "Dit is versie {version} van deze documentatie. Er is een nieuwere versie.",
 	"ds.oldBuild": "Dit is een oude versie van deze documentatie. Er is een nieuwere versie.",
-	"ds.latest": "Naar de nieuwste versie"
+	"ds.latest": "Naar de nieuwste versie",
+	"ds.versions": "Versies"
 }

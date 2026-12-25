@@ -27,5 +27,6 @@
 	"ds.step": "Step {n} of {m}",
 	"ds.oldVersion": "This is version {version} of these docs. There is a newer version.",
 	"ds.oldBuild": "This is an old version of these docs. There is a newer version.",
-	"ds.latest": "Go to the newest version"
+	"ds.latest": "Go to the newest version",
+	"ds.versions": "Versions"
 }

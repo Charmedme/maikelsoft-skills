@@ -187,6 +187,39 @@ class StartPage(unittest.TestCase):
         self.assertIn('caption={_js(hero[\'caption\'])}', pages)
 
 
+class EnglishReview(unittest.TestCase):
+    """Fixes of the scaffold strings from the English review of doc-manual."""
+
+    def test_the_start_page_has_no_path_label_without_steps(self):
+        pages = (SITE / "scripts" / "scaffold_pages.py").read_text(encoding="utf-8")
+        self.assertIn("steps={{{_js(steps)}}} \" if steps else \"\")", pages)
+        hero = (ASSETS / "components" / "StartHero.astro").read_text(encoding="utf-8")
+        self.assertIn("{steps.length > 0 && <TaskPath", hero)
+
+    def test_the_english_404_heading_is_common_tasks(self):
+        start = json.loads((SITE / "assets" / "pages" / "start.json").read_text(encoding="utf-8"))
+        self.assertNotIn("Frequent tasks", json.dumps(start))
+        self.assertIn("Common tasks", json.dumps(start))
+        import site_html
+        self.assertEqual(site_html.STRINGS["en"]["nf_tasks"], "Common tasks")
+
+    def test_a_long_inline_outline_is_folded(self):  # B27 on a glossary page with outline=inline
+        title = (ASSETS / "components" / "PageTitle.astro").read_text(encoding="utf-8")
+        self.assertIn("const fold = outline.length > 6;", title)
+        self.assertIn('<details class="ds-outline__fold">', title)
+        import site_html
+        self.assertIn("ds-outline__fold", (SITE / "scripts" / "site_html.py").read_text(encoding="utf-8"))
+        self.assertTrue(hasattr(site_html, "doc_body"))
+
+    def test_a_wide_diagram_shrinks_to_86_percent_then_scrolls(self):
+        css = (ASSETS / "styles" / "sections.css").read_text(encoding="utf-8")
+        self.assertIn(".ds-figure--diagram picture {\n\toverflow-x: auto;", css)
+        self.assertIn("min-width: calc(var(--ds-natural, 0px) * 0.86);", css)
+        mjs = (ASSETS / "docs-html.mjs").read_text(encoding="utf-8")
+        self.assertIn("--ds-natural: ", mjs)
+        self.assertIn("data-scroll-figure", mjs)
+
+
 class VisualAssets(unittest.TestCase):
     """The causes of the visual score 2.33 of demo 3, fixed in the site assets."""
 

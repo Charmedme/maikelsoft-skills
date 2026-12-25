@@ -41,4 +41,19 @@ const tabs = sidebar
 			next.focus();
 		});
 	}
+	// More tabs than the row holds (9 sections at 800 px): the row scrolls, the current tab is in view, and the end of
+	// the row fades on each side that has more tabs (data-more: start, end, or both).
+	for (const row of document.querySelectorAll<HTMLElement>('.ds-tabs')) {
+		const mark = () => {
+			const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1, start = row.scrollLeft > 1;
+			if (end || start) row.dataset.more = end && start ? 'both' : end ? 'end' : 'start';
+			else delete row.dataset.more;
+		};
+		const current = row.querySelector<HTMLElement>('[aria-current]');
+		const box = row.getBoundingClientRect(), tab = current?.getBoundingClientRect();
+		if (tab && tab.right > box.right) row.scrollLeft += tab.left - box.left - 16;
+		mark();
+		row.addEventListener('scroll', mark, { passive: true });
+		addEventListener('resize', mark);
+	}
 </script>

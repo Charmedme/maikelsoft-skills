@@ -45,7 +45,7 @@ ROLE_STATUS_ALIASES = {"status", "nodig", "verplicht", "needed", "required"}
 ROLE_STATUS = {"nl": {"verplicht": "required", "optioneel": "optional"}, "en": {"required": "required", "optional": "optional"}}
 # Default title_verbs of style.md (PC-TITLE-FORM). A verb of more than one word counts by its first word.
 TITLE_VERBS = set("""
-add allow apply approve archive assign attach back block build cancel change check choose clean clear clone
+add adjust allow answer apply approve archive assign attach back block build cancel change check choose clean clear clone
 close compare configure connect contact copy create customize debug define delete deploy disable download
 edit enable export filter find fix generate get give grant handle hide import install invite join limit
 link log make manage mark merge migrate monitor move open pay plan prepare print publish read receive recover
@@ -129,6 +129,12 @@ def an(word):
 
 def finding(page, line, sev, rule, msg):
     return (page.name if hasattr(page, "lines") else str(page), line, sev, rule, msg)
+
+
+def short(text, limit):
+    """The text up to the limit, cut at a word, with '...' when it cuts (a quote in a message stays readable)."""
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
 
 
 # Page rules (run P) -----------------------------------------------------------

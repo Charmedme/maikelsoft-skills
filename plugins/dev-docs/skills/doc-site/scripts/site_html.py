@@ -22,7 +22,7 @@ STRINGS = {
            "toc": "Op deze pagina", "crumbs": "Kruimelpad", "home": "Start", "prev": "Vorige", "next": "Volgende",
            "pager": "Vorige en volgende pagina", "checked": "Gecontroleerd op", "version": "Versie",
            "report": "Klopt er iets niet?", "copy": "Kopieer", "copied": "Gekopieerd", "code": "Code", "table": "Tabel",
-           "close": "Sluiten", "hint": "Typ een woord, bijvoorbeeld een taak of de naam van een knop.",
+           "close": "Sluiten", "anchor": "Link naar dit kopje", "hint": "Typ een woord, bijvoorbeeld een taak of de naam van een knop.",
            "one": "1 pagina gevonden", "many": "[COUNT] pagina's gevonden",
            "none": "Geen pagina gevonden voor \u2018[SEARCH_TERM]\u2019. Probeer een ander woord.",
            "choose": "Wat wil je doen?", "topics": "Alle onderwerpen", "page1": "1 pagina", "pages": "{} pagina's",
@@ -31,6 +31,10 @@ STRINGS = {
            "nf_home": "startpagina", "nf_desc": "Deze pagina bestaat niet of heeft een nieuw adres. Zoek in de "
            "handleiding, of begin op de startpagina met de taken die het meest gebruikt worden.",
            "nf_tasks": "Veel gebruikte taken",
+           "step": "Stap {n} van {m}", "versions": "Versies",
+           "old_version": "Dit is versie {version} van deze documentatie. Er is een nieuwere versie.",
+           "old_build": "Dit is een oude versie van deze documentatie. Er is een nieuwere versie.",
+           "latest": "Naar de nieuwste versie",
            "callout": {"note": "Opmerking", "tip": "Tip", "caution": "Let op", "danger": "Gevaar"},
            "months": "januari februari maart april mei juni juli augustus september oktober november december"},
     "en": {"skip": "Skip to content", "menu": "Menu", "search": "Search", "search_in": "Search the manual",
@@ -38,7 +42,7 @@ STRINGS = {
            "toc": "On this page", "crumbs": "Breadcrumb", "home": "Start", "prev": "Previous", "next": "Next",
            "pager": "Previous and next page", "checked": "Checked on", "version": "Version",
            "report": "Report an error", "copy": "Copy", "copied": "Copied", "code": "Code", "table": "Table",
-           "close": "Close", "hint": "Type a word, for example a task or the name of a button.",
+           "close": "Close", "anchor": "Link to this section", "hint": "Type a word, for example a task or the name of a button.",
            "one": "1 page found", "many": "[COUNT] pages found",
            "none": "No page found for \u2018[SEARCH_TERM]\u2019. Try another word.",
            "choose": "What do you want to do?", "topics": "All topics", "page1": "1 page", "pages": "{} pages",
@@ -46,7 +50,11 @@ STRINGS = {
            "nf_text": "This page does not exist, or it has a new address. Search for the page, or go to the",
            "nf_home": "start page", "nf_desc": "This page does not exist or has a new address. Search the manual, "
            "or start on the start page with the tasks that people use the most.",
-           "nf_tasks": "Frequent tasks",
+           "nf_tasks": "Common tasks",
+           "step": "Step {n} of {m}", "versions": "Versions",
+           "old_version": "This is version {version} of these docs. There is a newer version.",
+           "old_build": "This is an old version of these docs. There is a newer version.",
+           "latest": "Go to the newest version",
            "callout": {"note": "Note", "tip": "Tip", "caution": "Caution", "danger": "Danger"},
            "months": "January February March April May June July August September October November December"},
 }
@@ -98,10 +106,34 @@ def human_date(day: str, s: dict) -> str:
 
 
 def tabs(groups: list[dict], current: str, label: str) -> str:
-    """The section tabs of the layout option header=tabs: one link to the first page of each group."""
-    links = "".join(f'<a href="{esc(g["items"][0]["link"])}"{" aria-current=true" if any(i["link"] == current for i in g["items"]) else ""}>'
-                    f'{esc(g["label"])}</a>' for g in groups if g["items"])
-    return f'<nav class="ds-tabs" aria-label="{esc(label)}">{links}</nav>'
+    """The section tabs of the layout option header=tabs: one link to the first page of each group. The row is one
+    Tab stop (the current tab, else the first): site.js moves the focus with the arrow keys, Home, and End (B5)."""
+    live = [g for g in groups if g["items"]]
+    at = next((k for k, g in enumerate(live) if any(i["link"] == current for i in g["items"])), -1)
+    links = "".join(f'<a href="{esc(g["items"][0]["link"])}"{" aria-current=true" if k == at else ""}'
+                    f'{"" if k == max(at, 0) else " tabindex=-1"}>{esc(g["label"])}</a>' for k, g in enumerate(live))
+    return f'<nav class="ds-tabs" aria-label="{esc(label)}">{links}</nav>' if len(live) > 1 else ""
+
+
+def banner(s: dict, site: dict) -> str:
+    """The banner of an old build (A42): the version, and a link to the newest version. Empty for the newest build."""
+    old = site.get("old") or {}
+    if not old.get("latest_url"):
+        return ""
+    text = s["old_version"].replace("{version}", old["version"]) if old.get("version") else s["old_build"]
+    return (f'<p class="ds-version-banner" role="note" data-ds-version-banner><span>{esc(text)}</span> '
+            f'<a href="{esc(old["latest_url"])}">{s["latest"]}</a></p>')
+
+
+def versions(s: dict, site: dict) -> str:
+    """The version picker: a list of links to the builds of the live versions (style.md key version_links)."""
+    links = site.get("version_links") or []
+    if len(links) < 2:
+        return ""
+    own = (site.get("url") or "").rstrip("/")
+    items = "".join(f'<li><a href="{esc(v["url"])}"{" aria-current=page" if v["url"].rstrip("/") == own else ""}>'
+                    f'{esc(v["label"])}</a></li>' for v in links)
+    return f'<nav class="ds-versions" aria-label="{s["versions"]}"><span aria-hidden="true">{s["versions"]}:</span><ul>{items}</ul></nav>'
 
 
 def shell(lang: str, s: dict, site: dict, route: str, body: str, nav: str, title: str, desc: str, meta: dict,
@@ -141,7 +173,8 @@ def sidebar(groups: list[dict], current: str) -> str:
         out.append(f'<li><span class="large">{esc(g["label"])}</span><ul>')
         for i in g["items"]:
             cur = ' aria-current="page"' if i["link"] == current else ""
-            out.append(f'<li><a href="{esc(i["link"])}"{cur}>{esc(i["label"])}</a></li>')
+            step = f' data-ds-step="{esc(i["attrs"]["data-ds-step"])}"' if i.get("attrs", {}).get("data-ds-step") else ""
+            out.append(f'<li><a href="{esc(i["link"])}"{cur}{step}>{esc(i["label"])}</a></li>')
         out.append("</ul></li>")
     return "".join(out) + "</ul>"
 
@@ -152,7 +185,8 @@ def footer(s: dict, site: dict) -> str:
         parts.append(f'<span>{s["version"]} {esc(site["version"])}</span>')
     if site.get("report_url"):
         parts.append(f'<a href="{esc(site["report_url"])}">{s["report"]}</a>')
-    return f'<footer class="ds-footer">{"".join(parts)}</footer>' if parts else ""
+    parts.append(versions(s, site))
+    return f'<footer class="ds-footer">{"".join(parts)}</footer>' if any(parts) else ""
 
 
 def doc_body(s: dict, site: dict, page, group: str, prev, nxt) -> str:
@@ -166,8 +200,10 @@ def doc_body(s: dict, site: dict, page, group: str, prev, nxt) -> str:
            + "".join(f'<li><a href="#{a}">{esc(NO_MD.sub("", t))}</a></li>' for t, a in h2)
            + "</ul></nav></details>") if len(h2) >= 3 else ""
     if site.get("outline") == "inline" and bar:  # the layout option outline=inline (layout.md): a list under the title
-        rail, bar = "", (f'<nav class="ds-outline" aria-label="{s["toc"]}"><p class="ds-outline__label" aria-hidden="true">{s["toc"]}</p><ol>'
-                         + "".join(f'<li><a href="#{a}">{esc(NO_MD.sub("", t))}</a></li>' for t, a in h2) + "</ol></nav>")
+        items = "<ol>" + "".join(f'<li><a href="#{a}">{esc(NO_MD.sub("", t))}</a></li>' for t, a in h2) + "</ol>"
+        head = (f'<details class="ds-outline__fold"><summary class="ds-outline__label">{s["toc"]} ({len(h2)})</summary>{items}</details>'
+                if len(h2) > 6 else f'<p class="ds-outline__label" aria-hidden="true">{s["toc"]}</p>{items}')  # B27: fold a long list
+        rail, bar = "", f'<nav class="ds-outline" aria-label="{s["toc"]}">{head}</nav>'
     crumbs = (f'<nav class="ds-crumbs" aria-label="{s["crumbs"]}"><ol><li><a href="/">{s["home"]}</a></li>'
               + (f"<li>{esc(group)}</li>" if group else "") + "</ol></nav>")
     meta = ""
@@ -176,10 +212,13 @@ def doc_body(s: dict, site: dict, page, group: str, prev, nxt) -> str:
     pager = ""
     if prev or nxt:
         pager = f'<nav class="ds-pager" aria-label="{s["pager"]}">' + "".join(
-            f'<a class="{cls}" href="{esc(p.route)}"><small>{s[cls]}</small><span>{esc(label)}</span></a>'
+            f'<a class="{cls}" rel="{cls}" href="{esc(p.route)}"><small>{s[cls]}</small><span>{esc(label)}</span></a>'
             for cls, (p, label) in (("prev", prev or (None, "")), ("next", nxt or (None, ""))) if p) + "</nav>"
     lead = f'<p class="ds-lead">{esc(page.front["description"])}</p>' if page.front.get("description") else ""
-    return (f'<div class="ds-page"><div class="ds-content">{crumbs}<h1>{esc(page.title)}</h1>{lead}{meta}{bar}'
+    step = (site.get("tracks") or {}).get(page.route)  # a page of a track: "Stap 2 van 3" above the h1 (A41)
+    label = (f'<p class="ds-track-step" data-ds-step="{step["n"]}/{step["m"]}">'
+             f'{s["step"].replace("{n}", str(step["n"])).replace("{m}", str(step["m"]))}</p>') if step else ""
+    return (f'<div class="ds-page"><div class="ds-content">{banner(s, site)}{crumbs}{label}<h1>{esc(page.title)}</h1>{lead}{meta}{bar}'
             f'<div class="ds-body">{page.html}</div>{pager}{footer(s, site)}</div>{rail}</div>')
 
 
@@ -194,7 +233,7 @@ def start_body(s: dict, site: dict, page, groups: list[dict], news: list) -> str
         src, size, _ = page.asset(data["hero"]["src"])
         dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
         art = f'<img src="{esc(src)}" alt="{esc(data["hero"]["alt"])}"{dims} loading="eager">'
-    out = [f'<div class="ds-page ds-page--wide"><div class="ds-content ds-start"><section class="ds-hero"><div>'
+    out = [f'<div class="ds-page ds-page--wide"><div class="ds-content ds-start">{banner(s, site)}<section class="ds-hero"><div>'
            f'<h1>{esc(page.title)}</h1>' + (f'<p class="ds-lead">{lead}</p>' if lead else "") + f'<button type="button" class="ds-searchbtn" data-search>'
            f'{icon("search")}<span class="label">{s["search_in"]}</span><kbd>/</kbd></button></div>'
            f'<div class="ds-hero__art">{art}</div></section>']
@@ -224,7 +263,7 @@ def start_body(s: dict, site: dict, page, groups: list[dict], news: list) -> str
 
 def not_found_body(s: dict, site: dict, tasks: list[dict]) -> str:
     links = "".join(f'<li><a href="{esc(x["href"])}">{esc(x["label"])}{icon("arrow")}</a></li>' for x in tasks[:4])
-    return (f'<div class="ds-page"><div class="ds-content ds-body ds-notfound"><h1>{s["nf_title"]}</h1>'
+    return (f'<div class="ds-page"><div class="ds-content ds-body ds-notfound">{banner(s, site)}<h1>{s["nf_title"]}</h1>'
             f'<p class="ds-lead">{s["nf_text"]} <a href="/">{s["nf_home"]}</a>.</p>'
             f'<button type="button" class="ds-searchbtn" data-search>{icon("search")}<span class="label">{s["search_in"]}'
             f'</span><kbd>/</kbd></button>' + (f'<section class="ds-card"><h2>{s["nf_tasks"]}</h2><ul>{links}</ul></section>' if links else "")

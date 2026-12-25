@@ -33,7 +33,7 @@ const strings = z.object({
 	'ds.request': z.string(), 'ds.response': z.string(),
 	'ds.zoom': z.string(), 'ds.close': z.string(), 'ds.help': z.string(), 'ds.page': z.string(), 'ds.pages': z.string(),
 	'ds.draftBar': z.string(), 'ds.overviewLead': z.string(), 'ds.problems': z.string(),
-	'ds.step': z.string(), 'ds.oldVersion': z.string(), 'ds.oldBuild': z.string(), 'ds.latest': z.string(),
+	'ds.step': z.string(), 'ds.oldVersion': z.string(), 'ds.oldBuild': z.string(), 'ds.latest': z.string(), 'ds.versions': z.string(),
 }).partial();
 
 export const collections = {

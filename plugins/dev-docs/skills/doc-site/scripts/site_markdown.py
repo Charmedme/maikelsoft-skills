@@ -192,7 +192,7 @@ class Renderer:
             return f'<img src="{html.escape(url)}" alt="{html.escape(alt)}"{dims} loading="{loading}" decoding="async">'
         cap = f"<figcaption>{self.inline(caption)}</figcaption>" if caption else ""
         if variants:  # a diagram of diagram.py: the light and the dark picture, each narrow and wide
-            pics = []
+            pics = []  # the image shrinks to 86 % of its natural width at most, then its frame scrolls (B3)
             for theme in ("light", "dark"):
                 v = variants.get(theme) or variants["light"]
                 wide = v.get("wide")
@@ -200,9 +200,9 @@ class Renderer:
                 source = (f'<source media="(min-width: 72rem)" srcset="{html.escape(wide[0])}" width="{wide[1][0]}" '
                           f'height="{wide[1][1]}">') if wide and wide is not narrow else ""
                 pics.append(f'<picture class="ds-figure__{theme}">{source}<img src="{html.escape(narrow[0])}" '
-                            f'alt="{html.escape(alt)}" width="{narrow[1][0]}" height="{narrow[1][1]}" '
+                            f'alt="{html.escape(alt)}" width="{narrow[1][0]}" height="{narrow[1][1]}" style="--ds-natural: {narrow[1][0]}px" '
                             f'loading="{loading if theme == "light" else "lazy"}" decoding="async"></picture>')
-            return f'<figure class="ds-figure ds-figure--pair">{"".join(pics)}{cap}</figure>'
+            return f'<figure class="ds-figure ds-figure--pair ds-figure--diagram" data-scroll-figure>{"".join(pics)}{cap}</figure>'
         screen = " ds-figure--screen" if not url.endswith(".svg") and self.screen(url) else ""
         img = f'<img src="{html.escape(url)}" alt="{html.escape(alt)}"{dims} loading="{loading}" decoding="async">'
         if url.endswith(".svg") and size and size[0] > SCROLL_OVER:  # one wide SVG: scroll, do not shrink the text
@@ -246,7 +246,12 @@ class Renderer:
                     anchor, n = f"{base}-{n}", n + 1
                 self.ids.add(anchor)
                 self.headings.append((level, words, anchor))
-                out.append(f'<h{level} id="{anchor}">{self.inline(words)}</h{level}>')
+                head = f'<h{level} id="{anchor}">{self.inline(words)}</h{level}>'
+                if level in (2, 3):  # a link to the heading with a name for a screen reader, after it (A45)
+                    name = html.escape(re.sub(r"[*\x60]", "", words), quote=True)
+                    head = (f'<div class="ds-heading ds-heading--h{level}">{head}<a class="ds-anchor" href="#{anchor}">'
+                            f'<span aria-hidden="true">#</span><span class="ds-sr">{self.s.get("anchor", "Link")}: {name}</span></a></div>')
+                out.append(head)
                 i += 1
                 continue
             if m := re.match(r"^:::\s*(\w+)(?:\[(.*)\])?\s*$", s):

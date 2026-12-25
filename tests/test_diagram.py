@@ -59,6 +59,59 @@ def render(spec, narrow=True, theme="light"):
     return diagram.render(spec, narrow, 340 if narrow else 680, PAL, theme)
 
 
+class OwnerDiagramRules(unittest.TestCase):
+    """The diagram rules of the owner (trial manual, 2026-12-24): a legend with only the signs that the drawing uses,
+    no CLI flag as a label, a branch that starts at a commit dot, no line on the line of another lane, and text of
+    12 px or more after a shrink to 86 %."""
+
+    def test_legend_entry_without_a_sign_fails(self):
+        spec = dict(GIT, legend=GIT["legend"] + [{"sign": "tag", "meaning": "x"}][:0])
+        spec["tags"] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "g.json"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(diagram.main([str(path), "--out", tmp]), 1)
+            self.assertIn("the legend names 'tag'", out.getvalue())
+        text, _ = render(GIT)
+        extra = text.replace("</svg>", '<g data-legend="fork"><text x="1" y="1">x</text></g></svg>').replace('data-sign="fork"', "")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "x.svg"
+            path.write_text(extra, encoding="utf-8")
+            self.assertTrue(any("the drawing has no such sign" in m for _, m in diagram.check_svg(path, 680)))
+
+    def test_no_cli_flag_as_a_label(self):
+        spec = json.loads(json.dumps(GIT))
+        spec["commits"][1]["label"] = "push --force"
+        self.assertIn("DG-TEXT", rules_of(diagram.validate(spec)))
+        spec["commits"][1]["label"] = "e-mail fix"
+        self.assertNotIn("DG-TEXT", rules_of(diagram.validate(spec)))
+
+    def test_a_branch_starts_at_a_commit_dot(self):
+        spec = json.loads(json.dumps(GIT))
+        spec["commits"] = [spec["commits"][1], spec["commits"][0], spec["commits"][2]]  # the fix before any main commit
+        self.assertTrue(any("starts at a commit dot" in m for _, m in diagram.validate(spec)))
+
+    def test_a_line_on_the_line_of_another_lane(self):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 300 100" width="300"><title>T</title>'
+               '<desc>D</desc><rect width="300" height="100" fill="#FFFFFF"/>'
+               '<path d="M10 40 H200" stroke="#111111" fill="none"/><path d="M100 40 H280" stroke="#2255DD" fill="none"/></svg>')
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "x.svg"
+            path.write_text(svg, encoding="utf-8")
+            self.assertIn("DG-LINE", rules_of(diagram.check_svg(path, 300)))
+            path.write_text(svg.replace("M100 40 H280", "M100 60 H280"), encoding="utf-8")
+            self.assertNotIn("DG-LINE", rules_of(diagram.check_svg(path, 300)))
+
+    def test_text_at_86_percent_and_a_scroll_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "x.svg"
+            path.write_text(TEMPLATE.replace("font-size: 14px", "font-size: 13px"), encoding="utf-8")
+            msg = [m for r, m in diagram.check_svg(path, diagram.COLUMN_390) if r == "DG-TEXT"]
+            self.assertTrue(msg and "under 12 px" in msg[0] and "scrolls sideways" in msg[0], msg)
+
+
 class GoodSpecs(unittest.TestCase):
     def test_each_kind_renders_in_both_layouts_and_passes_the_check(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -224,7 +277,8 @@ class CheckMode(unittest.TestCase):
             return rules_of(diagram.check_svg(path, column))
 
     def test_old_template_fails_background_var_desc_and_text_at_390(self):
-        self.assertEqual(self.check(TEMPLATE), {"DG-SVG", "DG-BG", "DG-VAR", "DG-TEXT"})
+        self.assertEqual(self.check(TEMPLATE), {"DG-SVG", "DG-BG", "DG-VAR"})  # 14 px at 86 % is 12 px: it scrolls
+        self.assertIn("DG-TEXT", self.check(TEMPLATE.replace("font-size: 14px", "font-size: 13px")))
 
     def test_wide_svg_passes_text_in_a_wide_column(self):
         self.assertNotIn("DG-TEXT", self.check(TEMPLATE, column=720))

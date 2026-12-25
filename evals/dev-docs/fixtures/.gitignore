@@ -1,0 +1,2 @@
+# The root .gitignore ignores dist/. The built site of this fixture is the input of eval 29 (site-check).
+!site-built-faulty/docs-site/dist/

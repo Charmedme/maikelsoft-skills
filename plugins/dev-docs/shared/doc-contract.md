@@ -88,7 +88,7 @@ A link to another page of the set is the path of its `.md` file, relative to the
 |---|---|---|
 | A screen crop at device scale 2 | `<name>-2x.png` | Under its step, indented: `![alt](../img/<name>-2x.png "caption")`. The site shows it at half its pixel size, with a frame and a zoom button |
 | The dark crop of the same screen | `<name>-dark-2x.png` | In the same paragraph, after the light file. The site shows the file of the site theme |
-| A diagram of `diagram.py` | `<name>-narrow-light.svg`, with `-narrow-dark`, `-wide-light`, and `-wide-dark` next to it | The narrow light file. The site shows the pair of the theme and the width |
+| A diagram of `diagram.py` | `<name>-narrow-light.svg`, with `-narrow-dark`, `-wide-light`, and `-wide-dark` next to it | The narrow light file. The site shows the pair of the theme and the width. A diagram that is wider than the column shrinks to 86 % at most. Then its frame scrolls sideways (`overflow-x: auto`), and the image keeps a `min-width` of 86 % of its natural width. No text shows under 12 px |
 
 - The title of an image is its caption. The first design image of a page has the caption "Voorbeeld" ("Example"). On a page for a child, it is "Zo ziet het er ongeveer uit" ("It looks about like this"). The next design images of that page have no title.
 - The text in an image is in the language of the page (the column `lang` of `images.md`). A design in another language gets the words of the page with the action `replace` of `crops.py`.
@@ -143,5 +143,6 @@ Each rule of this file has a check of `doc-manual` and a check of `doc-site`. Bo
 | Example data | PC-EXAMPLE | A30 |
 | Contact data | PC-CONTACT | None: the site adds no contact data |
 | Question set | PC-TASKS | B16, B17 |
-| A track of pages | PC-PLAN-TRACK, PC-TRACK-NEXT | To add in `doc-site`: a check of the label "Stap <n> van <m>" and the next link |
-| More live versions | PC-SINCE (`applies_to` and the version labels) | To add in `doc-site`: a check of the banner of an old build, with its link to `latest_url` |
+| A track of pages | PC-PLAN-TRACK, PC-TRACK-NEXT | A41 |
+| More live versions | PC-SINCE (`applies_to` and the version labels) | A42 |
+| A diagram that is wider than its column | `diagram.py` (DG-TEXT at 86 %, DG-WIDTH, DG-LINE) | B3 of `doc-site`: the frame of the diagram scrolls, and B3 measures the text at the shown size |

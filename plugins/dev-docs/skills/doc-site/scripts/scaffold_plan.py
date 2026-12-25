@@ -68,13 +68,17 @@ def sidebar(plan_rows: list[dict[str, str]], langs: list[str] | None = None,
     groups: dict[str, dict] = {}
     readers: dict[str, str] = {}
     planned: list[str] = []
+    steps = track_steps(plan_rows)
     for row in plan_rows:
         if row.get("type") == "start" or pages.url(row["path"]) == "/":
             continue
         label = row.get("section") or "Pagina's"
         link = pages.url(row["path"])
         group = groups.setdefault(label, _group(label, langs or ["nl"]))
-        group["items"].append({"label": row.get("title") or link.strip("/").split("/")[-1], "link": link})
+        item = {"label": row.get("title") or link.strip("/").split("/")[-1], "link": link}
+        if link in steps:  # a page of a track: its step number in front of the link (one numbered group)
+            item["attrs"] = {"data-ds-step": str(steps[link]["n"])}
+        group["items"].append(item)
         planned.append(link)
         if (row.get("reader") or "").strip().lower() == "child":
             readers[label] = "child"
@@ -95,7 +99,7 @@ def sidebar(plan_rows: list[dict[str, str]], langs: list[str] | None = None,
             if "items" in group:
                 group["collapsed"] = True
     data = {"readers": readers, "planned": planned, "groups": sections}
-    if steps := track_steps(plan_rows):
+    if steps:
         data["tracks"] = steps
     return result, data
 
@@ -128,6 +132,33 @@ def version_info(meta: pathlib.Path | None, site_url: str, version: str | None) 
     if live < 2 or not re.match(r"^https?://", latest) or latest.rstrip("/") == (site_url or "").rstrip("/"):
         return {}
     return {"version": version or "", "latest_url": latest}
+
+
+def base_path(site_url: str) -> str:
+    """The path of the site URL for the base of astro.config.mjs: '/' or '/repo/' (check A43)."""
+    path = re.sub(r"^https?://[^/]+", "", site_url or "").split("?")[0].strip("/")
+    return f"/{path}/" if path else "/"
+
+
+def rebase_page(text: str, base: str) -> str:
+    """The start page or the 404 page of a site under a sub-path: each root-absolute link goes under base (A43)."""
+    if base == "/":
+        return text
+    return re.sub(r'(\]\(|href="|"href": "|href=\{")/(?!/)', lambda m: m.group(1) + base, text)
+
+
+def version_links(meta: pathlib.Path | None) -> list[dict]:
+    """The version picker: the key version_links of style.md (Decisions), "4.2 https://a/, 4.1 https://a/4.1/", as
+    [{"label": "4.2", "url": "https://a/"}, ...]. Only with live_versions 2 or more; else []."""
+    style = meta / "style.md" if meta else None
+    if style is None or not style.is_file():
+        return []
+    keys = {(r.get("key") or "").strip(): (r.get("value") or "").strip()
+            for r in pages.table(style.read_text(encoding="utf-8"), "Decisions")}
+    if not keys.get("live_versions", "").isdigit() or int(keys["live_versions"]) < 2:
+        return []
+    links = [m.groups() for m in re.finditer(r"([^\s,]+)\s+(https?://[^\s,]+)", keys.get("version_links", ""))]
+    return [{"label": label, "url": url} for label, url in links]
 
 
 def _section(group: dict, index: int, child: bool) -> dict:

@@ -349,6 +349,9 @@ def plan_rules(meta):
     return (states.cover(meta) if states else []) + (page_content.plan_rules(meta) if page_content else [])
 
 
+TEMPLATE_TYPES = {"reference", "process", "explanation"}  # a how-to or a child page has no fixed lines (filler of demo 4)
+
+
 def repeats(pages, meta):
     """PC-REPEAT: the same sentence of 5 words or more on more than 3 pages is filler: say it once, on the page
     where it helps (for example "Dit geldt voor: ..." on the about page). PC-HELP-SAME: the sentence that a child
@@ -358,7 +361,11 @@ def repeats(pages, meta):
         done, box = set(), False
         still = [n for n, t in p.h2 if t in STILL]  # the help route under "Lukt het nog niet?" is a fixed line
         stops = sorted(n for n, _ in p.h2)
+        place, count = None, 0
         for n, t in p.prose:
+            head = next((h for s, h in reversed(p.h2) if s < n), "")
+            if head != place:
+                place, count = head, 0
             if still and n > still[0] and not any(still[0] < s < n for s in stops):
                 continue
             if t.lstrip().startswith(":::"):
@@ -368,16 +375,20 @@ def repeats(pages, meta):
                 continue
             for s in SENTENCE.split(_plain(t)):
                 key = " ".join(w.lower() for w in _words(s))
+                count += 1
                 if len(key.split()) >= REPEAT_MIN_WORDS and key not in done:
                     done.add(key)
-                    where[key].append((p, n, s))
+                    where[key].append((p, n, s, (p.type, place, count)))
             if _is_child(p) and HELP_LINE.match(_plain(t)) and (q := HELP_QUOTE.search(t)):
                 helps[q.group(1).strip().lower()].append((p, n))
     out = []
     for key, hits in where.items():
+        spots = {h[3] for h in hits}
+        if len(spots) == 1 and next(iter(spots))[0] in TEMPLATE_TYPES and next(iter(spots))[1]:
+            continue  # a fixed line of a template: the same type, the same section, the same place (role pages)
         if len(hits) > REPEAT_MAX_PAGES:
-            p, n, s = hits[0]
-            out.append(rules.finding(p, n, "warning", "PC-REPEAT", f"'{s.strip()[:60]}' is on {len(hits)} pages: "
+            p, n, s, _ = hits[0]
+            out.append(rules.finding(p, n, "warning", "PC-REPEAT", f"'{rules.short(s, 90)}' is on {len(hits)} pages: "
                                      "say it once, where it helps, or give each page its own sentence"))
     for quote, hits in helps.items():
         if len(hits) > HELP_MAX_PAGES:

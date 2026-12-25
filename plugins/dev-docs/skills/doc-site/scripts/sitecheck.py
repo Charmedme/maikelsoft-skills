@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sitecheck: the stdlib checks A1-A42 on a built docs site (doc-site).
+"""sitecheck: the stdlib checks A1-A45 on a built docs site (doc-site).
 
 Usage:
     python3 sitecheck.py BUILD_DIR [--profile manual|developer] [--locales nl,en]
@@ -30,7 +30,8 @@ shows as a screen image (ds-figure--screen, img data-zoom) with pngcheck.py (sam
 or a cut screen crop is an error. A24 masks the confirmed labels of labels.md in the meta folder (the
 folder of plan.md) with mdxstrip.py --labels. A4 counts the tab title without " | <site title>" (og:site_name,
 else the key site_title of sitecheck.json). The paths of sitecheck.json are relative to its folder.
-A34 reads src/nav.json: when it has sections, each breadcrumb item is a link. A38 to A42 are in sitecheck_structure.py.
+A34 reads src/nav.json: when it has sections, each breadcrumb item is a link. A38 to A45 are in sitecheck_structure.py.
+Without --base, the base path is the path of the canonical link of index.html (a site under /repo/).
 Python standard library only. Exit code: 0 pass, 1 errors, 2 bad usage.
 """
 from __future__ import annotations
@@ -80,6 +81,8 @@ class Site:
                 self.pages[rel] = rules.read(f.read_text(encoding="utf-8", errors="replace"))
         if "index.html" not in self.pages:
             raise UsageError(f"no index.html in {root}: give the build folder")
+        if self.base == "/":  # the sub-path of the site URL in the canonical link of the start page (A7, A43)
+            self.base = structure.base_of(self.pages["index.html"].canonical)
         self.root_lang, self.folders = self._locales()
         self.locales = ([self.root_lang] if self.root_lang else []) + self.folders
         self.config = dict(DEFAULTS)
@@ -145,8 +148,8 @@ class Site:
             return None
         path = unquote(urljoin(self.route(rel), parts.path)) if parts.path else self.route(rel)
         fragment = unquote(parts.fragment)
-        if not path.startswith(self.base):
-            return (None, fragment)
+        if not path.startswith(self.base):  # a full URL outside the base path is another build (an other version)
+            return None if parts.netloc else (None, fragment)
         local = path[len(self.base):]
         cands = [local + "index.html"] if not local or local.endswith("/") else \
             [local, local + "/index.html", local + ".html"]
@@ -443,7 +446,7 @@ def run(args) -> tuple[list[tuple], int]:
     nav.check_ui_language(site, add)  # A37: the menu and the breadcrumb in the language of the page
     structure.check_site(site, add)  # A38 to A42: landmarks, copy buttons, overviews, tracks, the old-version banner
     source = pathlib.Path(args.source) if args.source else root.parent / "src" / "content" / "docs"
-    plan = pathlib.Path(args.plan) if args.plan else (site.cfg_dir / site.config["plan"] if site.config.get("plan") else None)
+    plan = pathlib.Path(args.plan) if args.plan else (nav.config_path(root, site.config, site.config["plan"]) if site.config.get("plan") else None)
     labels = plan.parent / "labels.md" if plan and (plan.parent / "labels.md").is_file() else None
     check_source(site, add, source if source.is_dir() else None, labels)
     check_crops(site, add, source if source.is_dir() else None)

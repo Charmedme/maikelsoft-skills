@@ -1,0 +1,28 @@
+:root { --bg: #FCFDFF; --text: #151A26; --muted: #505869; --accent: #1F4FD1; --surface: #F3F7FE; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0D1017; --text: #E6EAF0; --muted: #AAB1C0; --accent: #82A8FF; --surface: #161921; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.7 system-ui, sans-serif; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 20; padding: 8px; background: var(--bg); }
+header.top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 16px; background: var(--surface); }
+header button, header select { min-width: 32px; min-height: 32px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; }
+.brand { display: inline-block; min-height: 24px; font-weight: 700; }
+nav ul { margin: 0; padding: 8px 16px; list-style: none; }
+nav a { display: inline-block; min-height: 24px; padding: 4px 0; }
+main { max-width: 680px; margin: 0 auto; padding: 16px; }
+[id] { scroll-margin-top: 96px; }
+.menu { display: none; }
+@media (max-width: 1023px) { header .menu { display: inline-block; } nav { display: none; } nav.open { display: block; } }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { padding: 4px 8px; text-align: left; border: 1px solid var(--muted); }
+pre { overflow-x: auto; padding: 12px; background: var(--surface); border-radius: 8px; }
+figure { margin: 16px 0; }
+figure svg, main img { max-width: 100%; height: auto; }
+.cards { display: grid; gap: 12px; }
+.card { display: block; padding: 12px; color: var(--text); text-decoration: none; border: 1px solid var(--muted); border-radius: 12px; }
+dialog { color: var(--text); background: var(--bg); }
+.results a { display: inline-block; min-height: 24px; }
+@media print { header.top, nav, dialog { display: none; } main a[href^="http"]::after { content: " (" attr(href) ")"; } }

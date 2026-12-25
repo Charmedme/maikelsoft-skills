@@ -2,7 +2,7 @@
 @media print {
 	header.header, nav.sidebar, .sidebar-pane, .right-sidebar-container, starlight-toc, mobile-starlight-toc,
 	.pagination-links, .ds-meta button, site-search, starlight-theme-select, starlight-lang-select,
-	nav, .ds-breadcrumb, .expressive-code .copy {
+	nav, .ds-breadcrumb, .expressive-code .copy, .ds-version-banner {
 		display: none !important;
 	}
 	:root {

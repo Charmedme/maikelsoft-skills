@@ -19,7 +19,8 @@ REFLOW_WIDTHS = (320, 1440)  # B2: WCAG 1.4.10 at 320 px, and the desktop width 
 NAV_WIDTHS = (390, 820, 1440)
 TAB_LIMIT = 20  # Tab presses after the last focusable element before the page navigation (a sidebar of any size)
 SECTIONS = 3  # route-data.ts and site_html.py give a page navigation from 3 sections (h2)
-NAV = "mobile-starlight-toc summary, starlight-toc a, .ds-toc a, .ds-tocbar summary, .ds-outline a"  # .ds-outline: outline=inline
+NAV = ("mobile-starlight-toc summary, starlight-toc a, .ds-toc a, .ds-tocbar summary, .ds-outline a, "
+       ".ds-outline summary")  # .ds-outline: outline=inline; a long list is folded (B27)
 
 # The main column, the sidebar, and the number of section links of the page navigation (the link to the top of the
 # page does not count). B21 reads it.

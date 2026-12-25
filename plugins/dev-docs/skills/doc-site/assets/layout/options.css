@@ -45,7 +45,9 @@
 	.ds-tabs a {
 		display: flex;
 		align-items: center;
-		border-bottom: 2px solid transparent;
+		margin-block: var(--ds-space-1);
+		padding-inline: var(--ds-space-2);
+		border-radius: var(--ds-radius-control);
 		color: var(--ds-muted);
 		font-size: var(--ds-text-small);
 		font-weight: 500;
@@ -55,10 +57,22 @@
 	.ds-tabs a:hover {
 		color: var(--ds-text);
 	}
+	/* The current tab: a tint and bold text, as the active item of the sidebar. No coloured line on one side. */
 	.ds-tabs a[aria-current='true'] {
-		border-bottom-color: var(--ds-accent);
+		background: var(--ds-tab-active-bg, var(--ds-nav-active-bg, var(--ds-accent-soft)));
 		color: var(--ds-text);
 		font-weight: 650;
+	}
+	/* More tabs than the row holds: the row fades on each side that has more tabs (data-more, set by the script of the
+	   row). The row scrolls; the page does not. */
+	.ds-tabs[data-more='end'] {
+		mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+	}
+	.ds-tabs[data-more='start'] {
+		mask-image: linear-gradient(to right, transparent, #000 3rem);
+	}
+	.ds-tabs[data-more='both'] {
+		mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
 	}
 	/* The row cuts what is outside it, so the focus ring is inside the tab. */
 	.ds-tabs a:focus-visible {
@@ -130,6 +144,13 @@
 	border-radius: var(--ds-radius-block);
 	background: var(--ds-bg);
 }
+/* The open group has no box, so the active item is not a box in a box. */
+.sidebar-content .top-level > li:has(> details[open]),
+.ds-sidebar .top-level > li:has([aria-current='page']) {
+	padding-inline: 0;
+	border-color: transparent;
+	background: transparent;
+}
 
 /* @option outline=inline: the page navigation is a list under the title of the page, and there is no column on the right */
 :root {
@@ -168,6 +189,11 @@
 	font-size: var(--ds-text-xs);
 	font-weight: 650;
 	color: var(--ds-muted);
+}
+.ds-outline__fold > summary {
+	margin: 0;
+	padding-block: var(--ds-space-2);
+	cursor: pointer;
 }
 .ds-outline ol {
 	margin: 0;
@@ -222,7 +248,7 @@ body {
 .sidebar-content a, .ds-sidebar a {
 	padding-block: 0.5rem;
 }
-.ds-body > :is(h2, .sl-heading-wrapper.level-h2), .sl-markdown-content > .sl-heading-wrapper.level-h2 {
+.ds-body > :is(h2, .ds-heading--h2), .sl-markdown-content > .sl-heading-wrapper.level-h2 {
 	margin-top: var(--ds-space-16);
 }
 
@@ -247,7 +273,7 @@ body {
 	box-shadow: none;
 }
 .ds-start-hero .ds-search-box, .ds-hero .ds-searchbtn {
-	max-width: var(--ds-measure);
+	max-width: var(--ds-hero-search-width, var(--ds-measure)); /* a variant can give none: as wide as the cards */
 	min-height: 4rem;
 	font-size: var(--ds-text-lead);
 }

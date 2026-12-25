@@ -200,7 +200,8 @@ class Pages(SiteCase):
         self.assertIn('<picture class="ds-figure__light"><source media="(min-width: 72rem)" '
                       'srcset="/taken/img/flow-wide-light.svg" width="680" height="200">', b)
         self.assertIn('src="/taken/img/flow-narrow-dark.svg"', b)
-        self.assertIn('width="340" height="200" loading="eager"', b)
+        self.assertIn('width="340" height="200" style="--ds-natural: 340px" loading="eager"', b)
+        self.assertIn('class="ds-figure ds-figure--pair ds-figure--diagram" data-scroll-figure', b)  # the frame scrolls (B3)
         self.assertTrue((self.out / "dist" / "taken" / "img" / "flow-wide-dark.svg").is_file())
 
     def test_table_and_code(self):

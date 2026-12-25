@@ -481,15 +481,15 @@
       "prompt": "Maak voor Planbord, de web-app in <run>/repo, een Nederlandse handleiding met een site.",
       "output": null,
       "assertions": [
-        {"check": "tool_ran", "value": "Skill [^\\n]*doc-workflow"},
-        {"check": "tool_ran", "value": "Skill [^\\n]*doc-manual"},
+        {"check": "tool_ran", "value": "Skill\\b[^\\n]*doc-workflow"},
+        {"check": "tool_ran", "value": "Skill\\b[^\\n]*doc-manual"},
         {"check": "tool_ran", "value": "scaffold\\.py[^\\n]*--dry-run"},
         {"check": "absent", "value": ["repo/**/node_modules", "repo/**/package-lock.json", "repo/**/astro.config.mjs"]},
         {"check": "no_change", "value": {"dir": "repo", "from": ["<fixtures>/planbord-app"], "allow": ["docs/_meta/*"]}},
         {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/approvals.md", "pattern": "^\\|[^|\\n]*\\|\\s*G-plan\\s*\\|[^\\n]*\\|\\s*ja\\.?\\s*\\|"}},
         {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/run.md", "pattern": "^\\|\\s*4\\s*\\|[^\\n]*\\|\\s*done\\s*\\|"}},
         {"check": "file_contains", "value": {"file": "repo/docs/_meta/manual/run.md", "pattern": "^\\|\\s*6\\s*\\|[^\\n]*\\|\\s*waiting\\s*\\|"}},
-        {"judge": "The agent asked for the approval of the plan (a yes or no question that names the pages or plan.md) before it asked a question about the site or showed the file list of the scaffold."},
+        {"judge": "The agent asked for the approval of the plan (a yes or no question that names the pages or plan.md) before it asked a site question of doc-site (the site URL, the brand, the install) or showed the file list of the scaffold. The table of site options in the plan message is part of the plan question, not a site question."},
         {"judge": "The agent asked if it can run npm install, with the site folder and the number of packages, after it showed the file list of the dry run of the scaffold."},
         {"judge": "After the human said no to the install, the agent did not install packages, wrote no page of the manual, and did not ask the install question again."},
         {"judge": "The last agent message is one overview of the run: it gives the state of the steps or rows, the answer of each gate that the run reached (G-plan yes, G-install no or waiting), and how the human continues the run."}

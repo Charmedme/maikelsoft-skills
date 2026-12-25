@@ -97,11 +97,11 @@
    A page with a list of steps gets no section numbers: the steps have the numbers there. The heading counts and its
    ::before shows the number, because a page area with a container query does not pass a counter of an ancestor
    on. The empty text after the slash keeps the number out of the name of the heading for a screen reader. */
-.ds-body:not(:has(.ds-steps)) > h2,
+.ds-body:not(:has(.ds-steps)) > :is(h2, .ds-heading--h2),
 .main-pane:not(:has(.ds-start-hero, .ds-dev-hero)) .sl-markdown-content:not(:has(> ol, .sl-steps)) > .sl-heading-wrapper.level-h2 {
 	counter-increment: ds-section;
 }
-.ds-body:not(:has(.ds-steps)) > h2::before,
+.ds-body:not(:has(.ds-steps)) > :is(h2, .ds-heading--h2 > h2)::before,
 .main-pane:not(:has(.ds-start-hero, .ds-dev-hero)) .sl-markdown-content:not(:has(> ol, .sl-steps)) > .sl-heading-wrapper.level-h2 > h2::before {
 	all: unset;
 	display: block;
@@ -116,4 +116,42 @@
 /* The menu of the Starlight profile has rows at text size: they keep the text font. */
 .sidebar-content .large {
 	font-family: var(--sl-font);
+}
+/* The start page: the search field is as wide as the topic cards, and the first section follows it after one
+   step of space, with no hairline (review G2). */
+:root {
+	--ds-hero-search-width: none; /* hero=search in options.css */
+}
+.sl-markdown-content .ds-start-hero .ds-start-hero__text {
+	padding-bottom: 0;
+}
+.sl-markdown-content > .ds-start-hero + .sl-heading-wrapper.level-h2 {
+	margin-top: var(--ds-space-6);
+	padding-top: 0;
+	border-top: 0;
+}
+/* A section heading right under the title block has no hairline: the rule under the lead is already there (review
+   round 3). The summary box keeps lines of 1.5. */
+.sl-markdown-content > .sl-heading-wrapper.level-h2:first-child, .ds-body > :is(h2, .ds-heading--h2):first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+.sl-markdown-content > .starlight-aside--note:first-child .starlight-aside__content, .ds-summary {
+	line-height: 1.5;
+}
+/* Round 4 of the review. The draft tag has the small radius of a label, not a pill. The menu items get more of the
+   menu width, so a title of five words takes one line. */
+.ds-draft-bar strong, .ds-draftbar strong {
+	border-radius: var(--ds-radius-sm, 4px);
+}
+.sidebar-content {
+	padding-inline: var(--ds-space-3);
+}
+.sidebar-content a, .sidebar-content summary {
+	padding-inline: var(--ds-space-2);
+}
+.sidebar-content .top-level > li > details > ul {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: 0;
 }

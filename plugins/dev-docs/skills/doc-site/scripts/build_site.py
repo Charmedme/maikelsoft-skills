@@ -25,7 +25,7 @@ warning, and a blockquote callout ("> **Let op**") renders as a callout. One war
 front matter field gives the count of pages. images.md of --meta (kind screenshot or mockup) marks a screen
 image; without a row, a name with -2x or @2x, or a screenshots/ folder, marks it.
 Needs scaffold_pages.py, scaffold_plan.py, sitetokens.py, site_markdown.py, site_search.py, site_html.py,
-site_theme.py, sitecheck_rules.py, and foreignset.py in its folder. Exit code: 0 built, 1 a missing image, a
+site_theme.py, site_build_meta.py, sitecheck_rules.py, and foreignset.py in its folder. Exit code: 0 built, 1 a missing image, a
 font file that does not match, or a page without a title and an H1, 2 bad usage or a failed contrast ratio.
 """
 from __future__ import annotations
@@ -53,6 +53,8 @@ import site_theme as theme  # noqa: E402
 import sitetokens  # noqa: E402
 import site_variant as svariant  # noqa: E402
 import foreignset  # noqa: E402
+import site_build_meta as meta_files  # noqa: E402
+from site_build_meta import news_of, neighbours, pages_by, tokens_css, write_meta  # noqa: E402
 from sitecheck_rules import TYPES  # noqa: E402  (the types of page-types.md, check A19)
 
 ASSETS = HERE.parent / "assets"
@@ -155,8 +157,11 @@ def read_set(args) -> tuple[dict[str, Page], list[dict], dict]:
     pages[args.start_rel].route = "/"
     routes = {p.route: p for p in pages.values()}
     plan_file = args.meta / "plan.md" if args.meta and (args.meta / "plan.md").is_file() else None
+    tracks = {}
     if plan_file:
-        groups, data = plan.sidebar(plan.rows(plan_file.read_text(encoding="utf-8")), min_group=0)
+        rows = plan.rows(plan_file.read_text(encoding="utf-8"))
+        groups, data = plan.sidebar(rows, min_group=0)
+        tracks = plan.track_steps(rows)
     else:  # one group for each section folder of the profile, then the other folders
         groups, data = [], {"readers": {}, "planned": []}
         folders = [(f[args.lang], nl if args.lang == "nl" else en) for f, nl, en in sp.SECTIONS[args.profile]]
@@ -171,7 +176,9 @@ def read_set(args) -> tuple[dict[str, Page], list[dict], dict]:
                       for i in g["items"] if i["link"] in routes]
     groups = [g for g in groups if g["items"]]
     data["planned"] = [i["link"] for g in groups for i in g["items"]]
-    return pages, groups, {**data, "plan": plan_file}
+    tracks = {k: v for k, v in tracks.items() if k in routes}
+    version = plan.version_info(args.meta, args.site_url, args.version)
+    return pages, groups, {**data, "plan": plan_file, "tracks": tracks, "version": version}
 
 
 def assets_for(args, page: Page, dist: pathlib.Path, missing: list[str], kinds: dict | None = None):
@@ -231,19 +238,6 @@ def link_for(args, page: Page):
     return link
 
 
-def news_of(pages: dict) -> list[tuple[str, str, str]]:
-    """The last 3 entries of the what's new page: (heading, first sentence, link)."""
-    page = next((p for p in pages.values() if p.front.get("type") in ("whats-new", "changelog")), None)
-    if page is None:
-        return []
-    out = []
-    for m in re.finditer(r"^##\s+(.+)\n+(.+)", page.md, re.MULTILINE):
-        text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(2)).replace("**", "").replace("\x60", "").strip()
-        first = re.split(r"(?<=[.!?])\s", text)[0].rstrip(".")
-        out.append((m.group(1).strip(), first, page.route + "#" + smd.slug(m.group(1))))
-    return out[:3]
-
-
 class FontError(Exception):
     pass
 
@@ -292,17 +286,6 @@ def samples(args) -> None:
     args.pages, args.meta, args.drafts = tmp / "pages", tmp / "meta", True
 
 
-def neighbours(groups: list[dict], readers: dict, route: str):
-    """Previous and next in the order of the sidebar, inside the pages of one reader (a child or an adult)."""
-    group_of = {i["link"]: g["label"] for g in groups for i in g["items"]}
-    if route not in group_of:
-        return None, None, ""
-    child = readers.get(group_of[route]) == "child"
-    order = [(i["link"], i["label"]) for g in groups for i in g["items"] if (readers.get(g["label"]) == "child") == child]
-    k = [r for r, _ in order].index(route)
-    return (order[k - 1] if k else None), (order[k + 1] if k + 1 < len(order) else None), group_of[route]
-
-
 def build(args) -> tuple[int, list[str]]:
     """Build the site into args.out. Return (exit code, report lines)."""
     s = sh.STRINGS[args.lang]
@@ -348,7 +331,8 @@ def build(args) -> tuple[int, list[str]]:
     words = index.title.split()
     product = args.product or (words[0] if len(words) == 2 and words[1].lower() in ("handleiding", "manual", "docs") else "")
     site = {"title": args.title or index.title, "product": product, "url": args.site_url, "version": args.version,
-            "report_url": args.report_url, "outline": options["outline"]}
+            "report_url": args.report_url, "outline": options["outline"], "tracks": nav["tracks"], "old": nav["version"],
+            "version_links": plan.version_links(args.meta)}
     kinds: dict[str, str] = {}
     screen = lambda url: kinds[url] in SCREEN_KINDS if kinds.get(url) else smd.is_screen(url)  # noqa: E731
     for page in pages.values():
@@ -359,6 +343,7 @@ def build(args) -> tuple[int, list[str]]:
     entries, sitemap = [], []
     for page in pages.values():
         prev, nxt, group = neighbours(groups, nav["readers"], page.route)
+        nxt = meta_files.track_next(nxt, nav["tracks"], page.route, {i["link"]: i["label"] for g in groups for i in g["items"]})
         start = page is index
         body = sh.start_body(s, site, page, groups, news_of(pages)) if start else \
             sh.doc_body(s, site, page, group, prev and (pages_by(pages, prev[0]), prev[1]),
@@ -376,13 +361,17 @@ def build(args) -> tuple[int, list[str]]:
         plain = re.sub(r"</?(?:strong|em|code|a|kbd|span|mark|b|i|small)\b[^>]*>", "", page.html if not start else body)
         plain = re.sub(r"<[^>]+>", " ", plain)
         entries.append(search.page_entry(page.route, page.title, page.front.get("search_terms", ""),
-                                         " ".join(t for _, t, _ in page.headings), html.unescape(plain)))
+                                         " ".join(t for _, t, _ in page.headings), html.unescape(plain),
+                                         s["home"] if start else group))
         sitemap.append(site["url"].rstrip("/") + page.route)
     tasks = [x for c in start_data["cards"] for x in c["links"]]
     (dist / "404.html").write_text(sh.shell(args.lang, s, site, "/404.html", sh.not_found_body(s, site, tasks),
                                             sh.sidebar(groups, ""), f"{s['nf_title']} | {site['title']}",
                                             s["nf_desc"], {}, sh.tabs(groups, "", site["title"]) if tabbed else ""), encoding="utf-8")
     (dist / "pagefind").mkdir()
+    meta_dir = pathlib.Path(args.meta) if args.meta else None  # the synonyms of the set, as in src/search.json of Starlight
+    words = json.loads(plan.search_json(HERE.parent / "assets" / "base" / "src" / "search.json", meta_dir))
+    search.add_synonyms(entries, words.get("synonyms", {}).get(args.lang, {}))
     (dist / "pagefind" / "pagefind-entry.json").write_text(search.entry_json(args.lang, len(entries)), encoding="utf-8")
     (dist / "pagefind" / "index.json").write_text(json.dumps(entries, ensure_ascii=False, separators=(",", ":")),
                                                   encoding="utf-8")
@@ -396,6 +385,7 @@ def build(args) -> tuple[int, list[str]]:
     (dist / "favicon.svg").write_text(FAVICON.replace("{a}", mark.get("brand", mark["accent"])).replace("#fff", mark.get("on-brand", "#fff")),
                                       encoding="utf-8")
     write_meta(args, themes, groups, nav, site["title"])
+    meta_files.rebase(dist, meta_files.base_path(args.site_url))  # a site URL with a sub-path (A43)
     if start_data["cards"] and not 8 <= plan.task_count(start_data) <= 12:
         notes.append("note: the start page has fewer than 8 or more than 12 tasks (site-rules.md, section 8)")
     if len(entries) > 60:
@@ -404,47 +394,6 @@ def build(args) -> tuple[int, list[str]]:
     lines.append(f"build_site: {len(entries)} pages, {len(groups)} sidebar groups, search index of {len(entries)} "
                  f"pages | {dist}")
     return (1 if missing else 0), lines
-
-
-def pages_by(pages: dict, route: str):
-    return next(p for p in pages.values() if p.route == route)
-
-
-def site_path(path: pathlib.Path, out: pathlib.Path) -> str:
-    """A path for sitecheck.json: relative to the site folder (--out, the folder of sitecheck.json), or absolute
-    when the two folders have no common folder below the root."""
-    a, b = path.resolve(), out.resolve()
-    common = pathlib.Path(os.path.commonpath([a, b]))
-    return os.path.relpath(a, b).replace(os.sep, "/") if common != pathlib.Path(common.anchor) else a.as_posix()
-
-
-def tokens_css(args, themes: dict) -> str:
-    """tokens.css of the base design, or of the variant of --variant."""
-    if args.variant:
-        return svariant.tokens_css(args.variant, args.profile, args.design)
-    return sitetokens.tokens_css(themes, args.profile, "inter", args.design)
-
-
-def write_meta(args, themes: dict, groups: list[dict], nav: dict, title: str = "") -> None:
-    """nav.json, sitecheck.json (the keys of build_site.py; other keys stay), tokens.css, and tokens.json.
-    The paths in sitecheck.json are relative to its folder (site_path)."""
-    out = args.out
-    data = {"groups": groups, "readers": nav["readers"], "planned": nav["planned"]}
-    (out / "nav.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    cfg_file = out / "sitecheck.json"
-    cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.is_file() else {"exclude": {}}
-    if title:
-        cfg["site_title"] = title  # A4 counts the page part of the tab title, before " | <site title>"
-    if nav["plan"]:
-        cfg["plan"] = site_path(nav["plan"], out)
-        cfg["templates"] = plan.templates(plan.rows(nav["plan"].read_text(encoding="utf-8")))
-        task_test = nav["plan"].parent / "task-test.md"
-        if task_test.is_file():
-            cfg["task_test"] = site_path(task_test, out)
-    cfg_file.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (out / "tokens.css").write_text(tokens_css(args, themes), encoding="utf-8")
-    data = svariant.tokens_json(args.variant, args.profile) if args.variant else sitetokens.tokens_json(themes, args.profile, "inter", args.design)
-    (out / "tokens.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def parse_args(argv):

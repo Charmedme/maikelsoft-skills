@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sitebrowse: the browser checks B1-B26 on a built docs site (doc-site).
+"""sitebrowse: the browser checks B1-B29 on a built docs site (doc-site).
 
 Usage:
     python3 sitebrowse.py BUILD_DIR [--url URL] [--profile manual|developer] [--config sitecheck.json]
@@ -15,7 +15,8 @@ search term of a page (meta search-terms) and each search word of the question s
 whole questions and the synonyms of src/search.json in the search box. B7, B16, and B17 are in
 sitebrowse_search.py. B13 writes to --out (default: screenshots/ of the site). B18 checks that each screen image shows whole. B21 (the page
 navigation) is in sitebrowse_layout.py; B20, B22, and B23 (the layout system) are in sitebrowse_sweep.py; B24 to B26 (the chrome budget)
-and the Tab stops of B5 are in sitebrowse_chrome.py. B12 uses Lighthouse when found,
+and the Tab stops of B5 are in sitebrowse_chrome.py; B27 to B29, the 44 px warning of B8, and the server (also under
+the sub-path of the site URL) are in sitebrowse_page.py. B12 uses Lighthouse when found,
 else it measures LCP and CLS in Chromium with a slow network and CPU.
 B2 checks 320 and 1440 px, and B14 also the hero height at 1440 px. Paths of sitecheck.json are relative to its folder.
 Exit code: 0 pass, 1 errors, 2 bad usage, 3 Playwright or Chromium missing, or axe-core with B1.
@@ -40,6 +41,7 @@ sys.path.insert(0, str(HERE))
 import sitebrowse_js  # noqa: E402
 from sitebrowse_layout import b2_reflow, b3_diagrams, b21_page_nav  # noqa: E402
 from sitebrowse_chrome import b24_header, b25_sticky, b26_cover, tab_stops  # noqa: E402
+from sitebrowse_page import b27_first_screen, b28_headings, b29_api_panes, serve, target_warnings  # noqa: E402
 from sitebrowse_sweep import b20_edges, b22_measure, b23_sweep, sweep_sheets  # noqa: E402
 from sitebrowse_search import b16_terms, b17_sentences, b7_search  # noqa: E402
 import sitecheck_nav as nav  # noqa: E402
@@ -160,6 +162,7 @@ def b8_targets(run: Run):
             for item in pg.evaluate(JS["targets"])[:5]:
                 run.add(route, "error", "B8", f"At {width} px a target is smaller than 24 x 24 px: {item}")
         ctx.close()
+    target_warnings(run)
 
 
 def b9_spacing(run: Run):
@@ -326,7 +329,9 @@ def b18_whole(run: Run):
 BARS = ("() => [...document.querySelectorAll('body *')].filter((e) => { const s = getComputedStyle(e);"
         " const w = ['Top', 'Right', 'Bottom', 'Left'].map((k) => parseFloat(s['border' + k + 'Width']) || 0);"
         " const r = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'].some((k) => parseFloat(s['border' + k + 'Radius']) > 0);"
-        " return r && Math.max(...w) > 1 && new Set(w).size > 1 && e.getClientRects().length; })"
+        " const sh = s.boxShadow.split(/,(?![^()]*\\))/).some((p) => /inset/.test(p) && (p.replace(/\\([^()]*\\)/g, '')"
+        ".match(/-?[\\d.]+px/g) || []).slice(0, 2).some((n) => Math.abs(parseFloat(n)) > 1));"
+        " return r && (sh || (Math.max(...w) > 1 && new Set(w).size > 1)) && e.getClientRects().length; })"
         ".slice(0, 5).map((e) => e.tagName.toLowerCase() + '.' + [...e.classList].join('.'))")
 
 
@@ -345,18 +350,8 @@ def b19_bars(run: Run):
 CHECKS = {f"B{i}": f for i, f in enumerate([b1_axe, b2_reflow, b3_diagrams, b4_contrast, b5_keyboard, b6_menu, b7_search,
                                             b8_targets, b9_spacing, b10_print, b11_theme, b12_speed, b13_screens, b14_start,
                                             b15_tables, b16_terms, b17_sentences, b18_whole, b19_bars, b20_edges,
-                                            b21_page_nav, b22_measure, b23_sweep, b24_header, b25_sticky, b26_cover], 1)}
-
-
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    log_message = staticmethod(lambda *args: None)  # no log line for each request
-
-
-def serve(root: pathlib.Path) -> tuple[http.server.ThreadingHTTPServer, str]:
-    """Serve the build folder on a free local port. Return the server and its URL."""
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, f"http://127.0.0.1:{server.server_address[1]}"
+                                            b21_page_nav, b22_measure, b23_sweep, b24_header, b25_sticky, b26_cover,
+                                            b27_first_screen, b28_headings, b29_api_panes], 1)}
 
 
 def find_axe(args, root: pathlib.Path) -> pathlib.Path | None:
@@ -464,7 +459,7 @@ def main(argv=None) -> int:
                     print(f"sitebrowse: Chromium does not start: {str(e).splitlines()[0]}. {INSTALL}", file=sys.stderr)
                     return 3
             run = Run(args, browser, base, routes, cfg, axe.read_text(encoding="utf-8") if axe else "")
-            run.sizes = sizes
+            run.sizes, run.kinds = sizes, kinds
             run.templates = ["/" + t.lstrip("/") for t in cfg.get("templates", [])] or default_templates(root, routes, kinds)
             run.terms = site_pages.terms
             run.task_search = nav.task_searches(root, cfg, args.task_test)
@@ -488,7 +483,7 @@ def main(argv=None) -> int:
     else:
         for route, line, sev, rule, msg in found:
             print(f"{route}: {sev.upper()} {rule} {msg}")
-        print(f"sitebrowse: {sum(f[2] == 'error' for f in found)} errors | pages={len(routes)} checks={','.join(checks)}")
+        print(f"sitebrowse: {sum(f[2] == 'error' for f in found)} errors | pages={len(routes)} (no 404.html, no redirect) checks={','.join(checks)}")
     return 1 if any(f[2] == "error" for f in found) else 0
 
 

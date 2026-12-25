@@ -142,7 +142,7 @@ Each variant has its own structure. The key `layout` in `$extensions` of `tokens
 - **Character.** Bold and structured. A dark navy header band, square corners, flat grey layers, and one strong azure blue.
 - **Best for.** Enterprise products, an admin manual, reference pages with many tables.
 - **Colour.** White page with two grey layers. The header is navy in both themes, and the roles change inside it, so each control keeps its contrast. A blue rule closes the header.
-- **Shape.** Radius 0. No shadow. The active page in the menu has a tint, bold text, and a straight line under it. The label of a callout is a filled tag in the status colour. The step numbers are dark squares. A table has a grey header row.
+- **Shape.** Radius 0. No shadow. The active page in the menu and the current section tab have a tint and bold text, and no coloured line. The label of a callout is a filled tag in the status colour. The step numbers are dark squares. A table has a grey header row.
 - **Fonts.** Public Sans (text, headings, interface), Source Code Pro (code). All OFL-1.1.
 - **Contrast.** 156 pairs pass. Light: text 18.9:1, muted text 6.6:1 or more, accent 4.6:1 or more. Dark: text 16.7:1, muted text 7.6:1 or more, accent 6.4:1 or more. Header: text 7:1 or more on the band.
 

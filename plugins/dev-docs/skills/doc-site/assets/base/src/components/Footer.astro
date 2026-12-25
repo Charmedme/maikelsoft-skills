@@ -1,15 +1,19 @@
 ---
 // Footer: previous and next as cards (inside the pages of one reader, route-data.ts), then the
-// version and the error link, each only when the site has a real value (site.json).
+// version and the error link, each only when the site has a real value (site.json). With 2 live versions or more and
+// the key version_links of style.md, the version picker: a list of links to the build of each version (nav.json).
 // The script gives each zoomable image (data-zoom) a dialog with the full image.
 import Pagination from '@astrojs/starlight/components/Pagination.astro';
 import ZoomIn from '@lucide/astro/icons/zoom-in';
 import site from '../site.json';
+import nav from '../nav.json';
 
 const route = Astro.locals.starlightRoute;
 const data = route.entry.data as Record<string, any>;
 const t = Astro.locals.t;
-const facts = Boolean(site.version || site.report_url);
+const versions = ((nav as { versions?: { label: string; url: string }[] }).versions ?? []);
+const own = (site as { url?: string }).url?.replace(/\/$/, '') ?? Astro.site?.href.replace(/\/$/, '');
+const facts = Boolean(site.version || site.report_url || versions.length > 1);
 ---
 
 <script>
@@ -37,6 +41,13 @@ const facts = Boolean(site.version || site.report_url);
 		});
 	}
 	zoom?.addEventListener('click', () => zoom.close());
+	// A long sidebar (open groups): the current page is in view on load, not under the first screen of the sidebar.
+	const current = document.querySelector<HTMLElement>('.sidebar-content [aria-current="page"]');
+	const pane = current?.closest<HTMLElement>('.sidebar-pane');
+	if (current && pane && pane.scrollHeight > pane.clientHeight) {
+		const box = pane.getBoundingClientRect(), item = current.getBoundingClientRect();
+		if (item.bottom > box.bottom || item.top < box.top) pane.scrollTop += item.top - box.top - box.height / 3;
+	}
 </script>
 
 <footer class="ds-footer-wrap">
@@ -45,6 +56,12 @@ const facts = Boolean(site.version || site.report_url);
 		<div class="ds-site-footer">
 			{site.version && <dl><div><dt>{t('ds.version')}:</dt><dd>{site.version}</dd></div></dl>}
 			{site.report_url && <a href={site.report_url}>{t('ds.report')}</a>}
+			{versions.length > 1 && (
+				<nav class="ds-versions" aria-label={t('ds.versions')}>
+					<span aria-hidden="true">{t('ds.versions')}:</span>
+					<ul>{versions.map((v) => <li><a href={v.url} aria-current={v.url.replace(/\/$/, '') === own ? 'page' : undefined}>{v.label}</a></li>)}</ul>
+				</nav>
+			)}
 		</div>
 	)}
 	<template class="ds-zoom-sign"><span class="ds-zoom__icon" aria-hidden="true"><ZoomIn size={18} aria-hidden="true" /></span></template>

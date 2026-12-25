@@ -26,7 +26,9 @@ A project that allows no Node toolchain gets the static profile (next section). 
 
 ## The static profile (no Node)
 
-`build_site.py` needs `site_markdown.py`, `site_html.py`, `site_search.py`, `site_theme.py`, `scaffold_pages.py`, `scaffold_plan.py`, `sitetokens.py`, `sitecheck_rules.py`, and `foreignset.py` in its folder, and the `assets/` folder. It writes `dist/`, `nav.json`, `sitecheck.json`, `tokens.css`, and `tokens.json` into `--out`. It replaces a `dist/` of another tool only with `--force`. `--samples` builds the sample manual for a visual review. For the visual review of step 7, use `--drafts` instead of `DOCS_SHOW_DRAFTS=1`.
+`build_site.py` needs `site_markdown.py`, `site_html.py`, `site_search.py`, `site_theme.py`, `site_build_meta.py`, `scaffold_pages.py`, `scaffold_plan.py`, `sitetokens.py`, `sitecheck_rules.py`, and `foreignset.py` in its folder, and the `assets/` folder. It writes `dist/`, `nav.json`, `sitecheck.json`, `tokens.css`, and `tokens.json` into `--out`. It replaces a `dist/` of another tool only with `--force`. For the visual review of step 7, use `--drafts` instead of `DOCS_SHOW_DRAFTS=1`.
+
+`--samples` builds the sample manual for a visual review. Its pages, with the sample start page `index.md`, go into `sample-set/pages/` of `--out`. Its `plan.md` goes into `sample-set/meta/`. So `sitecheck.py` finds the source next to `dist/`.
 
 `scripts/build_site.py` builds the site with the Python standard library only: no `npm install`, no `node_modules/`. Choose it only when all of these are true. Else choose Starlight, because it has more parts and an upgrade path.
 
@@ -45,6 +47,12 @@ The site has the design system of `site-rules.md`: the tokens of `sitetokens.py`
 | Screen images | `docs-html.mjs` | `ds-figure--screen` for a row of `images.md` with kind `screenshot` or `mockup`. Without a row: a name with `-2x` or `@2x`, or a `screenshots/` folder. An illustration gets no screen frame, and A32 skips it |
 | Fonts | npm packages | `--fonts DIR` with the woff2 files of the font pins of `versions.json` (8 files of 4 packages). The script checks the SHA-256 of `assets/versions.json`. Without `--fonts`, the site shows the fallback face |
 | Draft pages | `DOCS_SHOW_DRAFTS=1` | `--drafts` |
+| Track and versions | `PageTitle.astro` and `Footer.astro` | The same parts from `site_html.py`. A track has the step label "Stap 2 van 3" and a numbered sidebar group (A41). An old build has the banner (A42), and the footer has the version picker |
+| Search result row | `src/pagefind-ui.mjs` | `site.js`: the path of the page (its section) above the title and the snippet (B7) |
+| Section tabs (`header=tabs`) | `Header.astro` | `site_html.tabs`: one Tab stop with the arrow keys, Home, and End. With more tabs than the row holds, the row scrolls, the current tab is in view, and each side with more tabs fades |
+| Layout options and density | `src/styles/structure.css` | `site.css`. The margins and gaps of the rules use the space tokens, so the option `density` changes them as in Starlight |
+| Heading links | Starlight | `site_markdown.py` (A45) |
+| Site under a sub-path | `base` of `astro.config.mjs` | Each root-absolute URL of the build goes under the path of `--site-url` (A43) |
 
 To get the font files without Node, download the package archives of the font pins of `assets/versions.json` from the npm registry. Then give `--fonts fonts`. `build_site.py` checks the SHA-256 of each file:
 
@@ -99,6 +107,10 @@ In Check mode, these rows cannot pass on a foreign set. Report them as "not in s
 
 The pronoun of the Dutch start page comes from `pronoun` in `style.md`. `scaffold.py` reads it from `--meta`, or takes `--pronoun je|u`.
 
+Two facts of the Starlight profile:
+- Astro 7 renders Markdown with Sätteri, which runs no rehype plugin. `src/docs-html.mjs` of the site rewrites the built HTML after the build. It removes the HTML comments, makes the tables and the screen images, and loads the first image eager.
+- `--font atkinson` stops with exit 2 until `assets/versions.json` has its pin.
+
 ## Navigation and start page from the set
 
 `scaffold.py --meta docs/_meta/<set>` reads `plan.md` and `index.md` of the set. So the site follows the set, not the folders.
@@ -108,7 +120,8 @@ The pronoun of the Dutch start page comes from `pronoun` in `style.md`. `scaffol
 - **Readers.** A section with `reader: child` ("Voor kinderen") is a group of its own. `src/nav.json` names it, and previous and next stay inside the pages of one reader.
 - **New pages.** A link of `plan.md` without a page yet gets no sidebar entry. After a change of `plan.md`, `index.md`, or the Terms of `style.md`, run `scaffold.py --meta-only`. It keeps the fixes of the site.
 - **Start page.** `index.md` gives the title, the lead line, the hero image, one card for each audience with its tasks, and the help line (`site-rules.md`, section 8). Without `index.md`, the cards come from the how-to pages of `plan.md`.
-- **Tracks and versions.** `src/nav.json` gets the step of each page of a track (`tracks`). An old build gets `version` in `src/nav.json` and `sitecheck.json`: `live_versions` is 2 or more, and `latest_url` is another build than `--site-url`.
+- **Tracks and versions.** `src/nav.json` gets the step of each page of a track (`tracks`). The sidebar shows the step number in front of each page of the track. An old build gets `version` in `src/nav.json` and `sitecheck.json`: `live_versions` is 2 or more, and `latest_url` is another build than `--site-url`.
+- **Version picker.** With `live_versions` 2 or more, the key `version_links` of `style.md` gives the build of each live version: `2.0 https://docs.example.com/, 1.0 https://docs.example.com/1.0/`. The footer of each page lists these links, and the version of this build is bold. Each version is a build of its own at its own URL.
 - **Checks.** `sitecheck.json` gets `plan`, `task_test`, and the screenshot `templates`. A29 checks the sidebar order, and B16 checks the search words.
 
 Without `plan.md`, the scaffold makes one group for each section folder that has pages, in the order below.
@@ -128,8 +141,8 @@ Ask the open questions in one message, each with the recommended answer. Take an
 | Languages and the source language | `languages` and `source_language` of `style.md` | `--lang nl|en|both`, `--source` |
 | Dutch pronoun | `pronoun` of `style.md`, else `je` | `--pronoun` |
 | Public or internal | Public | The report: an internal site needs a host with sign-in, which the person sets up at the deploy |
-| Versions | One version (`live_versions` 1). Versions only when two major versions are live. Then `latest_url` names the build of the newest version | `live_versions` and `latest_url` in Decisions. An old build shows the banner (A42) |
-| Tracks | A track for 3 tutorials or more in a row in one section, unless the owner says no | The column `track` of `plan.md`. The site shows "Stap 2 van 3" (A41) |
+| Versions | One version (`live_versions` 1). Versions only when two major versions are live. Then `latest_url` names the build of the newest version, and `version_links` the build of each version | `live_versions`, `latest_url`, and `version_links` in Decisions. An old build shows the banner (A42), and each build the version picker |
+| Tracks | A track for 3 tutorials or more in a row in one section, unless the owner says no | The report, for `doc-manual`: `plan.md` belongs to `doc-manual`. In a `doc-workflow` run, G-plan has the answer. The site shows "Stap 2 van 3" (A41) |
 | Overview cards | One sentence for each child page, and a count on a group of 5 pages or more. No question: the descriptions of the pages give the text | The descriptions in the front matter (A40) |
 | Code tabs, Markdown actions, feedback | `sdk_languages` for developer docs with SDK pages, `markdown_actions` `yes` for developer docs, `feedback_endpoint` `none` | Decisions of `style.md`. A vote needs an endpoint on the host of the site (A27) |
 | Brand colour | The accent of `DESIGN.md` or `tokens.json`, else #1F4FD1 | `accent` in Design, `--accent` |

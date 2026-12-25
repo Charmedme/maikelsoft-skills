@@ -51,7 +51,7 @@ python3 <skill folder>/scripts/mdxstrip.py --no-tables docs/_meta/<set>/style.md
 
 ### Step 3: ask once
 
-Put each open decision in one message. Give each decision a number, the recommended answer of `style-template.md`, and the reason in one line. This is an example:
+Put each open decision in one message. Give each decision a number, the recommended answer of `style-template.md`, and the reason in one line. Ask no question of `doc-site`: the site URL, the brand, the host, and public or internal. In a workflow call, `doc-site` asks them in row 5, after G-plan (eval 32: a site question came before the plan). This is an example:
 
 ```text
 1. Language of the pages: nl and en, source nl (recommended, the UI has both).
@@ -178,7 +178,7 @@ The report has these parts, in this order:
 Do steps 1, 2, 7, and 8. Change no file, and ask no gate question. In this mode, the steps have other done-when tests:
 
 - Step 2: each fact has a source, or a finding in the report. Write no row in `facts.md`.
-- Step 7: each page has its checker lines in the report. Do not fix.
+- Step 7: each page has its checker lines in the report. Do not fix. With a `plan.md`, also run `pagecheck.py --plan`: it reads the order of the plan (PC-PLAN-ORDER) and the coverage. It changes no file.
 - Step 8: each reviewer ran as its own agent, and has a verdict in the report, not in `verify.md`. Its reply file is in a temporary folder outside the repository.
 
 Give each finding as: location, rule (a PC, DR, or doccheck rule ID, or a lesson number), problem, fix. End with the Audit table.
@@ -192,6 +192,8 @@ A foreign set is a doc set that this skill did not make. It has other front-matt
 **Review of a foreign set.** Run the page run with `--no-meta --summary`. The script builds a default meta in memory and writes no file. That meta gives the language of the pages, a plan row for each page, and an image row for each image. Its `labels.md` is empty. The plan, label, question-set, and release rules are not in scope, and the report says so.
 
 PC-CODE-NAME and PC-CASE know no brand name without `names`: treat each such finding as a question, not a fault.
+
+For the full list of one rule, give `--max-per-rule 20` instead of `--summary`. A key that is missing on 4 pages or more gives one PC-FM finding with the page count.
 
 **The minimal meta folder.** A Review with meta files and the start of a Rewrite use the minimal folder. It has `style.md` with the Decisions `source_language` and `languages`, and `plan.md` with the Pages table. It also has `labels.md`: an empty Labels table is valid. `--write-meta docs/_meta/<set>` writes this first draft from the pages, and keeps each file that exists. Then fill in the rows.
 
