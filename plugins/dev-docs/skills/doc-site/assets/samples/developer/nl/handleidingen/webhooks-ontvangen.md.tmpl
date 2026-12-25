@@ -1,0 +1,41 @@
+---
+title: Webhooks ontvangen
+description: "Krijg een ondertekende aanroep van @@PRODUCT@@ als een item verandert, controleer de handtekening en antwoord binnen vijf seconden."
+type: how-to
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+status: draft
+audience: developer
+applies_to: API v1
+samples_tested: no
+---
+
+:::note[In het kort]
+**Doel:** je server krijgt een bericht als een item verandert.
+**Voor wie:** ontwikkelaars die een ander systeem gelijk houden met @@PRODUCT@@.
+**Wanneer:** je wilt een wijziging binnen seconden zien.
+**Vooraf nodig:** een openbare HTTPS-URL en het geheim van de webhook.
+:::
+
+## Voorbereiding
+
+Je server heeft een openbare HTTPS-URL.
+
+## Stappen
+
+1. Ga naar **Instellingen** > **Webhooks** en kies **Endpoint toevoegen**.
+2. Vul de URL van je server in en kies het event `item.updated`.
+3. Controleer de handtekening van elke aanroep voordat je de inhoud gebruikt.
+4. Antwoord binnen vijf seconden met `200 OK`.
+
+   @@PRODUCT@@ probeert het opnieuw na 1, 5 en 30 minuten als er geen `2xx` komt.
+
+## Controleren of het werkt
+
+Kies **Testbericht sturen**. Het log van je server laat één aanroep zien met een geldige handtekening.
+
+Past dit niet? Heeft je server geen openbare URL? Vraag dan elke minuut `GET /v1/items?updated_since=` op.
+
+## Zie ook
+
+- [Items](../api-naslag/items.md)

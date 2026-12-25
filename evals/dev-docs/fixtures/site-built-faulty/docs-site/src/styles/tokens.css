@@ -1,0 +1,8 @@
+:root {
+	--ds-accent: #1F4FD1;
+	--sl-color-accent: hsl(224, 100%, 60%);
+	--sl-font: "Inter Variable", system-ui, sans-serif;
+	--ds-radius-control: 6px;
+	--ds-radius-block: 8px;
+	--ds-radius-card: 12px;
+}

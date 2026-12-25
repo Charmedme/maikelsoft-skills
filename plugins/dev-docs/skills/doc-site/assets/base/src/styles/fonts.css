@@ -1,0 +1,44 @@
+/* Self-hosted fonts (design.md, section 2). The woff2 files come from the pinned
+   @fontsource-variable packages through astro.config.mjs (customCss), so the build
+   serves them from the own host. No request goes to a font service (check A27).
+   The fallback faces have metric overrides, so the swap does not move the text.
+   scaffold.py computed the values from the font tables (Inter against Arial and
+   Liberation Sans, JetBrains Mono against Courier New and Liberation Mono). The warm design adds
+   Atkinson Hyperlegible Next against Liberation Sans and Fraunces (wght 600, SOFT 100) against
+   Liberation Serif Bold, measured with the same sample text. */
+
+@font-face {
+	font-family: 'Inter Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica');
+	size-adjust: 106.72%;
+	ascent-override: 90.77%;
+	descent-override: 22.6%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono Fallback';
+	src: local('Courier New'), local('Liberation Mono'), local('Menlo'), local('Consolas');
+	size-adjust: 100%;
+	ascent-override: 102%;
+	descent-override: 30%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: 'Atkinson Fallback';
+	src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica');
+	size-adjust: 99.53%;
+	ascent-override: 98.87%;
+	descent-override: 31.75%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: 'Fraunces Fallback';
+	src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold');
+	size-adjust: 112.1%;
+	ascent-override: 87.25%;
+	descent-override: 22.75%;
+	line-gap-override: 0%;
+}

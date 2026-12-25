@@ -1,0 +1,9 @@
+URL: https://starlight.astro.build/guides/site-search/
+Fetched: 2026-12-22
+
+"By default, Starlight sites include full-text search powered by Pagefind. No configuration is required to enable search."
+"To exclude a page from your search index, add pagefind: false to the page's frontmatter."
+"Pagefind will ignore content inside an element with the data-pagefind-ignore attribute."
+The page has no section on ranking.
+
+Advice: Exclude pages with no search value (404, the glossary list if each term has its own anchor page) with pagefind: false; hide the repeated blocks (status bar, "Lukt het nog niet?" pattern) with data-pagefind-ignore.

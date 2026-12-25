@@ -1,0 +1,69 @@
+{
+  "nl": {
+    "quickstart": "aan-de-slag/snelstart/",
+    "reference": "api-naslag/items/",
+    "call": {
+      "method": "POST",
+      "path": "/v1/items",
+      "request": "curl https://api.planbord.example/v1/items \\\n  -H \"Authorization: Bearer $PLANBORD_KEY\" \\\n  -d '{\"board\": \"brd_42\",\n       \"title\": \"Release notes schrijven\"}'",
+      "response": "{\n  \"id\": \"itm_9f2c\",\n  \"board\": \"brd_42\",\n  \"status\": \"todo\"\n}"
+    },
+    "cards": [
+      {
+        "title": "Aan de slag",
+        "icon": "rocket",
+        "href": "aan-de-slag/snelstart/",
+        "text": "Je eerste aanroep in vijf minuten."
+      },
+      {
+        "title": "Handleidingen",
+        "icon": "compass",
+        "href": "handleidingen/webhooks-ontvangen/",
+        "text": "Webhooks en andere taken."
+      },
+      {
+        "title": "API-naslag",
+        "icon": "braces",
+        "href": "api-naslag/items/",
+        "text": "Elke resource, elk veld en elke foutcode."
+      }
+    ],
+    "news": [],
+    "top": [
+      {
+        "label": "Snelstart",
+        "href": "aan-de-slag/snelstart/"
+      },
+      {
+        "label": "Items",
+        "href": "api-naslag/items/"
+      }
+    ],
+    "lead": "Lees en wijzig de borden, items en leden van @@PRODUCT@@ vanuit je eigen code, met één REST API en ondertekende webhooks."
+  },
+  "en": {
+    "quickstart": "aan-de-slag/snelstart/",
+    "reference": "api-naslag/items/",
+    "cards": [
+      {
+        "title": "Get started",
+        "icon": "rocket",
+        "href": "aan-de-slag/snelstart/",
+        "text": "Make your first call in five minutes."
+      },
+      {
+        "title": "API reference",
+        "icon": "braces",
+        "href": "api-naslag/items/",
+        "text": "Each resource, field, and error code."
+      }
+    ],
+    "news": [],
+    "top": [
+      {
+        "label": "Quickstart",
+        "href": "aan-de-slag/snelstart/"
+      }
+    ]
+  }
+}

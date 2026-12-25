@@ -1,0 +1,499 @@
+/* Start page, landing page, cards, and the signature elements (design.md, sections 6 and 8). */
+
+/* ---------- Start page and 404: doc pages with the sidebar, a wider column (start.css) ---------- */
+.ds-section-title {
+	font-size: var(--ds-text-h2);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	line-height: var(--ds-leading-snug);
+	margin-top: var(--ds-space-12);
+}
+
+/* ---------- Cards ---------- */
+.ds-card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(var(--ds-card-min), 100%), 1fr)); /* layout.css */
+	gap: var(--ds-space-4);
+	margin-top: var(--ds-space-5);
+}
+@media (min-width: 37.5rem) {
+	.ds-card-grid:has(> :nth-child(4):last-child) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+.ds-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+	padding: var(--ds-space-5);
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius-card);
+	background: var(--ds-bg);
+	color: var(--ds-text);
+	text-decoration: none;
+	transition: border-color var(--ds-motion), box-shadow var(--ds-motion);
+}
+.ds-card--link:hover, .ds-card:has(a:hover) {
+	border-color: var(--ds-accent);
+	box-shadow: var(--ds-shadow-hover);
+}
+.ds-card__icon {
+	color: var(--ds-accent);
+	flex-shrink: 0;
+	box-sizing: content-box;
+	padding: var(--ds-space-2);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-accent-soft);
+	margin-bottom: var(--ds-space-2);
+}
+.ds-card__head {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-4);
+}
+.ds-card__head .ds-card__icon {
+	margin-bottom: 0;
+}
+.ds-card__title {
+	font-size: var(--ds-text-body);
+	font-weight: 600;
+	line-height: var(--ds-leading-snug);
+	color: var(--ds-text);
+	margin: 0;
+}
+.ds-card__text {
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-body);
+	margin: 0;
+}
+.ds-card__links {
+	list-style: none;
+	padding: 0;
+	margin: var(--ds-space-2) 0 0;
+	border-top: 1px solid var(--ds-border);
+}
+.ds-card__links li {
+	border-bottom: 1px solid var(--ds-border);
+}
+.ds-card__links li:last-child {
+	border-bottom: 0;
+}
+.ds-card__links a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ds-space-3);
+	padding: var(--ds-space-2) 0; /* tight rows: a list of tasks, not a stack of buttons (40 px, WCAG 2.5.8 24 px) */
+	min-height: 2.5rem;
+	color: var(--ds-accent);
+	font-weight: 400;
+	font-size: var(--ds-text-body);
+	line-height: var(--ds-leading-snug);
+	text-decoration: none;
+}
+/* The underline is on the label only. A decoration of the link itself also runs under the arrow. */
+/* In a card the arrow shows the link, so the underline shows only on hover and focus (calm). */
+.ds-card__label {
+	text-decoration: underline;
+	text-decoration-color: transparent !important;
+	text-decoration-color: color-mix(in srgb, var(--ds-accent), transparent 60%);
+	text-underline-offset: 0.2em;
+}
+/* The arrow is the Lucide arrow-right of the topic tiles and the overview cards: one arrow on each card (visual review of demo 3). */
+.ds-card__links a::after {
+	content: '';
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	color: var(--ds-muted);
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: transform var(--ds-motion);
+}
+.ds-card__links a:is(:hover, :focus-visible) .ds-card__label {
+	text-decoration-color: currentColor !important;
+}
+.ds-card__links a:hover::after {
+	transform: translateX(3px);
+}
+
+/* ---------- The task path (the start hero is in start.css) ---------- */
+.ds-path {
+	--ds-step: 1.75rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+	list-style: none;
+	counter-reset: ds-path;
+	padding: 0;
+	margin: var(--ds-space-6) 0 0;
+	max-width: 36rem;
+}
+.ds-path__step {
+	counter-increment: ds-path;
+	position: relative;
+	padding-top: calc(var(--ds-step) + 0.625rem);
+	padding-inline-end: var(--ds-space-3);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-snug);
+	font-weight: 400;
+}
+.ds-path__step::before {
+	content: counter(ds-path);
+	position: absolute;
+	top: 0;
+	inset-inline-start: 0;
+	width: var(--ds-step);
+	height: var(--ds-step);
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent);
+	font-size: var(--ds-text-small);
+	font-weight: 700;
+	z-index: 1;
+}
+.ds-path__step:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	top: calc(var(--ds-step) / 2 - 1px);
+	inset-inline: calc(var(--ds-step) + 0.375rem) 0.375rem;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--ds-accent-soft);
+}
+.ds-path__step a {
+	color: var(--ds-text);
+	text-decoration: underline;
+	text-decoration-color: var(--ds-border-strong);
+	text-underline-offset: 0.2em;
+}
+.ds-path__step a:hover {
+	color: var(--ds-accent);
+	text-decoration-color: currentColor;
+}
+
+/* ---------- Search box ---------- */
+.ds-search-box {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-3);
+	width: 100%;
+	min-height: 3.25rem;
+	margin-top: var(--ds-space-5);
+	padding: 0 var(--ds-space-4);
+	border: 1px solid var(--ds-border-strong);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-bg);
+	color: var(--ds-muted);
+	font: inherit;
+	font-size: var(--ds-text-body);
+	cursor: text;
+	transition: border-color var(--ds-motion), box-shadow var(--ds-motion);
+}
+.ds-search-box:hover {
+	border-color: var(--ds-accent);
+}
+.ds-search-box span {
+	flex: 1;
+	text-align: start;
+}
+/* The shortcut hint "Ctrl K" has one style in the header and in the search box of the start page and 404:
+   two keys, each its own chip, in a group without a frame (demo 4). */
+:is(site-search button[data-open-modal], .ds-search-box) > kbd {
+	display: inline-flex;
+	gap: var(--ds-space-1);
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+:is(site-search button[data-open-modal], .ds-search-box) > kbd > kbd {
+	font-family: var(--__sl-font);
+	font-size: var(--ds-text-xs);
+	line-height: var(--ds-leading-snug);
+	min-width: 1.375rem;
+	text-align: center;
+	padding: 0 var(--ds-space-1);
+	border: 1px solid var(--ds-border);
+	border-radius: 4px;
+	background: var(--ds-surface);
+	color: var(--ds-muted);
+}
+.ds-search-box svg {
+	color: var(--ds-accent);
+}
+
+/* ---------- What is new ---------- */
+.ds-news {
+	list-style: none;
+	padding: 0;
+	margin: var(--ds-space-4) 0 0;
+	border-top: 1px solid var(--ds-border);
+}
+.ds-news li {
+	display: grid;
+	gap: 0.125rem var(--ds-space-6);
+	padding: var(--ds-space-4) 0;
+	border-bottom: 1px solid var(--ds-border);
+}
+.ds-news time {
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+	font-variant-numeric: tabular-nums;
+}
+.ds-news a {
+	color: var(--ds-text);
+	font-weight: 400;
+	text-decoration: underline;
+	text-decoration-color: var(--ds-border-strong);
+	text-underline-offset: 0.2em;
+}
+.ds-news a:hover {
+	color: var(--ds-accent);
+}
+@media (min-width: 37.5rem) {
+	.ds-news li {
+		grid-template-columns: 11rem 1fr;
+		align-items: baseline;
+	}
+}
+
+/* ---------- Developer hero and buttons ---------- */
+.ds-dev-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ds-space-8);
+	align-items: center;
+}
+.ds-dev-hero > *, .ds-start-hero > * {
+	min-width: 0;
+}
+.ds-dev-hero h1 {
+	font-size: calc(var(--ds-text-h1) * 1.25);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: var(--ds-leading-heading);
+	color: var(--ds-text);
+	text-wrap: balance;
+}
+.ds-dev-hero__lead {
+	margin-top: var(--ds-space-4);
+	font-size: var(--ds-text-lead);
+	line-height: var(--ds-leading-body);
+	color: var(--ds-muted);
+	max-width: 32em;
+}
+.ds-dev-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-3);
+	margin-top: var(--ds-space-6);
+}
+.ds-button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	min-height: 2.75rem;
+	padding: 0 var(--ds-space-4);
+	border-radius: var(--ds-radius-control);
+	font-weight: 600;
+	font-size: var(--ds-text-small);
+	text-decoration: none;
+	transition: background-color var(--ds-motion), border-color var(--ds-motion);
+}
+.ds-button--primary {
+	background: var(--ds-accent);
+	color: var(--ds-on-accent);
+	border: 1px solid var(--ds-accent);
+}
+.ds-button--primary:hover {
+	background: color-mix(in srgb, var(--ds-accent), var(--ds-text) 18%);
+}
+.ds-button--secondary {
+	border: 1px solid var(--ds-border-strong);
+	color: var(--ds-text);
+	background: var(--ds-bg);
+}
+.ds-button--secondary:hover {
+	border-color: var(--ds-accent);
+	color: var(--ds-accent);
+}
+@media (min-width: 64rem) {
+	.ds-dev-hero {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: var(--ds-space-12);
+	}
+}
+
+/* ---------- First call card ---------- */
+.ds-call {
+	display: block;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius-card);
+	background: var(--ds-surface);
+	overflow: hidden;
+	min-width: 0;
+}
+.ds-call__bar {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
+	background: var(--ds-accent-soft);
+	border-bottom: 1px solid var(--ds-border);
+	flex-wrap: wrap;
+}
+.ds-call__method {
+	font-family: var(--__sl-font-mono);
+	font-size: var(--ds-text-xs);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	padding: 0.125rem var(--ds-space-2);
+	border-radius: 4px;
+	background: var(--ds-accent);
+	color: var(--ds-on-accent);
+}
+.ds-call__path {
+	font-family: var(--__sl-font-mono);
+	font-size: var(--ds-text-xs);
+	color: var(--ds-text);
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.ds-call__tabs {
+	display: flex;
+	gap: var(--ds-space-1);
+}
+.ds-call__tabs button {
+	font: inherit;
+	font-size: var(--ds-text-xs);
+	font-weight: 600;
+	min-height: 1.875rem;
+	padding: 0 var(--ds-space-3);
+	border-radius: var(--ds-radius-control);
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--ds-muted);
+	cursor: pointer;
+}
+.ds-call__tabs button[aria-selected='true'] {
+	background: var(--ds-bg);
+	border-color: var(--ds-border);
+	color: var(--ds-text);
+}
+.ds-call__panel .expressive-code {
+	margin: 0;
+}
+.ds-call__panel .expressive-code .frame pre {
+	border: 0;
+	background: var(--ds-surface);
+}
+
+/* ---------- Diagrams: a wide flow, and a vertical flow in a column under 600 px (design.md, section 7) ---------- */
+.ds-flow {
+	container-type: inline-size;
+}
+.ds-flow svg {
+	max-width: 100%;
+	height: auto;
+	font-family: var(--__sl-font);
+}
+.ds-diagram--tall {
+	display: none;
+}
+@container (max-width: 37.49rem) {
+	.ds-diagram--wide {
+		display: none;
+	}
+	.ds-diagram--tall {
+		display: block;
+		margin-inline: auto;
+	}
+}
+
+/* ---------- 404 page ---------- */
+.ds-404 {
+	max-width: 40rem;
+}
+.ds-404 h1 {
+	font-size: var(--ds-text-h1);
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: var(--ds-leading-heading);
+	color: var(--ds-text);
+}
+.ds-404__code {
+	font-family: var(--__sl-font-mono);
+	font-size: var(--ds-text-small);
+	font-weight: 600;
+	color: var(--ds-accent);
+	letter-spacing: 0.08em;
+}
+/* The same message in another language, after the task links of the root 404 page: a quiet line. */
+.sl-markdown-content .ds-404__other {
+	margin-top: var(--ds-space-3);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-snug);
+	color: var(--ds-muted);
+}
+:root:not([data-has-sidebar]) .sl-markdown-content:has(.ds-404) {
+	max-width: 40rem;
+}
+
+/* ---------- Site footer ---------- */
+.ds-site-footer {
+	margin-top: var(--ds-space-12);
+	padding: var(--ds-space-5) 0 var(--ds-space-2);
+	border-top: 1px solid var(--ds-border);
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	line-height: var(--ds-leading-body);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-2) var(--ds-space-6);
+	justify-content: space-between;
+}
+.ds-site-footer dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-1) var(--ds-space-6);
+	margin: 0;
+}
+.ds-site-footer dl div {
+	display: flex;
+	gap: var(--ds-space-2);
+}
+.ds-site-footer dd {
+	margin: 0;
+	color: var(--ds-text);
+}
+.ds-site-footer a {
+	color: var(--ds-accent);
+	text-underline-offset: 0.2em;
+}
+.ds-versions { /* the version picker: a label, then the builds; the version of this build in bold */
+	display: flex;
+	gap: var(--ds-space-2);
+}
+.ds-versions ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-1) var(--ds-space-4);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-site-footer .ds-versions a[aria-current] {
+	color: var(--ds-text);
+	font-weight: 650;
+}
+
+@media (max-width: 24.375rem) {
+	:root {
+		--sl-content-pad-x: 1rem;
+	}
+}

@@ -1,0 +1,20 @@
+{
+  "exclude": {},
+  "image_kb_warn": 300,
+  "image_kb_fail": 600,
+  "js_kb_warn": 200,
+  "search": [
+    {
+      "query": "taken",
+      "expect": "/taken/"
+    },
+    {
+      "query": "taak",
+      "expect": "/taken/"
+    },
+    {
+      "query": "fout",
+      "expect": "/over/"
+    }
+  ]
+}

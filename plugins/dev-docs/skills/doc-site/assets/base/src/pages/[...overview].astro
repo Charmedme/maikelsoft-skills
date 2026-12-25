@@ -1,0 +1,111 @@
+---
+// The overview page of a section (site-rules.md, section 6): /kinderen/, /klusjes/. Each sidebar group of
+// plan.md with 3 or more pages gets one when its route has no page of its own (a process page
+// klusjes/index.md is the overview of its section). The breadcrumb links the group here (review C of
+// demo 2). The page shows the section colour, the illustration of the slot src/illustrations/<key>.svg
+// (or .png, .webp) when the site has one, else the icon of the section, and one card for each page in the
+// order of plan.md. It is not in the search index: the pages themselves are.
+// The overview of a section for a child gives each card a face (review A of demo 4, M5): the first screen
+// image of the page (a crop of the step), else the icon of the section. The page is for a child too
+// (reader child), so its targets are 44 px or more.
+// Each card has the first sentence of the description of its page, and a group of 5 pages or more shows its count
+// (A40), so the reader sees what is in the group before the click.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { getCollection } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { posix } from 'node:path';
+import { icons, type IconName } from '../components/icons';
+import { overviewNeeded, pageRoutes, sections, type Section } from '../site-pages';
+import site from '../site.json';
+
+export async function getStaticPaths() {
+	const all = await pageRoutes();
+	// Site fix of run 2b: an overview for each language of site.json, so the breadcrumb of a page under /en/ has a target.
+	const langs = (site.languages ?? []).slice(1);
+	return sections()
+		.filter((section) => overviewNeeded(section, all))
+		.flatMap((section) => {
+			const key = section.href.replace(/^\/|\/$/g, '');
+			return [{ params: { overview: key }, props: { section, lang: '' } },
+				...langs.map((lang: string) => ({ params: { overview: `${lang}/${key}` }, props: { section, lang } }))];
+		});
+}
+
+const { section, lang } = Astro.props as { section: Section; lang: string };
+const entries = new Map((await getCollection('docs')).map((p) => [`/${p.id.replace(/(^|\/)index$/, '')}/`, p]));
+const items = section.links
+	.map((link) => {
+		const own = lang ? entries.get(`/${lang}${link.link}`) : undefined;  // the translation, else the source page (fallback)
+		const page = own ?? entries.get(link.link);
+		return { link: lang ? { label: own ? own.data.title : link.label, link: `/${lang}${link.link}` } : link, page };
+	})
+	.filter((item) => item.page && (process.env.DOCS_SHOW_DRAFTS === '1' || (item.page.data as { status?: string }).status !== 'draft'));
+const art = Object.entries(import.meta.glob('../illustrations/*.{svg,png,webp}', { eager: true, import: 'default' }))
+	.find(([path]) => path.split('/').pop()?.replace(/\.\w+$/, '') === section.href.replace(/\//g, ''))?.[1] as { src: string; width: number; height: number } | undefined;
+// The screen images of the pages, by their path from the site folder (src/content/docs/..., src/assets/...).
+type Img = { src: string; width: number; height: number };
+const images = new Map(Object.entries({
+	...import.meta.glob('../content/docs/**/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+	...import.meta.glob('../assets/**/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }),
+}).map(([path, img]) => [posix.normalize('src/' + path.replace(/^\.\.\//, '')), img as Img]));
+function face(page: { filePath?: string; body?: string } | undefined): Img | undefined {
+	const m = page?.body?.match(/!\[[^\]]*\]\(([^)\s]+\.(?:png|jpe?g|webp))/i);
+	if (!m || !page?.filePath || /^(https?:|\/)/.test(m[1])) return undefined;
+	const img = images.get(posix.normalize(posix.join(posix.dirname(page.filePath), m[1])));
+	if (!img) return undefined;
+	const half = /[-@]2x[._]/i.test(m[1]) ? 2 : 1;  // a -2x crop shows at its CSS size
+	return { src: img.src, width: Math.round(img.width / half), height: Math.round(img.height / half) };
+}
+const Icon = icons[section.icon as IconName] ?? icons['sparkles'];
+// The tasks get numbers in the order of the work. The problem pages are no step of that order: they come after the
+// tasks, under their own heading, without numbers (review C of run 1: help pages 8 to 13 read as steps).
+const isProblem = (item: (typeof items)[number]) => (item.page?.data as { type?: string }).type === 'troubleshooting';
+const groups = [
+	{ heading: '', list: items.filter((i) => !isProblem(i)) },
+	{ heading: Astro.locals.t('ds.problems'), list: items.filter(isProblem) },
+].filter((g) => g.list.length);
+const COUNT_FROM = 5;
+const sentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/s)?.[0] ?? text;
+const lead = Astro.locals.t('ds.overviewLead').replace('{count}', String(items.length)).replace('{label}', section.label);
+---
+
+<StarlightPage frontmatter={{
+	title: (lang && section.translations?.[lang]) || section.label,
+	description: lead,
+	type: 'overview',
+	owner: site.owner || site.product || 'Docs',
+	last_validated: new Date(),
+	audience: site.profile === 'developer' ? 'developer' : 'end-user',
+	status: 'ready',
+	reader: section.child ? 'child' : 'adult',
+	tableOfContents: false,
+	pagefind: false,
+}}>
+	<div class:list={['ds-overview', 'not-content', section.child && 'ds-overview--faces']} style={`--ds-tone: var(--ds-tone-${section.tone}); --ds-tone-soft: var(--ds-tone-${section.tone}-soft);`}>
+		{art && (
+			<div class="ds-overview__art" aria-hidden="true">
+				<img src={art.src} width={art.width} height={art.height} alt="" />
+			</div>
+		)}
+		{groups.map((group) => (<>
+		{group.heading && <h2 class="ds-overview__heading">{group.heading}</h2>}
+		{group.list.length >= COUNT_FROM && <p class="ds-overview__count" data-ds-count>{group.list.length} {Astro.locals.t('ds.pages')}</p>}
+		<ol class:list={['ds-overview__list', group.heading && 'ds-overview__list--help']}>
+			{group.list.map(({ link, page }) => (
+				<li>
+					<a href={link.link}>
+						{section.child && (
+							<span class="ds-overview__face" aria-hidden="true">
+								{face(page) ? <img src={face(page)!.src} width={face(page)!.width} height={face(page)!.height} alt="" loading="lazy" decoding="async" /> : <Icon size={28} />}
+							</span>
+						)}
+						<span class="ds-overview__title">{link.label}</span>
+						{page?.data.description && <span class="ds-overview__text">{sentence(page.data.description)}</span>}
+						<ArrowRight size={18} aria-hidden="true" />
+					</a>
+				</li>
+			))}
+		</ol>
+		</>))}
+	</div>
+</StarlightPage>

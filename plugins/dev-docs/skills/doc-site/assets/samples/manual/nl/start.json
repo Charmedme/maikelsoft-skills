@@ -1,0 +1,44 @@
+{
+  "nl": {
+    "news": [
+      {
+        "date": "2026-12-02",
+        "title": "Een item blokkeren met een reden",
+        "href": "wat-is-er-nieuw/#2-december-2026"
+      },
+      {
+        "date": "2026-11-18",
+        "title": "Het aantal items bij elke kolom",
+        "href": "wat-is-er-nieuw/#18-november-2026"
+      },
+      {
+        "date": "2026-11-04",
+        "title": "Items importeren uit een CSV-bestand",
+        "href": "wat-is-er-nieuw/#4-november-2026"
+      }
+    ],
+    "top": [
+      {
+        "label": "Je eerste bord maken",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      },
+      {
+        "label": "Een project instellen",
+        "href": "taken/een-project-instellen/"
+      },
+      {
+        "label": "Statussen van een item",
+        "href": "naslag/statussen-van-een-item/"
+      }
+    ]
+  },
+  "en": {
+    "news": [],
+    "top": [
+      {
+        "label": "Create your first board",
+        "href": "aan-de-slag/je-eerste-bord-maken/"
+      }
+    ]
+  }
+}

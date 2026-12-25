@@ -1,0 +1,24 @@
+{
+  "en": {
+    "news": [],
+    "top": [
+      {
+        "label": "Create your first board",
+        "href": "get-started/create-your-first-board/"
+      },
+      {
+        "label": "Set up a project",
+        "href": "tasks/set-up-a-project/"
+      }
+    ]
+  },
+  "nl": {
+    "news": [],
+    "top": [
+      {
+        "label": "Je eerste bord maken",
+        "href": "get-started/create-your-first-board/"
+      }
+    ]
+  }
+}

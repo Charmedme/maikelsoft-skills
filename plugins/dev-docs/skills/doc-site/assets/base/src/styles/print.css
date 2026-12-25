@@ -1,0 +1,37 @@
+/* Print style (check B10): no navigation, no cut table, link targets shown. */
+@media print {
+	header.header, nav.sidebar, .sidebar-pane, .right-sidebar-container, starlight-toc, mobile-starlight-toc,
+	.pagination-links, .ds-meta button, site-search, starlight-theme-select, starlight-lang-select,
+	nav, .ds-breadcrumb, .expressive-code .copy, .ds-version-banner {
+		display: none !important;
+	}
+	:root {
+		--ds-bg: #fff;
+		--ds-text: #000;
+	}
+	body {
+		font-size: 11pt;
+		line-height: 1.5;
+	}
+	.main-frame {
+		padding: 0 !important;
+	}
+	.sl-markdown-content a[href^='http']::after {
+		content: ' (' attr(href) ')';
+		font-size: 0.85em;
+		color: #444;
+		word-break: break-all;
+	}
+	.sl-markdown-content table {
+		display: table;
+		width: 100%;
+		overflow: visible;
+		font-size: 9.5pt;
+	}
+	.sl-markdown-content tr, .sl-markdown-content pre, .starlight-aside, figure {
+		break-inside: avoid;
+	}
+	h2, h3 {
+		break-after: avoid;
+	}
+}

@@ -1,0 +1,52 @@
+// Astro and Starlight configuration. Made by scaffold.py (doc-site, profile @@PROFILE@@).
+// The pins are in package.json. Run the build with: npm run build
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
+import docsHtml from './src/docs-html.mjs';
+@@PLUGIN_IMPORTS@@
+export default defineConfig({
+	site: '@@SITE_URL@@',
+	// The path of the site URL: a site under /repo/ (a project site) needs it for each link (check A43).
+	base: '@@BASE@@',
+	trailingSlash: 'always',
+	// The search UI drops the question words and replaces a synonym before Pagefind searches (src/pagefind-ui.mjs).
+	vite: { resolve: { alias: [{ find: /^@pagefind\/default-ui$/, replacement: fileURLToPath(new URL('./src/pagefind-ui.mjs', import.meta.url)) }] } },
+	// An old path of plan.md (old_paths) goes to its new path, so that no link breaks (check A7).
+	redirects: @@REDIRECTS@@,
+	integrations: [
+		starlight({
+			title: @@TITLE@@,
+			defaultLocale: 'root',
+			locales: @@LOCALES@@,
+			favicon: '/favicon.svg',
+			customCss: [
+				@@FONT_CSS@@'./src/styles/fonts.css',
+				'./src/styles/tokens.css',
+				'./src/styles/theme.css',
+				'./src/styles/content.css',
+				'./src/styles/components.css',
+				'./src/styles/start.css',
+				'./src/styles/sections.css',@@DESIGN_CSS@@
+				'./src/styles/layout.css',@@LAYOUT_CSS@@
+				'./src/styles/site.css',
+				'./src/styles/print.css',
+			],
+			components: {
+				Head: './src/components/Head.astro',
+				Search: './src/components/Search.astro',
+				PageTitle: './src/components/PageTitle.astro',
+				Footer: './src/components/Footer.astro',@@COMPONENTS@@
+			},
+			routeMiddleware: './src/route-data.ts',
+			tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+			lastUpdated: @@LAST_UPDATED@@,
+			@@EDIT_LINK@@credits: false,
+			sidebar: @@SIDEBAR@@,
+			plugins: [starlightLinksValidator({ errorOnRelativeLinks: false, errorOnFallbackPages: false })@@PLUGINS@@],
+		}),
+		// After Starlight and Pagefind: tables, images, and comments of the pages (src/docs-html.mjs).
+		docsHtml(),
+	],
+});

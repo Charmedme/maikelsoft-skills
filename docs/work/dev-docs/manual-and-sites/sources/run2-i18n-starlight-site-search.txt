@@ -1,0 +1,13 @@
+URL: https://starlight.astro.build/guides/site-search/
+Fetched: 2026-12-22
+
+Excerpt:
+"By default, Starlight sites include full-text search powered by Pagefind ... No configuration is required to enable search. Build and deploy your site, then use the search bar in the site header."
+Exclude a page: frontmatter  pagefind: false
+Exclude part of a page: "Pagefind will ignore content inside an element with the data-pagefind-ignore attribute."
+Search UI strings are translated in the i18n JSON with pagefind.* keys: pagefind.zero_results "No results for [SEARCH_TERM]", pagefind.many_results "[COUNT] results for [SEARCH_TERM]", pagefind.one_result, pagefind.load_more "Load more results", pagefind.searching "Searching for [SEARCH_TERM]..."
+search.devWarning: "Search is only available in production builds. Try building and previewing the site to test it out locally."
+
+Advice:
+doc-site: search works only after "astro build" (+ preview). Check search with the built site, not "astro dev".
+doc-site: pages that must not be found (drafts, landing) get pagefind: false.

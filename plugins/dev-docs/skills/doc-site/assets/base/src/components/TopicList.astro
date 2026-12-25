@@ -1,0 +1,35 @@
+---
+// "Alle onderwerpen": each section of plan.md with its page count, its colour, and its icon, or its
+// illustration of the slot src/illustrations/<key>.svg (or .png, .webp). A section with 3 or more pages
+// links to its overview page, a small section to its first page. So a reader who does not know the task
+// word can browse from the start page (review A).
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { icons, type IconName } from './icons';
+
+interface Props {
+	items: { label: string; href: string; count: number; tone?: number; icon?: string; key?: string }[];
+}
+const { items } = Astro.props;
+const word = (n: number) => `${n} ${Astro.locals.t(n === 1 ? 'ds.page' : 'ds.pages')}`;
+const art = import.meta.glob('../illustrations/*.{svg,png,webp}', { eager: true, import: 'default' }) as Record<string, { src: string }>;
+const artFor = (key?: string) => Object.entries(art).find(([path]) => key && path.split('/').pop()?.replace(/\.\w+$/, '') === key)?.[1];
+---
+
+<ul class="ds-topics not-content">
+	{items.map((item) => {
+		const Icon = icons[(item.icon && item.icon in icons ? item.icon : 'book-open') as IconName];
+		const picture = artFor(item.key);
+		return (
+			<li style={item.tone ? `--ds-tone: var(--ds-tone-${item.tone}); --ds-tone-soft: var(--ds-tone-${item.tone}-soft)` : undefined}>
+				<a href={item.href}>
+					<span class="ds-topics__icon" aria-hidden="true">
+						{picture ? <img src={picture.src} alt="" width="40" height="40" /> : <Icon size={22} stroke-width={1.75} />}
+					</span>
+					<span class="ds-topics__label">{item.label}</span>
+					<span class="ds-topics__count">{word(item.count)}</span>
+					<ArrowRight class="ds-topics__arrow" size={18} aria-hidden="true" />
+				</a>
+			</li>
+		);
+	})}
+</ul>

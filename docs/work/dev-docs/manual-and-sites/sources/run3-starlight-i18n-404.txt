@@ -1,0 +1,23 @@
+URL: https://starlight.astro.build/guides/i18n/
+Fetch date: 2026-12-23
+
+Excerpt:
+**404 page**
+
+- The default UI string is `"404.text": "Page not found. Check the URL or try using the search bar."`
+- Endpoints can render it with `context.locals.t('404.text')`, using the example at `src/pages/404.ts`.
+
+**UI string translation**
+
+- The "Translate Starlight's UI" section says: "In addition to hosting translated content files, Starlight allows you to translate the default UI strings"
+- Translations go in the `i18n` data collection. The page says: "You can provide translations for additional languages you support"
+- Translation files go in `src/content/i18n/`, one JSON file per locale (for example, `ar.json` or `zh-CN.json`). Translate only the values and keep the keys in English.
+
+**i18n collection setup**
+
+- `src/content.config.ts` must define `i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() })`.
+
+**Sidebar**
+
+- The page does not describe a sidebar translations label or any sidebar-specific translation setting.
+- The only sidebar-related string is `"sidebarNav.accessibleLabel": "Main"`, which is an accessibility label for the sidebar navigation.

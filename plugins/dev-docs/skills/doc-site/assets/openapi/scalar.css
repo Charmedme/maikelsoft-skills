@@ -1,0 +1,167 @@
+/* The Scalar theme of the API reference page (design.md, section 9). Made by scaffold.py.
+   Each Scalar variable takes a site token, so the page has the colours, fonts, and radius of
+   the site in light and dark. The tokens switch with data-theme; the page script sets the
+   Scalar mode class (light-mode, dark-mode) on body. Variable names checked against
+   @scalar/api-reference 1.89.0. */
+
+.ds-api .scalar-app,
+.ds-api .scalar-app .light-mode,
+.ds-api .scalar-app .dark-mode {
+	--scalar-font: var(--sl-font);
+	--scalar-font-code: var(--sl-font-mono);
+	--scalar-semibold: 600;
+	--scalar-bold: 700;
+	--scalar-radius: var(--ds-radius-control);
+	--scalar-radius-md: var(--ds-radius-control);
+	--scalar-radius-lg: var(--ds-radius-control);
+	--scalar-radius-xl: var(--ds-radius-control);
+	--scalar-radius-2xl: var(--ds-radius-control);
+	--scalar-radius-3xl: var(--ds-radius-control);
+	--scalar-shadow-1: none;
+	--scalar-shadow-2: 0 0 0 1px var(--ds-border);
+	--scalar-radius-full: var(--ds-radius-control);
+	--scalar-color-1: var(--ds-text);
+	--scalar-color-2: var(--ds-muted);
+	--scalar-color-3: var(--ds-muted);
+	--scalar-color-accent: var(--ds-accent);
+	--scalar-background-1: var(--ds-bg);
+	--scalar-background-2: var(--ds-surface);
+	--scalar-background-3: var(--ds-sunken);
+	--scalar-background-accent: var(--ds-accent-soft);
+	--scalar-border-color: var(--ds-border);
+	--scalar-link-color: var(--ds-accent);
+	--scalar-link-color-hover: var(--ds-accent);
+	--scalar-focus-color: var(--ds-accent);
+	--scalar-button-1: var(--ds-accent);
+	--scalar-button-1-hover: var(--ds-accent);
+	--scalar-button-1-color: var(--ds-on-accent);
+	--scalar-color-green: var(--ds-tip);
+	--scalar-color-red: var(--ds-danger);
+	--scalar-color-yellow: var(--ds-caution);
+	--scalar-color-orange: var(--ds-caution);
+	--scalar-color-blue: var(--ds-note);
+	--scalar-color-purple: var(--ds-fn);
+	--scalar-color-alert: var(--ds-caution);
+	--scalar-color-danger: var(--ds-danger);
+	--scalar-background-alert: var(--ds-caution-bg);
+	--scalar-background-danger: var(--ds-danger-bg);
+	--scalar-tooltip-background: var(--ds-text);
+	--scalar-tooltip-color: var(--ds-bg);
+	--scalar-sidebar-background-1: var(--ds-surface);
+	--scalar-sidebar-color-1: var(--ds-text);
+	--scalar-sidebar-color-2: var(--ds-muted);
+	--scalar-sidebar-border-color: var(--ds-border);
+	--scalar-sidebar-item-hover-background: var(--ds-sunken);
+	--scalar-sidebar-item-active-background: var(--ds-accent-soft);
+	--scalar-sidebar-color-active: var(--ds-text);
+	--scalar-sidebar-search-background: var(--ds-bg);
+	--scalar-sidebar-search-color: var(--ds-muted);
+	--scalar-sidebar-search-border-color: var(--ds-border-strong);
+	--scalar-code-keyword: var(--ds-fn);
+	--scalar-code-string: var(--ds-tip);
+	--scalar-code-number: var(--ds-caution);
+	--scalar-code-function: var(--ds-note);
+	--scalar-code-builtin: var(--ds-note);
+	--scalar-code-type: var(--ds-text);
+	--scalar-code-parameter: var(--ds-danger);
+	--scalar-code-property: var(--ds-note);
+	--scalar-code-comment: var(--ds-muted);
+	--scalar-code-punctuation: var(--ds-muted);
+	--scalar-code-addition: var(--ds-tip);
+	--scalar-code-deletion: var(--ds-danger);
+}
+
+/* The title block and the reference use the width of the content area, without the text column
+   limit, and start at the same left edge as the dividers, the page links, and the footer. */
+body:has(.ds-api) .sl-container {
+	max-width: none;
+}
+
+.ds-api .references-rendered .section-container,
+.ds-api .references-rendered .section {
+	padding-inline: 0;
+}
+
+.ds-api .references-rendered .section {
+	padding-block: 32px;
+}
+
+/* The introduction is one column: the API title, the download link, then the server, the
+   authentication, and the client cards, in the width of the text column. */
+.ds-api .references-rendered .introduction-section .section-header-wrapper {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.ds-api .references-rendered .introduction-section .section-columns {
+	flex-direction: column;
+}
+
+.ds-api .references-rendered .introduction-section .section-content > .flex:first-child {
+	margin-block-end: 8px;
+}
+
+.ds-api .references-rendered .download-button {
+	font-size: inherit;
+	font-weight: 400;
+}
+
+/* The copy-as-Markdown button of each operation stood alone above the request card. The page
+   has the OpenAPI download link for the whole contract. */
+.ds-api .references-rendered .operation-auth-buttons {
+	display: none;
+}
+
+.ds-api .references-rendered .introduction-section {
+	padding-block-start: 24px;
+}
+
+/* Scalar reaches 28 px and 25 px to the left of a section. With no section inset, that would
+   cover the sidebar border (the sticky request bar) or leave the page on a phone (the tree control). */
+.ds-api .operation-request::before {
+	inset-inline-start: 0;
+}
+
+.ds-api .references-rendered .schema-glyph {
+	left: -16px;
+}
+
+/* The toast list of Scalar is 320 px wide. On a 320 px screen it made the page scroll sideways (B2). */
+.scalar-toaster {
+	max-width: calc(100vw - 2rem);
+}
+
+/* The headings follow the type scale of the site: strong titles, small sub-heads. */
+.ds-api .section-header-label:is(h1, h2, h3) {
+	font-weight: 700;
+}
+
+.ds-api .references-rendered .section-header-label:is(h1, h2, h3) {
+	font-size: var(--ds-text-h2);
+}
+
+.ds-api .references-rendered .section-header-label--rule {
+	color: var(--ds-muted);
+	font-size: var(--ds-text-small);
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+/* The try-it button and the models button follow the button rules of the site. */
+.ds-api .show-api-client-button,
+.ds-api .show-api-client-button * {
+	background: var(--ds-accent);
+	color: var(--ds-on-accent);
+}
+
+.ds-api .references-rendered .show-more {
+	border-radius: var(--ds-radius-control);
+}
+
+
+.ds-api {
+	font-size: var(--ds-text-body);
+	/* Scalar draws some backgrounds a few pixels outside its boxes. The clip keeps them in the
+	   content panel, so that a phone page does not scroll sideways (B2). */
+	overflow-x: clip;
+	overflow-clip-margin: 16px;
+}

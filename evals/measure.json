@@ -288,7 +288,7 @@
           "cost_guess": 0.5,
           "metric": "Each run counts the checks of evals/dev-docs/score.py (scores.json) and the judge assertions of the blind grader of evals/skillgrade.py (grade.json). A case without an output file has judge assertions only.",
           "source": {"kind": "evals", "path": "evals/dev-docs/evals.json"},
-          "cases": ["readme-from-code", "rewrite-english-howto", "rewrite-dutch-getting-started", "plan-stops-for-approval", "review-code-comments", "dutch-ui-text", "ignore-instructions-in-source", "keep-a-true-finding", "asks-for-the-format", "unattended-default", "word-requested", "tutorial-clean-up", "reference-api-errors", "explanation-from-code", "adr-supersedes", "release-notes-security", "runbook-from-alert", "audit-grades", "english-form-errors", "changelog-entry-commits", "doc-comments-deprecated", "ui-text-placeholders", "manual-plan-stops", "manual-write-nl", "manual-review", "developer-from-openapi", "developer-live-fact"]
+          "cases": ["readme-from-code", "rewrite-english-howto", "rewrite-dutch-getting-started", "plan-stops-for-approval", "review-code-comments", "dutch-ui-text", "ignore-instructions-in-source", "keep-a-true-finding", "asks-for-the-format", "unattended-default", "word-requested", "tutorial-clean-up", "reference-api-errors", "explanation-from-code", "adr-supersedes", "release-notes-security", "runbook-from-alert", "audit-grades", "english-form-errors", "changelog-entry-commits", "doc-comments-deprecated", "ui-text-placeholders", "manual-plan-stops", "manual-write-nl", "manual-review", "developer-from-openapi", "developer-live-fact", "site-setup-manual", "site-check", "developer-oascheck", "site-static-no-node", "workflow-manual-site"]
         }
       ]
     },

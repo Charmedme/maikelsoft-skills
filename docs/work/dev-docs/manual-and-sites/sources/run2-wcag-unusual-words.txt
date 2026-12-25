@@ -1,0 +1,9 @@
+URL: https://www.w3.org/WAI/WCAG22/Understanding/unusual-words.html
+Fetched: 2026-12-22
+
+"Provide definitions for technical jargon and unusual terms."
+Techniques: G55 Linking to definitions; G62 Providing a glossary; G112 Using inline definitions; H40 Using description lists; H54 Using the dfn element to identify the defining instance of a word or phrase.
+"for the first occurrence of the word or phrase in a web page" / "for each occurrence of the word or phrase in a web page".
+"The internal link from the word to the corresponding definition is also provided within the page."
+
+Advice: Either define the word in the sentence (inline definition, G112) or link the term to its glossary anchor (G55). First use per page is enough; the link goes to the anchor of the term, not to the glossary top.

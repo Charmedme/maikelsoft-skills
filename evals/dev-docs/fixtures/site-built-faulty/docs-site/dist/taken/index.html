@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taken beheren | Planbord</title>
+<meta name="description" content="Op deze pagina lees je hoe je een taak maakt, hoe je de taak op het bord verplaatst en hoe je ziet dat het werk klaar is.">
+<meta name="doc-type" content="how-to">
+<meta name="last-validated" content="2026-12-01">
+<link rel="canonical" href="https://docs.example.com/taken/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+<link rel="stylesheet" href="/_astro/site.css">
+<script>(() => { const t = localStorage.getItem("theme") || "auto"; document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; })();</script>
+<script type="module" src="/_astro/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<header class="top">
+<a class="brand" href="/">Planbord</a>
+<button class="search-open" type="button" aria-label="Zoeken (Ctrl+K)">Zoeken</button>
+<select class="theme" aria-label="Thema kiezen"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select>
+<button class="menu" type="button" aria-expanded="false" aria-controls="zijbalk">Menu</button>
+</header>
+<nav id="zijbalk" aria-label="Hoofdmenu"><ul>
+<li><a href="/">Start</a></li>
+<li><a href="/taken/">Taken beheren</a></li>
+<li><a href="/over/">Over deze handleiding</a></li>
+</ul></nav>
+<main id="inhoud" tabindex="-1" data-pagefind-body>
+<h1 id="_top">Taken beheren</h1>
+<p>Een taak is een kaart op het bord. Lees ook <a href="/over/#fout-melden">hoe je een fout meldt</a>.</p>
+<figure>
+<svg role="img" viewBox="0 0 320 120" width="320" height="120" aria-labelledby="bord-titel">
+<title id="bord-titel">Het bord met drie kolommen</title>
+<rect x="0" y="0" width="100" height="120" fill="none" stroke="currentColor"></rect>
+<text x="10" y="24" font-size="14" fill="currentColor">Te doen</text>
+<text x="120" y="24" font-size="14" fill="currentColor">Bezig</text>
+<text x="230" y="24" font-size="14" fill="currentColor">Klaar</text>
+</svg>
+<figcaption>Het bord: een taak gaat van links naar rechts.</figcaption>
+</figure>
+<p>TODO: schermafbeelding van het bord toevoegen.</p>
+<h2 id="voorbereiding">Voorbereiding</h2>
+<p>Je hebt een account op het Planbord nodig.</p>
+<h2 id="stappen">Stappen</h2>
+<ol>
+<li>Kies <strong>Nieuwe taak</strong>.</li>
+<li>Typ de naam van de taak.</li>
+<li>Sleep de kaart naar de kolom <em>Bezig</em>.</li>
+</ol>
+<img src="/_astro/bord.svg" width="320" height="120">
+<div class="table-wrap"><table>
+<thead><tr><th>Kolom</th><th>Betekenis</th></tr></thead>
+<tbody><tr><td>Te doen</td><td>Het werk is nog niet begonnen.</td></tr>
+<tr><td>Klaar</td><td>Het werk is af en getest.</td></tr></tbody>
+</table></div>
+<p>Je kunt de taken ook met de API lezen:</p>
+<div class="expressive-code"><figure class="frame"><figcaption class="header"><span class="title">Terminal</span></figcaption><pre data-language="sh"><code>curl http://localhost:8080/api/taken
+token: ${{ secrets.TOKEN }}</code></pre></figure></div>
+<p>Meer hulp vind je op <a href="https://example.com/hulp">de hulpsite van het Planbord</a>.</p>
+</main>
+<dialog class="search" aria-label="Zoeken">
+<input type="search" aria-label="Search">
+<p class="status" role="status"></p>
+<ul class="results"></ul>
+<button type="button" class="close">Sluiten</button>
+</dialog>
+</body>
+</html>

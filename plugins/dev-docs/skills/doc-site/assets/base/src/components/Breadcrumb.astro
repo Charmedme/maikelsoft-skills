@@ -1,0 +1,48 @@
+---
+// Breadcrumb: start page / group. The h1 under it names the page, so the trail stops at the group:
+// it fits one line at 390 px and never cuts a word (site-rules.md, section 6). Each item is a link
+// (review C of demo 2): the group links to the overview page of its section, and it shows the
+// accent. A page on the top level of the sidebar shows the start page only, so that the h1 of each doc
+// page starts at the same height (visual review of demo 3). The labels of the trail also go into the search
+// index as the meta value "path": the search result row shows them above its snippet (src/pagefind-ui.mjs, B7).
+import { exists, sections } from '../site-pages';
+
+const { sidebar, locale } = Astro.locals.starlightRoute;
+type Entry = { type: string; label: string; isCurrent?: boolean; entries?: Entry[] };
+
+function trail(entries: Entry[], path: string[]): string[] | null {
+	for (const item of entries) {
+		if (item.type === 'link' && item.isCurrent) return path;
+		if (item.type === 'group' && item.entries) {
+			const found = trail(item.entries, [...path, item.label]);
+			if (found) return found;
+		}
+	}
+	return null;
+}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prefix = locale ? `/${locale}` : '';
+const home = base + prefix + '/';
+const here = Astro.url.pathname;
+const items = [];
+for (const label of trail(sidebar as Entry[], []) ?? []) {
+	const section = sections().find((s) => s.label === label || Object.values(s.translations ?? {}).includes(label));
+	const href = section ? base + prefix + section.href : undefined;
+	const linked = href && href !== here && (await exists(section!.href));
+	items.push({ label, href: linked ? href : undefined, tone: section?.tone });
+}
+---
+
+{(
+<nav class="ds-breadcrumb" aria-label={Astro.locals.t('ds.breadcrumb')}>
+	<ol>
+		<li><a href={home}>{Astro.locals.t('ds.start')}</a></li>
+		{items.map((item) => (
+			<li style={item.tone ? `--ds-tone: var(--ds-tone-${item.tone})` : undefined} class:list={[item.tone && 'ds-breadcrumb__section']}>
+				{item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+			</li>
+		))}
+	</ol>
+	<span hidden data-pagefind-ignore data-pagefind-meta="path">{items.length ? items.map((item) => item.label).join(' › ') : Astro.locals.t('ds.start')}</span>
+</nav>
+)}

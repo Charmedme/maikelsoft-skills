@@ -1,0 +1,112 @@
+---
+// Title block: breadcrumb, h1, lead, and the meta row (site-rules.md, section 6).
+// A start page renders its own h1 in its hero, so this block is empty there.
+// The meta row shows only real values: the check date only on a page with status ready
+// (a person checked it). A preview build (DOCS_SHOW_DRAFTS=1) shows one slim phase line on each page, also on the
+// start page: a tag and one short sentence, as a slim phase banner (run 2: the full bar took a third of a phone screen). A page has no badge of its own (review B and C of
+// demo 4: the badge on each page made a reader doubt each step). A release build shows no bar, and
+// sitecheck.py --release stops a build with a draft page or the bar (A33).
+// The search terms of the page go into the search index, not into the visible text (B16). They and the h1
+// weigh more than the body text (data-pagefind-weight; Pagefind gives h1 7 and the body text 1), so the
+// answer page of a question comes first (B17).
+// A page of a track (the column track of plan.md, nav.json "tracks") shows "Stap 2 van 3" above the h1 (A41).
+// An old build (nav.json "version": live_versions 2 or more, and latest_url is another build) shows one banner
+// under the header on each page, with a link to the newest version (A42).
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import Breadcrumb from './Breadcrumb.astro';
+import CalendarCheck from '@lucide/astro/icons/calendar-check';
+import Pencil from '@lucide/astro/icons/pencil';
+import Copy from '@lucide/astro/icons/copy';
+import site from '../site.json';
+import nav from '../nav.json';
+
+const route = Astro.locals.starlightRoute;
+const data = route.entry.data as Record<string, any>;
+const t = Astro.locals.t;
+const date = (value: unknown) => value instanceof Date
+	? new Intl.DateTimeFormat(route.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(value)
+	: '';
+const iso = (value: unknown) => (value instanceof Date ? value.toISOString().slice(0, 10) : '');
+const developer = site.profile === 'developer';
+const updated = developer && route.lastUpdated ? route.lastUpdated : data.status === 'ready' && data.type !== 'overview' ? data.last_validated : undefined;
+const preview = process.env.DOCS_SHOW_DRAFTS === '1';
+const meta = updated || (developer && (route.editUrl || route.entry.body));
+// The layout option outline=inline (layout.md): the sections of the page as a list under the title.
+const inline = (site as Record<string, any>).layout?.outline === 'inline';
+const outline = inline ? (route.toc?.items ?? []).filter((item) => item.slug !== '_top') : [];
+const fold = outline.length > 6; // a long list (a glossary) is folded, so the text starts in the first screen (B27)
+type Step = { n: number; m: number; next: string };
+const navData = nav as { tracks?: Record<string, Step>; version?: { version: string; latest_url: string } };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length) || '/';
+const own = (route.locale ? path.replace(`/${route.locale}/`, '/') : path).replace(/\/?$/, '/');
+const step = navData.tracks?.[own];
+const old = navData.version;
+const oldText = old && (old.version ? t('ds.oldVersion').replace('{version}', old.version) : t('ds.oldBuild'));
+---
+
+{old && (
+	<p class="ds-version-banner" role="note" data-ds-version-banner data-pagefind-ignore>
+		<span>{oldText}</span> <a href={old.latest_url}>{t('ds.latest')}</a>
+	</p>
+)}
+{preview && (
+	<p class="ds-draft-bar" role="note" data-ds-draft-bar data-pagefind-ignore><strong>{t('ds.draft')}</strong> <span>{t('ds.draftBar')}</span></p>
+)}
+{data.type === 'start' && <span hidden data-pagefind-ignore data-pagefind-meta="path">{t('ds.start')}</span>}
+{data.type !== 'start' && (
+	<div class="ds-title-block" data-reader={data.reader ?? 'adult'}>
+		<Breadcrumb />
+		{step && <p class="ds-track-step" data-ds-step={`${step.n}/${step.m}`}>{t('ds.step').replace('{n}', String(step.n)).replace('{m}', String(step.m))}</p>}
+		<Default />
+		{data.description && <p class="ds-lead">{data.description}</p>}
+		{meta && (
+			<div class="ds-meta">
+				{updated && (
+					<span>
+						<CalendarCheck size={16} />
+						{developer ? t('ds.updated') : t('ds.checked')} <time datetime={iso(updated)}>{date(updated)}</time>
+					</span>
+				)}
+				{developer && route.editUrl && (
+					<a href={route.editUrl.href}><Pencil size={16} />{t('ds.edit')}</a>
+				)}
+				{developer && route.entry.body && (
+					<ds-copy-md data-md={route.entry.body}>
+						<button type="button" data-done={t('ds.copied')}><Copy size={16} /><span>{t('ds.copy')}</span></button>
+					</ds-copy-md>
+				)}
+			</div>
+		)}
+		{outline.length > 0 && (
+			<nav class="ds-outline" aria-label={t('tableOfContents.onThisPage')}>
+				{fold ? (
+					<details class="ds-outline__fold">
+						<summary class="ds-outline__label">{t('tableOfContents.onThisPage')} ({outline.length})</summary>
+						<ol>{outline.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
+					</details>
+				) : (
+					<>
+						<p class="ds-outline__label" aria-hidden="true">{t('tableOfContents.onThisPage')}</p>
+						<ol>{outline.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ol>
+					</>
+				)}
+			</nav>
+		)}
+		{data.search_terms && <p class="ds-terms" aria-hidden="true" data-pagefind-weight="7">{data.search_terms}</p>}
+	</div>
+)}
+
+<script>
+	class CopyMarkdown extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector('button');
+			const label = button?.querySelector('span');
+			button?.addEventListener('click', async () => {
+				await navigator.clipboard.writeText(this.dataset.md ?? '');
+				if (label) label.textContent = button.dataset.done ?? '';
+			});
+		}
+	}
+	customElements.define('ds-copy-md', CopyMarkdown);
+</script>

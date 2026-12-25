@@ -1,0 +1,18 @@
+URL: https://starlight.astro.build/guides/i18n/
+Fetched: 2026-12-22
+
+Excerpt:
+"Starlight provides built-in support for multilingual sites, including routing, fallback content, and full right-to-left (RTL) language support."
+"Your defaultLocale will be used for fallback content and UI labels, so choose the language you are most likely to start writing content in, or already have content for."
+"Use the same file name to associate pages across languages and take advantage of Starlight's full set of i18n features, including fallback content, translation notices, and more."
+Root locale: "To set a root locale, use the root key in your locales config. If the root locale is also the default locale for your content, remove defaultLocale or set it to 'root'."
+  locales: { root: { label: 'English', lang: 'en' /* lang is required for root locales */ }, 'zh-cn': { label: '简体中文', lang: 'zh-CN' } }
+"When using a root locale, keep pages for that language directly in src/content/docs/ instead of in a dedicated language folder."
+Monolingual: "By default, Starlight is a monolingual (English) site. To create a single language site in another language, set it as the root in your locales config ... This allows you to override Starlight's default language without enabling other internationalization features for multi-language sites, such as the language picker."
+Fallback: "If a translation is not yet available for a language, Starlight will show readers the content for that page in the default language (set via defaultLocale) ... visitors to /fr/about will see the English content from /en/about with a notice that this page has not yet been translated."
+Site title per locale: title: { en: 'My Docs', 'zh-CN': '我的文档' }  (default: same title for all languages)
+
+Advice:
+doc-site: for a Dutch-only manual set locales: { root: { label: 'Nederlands', lang: 'nl' } } and no defaultLocale; a later 2nd language adds a key (e.g. en) and then the language picker appears by itself. Check: root has lang: 'nl'.
+doc-site: the source language (nl) stays the defaultLocale/root, so a page without translation falls back to Dutch with a notice.
+doc-manual: same file name in each language folder = same page (check by path diff between nl and en trees).

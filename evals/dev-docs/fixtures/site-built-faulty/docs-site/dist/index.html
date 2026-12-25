@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planbord: de handleiding</title>
+<meta name="description" content="Deze handleiding laat zien hoe je met het Planbord werkt: je maakt taken, je verplaatst ze op het bord en je meldt een fout.">
+<meta name="doc-type" content="start">
+<meta name="last-validated" content="2026-12-01">
+<link rel="canonical" href="https://docs.example.com/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+<link rel="stylesheet" href="/_astro/site.css">
+<script>(() => { const t = localStorage.getItem("theme") || "auto"; document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; })();</script>
+<script type="module" src="/_astro/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#inhoud">Naar de inhoud</a>
+<header class="top">
+<a class="brand" href="/">Planbord</a>
+<button class="search-open" type="button" aria-label="Zoeken (Ctrl+K)">Zoeken</button>
+<select class="theme" aria-label="Thema kiezen"><option value="auto">Automatisch</option><option value="light">Licht</option><option value="dark">Donker</option></select>
+<button class="menu" type="button" aria-expanded="false" aria-controls="zijbalk">Menu</button>
+</header>
+<nav id="zijbalk" aria-label="Hoofdmenu"><ul>
+<li><a href="/">Start</a></li>
+<li><a href="/taken/">Taken beheren</a></li>
+<li><a href="/over/">Over deze handleiding</a></li>
+</ul></nav>
+<main id="inhoud" tabindex="-1" data-pagefind-body>
+<h1 id="_top">Planbord: de handleiding</h1>
+<img src="/_astro/bord.svg" alt="" width="320" height="120" loading="lazy">
+<p class="lead">Met het Planbord plan je het werk van je team.</p>
+<h2 id="waar-begin-je">Waar begin je?</h2>
+<div class="cards">
+<a class="card" href="/taken/"><strong>Taken beheren</strong><br><span>Maak een taak en verplaats de taak op het bord.</span></a>
+<a class="card" href="/over/"><strong>Over deze handleiding</strong><br><span>Lees wie de eigenaar is en hoe je een fout meldt.</span></a>
+</div>
+</main>
+<dialog class="search" aria-label="Zoeken">
+<input type="search" aria-label="Search">
+<p class="status" role="status"></p>
+<ul class="results"></ul>
+<button type="button" class="close">Sluiten</button>
+</dialog>
+</body>
+</html>

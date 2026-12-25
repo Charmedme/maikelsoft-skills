@@ -15,7 +15,7 @@ Each lesson becomes a rule or a check in the doc-manual skill.
 
 ## Lessons 11-15 (from 0643, 2026-12-20 22:45 UTC)
 11. Design drift: freeze the design before a verify run, or rerun the consistency check after each design decision; one decisions file is the single source.
-12. Facts from memory were wrong (GitLab API PATCH vs POST; GitHub ruleset plan availability). Each host or API fact is fetched live with URL and date; plan-dependent features are written conditionally.
+12. Facts from memory were wrong (Host B API PATCH vs POST; GitHub ruleset plan availability). Each host or API fact is fetched live with URL and date; plan-dependent features are written conditionally.
 13. A verifier fetches every cited source (mandatory step).
 14. An owner-open decision is one named placeholder in one place.
 15. Domain rules of the owner hold in examples (a hotfix restores existing functionality, adds nothing new).

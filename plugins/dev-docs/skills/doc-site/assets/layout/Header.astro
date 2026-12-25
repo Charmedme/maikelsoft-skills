@@ -1,0 +1,59 @@
+---
+// Header override for the layout option "header=tabs" (layout.md): the Starlight header, and under it one row
+// with a tab for each section of the sidebar. A tab goes to the first page of its section. The row is one Tab
+// stop (the current tab, else the first): the arrow keys, Home, and End move between the tabs. So the header keeps
+// 8 Tab stops or fewer before the content (B5), and the sidebar has the same links for a reader who tabs on.
+import Default from '@astrojs/starlight/components/Header.astro';
+
+const { sidebar, siteTitle } = Astro.locals.starlightRoute;
+type Entry = (typeof sidebar)[number];
+const first = (e: Entry): string | undefined => (e.type === 'link' ? e.href : e.entries.map(first).find(Boolean));
+const holds = (e: Entry): boolean => (e.type === 'link' ? e.isCurrent : e.entries.some(holds));
+const tabs = sidebar
+	.filter((e) => e.type === 'group')
+	.map((e) => ({ label: e.label, href: first(e), current: holds(e) }))
+	.filter((t) => t.href);
+---
+
+<Default><slot /></Default>
+{
+	tabs.length > 1 && (
+		<nav class="ds-tabs print:hidden" aria-label={siteTitle}>
+			{tabs.map((t) => (
+				<a href={t.href} aria-current={t.current ? 'true' : undefined} tabindex={t.current || (!tabs.some((x) => x.current) && t === tabs[0]) ? undefined : '-1'}>
+					{t.label}
+				</a>
+			))}
+		</nav>
+	)
+}
+
+<script>
+	for (const row of document.querySelectorAll<HTMLElement>('.ds-tabs')) {
+		const links = [...row.querySelectorAll<HTMLAnchorElement>('a')];
+		row.addEventListener('keydown', (event) => {
+			const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+			const keys: Record<string, number> = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: links.length - 1 };
+			if (at < 0 || !(event.key in keys)) return;
+			event.preventDefault();
+			const next = links[(keys[event.key] + links.length) % links.length];
+			for (const link of links) link.tabIndex = link === next ? 0 : -1;
+			next.focus();
+		});
+	}
+	// More tabs than the row holds (9 sections at 800 px): the row scrolls, the current tab is in view, and the end of
+	// the row fades on each side that has more tabs (data-more: start, end, or both).
+	for (const row of document.querySelectorAll<HTMLElement>('.ds-tabs')) {
+		const mark = () => {
+			const end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1, start = row.scrollLeft > 1;
+			if (end || start) row.dataset.more = end && start ? 'both' : end ? 'end' : 'start';
+			else delete row.dataset.more;
+		};
+		const current = row.querySelector<HTMLElement>('[aria-current]');
+		const box = row.getBoundingClientRect(), tab = current?.getBoundingClientRect();
+		if (tab && tab.right > box.right) row.scrollLeft += tab.left - box.left - 16;
+		mark();
+		row.addEventListener('scroll', mark, { passive: true });
+		addEventListener('resize', mark);
+	}
+</script>

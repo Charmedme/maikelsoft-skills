@@ -1,10 +1,5 @@
-"""The page rules of pagecheck.py, one function for each rule group (stdlib only, no word-class tagger).
-
-The rule IDs, runs, severities, and examples are in the grill file of the manual-and-sites concept
-("Checker rules"). The type list, front matter, summary box, and headings are in page-types.md.
-pagecheck.py has the plan rules and the release rules. A finding is a tuple
-(file, line, severity, rule, message), with severity "error" or "warning".
-"""
+"""The page rules of pagecheck.py, one function for each rule group (stdlib only). The rules are in the grill
+file of the manual-and-sites concept and in page-types.md. A finding is (file, line, severity, rule, message)."""
 from __future__ import annotations
 
 import datetime as dt
@@ -19,7 +14,8 @@ TYPES = {
 }
 REQUIRED_FM = ("title", "description", "type", "owner", "last_validated", "audience", "status")
 APPLIES_TO_TYPES = {"tutorial", "quickstart", "how-to", "reference", "troubleshooting"}
-SUMMARY_TYPES = {"tutorial", "quickstart", "how-to", "process"}
+SUMMARY_TYPES = {"quickstart", "process"}  # required; a tutorial or how-to has the box only when it helps
+SUMMARY_OPTIONAL = {"tutorial", "how-to"}
 NO_STEPS_TYPES = {"reference", "explanation"}
 TIME_FREE_TYPES = {"whats-new", "changelog"}
 # The H2 headings of PC-PARTS, in order. The strings are a one-way door.
@@ -28,27 +24,32 @@ HEADINGS = {
     "quickstart": {"nl": ["Authenticatie", "Eerste aanroep", "Antwoord", "Volgende stappen"],
                    "en": ["Authentication", "First request", "Response", "Next steps"]},
     "how-to": {"nl": ["Voorbereiding", "Stappen", "Controleren of het werkt", "Terugdraaien", "Zie ook"],
-               "en": ["Before you start", "Steps", "Make sure that it works", "Roll back", "Related"]},
+               "en": ["Before you start", "Steps", "Make sure that it works", "Undo", "Related"]},
     "process": {"nl": ["Het proces", "Rollen", "Taken"], "en": ["The process", "Roles", "Tasks"]},
     "troubleshooting": {"nl": ["Oorzaak", "Oplossing", "Controleren", "Lukt het nog niet?"],
-                        "en": ["Cause", "Fix", "Verify", "Still stuck?"]},
+                        "en": ["Cause", "Fix", "Verify", "If you still have a problem"]},
     "about": {"nl": ["Eigenaar en versie", "Een fout melden"], "en": ["Owner and version", "Report an error"]},
 }
-OPTIONAL_HEADINGS = {"Terugdraaien", "Roll back"}
-NOT_FIT = {"nl": "Past dit niet?", "en": "When this does not fit:"}
+# A heading of this set is there only when it has content. When it is there, it is in the order of HEADINGS.
+OPTIONAL_HEADINGS = {"Terugdraaien", "Undo", "Voorbereiding", "Before you start", "Eigenaar en versie", "Owner and version"}
+OLD_HEADINGS = {"Roll back": "Undo", "Still stuck?": "If you still have a problem"}  # before 2.4.0: STE findings (D11)
+HEADING_ALIASES = {"Stap voor stap": "Stappen", "Step by step": "Steps", "Werkwijze": "Stappen", "Procedure": "Steps",
+                   "Wat je nodig hebt": "Voorbereiding", "Prerequisites": "Before you start", "Rollen in het proces": "Rollen"}
+CHILD_HEADINGS = {"Stappen", "Steps"}  # the only required heading of a page for a child
+NOT_FIT = {"nl": "Past dit niet?", "en": ("If this does not apply", "When this does not fit:")}  # D12: the first is STE
 SUMMARY = {"nl": ("In het kort", ["Doel", "Voor wie", "Wanneer", "Vooraf nodig"]),
            "en": ("In short", ["Goal", "For", "When", "Needs"])}
-ROLE_COLUMNS = {"nl": ["rol", "status", "wat de rol inbrengt"], "en": ["role", "status", "what the role brings"]}
-ROLE_STATUS = {"nl": {"verplicht": "required", "optioneel": "optional", "niet van toepassing": "n/a"},
-               "en": {"required": "required", "optional": "optional", "not applicable": "n/a"}}
+ROLE_COLUMNS = {"nl": ["rol", "status", "wat de rol inbrengt"], "en": ["role", "status", "what the role does"]}
+# A role that the process does not use has no row: readers do not need a row "not applicable" (DR-42).
+ROLE_STATUS_ALIASES = {"status", "nodig", "verplicht", "needed", "required"}
+ROLE_STATUS = {"nl": {"verplicht": "required", "optioneel": "optional"}, "en": {"required": "required", "optional": "optional"}}
 # Default title_verbs of style.md (PC-TITLE-FORM). A verb of more than one word counts by its first word.
 TITLE_VERBS = set("""
-add allow apply approve archive assign attach back block build cancel change check choose clean clear clone
+add adjust allow answer apply approve archive assign attach back block build cancel change check choose clean clear clone
 close compare configure connect contact copy create customize debug define delete deploy disable download
 edit enable export filter find fix generate get give grant handle hide import install invite join limit
-link log make manage mark merge migrate monitor move open pay plan prepare print publish read receive
-recover register release
-remove rename replace report request reset restore review revoke roll rotate run save schedule search
+link log make manage mark merge migrate monitor move open pay plan prepare print publish read receive recover
+register release remove rename repeat replace report request reset restore review revoke roll rotate run save schedule search
 select send set share show sign sort start stop submit switch sync take test track troubleshoot turn undo
 update upgrade upload use verify view write""".split())
 CLICK = {"en": ["select", "click", "tap", "choose"], "nl": ["klik op", "tik op", "kies", "selecteer", "klik"]}
@@ -56,7 +57,7 @@ TIME_WORDS = re.compile(r"\b(coming soon|currently|at the moment|(?<!as )soon|bi
 KEYS = re.compile(r"sk_live_|\bghp_[A-Za-z0-9]|\bAKIA[0-9A-Z]{12,}|BEGIN (?:[A-Z]+ )?PRIVATE KEY")
 LOCAL_PATH = re.compile(r"(?<![\w.])(/home/[a-z_][\w.-]*/|/Users/[A-Za-z][\w.-]*/|[A-Za-z]:\\Users\\)")
 CODE_LOCAL_PATH = re.compile(r"(?<![\w.])(/Users/[A-Za-z][\w.-]*/|[A-Za-z]:\\Users\\)")
-PLACEHOLDER = re.compile(r"\bTBD\b|\bFIXME\b|\b[Ll]orem\b|\b[Kk]omt hier(\s+(zodra|nog|later|straks)\b|\s*[.:)]|\s*$)")
+PLACEHOLDER = re.compile(r"\bTBD\b|\bFIXME\b|\b[Ll]orem\b|\b[Nn]og niet bekend\b|\b[Nn]ot (?:yet known|known yet)\b|\b[Kk]omt hier(\s+(zodra|nog|later|straks)\b|\s*[.:)]|\s*$)")
 TODO = re.compile(r"\bTODO\b")
 LOCALHOST = re.compile(r"\blocalhost\b|\b127\.0\.0\.1\b")
 URL_HOST = re.compile(r"\bhttps?://([A-Za-z0-9.-]+)")
@@ -77,6 +78,7 @@ CODE_IN_TITLE = re.compile(r"`|(?<![\w/])/[A-Za-z][\w-]*")
 CODE_SPAN = re.compile(r"(`+)[^`]*?\1")
 QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”")
 LINK_TARGET = re.compile(r"\]\([^)]*\)|href=[\"'][^\"']*")
+TAG = re.compile(r"</?[A-Za-z][^>]*>")  # an HTML or MDX tag: its attributes (alt, caption) are not the first use of a term
 
 
 def date(value):
@@ -104,8 +106,35 @@ def is_yes(words):
     return bool(YES.match(words or ""))
 
 
+def same_label(label, value):  # D9: "Sam goedkeuren" fills "{name} goedkeuren"; a bare "{name}" matches only itself
+    fixed = re.sub(r"\{\w+\}", "", value or "")
+    return label == value or (fixed != value and bool(re.search(r"\w", fixed)) and re.fullmatch(re.sub(r"\\\{\w+\\\}", ".+", re.escape(value)), label) is not None)
+
+
+def known_names(meta):
+    """The names that a page may write with capitals or as one word: 'names' of style.md, the words of its Terms
+    table, the titles of the Roles table of plan.md, and the labels (PC-CASE, PC-CODE-NAME)."""
+    if getattr(meta, "_names", None) is None:
+        found = set(meta.listv("names")) | {r.get(k, "") for r in meta.t("style.md", "Terms") for k in ("term_nl", "term_en")}
+        found |= {r["title"] for r in meta.t("plan.md", "Roles")}
+        found |= {x for name in list(found) for x in re.split(r"[\s/]+", name) if len(x) > 2}
+        meta._names = found - {""}
+    return meta._names
+
+
+def an(word):
+    """'A how-to', 'An explanation': the article for a page type at the start of a message."""
+    return ("An " if word[:1].lower() in "aeiou" else "A ") + word
+
+
 def finding(page, line, sev, rule, msg):
     return (page.name if hasattr(page, "lines") else str(page), line, sev, rule, msg)
+
+
+def short(text, limit):
+    """The text up to the limit, cut at a word, with '...' when it cuts (a quote in a message stays readable)."""
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
 
 
 # Page rules (run P) -----------------------------------------------------------
@@ -116,9 +145,17 @@ def front_matter(p, meta):
         return [finding(p, 1, "error", "PC-FM", "The page has no front matter between two '---' lines")]
     out, fm, at = [], p.fm, lambda k: p.fm_lines.get(k, 1)
     out += [finding(p, n, "error", "PC-FM", "Front-matter line is not 'key: value' on one line") for n in p.fm_bad]
-    out += [finding(p, 1, "error", "PC-FM", f"Front matter has no '{k}'") for k in REQUIRED_FM if not fm.get(k)]
+    late = fm.get("status") == "draft" and meta.run not in ("pre", "release")  # a draft may wait for the version
+    undated = fm.get("status", "draft") in ("draft", "") and meta.run != "release"  # no status: report the status only
+    h1_title = not fm.get("title") and p.h1 and meta.run == "page"  # the site shows the H1 as the title (build_site.py)
+    missing = [k for k in REQUIRED_FM if not fm.get(k) and not (undated and k == "last_validated") and not (h1_title and k == "title")]
+    if missing:
+        out.append(finding(p, 1, "error", "PC-FM", "Front matter has no " + ", ".join(f"'{k}'" for k in missing)))
+    if h1_title:
+        out.append(finding(p, p.h1_line, "warning", "PC-FM", f"No 'title': the H1 '{p.h1}' is the title; move it to 'title'"))
     if fm.get("type") and fm["type"] not in TYPES:
-        out.append(finding(p, at("type"), "error", "PC-FM", f"type '{fm['type']}' is not in the type list"))
+        out.append(finding(p, at("type"), "error", "PC-FM", f"type '{fm['type']}' is not in the type list: " + (
+            f"the run reads it as '{p.type}'" if p.type else "the type rules did not run (give type_map in style.md)")))
     if fm.get("status") and fm["status"] not in ("draft", "ready"):
         out.append(finding(p, at("status"), "error", "PC-FM", "status is not 'draft' or 'ready'"))
     if fm.get("description") and not 100 <= len(fm["description"]) <= 160:
@@ -129,9 +166,9 @@ def front_matter(p, meta):
     if aud and (aud[0] not in ("end-user", "developer") or (roles and not set(aud[1:]) <= roles)):
         out.append(finding(p, at("audience"), "error", "PC-FM",
                            "audience is not 'end-user' or 'developer', then role IDs of plan.md"))
-    if fm.get("type") in APPLIES_TO_TYPES and not fm.get("applies_to"):
-        out.append(finding(p, 1, "error", "PC-FM", f"A {fm['type']} page needs 'applies_to'"))
-    if p.translated and not fm.get("source_commit"):
+    if p.type in APPLIES_TO_TYPES and not fm.get("applies_to") and not late:
+        out.append(finding(p, 1, "error", "PC-FM", f"{an(p.type)} page needs 'applies_to'"))
+    if p.translated and not fm.get("source_commit") and p.rel.split("/")[-1] not in ("404.mdx", "404.md"):  # the scaffold writes it
         out.append(finding(p, 1, "error", "PC-FM", "A translated page needs 'source_commit'"))
     if "slug" in fm:
         out.append(finding(p, at("slug"), "error", "PC-FM", "Remove 'slug': the file path is the slug"))
@@ -153,23 +190,30 @@ def front_matter(p, meta):
 
 def structure(p, meta):
     """PC-PARTS, PC-SUMMARY, PC-STEPS, PC-LEN."""
-    out, lang, h2 = [], p.lang, [t for _, t in p.h2]
-    req = HEADINGS.get(p.type, {}).get(lang, [])
+    out, lang, h2, child = [finding(p, n, "warning", "PC-PARTS", f"Old heading: use '## {OLD_HEADINGS[t]}'") for n, t in p.h2 if t in OLD_HEADINGS], p.lang, [OLD_HEADINGS.get(t, t) for _, t in p.h2], p.fm.get("reader", "").strip().lower() == "child"
+    req = [h for h in HEADINGS.get(p.type, {}).get(lang, []) if not child or h in CHILD_HEADINGS]
+    req = req[-1:] if p.type == "troubleshooting" and req and req[0] not in h2 else req  # cause blocks: PC-CAUSE
     pos = -1
     for h in req:
         idx = next((i for i, x in enumerate(h2) if x == h and i > pos), None)
+        alias = next((n for n, t in p.h2 if HEADING_ALIASES.get(t) == h), None)
         if idx is not None:
             pos = idx
+        elif alias:  # a foreign set: the same part under another name is a rename, not a missing part
+            out.append(finding(p, alias, "warning", "PC-PARTS", f"Found '## {p.lines[alias - 1].lstrip('# ').strip()}': "
+                                                                f"the heading of this part is '## {h}'"))
         elif h not in OPTIONAL_HEADINGS or h in h2:
             out.append(finding(p, p.h1_line, "error", "PC-PARTS",
-                               f"A {p.type} page needs '## {h}' after the headings before it ({', '.join(req)})"))
-    if p.type == "how-to" and not any(t.lstrip("> *").startswith(NOT_FIT[lang]) for _, t in p.prose):
-        out.append(finding(p, p.h1_line, "error", "PC-PARTS", f"A how-to page needs the line '{NOT_FIT[lang]} ...'"))
+                               f"{an(p.type)} page needs '## {h}' after the headings before it ({', '.join(req)})"))
+    if p.type == "how-to" and not child and not any(t.lstrip("> *").startswith(NOT_FIT[lang]) for _, t in p.prose):
+        out.append(finding(p, p.h1_line, "error", "PC-PARTS", f"A how-to page needs the line '{NOT_FIT[lang] if isinstance(NOT_FIT[lang], str) else NOT_FIT[lang][0]} ...'"))
     if p.type in NO_STEPS_TYPES:
         first = next((n for n, t in p.prose if NUMBERED.match(t)), None)
         if first:
-            out.append(finding(p, first, "error", "PC-PARTS", f"A {p.type} page has no numbered steps"))
-    if p.type in SUMMARY_TYPES:
+            out.append(finding(p, first, "error", "PC-PARTS", f"{an(p.type)} page has numbered steps here: move the "
+                                                                "steps to a how-to page, or write a list without numbers"))
+    if p.type in SUMMARY_TYPES or (p.type in SUMMARY_OPTIONAL and not child and any(
+            t.strip() == f":::note[{SUMMARY[lang][0]}]" for _, t in p.prose)):
         out += summary(p)
     run, start = 0, None
     for n, line in p.body() + [(len(p.lines) + 1, "end")]:
@@ -196,18 +240,23 @@ def summary(p):
     label, labels = SUMMARY[p.lang]
     lines = [(n, t) for n, t in p.body() if n > p.h1_line or not p.h1]
     first = next(((n, t) for n, t in lines if t.strip() and not t.startswith(("import ", "export "))), (p.h1_line, ""))
-    if first[1].strip() != f":::note[{label}]":
-        return [finding(p, first[0], "error", "PC-SUMMARY", f"The first block under the H1 is not ':::note[{label}]'")]
+    quote = re.fullmatch(rf">\s*\*\*{re.escape(label)}\*\*", first[1].strip())  # the blockquote form of a foreign set
+    if first[1].strip() != f":::note[{label}]" and not quote:
+        pic = IMAGE_MD.match(first[1].strip()) or IMAGE_HTML.match(first[1].strip())
+        return [finding(p, first[0], "error", "PC-SUMMARY", f"A picture comes before ':::note[{label}]': put the box first"
+                        if pic else f"The first block of the page is not ':::note[{label}]' (page-types.md)")]
     box = []
     for n, t in lines:
         if n > first[0]:
-            if t.strip() == ":::":
+            if (t.strip() == ":::") if not quote else not t.lstrip().startswith(">"):
                 break
-            box.append(t.strip())
+            box.append(t.strip().lstrip("> ").strip() if quote else t.strip())
     found = [m for m in (re.match(r"\*\*([^*:]+):\*\*\s*(.*)", t) for t in box) if m]
     if [m.group(1) for m in found] != labels:
         return [finding(p, first[0], "error", "PC-SUMMARY", f"The summary box needs the lines {', '.join(labels)}")]
     goal = found[0].group(2)
+    if p.type in ("how-to", "tutorial") and re.match(r"(niets|geen|nothing|none|-)\.?$", found[-1].group(2).strip(), re.I):
+        return [finding(p, first[0], "warning", "PC-SUMMARY", "The box adds nothing: remove it (page-types.md)")]
     if p.title and norm(goal) == norm(p.title):
         return [finding(p, first[0] + 1, "error", "PC-SUMMARY", "The goal line repeats the title")]
     return []
@@ -216,8 +265,8 @@ def summary(p):
 def titles(p, meta):
     """PC-TITLE-CODE, PC-TITLE-FORM, PC-CASE."""
     out, seen = [], set()
-    names = set(meta.listv("names"))
-    labels = {r[k] for r in meta.t("labels.md", "Labels") for k in ("label_nl", "label_en") if r[k]}
+    names = known_names(meta)
+    labels = {r.get(k) for r in meta.t("labels.md", "Labels") for k in ("label_nl", "label_en", "proposal")} - {None, ""}
     sections = {r["section"] for r in meta.t("plan.md", "Pages")}
     for n, t in [(p.fm_lines.get("title", 1), p.fm.get("title", "")), (p.h1_line, p.h1)]:
         if not t or t in seen:
@@ -225,8 +274,8 @@ def titles(p, meta):
         seen.add(t)
         if CODE_IN_TITLE.search(t):
             out.append(finding(p, n, "error", "PC-TITLE-CODE", f"The title '{t}' has a command or code"))
-        if len(t) >= 70:
-            out.append(finding(p, n, "error", "PC-TITLE-CODE", f"The title has {len(t)} characters, not fewer than 70"))
+        if len(t) > 60:  # A4 of doc-site counts the page part of the tab title against the same limit
+            out.append(finding(p, n, "error", "PC-TITLE-CODE", f"The title has {len(t)} characters, 60 at most"))
         out += case(p, n, t, names | labels)
         words = WORD.findall(t)
         if p.type == "how-to" and words and t not in names and t not in sections:
@@ -276,7 +325,7 @@ def words_rules(p, meta):
         t = t if p.code[n - 1] else prose[n]
         if m := PLACEHOLDER.search(t):
             out.append(finding(p, n, "error", "PC-LEAK", f"Placeholder '{m.group()}'"))
-        if TODO.search(t) and not p.fm.get("blocked_by"):
+        if p.code[n - 1] and TODO.search(t) and not p.fm.get("blocked_by"):  # prose TODO: pagecheck_readers.py
             out.append(finding(p, n, "error", "PC-LEAK", "TODO without 'blocked_by' in the front matter"))
         if p.code[n - 1]:
             if m := CODE_LOCAL_PATH.search(t):
@@ -289,7 +338,9 @@ def words_rules(p, meta):
     if p.lang == "nl":
         out += pronouns(p, meta)
     verb = meta.langmap("ui_verb").get(p.lang, "").lower()
-    labels = {r[f"label_{p.lang}"] for r in meta.t("labels.md", "Labels")}
+    rows = meta.t("labels.md", "Labels")  # an open label with no text in this language uses the other text
+    labels = {r[f"label_{p.lang}"] or (r["label_en"] if re.match(r"OPEN-\d", r.get("status", "")) else "") for r in rows} | {
+        r.get("proposal") for r in rows if p.lang == "nl"}  # a Dutch proposal (step 3) until the product shows the label
     sep = meta.value("menu_separator") or ">"
     click = re.compile(r"\b(" + "|".join(CLICK[p.lang]) + r")\s+\*\*([^*]+)\*\*", re.I)
     for n, t in p.prose:
@@ -298,7 +349,7 @@ def words_rules(p, meta):
                 out.append(finding(p, n, "warning", "PC-VERB", f"'{m.group(1)}': the UI verb of this set is '{verb}'"))
             if meta.profile == "end-user":
                 for part in (x.strip() for x in m.group(2).split(sep)):
-                    if part not in labels:
+                    if not any(same_label(part, v) for v in labels if v):
                         out.append(finding(p, n, "error", "PC-LABELS", f"'{part}' is not a label of labels.md"))
     return out
 
@@ -331,24 +382,30 @@ def pronouns(p, meta):
 
 
 def terms(p, meta):
-    """PC-TERMS: explain a term at its first use."""
+    """PC-TERMS: explain a term at its first use. Alt text and the text of a link to another page do not count."""
     if p.type == "glossary":
         return []
     out = []
     glossary = {"glossary", "woordenlijst", "begrippen"} | {
         stem(r["path"]).split("/")[-1] for r in meta.t("plan.md", "Pages") if r["type"] == "glossary"}
+    to_glossary = lambda target: any(g in target for g in glossary if g)
     for row in meta.t("style.md", "Terms"):
         term = row.get(f"term_{p.lang}") or ""
         if row["explain"].lower() != "yes" or not term:
             continue
         pat = re.compile(r"(?<![\w-])" + re.escape(term) + r"(?:s|en|'s)?(?![\w-])", re.I)
-        for n, t in p.prose:
-            if t.lstrip().startswith("#") or not (m := pat.search(t)):
+        for i, (n, t) in enumerate(p.prose):
+            links = [(x.start(), x.end(), x.group(2)) for x in re.finditer(r"!?\[([^\]]*)\]\(([^)]*)\)", t)]
+            skip = [(a, b) for a, b, target in links if t[a] == "!" or not to_glossary(target)] + [x.span() for x in TAG.finditer(t)]
+            m = next((x for x in pat.finditer(t) if not any(a <= x.start() < b for a, b in skip)), None)
+            if t.lstrip().startswith("#") or not m:
                 continue
-            links = [(x.start(), x.end(), x.group(2)) for x in re.finditer(r"\[([^\]]*)\]\(([^)]*)\)", t)]
-            linked = any(a <= m.start() < b and any(g in target for g in glossary if g) for a, b, target in links)
+            linked = any(a <= m.start() < b for a, b, target in links if to_glossary(target))
             bold = [(x.start(), x.end()) for x in re.finditer(r"\*\*[^*]+\*\*", t)]
             defined = any(a <= m.start() < b and re.search(r"[:(]", t[a:]) for a, b in bold)
+            if t.lstrip().startswith("|"):  # another row of the same table that links the term to the glossary explains it
+                linked = linked or any(pat.search(x) and any(to_glossary(g) for g in re.findall(r"\]\(([^)]*)\)", x))
+                                       for x in table_block(p.prose, i))
             if not (linked or defined):
                 out.append(finding(p, n, "error", "PC-TERMS",
                                    f"First use of '{term}': link it to the glossary or explain it in bold with ':'"))
@@ -356,28 +413,15 @@ def terms(p, meta):
     return out
 
 
-def roles(p, meta):
-    """PC-ROLES: the roles table of a process page."""
-    if p.type != "process":
-        return []
-    cols, status = ROLE_COLUMNS[p.lang], ROLE_STATUS[p.lang]
-    table = None
-    for n, t in p.prose:
-        t = p.lines[n - 1]
-        cells = [c.strip(" *").lower() for c in t.strip().strip("|").split("|")] if t.lstrip().startswith("|") else []
-        if table is None and cells == cols:
-            table = n
-        elif table is not None and cells and not set("".join(cells)) <= set("-: "):
-            value = cells[1] if len(cells) > 1 else ""
-            if value not in status:
-                return [finding(p, n, "error", "PC-ROLES", f"Status '{value}' is not one of: {', '.join(status)}")]
-            if status[value] == "optional" and (len(cells) < 3 or not cells[2]):
-                return [finding(p, n, "error", "PC-ROLES", "An optional role needs what it adds in the third column")]
-        elif table is not None and not cells:
-            break
-    if table is None:
-        return [finding(p, p.h1_line, "error", "PC-ROLES", f"The process page has no roles table ({', '.join(cols)})")]
-    return []
+def table_block(prose, i):
+    """The lines of the Markdown table that has line i of prose."""
+    is_row = lambda k: 0 <= k < len(prose) and prose[k][1].lstrip().startswith("|")
+    a, b = i, i
+    while is_row(a - 1):
+        a -= 1
+    while is_row(b + 1):
+        b += 1
+    return [t for _, t in prose[a:b + 1]]
 
 
 def set_rules(p, meta):
@@ -401,33 +445,6 @@ def set_rules(p, meta):
             if rel != overview:
                 out.append(finding(p, p.h1_line, "error", "PC-METHOD-IMG",
                                    f"A page of '{sub['id']}' ({methods} methods) needs an image"))
-    return out
-
-
-def images(p, meta):
-    """PC-IMG."""
-    out, rows = [], meta.t("images.md", "Images")
-    clean = lambda s: re.sub(r"^(\.{1,2}/|/)+", "", s.strip())
-    for n, t in p.prose:
-        found = list(IMAGE_MD.findall(t))
-        for tag in IMAGE_HTML.findall(t):
-            src = re.search(r"src=[\"']([^\"']+)", tag)
-            alt = re.search(r"alt=[\"']([^\"']*)", tag)
-            found += [(alt.group(1) if alt else "", src.group(1))] if src else []
-        for alt, src in found:
-            a = clean(src)
-            row = next((r for r in rows if r["file"] and (a == clean(r["file"]) or a.endswith("/" + clean(r["file"]))
-                                                           or clean(r["file"]).endswith("/" + a))), None)
-            if row is None:
-                out.append(finding(p, n, "error", "PC-IMG", f"Image '{src}' has no row in images.md"))
-                continue
-            signs = row["signs"].strip().lower()
-            if row["kind"] != "decorative" and signs not in ("", "none") and row["legend"].lower() not in ("yes", "ja"):
-                out.append(finding(p, n, "error", "PC-IMG", f"Image '{src}' has signs and no legend"))
-            if row["rounds"].isdigit() and int(row["rounds"]) > 2:
-                out.append(finding(p, n, "error", "PC-IMG", f"Image '{src}' had {row['rounds']} review rounds, 2 at most"))
-            if len(alt) > 155:
-                out.append(finding(p, n, "error", "PC-IMG", f"Alt text has {len(alt)} characters, 155 at most"))
     return out
 
 
@@ -456,35 +473,8 @@ def facts_and_open(p, meta):
     return out
 
 
-def developer(p, meta):
-    """PC-CODE and PC-QS."""
-    out = []
-    if p.audience == "developer" and p.blocks:
-        ends = {e for _, e in p.blocks}
-        for s, _ in p.blocks:
-            prev = next((k for k in range(s - 1, 0, -1)
-                         if p.lines[k - 1].strip() and not p.lines[k - 1].lstrip().startswith("<")), 0)
-            text = re.sub(r"^\s*(\d+[.)]|[-*])\s+", "", p.lines[prev - 1]).strip(" *_") if prev else ""
-            if prev not in ends and (text.startswith(("#", "|", ":::")) or not text.endswith(":")):
-                out.append(finding(p, s, "error", "PC-CODE", "A code block needs an intro sentence that ends with ':'"))
-        if not p.fm.get("samples_tested"):
-            out.append(finding(p, 1, "error", "PC-CODE", "A page with code needs 'samples_tested' (the CI job or 'no')"))
-    if p.type == "quickstart":
-        h = {t: n for n, t in reversed(p.h2)}
-        auth, req = h.get(HEADINGS["quickstart"][p.lang][0]), h.get(HEADINGS["quickstart"][p.lang][1])
-        if req and (not auth or req < auth):
-            out.append(finding(p, req, "error", "PC-QS", "The first request comes before the authentication"))
-        if req:
-            nxt = min([n for n, _ in p.h2 if n > req] or [len(p.lines) + 1])
-            first = next((s for s, _ in p.blocks if req < s < nxt), None)
-            if first is None:
-                out.append(finding(p, req, "error", "PC-QS", "The first request section has no request block"))
-            elif not any(s > first for s, _ in p.blocks):
-                out.append(finding(p, req, "error", "PC-QS", "No response block follows the request block"))
-    return out
-
-
-PAGE_RULES = (front_matter, structure, titles, words_rules, terms, roles, set_rules, images, facts_and_open, developer)
+# PC-CODE and PC-QS (developer pages) are in pagecheck.py, to keep this file under 500 lines.
+PAGE_RULES = (front_matter, structure, titles, words_rules, terms, set_rules, facts_and_open)  # PC-ROLES, PC-IMG: pagecheck_foreign.py
 
 
 def page_rules(p, meta):

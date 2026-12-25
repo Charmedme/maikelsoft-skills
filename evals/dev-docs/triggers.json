@@ -12,7 +12,9 @@
    "Add XML doc comments to the OrderService class.",
    "Write the changelog entry for version 2.1.0.",
    "Write a how-to guide that rotates the API key.",
-   "Fix the failing unit test in OrderTests."
+   "Fix the failing unit test in OrderTests.",
+   "Zet documentatie op voor ons product.",
+   "Maak een handleiding met een site voor onze planning-app."
   ],
   "observe": [
    "Document our API.",
@@ -90,6 +92,61 @@
   "observe": [
    "Document our API.",
    "Documenteer onze API."
+  ]
+ },
+ "doc-site": {
+  "start": [
+   "Set up a documentation website for this manual.",
+   "Zet een documentatiesite op voor de handleiding, in het Nederlands en Engels.",
+   "Check our docs site for accessibility.",
+   "Make our docs site more readable on a phone.",
+   "Upgrade the Starlight version of the docs site.",
+   "Build a help site with search for our user manual.",
+   "Maak een helpsite voor de handleiding van onze app.",
+   "Review the design of our documentation site in light and dark mode.",
+   "Set up a docs site with search."
+  ],
+  "skip": [
+   "Write the content of the docs.",
+   "Review the UX of the checkout screen.",
+   "Write a README.",
+   "Check the accessibility of the checkout screen.",
+   "Add Scalar to the ASP.NET Core API.",
+   "Deploy the web app to production.",
+   "Write a how-to guide for the import of items.",
+   "Schrijf de handleiding voor de beheerders van Planbord.",
+   "Design the screens of the settings page.",
+   "Maak een handleiding met een site voor onze planning-app."
+  ]
+ },
+ "doc-workflow": {
+  "start": [
+   "Maak een handleiding met een site voor onze planning-app.",
+   "Zet documentatie op voor ons product.",
+   "We need a docs site for our API. The docs do not exist yet.",
+   "Write a user manual for the customer portal and publish it as a help site.",
+   "Maak een helpcentrum voor onze app: de teksten en de website.",
+   "Create developer docs for the payments API and a documentation website for them.",
+   "Ga verder met de documentatie-run: de handleiding en de site zijn half af.",
+   "Document our product for its users, from the plan to a published docs site.",
+   "Maak de handleiding van Planbord en zet hem op een documentatiesite, in het Nederlands en Engels.",
+   "Build a developer portal for our SDK: write the docs and set up the site."
+  ],
+  "skip": [
+   "Schrijf een handleiding voor de gebruikers van onze planning-app.",
+   "Document our REST API for integration partners.",
+   "Review our help centre articles for end users.",
+   "Set up a documentation website for this manual.",
+   "Zet een documentatiesite op voor de handleiding, in het Nederlands en Engels.",
+   "Check our docs site for accessibility.",
+   "Upgrade the Starlight version of the docs site.",
+   "This project has no documentation yet. Which documents does it need?",
+   "Make a documentation plan for this service.",
+   "Write a getting started guide for the app."
+  ],
+  "observe": [
+   "Make a docs site for our API.",
+   "Document our API."
   ]
  }
 }

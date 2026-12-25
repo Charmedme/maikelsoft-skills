@@ -1,0 +1,24 @@
+# Docs site: weekly check of the links to other sites, with lychee (pinned by SHA).
+name: Docs links
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@@@SHA_CHECKOUT@@ # @@VER_CHECKOUT@@
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@@@SHA_LYCHEE_ACTION@@ # @@VER_LYCHEE_ACTION@@
+        with:
+          lycheeVersion: v@@LYCHEE@@
+          args: --no-progress --max-concurrency 4 '@@SITE_DIR@@/src/content/docs/**/*.md' '@@SITE_DIR@@/src/content/docs/**/*.mdx'
+          fail: true

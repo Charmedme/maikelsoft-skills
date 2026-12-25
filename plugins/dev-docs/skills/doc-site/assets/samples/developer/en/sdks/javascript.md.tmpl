@@ -1,0 +1,56 @@
+---
+title: Install the JavaScript SDK
+description: Install the @@PRODUCT@@ SDK for JavaScript and TypeScript, give it your API key, and make the first call with typed objects instead of raw HTTP.
+type: how-to
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+applies_to: SDK 2.x, Node.js 22 or later
+samples_tested: no
+---
+
+:::note[In short]
+**Goal:** the SDK in your project, with one working call.
+**For:** developers who use Node.js or TypeScript.
+**When:** you want typed objects instead of raw HTTP.
+**Needs:** Node.js 22 or later and an API key.
+:::
+
+## Before you start
+
+Get an API key. The [Quickstart](../get-started/quickstart.md) shows how.
+
+## Steps
+
+1. Install the package:
+
+   ```bash
+   npm install @planbord/sdk
+   ```
+
+2. Make a client with the key from the environment:
+
+   ```ts title="client.ts"
+   import { Planbord } from '@planbord/sdk';
+
+   export const planbord = new Planbord({ apiKey: process.env.PLANBORD_KEY });
+   ```
+
+3. List the items of a board:
+
+   ```ts
+   const page = await planbord.items.list({ board: 'brd_42' });
+   console.log(page.data.length);
+   ```
+
+## Make sure that it works
+
+The script writes a number, for example `3`. An error `401` means that the key is wrong or revoked.
+
+If this does not apply, use the REST API directly for another language. See [Items](../api-reference/items.md).
+
+## Related
+
+- [Quickstart](../get-started/quickstart.md)
+- [How the API works](../concepts/how-the-api-works.md)

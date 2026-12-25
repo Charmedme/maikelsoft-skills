@@ -1,0 +1,10 @@
+URL: https://pagefind.app/docs/ranking/
+Fetched: 2026-12-22
+
+"By default, Pagefind applies a 5x boost when search terms are found in the page title."
+"Each key in metaWeights corresponds to a metadata field name (e.g. title or any custom data-pagefind-meta field)."
+"Setting a field's weight to 0.0 will prevent matches in that field from affecting the ranking."
+"Decreasing the pageLength parameter is a good way to suppress very short pages that are undesirably ranking higher"
+"Reducing the termFrequency parameter is a good way to boost longer documents in your search results"
+
+Advice: The page title carries 5x weight: a task page title must hold the words a reader types ("Een klus maken"), because a generic title ("Stappen") scores for every query. Very short pages rank high: ranking options exist but the cheap fix is a good title.

@@ -1,0 +1,33 @@
+---
+title: How the API works
+description: "The model behind the @@PRODUCT@@ API: boards, items, and members as resources, API keys per workspace, cursor paging, and the limits of each key."
+type: explanation
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: developer
+status: draft
+---
+
+The @@PRODUCT@@ API is a REST API over HTTPS. Each object of the product is a resource with a stable ID and its own URL.
+
+## Resources
+
+| Resource | ID prefix | Example URL |
+|---|---|---|
+| Board | `brd_` | `/v1/boards/brd_42` |
+| Item | `itm_` | `/v1/items/itm_9f2c` |
+| Member | `mbr_` | `/v1/members/mbr_7` |
+
+An item always belongs to one board. When you delete a board, the API deletes its items too.
+
+## Keys and workspaces
+
+An API key belongs to one workspace. A key can read and change each board of that workspace, and nothing else. Use one key for each system that calls the API, so that you can revoke one key without a stop of the other systems.
+
+## Paging
+
+A list call returns 50 objects or fewer. The field `next_cursor` gives the next page. When `next_cursor` is `null`, the list has no more pages.
+
+:::caution
+Do not build a cursor yourself. Its format can change without a new API version.
+:::

@@ -10,8 +10,6 @@ applies_to: Mergeguard 2.3
 samples_tested: no
 ---
 
-# Check your first pull request
-
 :::note[In short]
 **Goal:** see the Mergeguard status check on a pull request.
 **For:** developers who maintain a GitHub repository.

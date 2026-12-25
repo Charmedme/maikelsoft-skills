@@ -1,0 +1,15 @@
+URL: https://pagefind.app/docs/multilingual/
+Fetched: 2026-12-22
+
+Excerpt:
+"Pagefind supports multilingual sites out of the box, with zero configuration."
+"When indexing, Pagefind will look for a lang attribute on your html element. Indexing will then run independently for each detected language. When Pagefind initializes in the browser it will check the same lang attribute and load the appropriate index."
+"If you load Pagefind search on a page tagged as <html lang="pt-br">, you will automatically search only the pages on the site with the same language. Pagefind will also adapt any stemming algorithms to the target language if supported."
+"Setting the force language option when indexing will opt out of this feature and create one index for the site as a whole."
+Table: Dutch - nl: UI translations yes, word stemming yes. English en yes/yes. German de yes/yes. French fr yes/yes. (Czech cs, Ukrainian uk: UI yes, stemming no.)
+"If word stemming is unsupported, search results won't match across root words. If UI translations are unsupported, the Pagefind UI will be shown in English."
+
+Advice:
+doc-site: one search index per html lang; a visitor on /en/ finds only English pages. So html lang must be right on every page. Check after a multilingual build: dist/pagefind/ holds one index for each lang (verify the file names with a real build; not verified here).
+doc-manual: a page in the wrong language folder is invisible to searches in the other language. Do not mix languages in one page.
+doc-site: Dutch (nl) has stemming and UI strings in Pagefind.

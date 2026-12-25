@@ -1,0 +1,136 @@
+/* The design variant "signal" of doc-site: a bold, high-contrast look: a dark navy header band, square corners, flat grey layers, and one strong azure blue.
+   tokens.json of this folder has the colour roles, the fonts, and the radii of the variant. scaffold.py and
+   build_site.py write them into tokens.css of the site (--variant signal). This file has the font faces, the
+   type scale, and the skin tokens. skin.css of the folder above puts each token on the parts of both
+   profiles. Skin only: no size of a column, no grid, no breakpoint (references/variants.md). */
+
+@font-face { font-family: 'Public Sans Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/public-sans-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Public Sans Variable'; font-style: normal; font-display: swap; font-weight: 100 900; src: url('fonts/public-sans-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Source Code Pro Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/source-code-pro-latin-ext-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Source Code Pro Variable'; font-style: normal; font-display: swap; font-weight: 200 900; src: url('fonts/source-code-pro-latin-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The fallback faces have metric overrides, so the swap to the font does not move the text. */
+@font-face { font-family: 'Public Sans Fallback'; src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica'); size-adjust: 103.72%; ascent-override: 91.59%; descent-override: 22.17%; line-gap-override: 0%; }
+@font-face { font-family: 'Source Code Pro Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Menlo'), local('Consolas'); size-adjust: 99.98%; ascent-override: 98.02%; descent-override: 27%; line-gap-override: 0%; }
+
+:root {
+	--ds-text-lead: calc(var(--ds-text-body) * 1.118);
+	--ds-text-h3: calc(var(--ds-text-body) * 1.25);
+	--ds-text-h2: calc(var(--ds-text-body) * 1.562);
+	--ds-text-h1: clamp(calc(var(--ds-text-body) * 1.953), calc(var(--ds-text-body) * 1.953 * 0.8 + 1.6vw), calc(var(--ds-text-body) * 2.441));
+	--ds-text-display: clamp(calc(var(--ds-text-body) * 1.953), calc(var(--ds-text-body) * 1.953 * 0.8 + 2.4vw), calc(var(--ds-text-body) * 3.052));
+	--ds-leading-body: 1.6;
+	--ds-leading-heading: 1.15;
+	--ds-para-gap: calc(var(--ds-text-body) * 1.0);
+	--sl-color-bg-sidebar: var(--ds-sidebar-bg, var(--ds-surface));
+	--ds-shadow-hover: none;
+	--ds-mark-doc: none;
+	--ds-hero-border: transparent;
+	--ds-summary-bg: var(--ds-surface);
+	--ds-h1-weight: 800;
+	--ds-heading-weight: 700;
+	--ds-h1-tracking: -0.02em;
+	--ds-heading-tracking: -0.01em;
+	--ds-header-line: var(--ds-header-bg);
+	--ds-header-rule: var(--ds-brand);
+	--ds-nav-active-text: var(--ds-text);
+	--ds-nav-active-weight: 700;
+	--ds-step-bg: var(--ds-text);
+	--ds-step-text: var(--ds-bg);
+	--ds-step-radius: 0;
+	--ds-step-line: var(--ds-border-strong);
+	--ds-mark-radius: 0;
+	--ds-th-bg: var(--ds-sunken);
+	--ds-icon-bg: transparent;
+	--ds-icon-bg-2: transparent;
+	--ds-icon-text-2: var(--ds-accent);
+	--ds-card-hover-border: var(--ds-text);
+	--ds-mark-bg: var(--ds-brand);
+	--ds-mark-text: #FFFFFF;
+	--ds-code-bar-bg: var(--ds-sunken);
+}
+
+:root[data-theme='light'] {
+	--ds-shadow-hover: none;
+}
+
+/* A browser without JavaScript has no data-theme: it follows the system setting. */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme]) {
+		--ds-shadow-hover: none;
+	}
+}
+
+/* ---------- The code block has its own roles, so its colours are the colours of this variant ---------- */
+.ds-code, .expressive-code {
+	--ds-surface: var(--ds-code-bg);
+	--ds-text: var(--ds-code-text);
+	--ds-muted: var(--ds-code-muted);
+	--ds-border: var(--ds-code-border);
+	--ds-border-strong: var(--ds-code-muted);
+	--ds-accent: var(--ds-code-kw);
+	--ds-tip: var(--ds-code-str);
+	--ds-caution: var(--ds-code-num);
+	--ds-fn: var(--ds-code-fn);
+	--ds-focus: var(--ds-code-text);
+}
+
+/* ---------- Skin rules of signal ---------- */
+/* The header is a dark band in both themes. The roles change inside it, so each control keeps its contrast. */
+.ds-header, header.header {
+	--ds-bg: var(--ds-header-bg);
+	--ds-surface: var(--ds-header-surface);
+	--ds-sunken: var(--ds-header-surface);
+	--ds-text: var(--ds-header-text);
+	--ds-muted: var(--ds-header-muted);
+	--ds-border: var(--ds-header-border);
+	--ds-border-strong: var(--ds-header-border-strong);
+	--ds-accent: var(--ds-header-accent);
+	--ds-focus: var(--ds-header-focus);
+	--ds-control-bg: var(--ds-header-surface);
+	--sl-color-white: var(--ds-header-text);
+	--sl-color-text: var(--ds-header-text);
+	--sl-color-gray-1: var(--ds-header-text);
+	--sl-color-gray-2: var(--ds-header-text);
+	--sl-color-gray-3: var(--ds-header-muted);
+	--sl-color-black: var(--ds-header-bg);
+	--sl-color-bg-nav: var(--ds-header-bg);
+	color: var(--ds-header-text);
+}
+/* The search dialog of the Starlight profile is inside the header: it gets the page roles again. */
+:root {
+	--ds-page-bg: var(--ds-bg);
+	--ds-page-surface: var(--ds-surface);
+	--ds-page-sunken: var(--ds-sunken);
+	--ds-page-text: var(--ds-text);
+	--ds-page-muted: var(--ds-muted);
+	--ds-page-border: var(--ds-border);
+	--ds-page-border-strong: var(--ds-border-strong);
+	--ds-page-accent: var(--ds-accent);
+}
+site-search dialog {
+	--ds-bg: var(--ds-page-bg);
+	--ds-surface: var(--ds-page-surface);
+	--ds-sunken: var(--ds-page-sunken);
+	--ds-text: var(--ds-page-text);
+	--ds-muted: var(--ds-page-muted);
+	--ds-border: var(--ds-page-border);
+	--ds-border-strong: var(--ds-page-border-strong);
+	--ds-accent: var(--ds-page-accent);
+	--ds-focus: var(--ds-page-accent);
+	color: var(--ds-page-text);
+}
+/* The active page of the menu has a tint and bold text, and no coloured edge (an inset line bends on a rounded item). */
+/* The current section tab in the navy band: a light tint of the band text, so the white text keeps its contrast. */
+.ds-tabs {
+	--ds-tab-active-bg: color-mix(in srgb, currentColor 18%, transparent);
+}
+/* The label of a callout is a filled tag in the status colour. */
+.ds-callout__label, .starlight-aside__title {
+	display: inline-flex;
+	padding: var(--ds-space-1) var(--ds-space-2);
+	background: var(--c, var(--ds-callout));
+	color: var(--c-bg, var(--ds-callout-bg)) !important;
+}
+.ds-sidebar .large, .sidebar-content .large {
+	font-weight: 700;
+}

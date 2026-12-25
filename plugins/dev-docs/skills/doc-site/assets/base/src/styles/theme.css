@@ -1,0 +1,476 @@
+/* Components of the design system (design.md, sections 4 to 6).
+   The values come from tokens.css. Edit tokens.css for a brand, not this file. */
+
+/* ---------- Base type ---------- */
+html {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-feature-settings: 'cv08', 'cv11', 'ss03';
+}
+body {
+	background: var(--ds-bg);
+	color: var(--ds-text);
+}
+:focus-visible {
+	outline: 2px solid var(--ds-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+::selection {
+	background: var(--ds-accent-soft);
+	color: var(--ds-text);
+}
+.sl-markdown-content {
+	font-size: var(--ds-text-body);
+	line-height: var(--ds-leading-body);
+}
+.sl-markdown-content :is(p, ul, ol, dl, blockquote) + :is(p, ul, ol, dl, blockquote) {
+	margin-top: var(--ds-para-gap);
+}
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
+	color: var(--ds-text);
+}
+.sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: var(--ds-text-h2);
+	font-weight: 600;
+	line-height: var(--ds-leading-snug);
+	letter-spacing: -0.01em;
+}
+/* The h2 mark: a short accent line above each h2 of the start page only. On a doc page it repeated
+   up to 8 times and read as decoration (review C of demo 2, TELL-14). */
+.main-pane:has(.ds-start-hero, .ds-dev-hero) .sl-markdown-content h2:not(:where(.not-content *))::before {
+	content: '';
+	display: block;
+	width: 1.75rem;
+	height: 3px;
+	margin-bottom: var(--ds-space-3);
+	border-radius: 3px;
+	background: var(--ds-accent);
+}
+.ds-terms {
+	display: none;
+}
+.sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: var(--ds-text-h3);
+	font-weight: 600;
+	line-height: var(--ds-leading-snug);
+}
+.sl-markdown-content :is(h2, .sl-heading-wrapper.level-h2):not(:where(.not-content *)) {
+	margin-top: var(--ds-space-12);
+}
+.sl-markdown-content :is(h3, .sl-heading-wrapper.level-h3):not(:where(.not-content *)) {
+	margin-top: var(--ds-space-8);
+}
+.sl-markdown-content :is(h2, h3, .sl-heading-wrapper):not(:where(.not-content *)) + * {
+	margin-top: var(--ds-space-3);
+}
+.sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--ds-accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	text-decoration-color: color-mix(in srgb, var(--ds-accent), transparent 55%);
+	transition: text-decoration-color var(--ds-motion);
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-color: currentColor;
+	text-decoration-thickness: 2px;
+}
+.sl-markdown-content strong {
+	font-weight: 600;
+	color: var(--ds-text);
+}
+.sl-markdown-content code:not(:where(.not-content *)) {
+	background: var(--ds-sunken);
+	border-radius: 4px;
+	padding: 0.1em 0.35em;
+	font-size: 0.875em;
+}
+.sl-markdown-content kbd {
+	font-family: var(--__sl-font-mono);
+	font-size: 0.8em;
+	padding: 0.1em 0.45em;
+	border: 1px solid var(--ds-border-strong);
+	border-radius: 4px;
+	background: var(--ds-bg);
+}
+.sl-markdown-content hr {
+	border: 0;
+	border-top: 1px solid var(--ds-border);
+}
+
+/* ---------- Header: the brand line on top (signature of the site, with the task path) ---------- */
+header.header {
+	background: var(--ds-bg);
+	border-bottom: 1px solid var(--ds-border);
+	padding-block: 0;
+	box-shadow: inset 0 3px 0 var(--ds-accent);
+}
+.site-title {
+	font-size: var(--ds-text-body);
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--ds-text);
+	gap: var(--ds-space-2);
+}
+/* A narrow phone (under 400 px): the site name is one step smaller and can take two lines, so the header shows the whole
+   name and never cuts it. :root gives the rule the weight to win over a variant size. */
+@media (max-width: 24.99rem) {
+	:root .site-title, :root .ds-brand {
+		font-size: var(--ds-text-small);
+		line-height: 1.2;
+	}
+	:root .site-title span, :root .ds-brand span:last-child {
+		white-space: normal;
+		text-overflow: clip;
+	}
+}
+/* The logo mark is decoration next to the site name, so it is a CSS image and not an img. */
+.site-title::before {
+	content: '';
+	flex-shrink: 0;
+	width: 1.75rem;
+	height: 1.75rem;
+	background: url('/favicon.svg') center / contain no-repeat;
+}
+site-search button[data-open-modal] {
+	border: 1px solid var(--ds-border-strong);
+	border-radius: var(--ds-radius-control);
+	background: var(--ds-bg);
+	color: var(--ds-muted);
+	min-height: 2.25rem;
+	font-size: var(--ds-text-small);
+	transition: border-color var(--ds-motion);
+}
+site-search button[data-open-modal]:hover {
+	border-color: var(--ds-accent);
+	color: var(--ds-text);
+}
+site-search button[data-open-modal] kbd {
+	font-family: var(--__sl-font);
+	color: var(--ds-muted);
+	background: var(--ds-surface);
+	border: 1px solid var(--ds-border);
+	border-radius: 4px;
+	padding: 0 var(--ds-space-1);
+	font-size: var(--ds-text-xs);
+}
+@media (max-width: 63.99rem) {
+	site-search button[data-open-modal] kbd {
+		display: none !important;
+	}
+}
+.sl-menu-button {
+	width: 2.25rem !important;
+	height: 2.25rem !important;
+	padding: var(--ds-space-2) !important;
+	background: var(--ds-bg) !important;
+	border: 1px solid var(--ds-border-strong) !important;
+	border-radius: var(--ds-radius-control) !important;
+	color: var(--ds-text) !important;
+	box-shadow: none !important;
+	top: calc((var(--sl-nav-height) - 2.25rem) / 2) !important;
+}
+.sl-menu-button:has(~ :popover-open) {
+	background: var(--ds-accent-soft) !important;
+	color: var(--ds-accent) !important;
+}
+/* The search box starts at the same place on each template: after a first column of the sidebar width. */
+@media (min-width: 50rem) {
+	header.header > .header {
+		grid-template-columns: minmax(calc(var(--sl-sidebar-width) - var(--sl-nav-pad-x)), auto) 1fr auto !important;
+	}
+}
+site-search dialog {
+	border-radius: var(--ds-radius-card);
+	border: 1px solid var(--ds-border);
+	background: var(--ds-bg);
+}
+@media (min-width: 50rem) {
+	site-search dialog {
+		max-width: 40rem;
+	}
+}
+site-search {
+	--pagefind-ui-primary: var(--ds-accent);
+	--pagefind-ui-text: var(--ds-text);
+	--pagefind-ui-background: var(--ds-bg);
+	--pagefind-ui-border: var(--ds-border-strong);
+	--pagefind-ui-tag: var(--ds-sunken);
+	--pagefind-ui-border-radius: 6px;
+	--pagefind-ui-font: var(--__sl-font);
+}
+site-search .pagefind-ui__result-title a {
+	font-size: var(--ds-text-small);
+	font-weight: 600;
+}
+site-search mark {
+	background: var(--ds-accent-soft);
+	color: var(--ds-text);
+	border-radius: 2px;
+	padding-inline: 0.1em;
+}
+starlight-theme-select select, starlight-lang-select select {
+	font-size: var(--ds-text-small);
+	width: auto !important;
+	min-width: 6.5rem;
+}
+
+/* ---------- Content panels ---------- */
+.content-panel + .content-panel {
+	border-top: 0 !important;
+}
+.content-panel:not(:has(.sl-container > *)) {
+	display: none;
+}
+.content-panel:has(.ds-title-block) {
+	padding-bottom: 0;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar-pane {
+	background: var(--ds-surface);
+	border-inline-end: 1px solid var(--ds-border);
+}
+/* The fixed sidebar pane is only as high as the viewport. The main frame paints the same column
+   under it, so that the sidebar colour reaches the footer on a long page and in a full-page screenshot. */
+@media (min-width: 50rem) {
+	:root[data-has-sidebar] .main-frame {
+		background: linear-gradient(to right,
+			var(--sl-color-bg-sidebar) 0 calc(var(--sl-sidebar-width) - 1px), /* the colour of the pane, in each design */
+			var(--ds-border) calc(var(--sl-sidebar-width) - 1px) var(--sl-sidebar-width),
+			transparent var(--sl-sidebar-width)) no-repeat;
+	}
+}
+.sidebar-content {
+	padding-top: var(--ds-space-5);
+}
+.sidebar-content ul.top-level > li + li {
+	margin-top: var(--ds-space-5);
+}
+.sidebar-content summary .group-label .large {
+	font-size: var(--ds-text-small);
+	font-weight: 700;
+	color: var(--ds-text);
+	letter-spacing: 0.01em;
+}
+.sidebar-content details[open] > ul {
+	padding-inline-start: var(--ds-space-2);
+}
+.sidebar-content summary {
+	padding: var(--ds-space-1) var(--ds-space-3);
+}
+.sidebar-content ul ul li {
+	border-inline-start: 0;
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+}
+.sidebar-content a {
+	position: relative;
+	font-size: var(--ds-text-nav);
+	padding: var(--ds-space-2) var(--ds-space-3);
+	border-radius: var(--ds-radius-control);
+	color: var(--ds-text);
+	min-height: 2rem;
+	transition: background-color var(--ds-motion), color var(--ds-motion);
+}
+.sidebar-content a.large {
+	font-weight: 600;
+	font-size: var(--ds-text-nav);
+}
+.sidebar-content a:hover {
+	background: var(--ds-sunken);
+	color: var(--ds-text);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent);
+	font-weight: 600;
+}
+/* No bar on the left of the active item: beside a rounded item it read as the curved shape that the owner does not
+   want (review C, run 2). The weight 600 is the sign that is not a colour. */
+
+/* A page of a track: its step number in a small circle in front of the link, so the track is one numbered group. The
+   number is hidden from a screen reader (the empty text after the slash): the page shows "Stap 2 van 3". */
+.sidebar-content a[data-ds-step], .ds-sidebar a[data-ds-step] {
+	display: flex;
+	align-items: baseline;
+	gap: var(--ds-space-2);
+}
+.sidebar-content a[data-ds-step]::before, .ds-sidebar a[data-ds-step]::before {
+	content: attr(data-ds-step) / '';
+	flex: none;
+	min-width: 1.25rem;
+	color: var(--ds-muted);
+	font-size: var(--ds-text-xs);
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- TOC rail ---------- */
+/* The widths of the content area and the TOC column are in layout.css. */
+@media (min-width: 72rem) {
+	.right-sidebar {
+		border-inline-start: 0 !important;
+	}
+}
+starlight-toc nav {
+	padding-top: var(--ds-space-10);
+}
+starlight-toc h2 {
+	font-size: var(--ds-text-xs) !important;
+	font-weight: 600;
+	color: var(--ds-muted) !important;
+}
+starlight-toc ul {
+	border-inline-start: 1px solid var(--ds-border);
+}
+starlight-toc a {
+	font-size: var(--ds-text-small) !important;
+	color: var(--ds-muted) !important;
+	padding-block: var(--ds-space-1) !important;
+	margin-inline-start: -1px;
+	border-inline-start: 2px solid transparent;
+	border-radius: 0; /* a straight marker: a 2 px side on a rounded link bends at the corners (A35, B19) */
+	padding-inline-start: calc(0.875rem + var(--depth, 0) * 0.75rem) !important;
+}
+starlight-toc a:hover {
+	color: var(--ds-text) !important;
+}
+starlight-toc a {
+	overflow-wrap: anywhere;
+}
+.right-sidebar-panel {
+	padding-inline-end: var(--ds-space-6) !important;
+}
+.right-sidebar-panel .sl-container {
+	width: 12.5rem !important;
+	max-width: none !important;
+}
+starlight-toc a[aria-current='true'] {
+	color: var(--ds-accent) !important;
+	border-inline-start-color: var(--ds-accent);
+	font-weight: 600;
+}
+/* One rule for each screen size: route-data.ts gives the page navigation only to a page with 3 sections or more.
+   It shows as the rail from 1152 px and as the bar "Op deze pagina" under it, visible and in the Tab order from
+   the top of the page. Run 3 hid the bar until 160 px of scroll, so at the top a keyboard user could not reach
+   it: the owner calls that a failure, never a trade-off. B21 of sitebrowse.py checks it. The two rules below
+   only hide a list that has the link to the top and fewer than 2 sections. */
+.right-sidebar-panel:has(starlight-toc):not(:has(starlight-toc li:nth-child(3))) {
+	display: none;
+}
+mobile-starlight-toc:not(:has(li:nth-child(3))) {
+	display: none;
+}
+@media (max-width: 71.99rem) {
+	:root[data-has-toc] .main-frame:has(mobile-starlight-toc:not(:has(li:nth-child(3)))) {
+		padding-top: var(--sl-nav-height);
+	}
+}
+mobile-starlight-toc nav {
+	background: var(--ds-bg);
+	border-bottom: 1px solid var(--ds-border);
+}
+
+/* ---------- Title block ---------- */
+.ds-title-block {
+	padding-top: var(--ds-space-2);
+}
+.ds-title-block h1 {
+	font-size: var(--ds-text-h1);
+	font-weight: 700;
+	line-height: var(--ds-leading-heading);
+	letter-spacing: -0.01em;
+	margin-top: var(--ds-space-2);
+	color: var(--ds-text);
+	text-wrap: balance;
+}
+.ds-lead {
+	margin-top: var(--ds-space-3);
+	font-size: var(--ds-text-lead);
+	line-height: var(--ds-leading-body);
+	color: var(--ds-muted);
+	max-width: 40em;
+	text-wrap: pretty;
+}
+.ds-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--ds-space-2) var(--ds-space-5);
+	margin-top: var(--ds-space-4);
+	padding-bottom: var(--ds-space-6);
+	border-bottom: 1px solid var(--ds-border);
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+}
+.ds-meta > * {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+}
+.ds-meta a, .ds-meta button {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	color: var(--ds-muted);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	text-decoration-color: var(--ds-border-strong);
+	min-height: 1.5rem;
+}
+.ds-meta button {
+	background: none;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	cursor: pointer;
+}
+.ds-meta a:hover, .ds-meta button:hover {
+	color: var(--ds-accent);
+}
+.ds-breadcrumb ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ds-space-2);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+}
+.ds-breadcrumb li + li::before {
+	content: '/';
+	color: var(--ds-border-strong);
+	margin-inline-end: var(--ds-space-2);
+}
+.ds-breadcrumb a {
+	color: var(--ds-muted);
+	text-decoration: none;
+}
+.ds-breadcrumb a:hover {
+	color: var(--ds-accent);
+	text-decoration: underline;
+}
+.ds-breadcrumb [aria-current='page'] {
+	color: var(--ds-text);
+}
+
+/* ---------- Badges ---------- */
+.ds-badge, .sl-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+	font-size: var(--ds-text-xs);
+	font-weight: 600;
+	line-height: var(--ds-leading-snug);
+	padding: 0.1rem var(--ds-space-2);
+	border-radius: 999px;
+	border: 1px solid var(--ds-border);
+	background: var(--ds-surface);
+	color: var(--ds-text);
+}

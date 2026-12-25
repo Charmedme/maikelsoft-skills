@@ -1,0 +1,12 @@
+URL: https://lunaria.dev/guides/tracking/ and https://github.com/withastro/starlight/blob/main/docs/lunaria.config.ts
+Fetched: 2026-12-22
+
+Excerpt:
+"To track changes, Lunaria uses the repository's git history to compare the latest major commit date from the source and localized version of a file. If the localization has been last changed after the source, then it is considered up-to-date. Otherwise, it is considered outdated."
+"By default, every commit is considered major"; commits can be ignored by keywords in the commit message.
+"Lunaria needs the full git history ... Shallow clones, like the ones made by default in CI environments, will make Lunaria fail ... fetch-depth: 0".
+Starlight's own config: sourceLocale { label: 'English', lang: 'en' }; files: include 'src/content/docs/**/*.{md,mdx}', pattern { source: 'src/content/docs/@path', locales: 'src/content/docs/@lang/@path' }, type 'universal'; tracking.ignoredKeywords: ['lunaria-ignore','typo','en-only','broken link','i18nReady','i18nIgnore']; dashboard ui: 'incomplete translation', 'outdated translation', 'This translation is complete, amazing job!'. Dashboard: https://i18n.starlight.astro.build/
+
+Advice:
+doc-workflow: translation state per page = missing / done / outdated, computed from git dates: source last change > translation last change => outdated. Give a commit keyword (e.g. "typo", "nl-only") that does not mark translations stale. CI needs fetch-depth: 0.
+doc-manual: a script (no new deps) can do the same: for each source page, git log -1 --format=%ct of the nl file vs the en file; report missing and outdated pages.

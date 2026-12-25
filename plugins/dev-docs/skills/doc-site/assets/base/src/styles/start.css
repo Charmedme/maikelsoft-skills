@@ -1,0 +1,267 @@
+/* The start page (site-rules.md, section 8): the hero, the audience cards, all topics, and the
+   help line. The calm and the warm design share this file: the tokens give the difference
+   (accent-2, sun, radius). The start page is a doc page with the sidebar, so the menu is on each template. */
+
+/* The start page and the 404 page use the main column of the doc pages (56rem, sections.css), so each
+   page starts at the same x (review Q3). */
+.main-pane:has(.ds-start-hero) .content-panel:first-of-type {
+	padding-top: var(--ds-space-4);
+	padding-bottom: 0;
+}
+.main-pane:has(.ds-start-hero) .content-panel + .content-panel {
+	padding-top: var(--ds-space-4); /* the hero starts 28 px under the draft line, not 60 px */
+}
+
+/* ---------- Hero ---------- */
+.ds-start-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ds-space-6);
+	align-items: center;
+	padding: var(--ds-space-6) var(--ds-space-5);
+	border-radius: var(--ds-radius-card);
+	background: linear-gradient(135deg, var(--ds-accent-soft), var(--ds-surface) 70%);
+	border: 1px solid var(--ds-border);
+}
+.ds-start-hero--warm {
+	background: linear-gradient(140deg, var(--ds-accent-soft), var(--ds-sun-soft)); /* two stops: calm */
+	border: 0;
+}
+:root[data-theme='dark'] .ds-start-hero, :root[data-theme='dark'] .ds-start-hero--warm {
+	background: var(--ds-accent-soft);
+}
+.ds-start-hero > * {
+	min-width: 0;
+}
+.ds-card-grid:has(.ds-card--tasks) {
+	align-items: stretch; /* the audience cards have the same height (demo 3b) */
+}
+/* The hero title is the one display size of the site: one step of the scale above the h1 (large public docs sites:
+   the start page of a help site opens with a large title and the search box under it). */
+.ds-start-hero h1 {
+	font-size: var(--ds-text-display);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: var(--ds-leading-heading);
+	color: var(--ds-text);
+	text-wrap: balance;
+}
+.ds-start-lead {
+	margin-top: var(--ds-space-3);
+	font-size: var(--ds-text-body);
+	line-height: var(--ds-leading-body);
+	color: var(--ds-text);
+	max-width: 34em;
+	text-wrap: pretty;
+}
+.ds-start-lead__product {
+	color: var(--ds-accent);
+	font-weight: 600;
+}
+/* The search box is the main control of the start page: 56 px high, with a soft lift off the hero. */
+.ds-start-hero .ds-search-box {
+	margin-top: var(--ds-space-6);
+	max-width: 32rem;
+	min-height: 3.5rem;
+	box-shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px -12px rgb(16 24 40 / 22%);
+}
+.ds-start-hero__picture {
+	display: none;
+}
+.ds-illustration {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 20rem;
+	margin-inline: auto;
+}
+/* A product screen in the hero: the top part of the screen at a scale that a reader can read, with a
+   soft fade at the bottom, so that the hero stays 360 px high or less (review A and C of demo 2: a whole
+   phone screen at 190 px wide was too small to read). */
+.ds-hero-shot {
+	display: block;
+	width: min(100%, 20rem);
+	height: 18rem;
+	object-fit: cover;
+	object-position: top left; /* the start of a line of the screen stays in view, never a cut word on the left */
+	margin-inline: auto;
+	border-radius: var(--ds-radius-card) var(--ds-radius-card) 0 0;
+	border: 1px solid var(--ds-border);
+	border-bottom: 0;
+	-webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+	mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+.ds-hero-figure {
+	margin: 0;
+	padding-bottom: var(--ds-space-3);
+}
+.ds-hero-figure figcaption {
+	margin-top: var(--ds-space-2);
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+	text-align: center;
+}
+/* The hero has the one search box of the start page, so the header search button hides there.
+   Ctrl K and / still open the search dialog. */
+:root:has(.ds-start-hero) header site-search > button[data-open-modal] {
+	visibility: hidden;
+}
+@media (min-width: 37.5rem) {
+	.ds-start-hero {
+		padding: var(--ds-space-10);
+	}
+	.ds-start-lead {
+		font-size: var(--ds-text-lead);
+	}
+}
+@media (min-width: 60rem) {
+	.ds-start-hero {
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: var(--ds-space-8);
+		padding-block: var(--ds-space-8) 0;
+		align-items: end;
+	}
+	.ds-start-hero__text {
+		align-self: center;
+		padding-bottom: var(--ds-space-8);
+	}
+	.ds-start-hero__picture {
+		display: block;
+		align-self: end;
+	}
+	.ds-start-hero__picture .ds-illustration {
+		max-height: 17rem;
+		margin-bottom: var(--ds-space-6);
+	}
+}
+
+/* ---------- Audience cards with the top tasks ---------- */
+.ds-card--tasks {
+	padding: 0;
+	overflow: hidden; /* a full 1 px border, no thick top line: on a rounded card it curves at the corners (A35) */
+}
+.ds-card--tone1 { --ds-tone: var(--ds-accent); --ds-tone-soft: var(--ds-accent-soft); }
+/* One accent on the page (calm): the second audience shows its own colour only in its icon. */
+.ds-card--tone2 { --ds-tone: var(--ds-accent); --ds-tone-soft: var(--ds-accent-soft); }
+.ds-card--tone2 .ds-card__icon { color: var(--ds-accent-2) !important; background: var(--ds-accent-2-soft) !important; }
+.ds-card--tasks .ds-card__head {
+	padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-3);
+}
+.ds-card--tasks .ds-card__icon {
+	color: var(--ds-tone);
+	background: var(--ds-tone-soft);
+	border-radius: var(--ds-radius-block);
+}
+.ds-card--tasks .ds-card__links {
+	margin: 0;
+	padding: 0 var(--ds-space-5) var(--ds-space-2);
+	border-top: 0;
+}
+.ds-card--tasks .ds-card__links a {
+	color: var(--ds-tone);
+}
+.ds-card--tasks .ds-card__label {
+	color: var(--ds-text);
+	text-decoration-color: color-mix(in srgb, var(--ds-tone), transparent 50%);
+}
+.ds-card--tasks:hover {
+	border-color: var(--ds-tone);
+}
+
+/* ---------- All topics ---------- */
+.ds-topics {
+	list-style: none;
+	padding: 0;
+	margin: var(--ds-space-4) 0 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(var(--ds-card-min), 100%), 1fr)); /* layout.css: a column drops under the card minimum */
+	gap: var(--ds-space-2);
+}
+.ds-topics a {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0 var(--ds-space-3);
+	min-height: 3rem;
+	padding: var(--ds-space-2) var(--ds-space-4);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-surface);
+	border: 1px solid var(--ds-border);
+	color: var(--ds-text);
+	text-decoration: none;
+	transition: border-color var(--ds-motion);
+}
+.ds-topics a:hover {
+	border-color: var(--ds-accent);
+}
+.ds-topics__label {
+	font-weight: 600;
+}
+.ds-topics__count {
+	grid-row: 2;
+	font-size: var(--ds-text-small);
+	color: var(--ds-muted);
+}
+.ds-topics svg {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+	color: var(--ds-accent);
+}
+
+/* ---------- Main topics of index.md: an H2, the summary, and a "read on" link; two columns from 800 px ---------- */
+.ds-start-topics {
+	display: grid;
+	gap: 0 var(--ds-space-10);
+	align-items: start;
+}
+@media (min-width: 50rem) {
+	.ds-start-topics { grid-template-columns: 1fr 1fr; }
+}
+.sl-markdown-content .ds-start-topics > .ds-start-topic {
+	margin-top: 0; /* both columns start at one height (review B of run 2: the right column was 16 px lower) */
+}
+/* A topic title is one step under the h2 "Wat wil je doen?" (h3 size), without the accent mark: the mark is
+   for the sections of the page, and five marks read as decoration (TELL-14). The "read on" link stays close to
+   its summary (proximity), and the topics keep a 32 px rhythm. */
+.sl-markdown-content .ds-start-topic > :is(h2, .sl-heading-wrapper.level-h2):first-child {
+	margin-top: var(--ds-space-8);
+}
+.sl-markdown-content .ds-start-topic h2:not(:where(.not-content *)) {
+	font-size: var(--ds-text-h3);
+	line-height: var(--ds-leading-snug);
+}
+.main-pane .sl-markdown-content .ds-start-topic h2:not(:where(.not-content *))::before {
+	content: none;
+}
+.sl-markdown-content .ds-start-topic > :is(h2, .sl-heading-wrapper) + p {
+	margin-top: var(--ds-space-2);
+}
+.sl-markdown-content .ds-start-topic > p + p {
+	margin-top: var(--ds-space-2);
+}
+/* The draft line has the measure on each page, also here (layout.css, rule 3). */
+
+/* ---------- Help line ---------- */
+.ds-help {
+	display: flex;
+	gap: var(--ds-space-4);
+	align-items: flex-start;
+	margin-top: var(--ds-space-10);
+	padding: var(--ds-space-4) var(--ds-space-5);
+	border-radius: var(--ds-radius-block);
+	background: var(--ds-surface);
+	border: 1px solid var(--ds-border);
+	color: var(--ds-text);
+}
+.ds-help svg {
+	flex-shrink: 0;
+	color: var(--ds-accent);
+	margin-top: 0.15rem;
+}
+.ds-help p {
+	margin: 0;
+}
+.ds-help a {
+	color: var(--ds-accent);
+	text-underline-offset: 0.2em;
+}

@@ -1,0 +1,23 @@
+// Copy the pinned Scalar build and the OpenAPI file to public/, so that the API reference page
+// loads both from the own host (no CDN). Made by scaffold.py (doc-site, developer profile).
+// package.json runs it before astro dev and astro build, so the page always shows the current
+// contract. The OpenAPI file is only read. Source maps are not copied.
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SPEC_SOURCE = '@@SPEC_SOURCE@@';
+const SPEC = '@@SPEC@@';
+const from = join('node_modules', '@scalar', 'api-reference', 'dist', 'browser');
+if (!existsSync(join(from, 'standalone.esm.js'))) {
+	console.error('copy-scalar: run npm install first (no @scalar/api-reference in node_modules)');
+	process.exit(1);
+}
+if (!existsSync(SPEC_SOURCE)) {
+	console.error(`copy-scalar: the OpenAPI file ${SPEC_SOURCE} does not exist`);
+	process.exit(1);
+}
+rmSync(join('public', 'scalar'), { recursive: true, force: true });
+cpSync(from, join('public', 'scalar'), { recursive: true, filter: (path) => !path.endsWith('.map') });
+mkdirSync(join('public', 'openapi'), { recursive: true });
+copyFileSync(SPEC_SOURCE, join('public', 'openapi', SPEC));
+console.log(`copy-scalar: copied the Scalar build and ${SPEC_SOURCE} to public/`);

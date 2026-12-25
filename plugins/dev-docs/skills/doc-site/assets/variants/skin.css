@@ -1,0 +1,285 @@
+/* skin.css: the skin hooks of the design variants of doc-site.
+   A variant (assets/variants/<name>/variant.css) sets the tokens; this file puts each token on the
+   parts of both profiles: the static profile (build_site.py, the .ds- classes) and the Starlight
+   profile (theme.css, content.css, components.css). Each fallback is the look of the base theme.
+   Skin only: colour, font, weight, radius, border colour, and shadow. No width, grid, or breakpoint. */
+
+/* ---------- Type ---------- */
+body {
+	line-height: var(--ds-leading-body);
+}
+:is(h1, h2, h3, h4), .ds-brand, .ds-pager span, .ds-topics b,
+.site-title, .ds-title-block h1, .ds-start-hero h1, .ds-404 h1,
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)),
+.ds-section-title, .ds-card__title, .ds-overview__title, .ds-topics__label, .pagination-links .link-title {
+	font-family: var(--ds-font-display);
+}
+h1, .ds-title-block h1, .ds-start-hero h1, .ds-404 h1 {
+	font-weight: var(--ds-h1-weight, 700);
+	letter-spacing: var(--ds-h1-tracking, -0.015em);
+}
+:is(.ds-body, .ds-start, .ds-card) :is(h2, h3, h4), .ds-brand, .site-title, .ds-pager span, .ds-topics b,
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)),
+.ds-section-title, .ds-card__title, .ds-overview__title, .ds-topics__label, .pagination-links .link-title {
+	font-weight: var(--ds-heading-weight, 600);
+	letter-spacing: var(--ds-heading-tracking, -0.01em);
+}
+.ds-body strong, .sl-markdown-content strong {
+	font-weight: var(--ds-strong-weight, 600);
+}
+/* The interface: each part that a reader operates, not reads. */
+.ds-header, .ds-sidebar, .ds-toc, .ds-tocbar, .ds-crumbs, .ds-meta, .ds-footer, .ds-btn, .ds-searchbtn, .ds-search,
+.ds-pager small, .ds-code__bar, .ds-callout__label, .ds-summary__label, .ds-table th, .ds-topics small,
+header.header, .sidebar-pane, .right-sidebar, mobile-starlight-toc, .ds-breadcrumb, .ds-site-footer, site-search,
+.pagination-links a, .starlight-aside__title, .sl-markdown-content th, .ds-badge, .sl-badge, .ds-button, .ds-search-box {
+	font-family: var(--ds-font-ui, var(--sl-font));
+}
+/* The small labels: a group of the sidebar, the title of the page navigation, a code title, a table header. */
+.ds-sidebar .large, .ds-toc h2, .ds-code__bar .title, .ds-pager small, .ds-table th, .ds-summary__label,
+.sidebar-content .large, starlight-toc h2, .sl-markdown-content th,
+.sl-markdown-content > .starlight-aside--note:first-child .starlight-aside__title,
+.expressive-code .frame > figcaption.header .title, .expressive-code .frame:not(.has-title) > figcaption.header::before {
+	font-family: var(--ds-font-label, var(--ds-font-ui, var(--sl-font)));
+	text-transform: var(--ds-label-case, none);
+	letter-spacing: var(--ds-label-tracking, 0.01em);
+}
+/* The title of a code block can be a file name: it keeps its capitals and small letters. */
+.ds-code__bar .title, .expressive-code .frame > figcaption.header .title {
+	text-transform: none;
+	letter-spacing: 0;
+}
+
+/* ---------- Links and focus ---------- */
+.ds-body a, .ds-lead a, .sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--ds-link, var(--ds-accent));
+	text-decoration-color: var(--ds-link-line, color-mix(in srgb, currentColor, transparent 55%));
+	font-weight: var(--ds-link-weight, inherit);
+}
+.ds-body a:hover, .sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-color: currentColor;
+}
+:focus-visible {
+	outline-color: var(--ds-focus, var(--ds-accent));
+}
+
+/* ---------- Header ---------- */
+.ds-header {
+	background: var(--ds-header-bg, var(--ds-bg));
+	border-top-color: var(--ds-header-line, var(--ds-accent));
+	border-bottom-color: var(--ds-header-rule, var(--ds-header-border, var(--ds-border)));
+}
+header.header {
+	background: var(--ds-header-bg, var(--ds-bg));
+	border-bottom-color: var(--ds-header-rule, var(--ds-header-border, var(--ds-border)));
+	box-shadow: inset 0 3px 0 var(--ds-header-line, var(--ds-accent));
+}
+.ds-brand__mark {
+	background: var(--ds-mark-bg, var(--ds-accent));
+}
+.ds-brand__mark svg {
+	stroke: var(--ds-mark-text, var(--ds-on-accent));
+}
+
+/* ---------- Sidebar and page navigation ---------- */
+.ds-sidebar {
+	background: var(--ds-sidebar-bg, transparent);
+}
+.sidebar-pane {
+	background: var(--ds-sidebar-bg, var(--ds-surface));
+}
+.ds-sidebar a, .sidebar-content a {
+	border-radius: var(--ds-nav-radius, var(--ds-radius-control));
+	font-family: var(--ds-nav-font, inherit);
+}
+.ds-sidebar a:hover, .sidebar-content a:hover {
+	background: var(--ds-nav-hover-bg, var(--ds-sunken));
+}
+.ds-sidebar a[aria-current='page'],
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus,
+:root[data-theme='dark'] .sidebar-content a[aria-current='page'],
+:root[data-theme='dark'] .sidebar-content a[aria-current='page']:hover,
+:root[data-theme='dark'] .sidebar-content a[aria-current='page']:focus {
+	background: var(--ds-nav-active-bg, var(--ds-accent-soft));
+	color: var(--ds-nav-active-text, var(--ds-accent));
+	font-weight: var(--ds-nav-active-weight, 600);
+}
+.ds-toc a[aria-current='true'] {
+	color: var(--ds-toc-active, var(--ds-accent));
+	border-left-color: var(--ds-toc-active, var(--ds-accent));
+}
+starlight-toc a[aria-current='true'] {
+	color: var(--ds-toc-active, var(--ds-accent)) !important;
+	border-inline-start-color: var(--ds-toc-active, var(--ds-accent));
+}
+
+/* ---------- Controls ---------- */
+.ds-searchbtn, .ds-btn, .ds-theme select, site-search button[data-open-modal], .ds-search-box {
+	background: var(--ds-control-bg, var(--ds-bg));
+	border-color: var(--ds-control-border, var(--ds-border-strong));
+	box-shadow: var(--ds-control-shadow, none);
+}
+.ds-searchbtn, site-search button[data-open-modal], .ds-search-box {
+	border-radius: var(--ds-search-radius, var(--ds-radius-control));
+}
+.ds-btn, .ds-theme select, .ds-copy, .ds-button {
+	border-radius: var(--ds-button-radius, var(--ds-radius-control));
+}
+.ds-button--primary {
+	background: var(--ds-primary-bg, var(--ds-accent));
+	color: var(--ds-primary-text, var(--ds-on-accent));
+	border-color: var(--ds-primary-border, var(--ds-primary-bg, var(--ds-accent)));
+}
+kbd, .sl-markdown-content kbd, :not(pre) > code, .sl-markdown-content code:not(:where(.not-content *)) {
+	border-radius: min(4px, var(--ds-radius-control));
+}
+
+/* ---------- Callouts, code, and tables ---------- */
+.ds-callout {
+	border-color: var(--ds-callout-border, color-mix(in srgb, var(--c) 45%, var(--c-bg)));
+	border-radius: var(--ds-callout-radius, var(--ds-radius-block));
+}
+.starlight-aside {
+	border-color: var(--ds-callout-border, color-mix(in srgb, var(--ds-callout) 45%, var(--ds-callout-bg)));
+	border-radius: var(--ds-callout-radius, var(--ds-radius-block));
+}
+/* The summary box of a page ("In short") is page meta, not a callout. */
+.ds-summary {
+	background: var(--ds-summary-bg, var(--ds-surface));
+	border-color: var(--ds-summary-border, var(--ds-border));
+}
+.sl-markdown-content > .starlight-aside--note:first-child {
+	background: var(--ds-summary-bg, transparent);
+	border-color: var(--ds-summary-border, var(--ds-border));
+	border-radius: var(--ds-radius-block);
+}
+.ds-code {
+	background: var(--ds-code-bg, var(--ds-surface));
+	border-color: var(--ds-code-border, var(--ds-border));
+	border-radius: var(--ds-code-radius, var(--ds-radius-block));
+}
+.ds-code__bar {
+	background: var(--ds-code-bar-bg, transparent);
+	border-bottom-color: var(--ds-code-border, var(--ds-border));
+}
+.sl-markdown-content pre {
+	border-radius: var(--ds-code-radius, var(--ds-radius-block));
+}
+/* The code block of the Starlight profile takes its grounds from grey steps that the root sets. A role that a
+   variant changes inside the block does not reach them. So the block gets the code roles here. */
+.expressive-code {
+	--ec-codeBg: var(--ds-code-bg, var(--ds-surface));
+	--ec-codeFg: var(--ds-code-text, var(--ds-text));
+	--ec-brdCol: var(--ds-code-border, var(--ds-border));
+	--ec-frm-edBg: var(--ds-code-bg, var(--ds-surface));
+	--ec-frm-trmBg: var(--ds-code-bg, var(--ds-surface));
+	--ec-frm-edTabBarBg: var(--ds-code-bar-bg, var(--ds-sunken));
+	--ec-frm-edActTabBg: var(--ds-code-bar-bg, var(--ds-sunken));
+	--ec-frm-trmTtbBg: var(--ds-code-bar-bg, var(--ds-sunken));
+	--ec-frm-edActTabFg: var(--ds-code-muted, var(--ds-muted));
+	--ec-frm-trmTtbFg: var(--ds-code-muted, var(--ds-muted));
+	--ec-frm-edTabBarBrdBtmCol: var(--ds-code-border, var(--ds-border));
+	--ec-frm-trmTtbBrdBtmCol: var(--ds-code-border, var(--ds-border));
+	--ec-frm-inlBtnFg: var(--ds-code-text, var(--ds-text));
+	--ec-frm-inlBtnBrd: var(--ds-code-muted, var(--ds-border-strong));
+}
+/* A block with a title shows the title only. The base theme hides the language word behind the fill of the
+   title. A variant can have a title without a fill, so the word goes away here. */
+.expressive-code .frame.has-title.has-title > figcaption.header::before {
+	content: none;
+}
+/* The bar of a block with a title has the same box as the bar of a block without one. */
+.expressive-code .frame.has-title > figcaption.header {
+	box-sizing: border-box;
+	border: 1px solid var(--ds-code-border, var(--ds-border));
+	border-bottom: 0;
+	border-radius: var(--ds-code-radius, var(--ds-radius-block)) var(--ds-code-radius, var(--ds-radius-block)) 0 0;
+}
+.expressive-code .frame:not(.has-title) > figcaption.header {
+	background: var(--ds-code-bar-bg, var(--ds-sunken));
+	border-color: var(--ds-code-border, var(--ds-border));
+	border-radius: var(--ds-code-radius, var(--ds-radius-block)) var(--ds-code-radius, var(--ds-radius-block)) 0 0;
+}
+.ds-table {
+	border-color: var(--ds-table-border, var(--ds-border));
+	border-radius: var(--ds-table-radius, var(--ds-radius-block));
+}
+.sl-markdown-content .ds-table {
+	border-radius: var(--ds-table-radius, var(--ds-radius-block)) var(--ds-table-radius, var(--ds-radius-block)) 0 0;
+}
+.ds-table th, .sl-markdown-content th {
+	background: var(--ds-th-bg, var(--ds-surface));
+	color: var(--ds-th-text, var(--ds-text));
+	font-weight: var(--ds-th-weight, 600);
+	font-size: var(--ds-th-size, inherit);
+	border-bottom-color: var(--ds-th-line, var(--ds-border-strong));
+}
+
+/* ---------- Steps ---------- */
+.ds-steps > li::before,
+.sl-markdown-content > ol > li::before,
+.sl-markdown-content .sl-steps > ol > li::before {
+	background: var(--ds-step-bg, var(--ds-accent-soft));
+	color: var(--ds-step-text, var(--ds-accent));
+	border-radius: var(--ds-step-radius, 50%);
+	box-shadow: var(--ds-step-ring, none);
+	font-family: var(--ds-step-font, inherit);
+	font-weight: var(--ds-step-weight, 700);
+}
+.ds-steps > li:not(:last-child)::after,
+.sl-markdown-content > ol > li:not(:last-child)::after,
+.sl-markdown-content .sl-steps > ol > li:not(:last-child)::after,
+:root[data-theme='dark'] .sl-markdown-content > ol > li:not(:last-child)::after {
+	background: var(--ds-step-line, var(--ds-accent-soft));
+}
+
+/* ---------- Cards, the hero, and the heading mark ---------- */
+/* A card with tasks has the border of each other card, so its inner space has a box around it. */
+.ds-card--tasks {
+	border: 1px solid var(--ds-card-border, var(--ds-border));
+}
+.ds-card {
+	background: var(--ds-card-bg, var(--ds-bg));
+}
+.ds-card, .ds-pager a, .ds-topics a, .ds-overview__list a {
+	border-color: var(--ds-card-border, var(--ds-border));
+	box-shadow: var(--ds-card-shadow, none);
+}
+.pagination-links a {
+	border-color: var(--ds-card-border, var(--ds-border)) !important;
+	box-shadow: var(--ds-card-shadow, none) !important;
+}
+.ds-card--link:hover, .ds-card:has(a:hover), .ds-pager a:hover, .ds-topics a:hover, .ds-overview__list a:hover {
+	border-color: var(--ds-card-hover-border, var(--ds-accent));
+	box-shadow: var(--ds-shadow-hover);
+}
+.pagination-links a:hover {
+	border-color: var(--ds-card-hover-border, var(--ds-accent)) !important;
+	box-shadow: var(--ds-shadow-hover) !important;
+}
+.ds-card:nth-child(2) {
+	border-top-color: var(--ds-card-border, var(--ds-border)); /* each card has one border colour */
+}
+.ds-card__icon, .ds-topics__icon {
+	background: var(--ds-icon-bg, var(--ds-accent-soft));
+	color: var(--ds-icon-text, var(--ds-accent));
+	border-radius: var(--ds-icon-radius, var(--ds-radius-block));
+}
+.ds-card:nth-child(2) .ds-card__icon {
+	background: var(--ds-icon-bg-2, var(--ds-accent-2-soft));
+	color: var(--ds-icon-text-2, var(--ds-accent-2));
+}
+.ds-hero, .ds-start-hero, :root[data-theme='dark'] .ds-start-hero {
+	background: var(--ds-hero-bg, var(--ds-sun-soft));
+	border-color: var(--ds-hero-border, var(--ds-border));
+}
+.ds-body h2::before, .ds-start h2::before,
+.main-pane:has(.ds-start-hero, .ds-dev-hero) .sl-markdown-content h2:not(:where(.not-content *))::before {
+	background: var(--ds-mark, var(--ds-accent));
+	border-radius: var(--ds-mark-radius, 3px);
+}
+/* A doc page has many h2 headings: a mark above each one reads as decoration, so a variant can remove it there. */
+.ds-body h2::before {
+	display: var(--ds-mark-doc, block);
+}

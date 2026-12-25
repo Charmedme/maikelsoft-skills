@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Check and update of the whole doc set of a project - an inventory, a plan or an audit with one type for each page, the approval of the human, and then each document written or fixed by the correct doc- skill. Use when the user wants a project or repository documented, asks which docs are missing or out of date, or wants an existing doc set checked and updated. Not for the docs of one change during a build, which the build updates itself. Not for a user manual or a developer doc set (doc-manual). Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: Check and update of the whole doc set of a project - an inventory, a plan or an audit with one type for each page, the approval of the human, and then each document written or fixed by the correct doc- skill. Use when the user wants a project or repository documented, asks which docs are missing or out of date, or wants an existing doc set checked and updated. Not for the docs of one change during a build, which the build updates itself. Not for a user manual or a developer doc set (doc-manual), or such a set together with its website (doc-workflow). Writes in plain language: ASD-STE100 for English, B1 for Dutch.
 argument-hint: "[folder or doc set]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py *)
 ---
@@ -37,9 +37,9 @@ Select the mode from the repository. Do not ask.
    | `glossary`, settings reference for end users | `doc-reference` |
    | `whats-new` (changes in the words of the user), `changelog` | `doc-changelog` |
 
-   Some needs go to another skill and not into the plan. A user manual (handleiding, help centre) or a developer doc set (quickstart, authentication, guides, API reference, errors, SDKs) goes to `doc-manual`. A docs website goes to `doc-site`. Give such a need one row with the skill, and do not plan its pages. When that skill is not installed, list the need as an open question.
+   Some needs go to another skill and not into the plan. A user manual (handleiding, help centre) or a developer doc set (quickstart, authentication, guides, API reference, errors, SDKs) goes to `doc-manual`. A docs website goes to `doc-site`. A set together with its website goes to `doc-workflow`. Give such a need one row with the skill, and do not plan its pages. When that skill is not installed, list the need as an open question.
 
-   A set with a folder `docs/_meta/<set>/` belongs to `doc-manual`. In audit mode, check it with `python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py --profile end-user|developer --meta docs/_meta/<set>`. The script needs `pagecheck_rules.py` in the same folder. Give its summary line in the row of the set, and do not fix its pages.
+   A set with a folder `docs/_meta/<set>/` belongs to `doc-manual`. In audit mode, check it with `python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py --profile end-user|developer --meta docs/_meta/<set>`. The script needs `pagecheck_rules.py`, `pagecheck_readers.py`, `pagecheck_voice.py`, `pagecheck_states.py`, `pagecheck_content.py`, `pagecheck_i18n.py`, `pagecheck_foreign.py`, and `foreignset.py` in the same folder. Give its summary line in the row of the set, and do not fix its pages.
 
    List `CONTRIBUTING.md` and `AGENTS.md` when they are missing, but do not write them. They are out of scope.
    In audit mode, give each page one type, and mark each page that has content of more than one type.

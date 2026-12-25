@@ -1,0 +1,9 @@
+URL: https://pagefind.app/docs/weighting/ and https://pagefind.app/docs/indexing/
+Fetched: 2026-12-22
+
+"Pagefind will boost the h1 through h6 tags above any other content on the page." h1 = 7.0, h2 = 6.0, each lower heading one less, h6 = 2.0; other text 1.0.
+"You can specify your own ranking via the data-pagefind-weight attribute." Range 0.0 to 10.0; "a ranking of 2.0 will have roughly 4 times the impact of standard text".
+"The data-pagefind-ignore attribute ... will exclude the element and all children from the search index" (default value "index").
+"If data-pagefind-body is found anywhere on your site, any pages without this attribute will not be indexed."
+
+Advice: Headings weigh 2-7 times body text, so a generic h2 such as "Stappen" or "Wat je nodig hebt" on every page fills the results: give such headings data-pagefind-ignore (or make them specific: "Stappen om een klus te maken"). Index the main content only (data-pagefind-body on main), not the nav, the draft bar, or the footer.

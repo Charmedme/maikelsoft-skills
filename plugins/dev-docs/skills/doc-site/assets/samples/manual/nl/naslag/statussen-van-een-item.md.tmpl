@@ -1,0 +1,36 @@
+---
+title: Statussen van een item
+description: Elke status die een item in @@PRODUCT@@ kan hebben, wat de status betekent, en wie de status mag veranderen. Met het formaat van een importbestand.
+type: reference
+owner: @@OWNER@@
+last_validated: @@TODAY@@
+audience: end-user
+status: draft
+search_terms: status, geblokkeerd, klaar, importeren
+applies_to: @@PRODUCT@@ @@VERSION@@
+---
+
+Een item heeft altijd precies één status. De status bepaalt in welke kolom het item staat.
+
+| Status | Betekenis | Wie verandert de status |
+|---|---|---|
+| **Nieuw** | Het item is gemaakt, maar nog niet beoordeeld | Iedereen in het project |
+| **Te doen** | Het item is klaar om op te pakken | Productowner |
+| **Bezig** | Iemand werkt aan het item | Het teamlid van het item |
+| **Geblokkeerd** | Het werk staat stil door een probleem | Het teamlid van het item |
+| **Klaar** | Het werk is af en gecontroleerd | Productowner |
+
+:::caution
+Een item met de status **Klaar** kun je niet meer verwijderen. Je kunt het item wel archiveren.
+:::
+
+## Statussen in een importbestand
+
+Importeer je items uit een ander programma? Gebruik dan in de kolom `status` de namen van de tabel. Dit is een voorbeeld van een importbestand:
+
+```csv title="items.csv"
+titel,status,eigenaar,punten
+Contactpagina maken,Te doen,Sanne,3
+Logo aanpassen,Bezig,Ahmed,2
+Teksten controleren,Klaar,Sanne,1
+```

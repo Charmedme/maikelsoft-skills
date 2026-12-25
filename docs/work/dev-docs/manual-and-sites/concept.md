@@ -2,7 +2,7 @@
 
 Status: concept, version 5, approved by the owner on 2026-12-21 with one change: two new skills, not three (section 1.2). Date: 2026-12-21. Plugin: dev-docs 2.1.0. Owner decision Q1: the new skills go into dev-docs, not into a new plugin. The owner said "do not ask me questions", so each other decision has the recommended answer of the concept lead.
 
-Inputs: research A (writing), research B (sites), owner lessons 1-15, the review and verify reports of the Dutch manual, and `build_site.py` of the earlier run. Copies are in `sources/` next to this file, as `.txt` files so that the CI doccheck skips them. "A §5.4" means section 5.4 of research A, and "B §7.4" means section 7.4 of research B.
+Inputs: research A (writing), research B (sites), owner lessons 1-15, the review and verify reports of the Dutch manual, and `build_site.py` of the earlier run. Copies of the lessons, the reviews, and `build_site.py` are in `sources/` next to this file, as `.txt` files so that the CI doccheck skips them. The raw copies of research A and B are not in the repository. "A §5.4" means section 5.4 of research A, and "B §7.4" means section 7.4 of research B.
 
 This file gives the decisions. [The design file](design.md) gives the design system, the visual review, and the site checks. [The grill file](grill.md) gives the self-grill, the change log of the reviews, the checker rules, the formats, the headings, and the test plan.
 
@@ -445,7 +445,7 @@ Two builders at most work at the same time. A package starts when each package t
 | P7 | 2 | `doc-site`: `SKILL.md`, `site-rules.md` (from the design file), `profiles.md`, `site-checks.md`, its README row. Cases 28, 29 | medium | P5, P6 | alone |
 | P8 | 3 | `doc-manual/scripts/oascheck.py`, `tests/test_oascheck.py`, the Scalar page in `assets/` and its theme. Case 30 | large | phase 2 | with P9 |
 | P9 | 3 | `doc-manual/scripts/diagram.py` and its tests | large | phase 2 | with P8 |
-| P10 | 3 | Static profile: `build_site.py`, `site_theme.py` (from `sources/build_site.py`), `nav.json`, tests. Case 31 | large | P8 | alone |
+| P10 | 3 | Static profile: `build_site.py`, `site_theme.py` (from `sources/build_site.py.txt`), `nav.json`, tests. Case 31 | large | P8 | alone |
 
 "Its README row": `tests/test_readme_commands.py` needs each skill in the "Commands" section of `plugins/dev-docs/README.md`. Each phase ends with its eval runs, the results file, and the edit-log row. Then the CHANGELOG entry, the version in `plugin.json` and in the root README, and the owner approval of the results. A whole-manual PDF is not in a phase. It waits for a request of the owner (grill G26).
 

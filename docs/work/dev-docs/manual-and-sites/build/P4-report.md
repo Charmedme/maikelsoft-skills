@@ -110,5 +110,5 @@ The 2 MockupTests did not fail.
 - **Patch for `evals/trigger.py` (not applied, top-level file).** First, add `"dev-docs": ["dev-stack", "ux-design"]` to `EXTRA`, so that the set loads the competing skills without `--plugin`. Second, read the kind `observe` in `load_set`: `for kind in ("start", "skip", "observe")`. Let `passed()` return `True` for it. Then the result file records the skill of each query without a pass or a fail.
 - **`orders-api.yaml` (case 13) has the same comma fault** (decision 7). Quote the value, or accept it as a planted source error.
 - **Not the phase eval.** Cases 23 to 27 need 3 runs for each variant, with the baseline, before the edit-log row E3. The command: `python3 evals/dev-docs/run.py <runs> --eval manual-plan-stops manual-write-nl manual-review developer-from-openapi developer-live-fact --runs-per-variant 3`, then `score.py <runs>`.
-- **Case 27 needs the network** (a live fetch of docs.github.com).
+- **Case 27 needs the network** (a live fetch of a public docs site).
 - **Mesh intent.** The mesh refused my first write, because the intent of session `maikel-maikelsoft-skills-a8af` did not have `evals/dev-docs/`. I declared a new intent with the paths of the coordinator note, plus `shared/`, `tests/test_pagecheck.py`, and `tests/test_pagecheck_rules.py` for P1. I did not touch `evals/icm/`.
