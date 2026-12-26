@@ -90,6 +90,45 @@ class SkillCheck(unittest.TestCase):
         tmp, f = make({"SKILL.md": GOOD + "[a](references/a.md)\n", "references/a.md": "line\n" * 120})
         self.assertIn("SK-TOC", rules(f, "warning"))
 
+    def skill(self, desc, extra=""):
+        return make({"SKILL.md": f"---\nname: my-skill\ndescription: {desc}\n{extra}---\nbody\n", "references/language.md": "x"})
+
+    def test_unescaped_quote_in_double_quoted_value_is_an_error(self):
+        # The case of dev-docs 2.4.1: the skill did not load, and skillcheck gave no finding.
+        tmp, f = self.skill('"Use when the user wants a site ("zet een site op") made."')
+        self.assertIn("SK-YAML", rules(f, "error"))
+
+    def test_escaped_quotes_and_unicode_escape_pass(self):
+        tmp, f = self.skill('"Use when the user wants a site (\\"zet een site op\\") made, caf\\u00e9."')
+        self.assertNotIn("SK-YAML", rules(f))
+        desc = skillcheck.parse_frontmatter((f / "SKILL.md").read_text().splitlines())[0]["description"]
+        self.assertEqual(desc, 'Use when the user wants a site ("zet een site op") made, café.')
+
+    def test_single_quotes_and_unknown_escape(self):
+        tmp, f = self.skill("'Use when it''s needed.'")
+        self.assertNotIn("SK-YAML", rules(f))
+        tmp2, f2 = self.skill("'Use when it's needed.'")
+        self.assertIn("SK-YAML", rules(f2, "error"))
+        tmp3, f3 = self.skill('"Use when C:\\data is used."')
+        self.assertIn("SK-YAML", rules(f3, "error"))
+
+    def test_quote_not_closed_is_an_error(self):
+        tmp, f = self.skill('"Use when the user wants things.')
+        self.assertIn("SK-YAML", rules(f, "error"))
+
+    def test_plain_value_with_colon_or_comment_is_a_warning(self):
+        tmp, f = self.skill("Use when the user wants things. Language: English.")
+        self.assertIn("SK-YAML", rules(f, "warning"))
+        self.assertNotIn("SK-YAML", rules(f, "error"))
+        tmp2, f2 = self.skill("Use when the user wants item #3 #4.")
+        self.assertIn("SK-YAML", rules(f2, "warning"))
+
+    def test_nested_map_and_block_scalar_pass(self):
+        tmp, f = self.skill("Use when the user wants things.", 'metadata:\n  verified: "2026-12-11"\n  note: a: b\n')
+        self.assertNotIn("SK-YAML", rules(f))
+        tmp2, f2 = self.skill(">-\n  Use when the user wants things: all of them.")
+        self.assertNotIn("SK-YAML", rules(f2))
+
 
 if __name__ == "__main__":
     unittest.main()
