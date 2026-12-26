@@ -6,6 +6,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-26
+
+### Fixed
+
+- `doc-manual` now starts for a review of existing docs. Examples are "Review the integration docs for third-party developers" and "Review our help centre articles for end users". The description names a review or a check of help centre articles, integration docs, and developer docs.
+- The description of `doc-workflow` says that a site for a manual that exists is work for `doc-site`. Example: "Zet een documentatiesite op voor de handleiding".
+
 ## [2.4.0] - 2026-12-24
 
 ### Added
