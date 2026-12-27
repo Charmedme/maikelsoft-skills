@@ -1,6 +1,6 @@
 ---
 name: doc-howto
-description: How-to guide and runbook. Use when the user wants steps that do one task (install, configure, deploy, migrate, rotate a key, recover from an incident), or wants a how-to guide or runbook written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "How-to guide and runbook. Use when the user wants steps that do one task (install, configure, deploy, migrate, rotate a key, recover from an incident), or wants a how-to guide or runbook written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

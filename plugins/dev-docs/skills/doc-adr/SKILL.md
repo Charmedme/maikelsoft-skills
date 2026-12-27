@@ -1,6 +1,6 @@
 ---
 name: doc-adr
-description: Architecture decision record (ADR) in MADR 4.0.0 format. Use when the user wants to record, compare, or review a technical decision (choose between technologies, patterns, or designs), or wants an ADR written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Architecture decision record (ADR) in MADR 4.0.0 format. Use when the user wants to record, compare, or review a technical decision (choose between technologies, patterns, or designs), or wants an ADR written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

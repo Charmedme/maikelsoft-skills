@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-27
+
+### Fixed
+
+- `agentcheck.py` gets the YAML check of `skillcheck.py` 1.4.3, as rule AG-YAML. It gives an error for an inner quote without an escape, a quote that is not closed, and an unknown escape. It gives a warning for a plain value with `: ` or ` #`. Before, the checker found no such error, and the runtime skipped the agent.
+
 ## [1.4.3] - 2026-12-26
 
 ### Fixed
