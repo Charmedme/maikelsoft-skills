@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-27
+
+### Fixed
+
+- The description of aspire is in double quotes. It has `: ` in it, and a strict YAML parser refuses that in a value without quotes. The text does not change.
+
 ## [2.2.2] - 2026-12-21
 
 ### Changed

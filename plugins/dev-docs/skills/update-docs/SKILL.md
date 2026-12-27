@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Check and update of the whole doc set of a project - an inventory, a plan or an audit with one type for each page, the approval of the human, and then each document written or fixed by the correct doc- skill. Use when the user wants a project or repository documented, asks which docs are missing or out of date, or wants an existing doc set checked and updated. Not for the docs of one change during a build, which the build updates itself. Not for a user manual or a developer doc set (doc-manual), or such a set together with its website (doc-workflow). Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Check and update of the whole doc set of a project - an inventory, a plan or an audit with one type for each page, the approval of the human, and then each document written or fixed by the correct doc- skill. Use when the user wants a project or repository documented, asks which docs are missing or out of date, or wants an existing doc set checked and updated. Not for the docs of one change during a build, which the build updates itself. Not for a user manual or a developer doc set (doc-manual), or such a set together with its website (doc-workflow). Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 argument-hint: "[folder or doc set]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/pagecheck.py *)
 ---

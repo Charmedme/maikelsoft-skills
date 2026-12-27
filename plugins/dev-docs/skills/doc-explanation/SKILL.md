@@ -1,6 +1,6 @@
 ---
 name: doc-explanation
-description: Explanation or concept documentation. Use when the user wants the why or the how-it-works of a system documented (architecture overview, design background, concepts, trade-offs), or wants such a document written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Explanation or concept documentation. Use when the user wants the why or the how-it-works of a system documented (architecture overview, design background, concepts, trade-offs), or wants such a document written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

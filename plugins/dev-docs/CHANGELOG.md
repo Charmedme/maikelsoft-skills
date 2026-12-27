@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-27
+
+### Fixed
+
+- The descriptions of doc-adr, doc-changelog, doc-explanation, doc-howto, doc-readme, doc-reference, doc-tutorial, doc-ui-text, and update-docs are in double quotes. Each one has `: ` in it, and a strict YAML parser refuses that in a value without quotes. The text does not change.
+
 ## [2.4.1] - 2026-12-26
 
 ### Fixed

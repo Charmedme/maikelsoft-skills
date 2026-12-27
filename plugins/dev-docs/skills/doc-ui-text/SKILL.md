@@ -1,6 +1,6 @@
 ---
 name: doc-ui-text
-description: User interface text (microcopy). Use when the user wants buttons, labels, error messages, confirmation dialogs, empty states, tooltips, or notifications written, rewritten, or reviewed, in English or Dutch. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "User interface text (microcopy). Use when the user wants buttons, labels, error messages, confirmation dialogs, empty states, tooltips, or notifications written, rewritten, or reviewed, in English or Dutch. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: doc-reference
-description: Reference documentation for code, APIs, CLIs, and configuration. Use when the user wants an API reference, endpoint docs, CLI options, configuration keys, or error codes documented, rewritten, or reviewed. Not for the docs of a whole API or SDK for integrators or partners, or a developer doc set (doc-manual). Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Reference documentation for code, APIs, CLIs, and configuration. Use when the user wants an API reference, endpoint docs, CLI options, configuration keys, or error codes documented, rewritten, or reviewed. Not for the docs of a whole API or SDK for integrators or partners, or a developer doc set (doc-manual). Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

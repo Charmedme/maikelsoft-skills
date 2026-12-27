@@ -1,6 +1,6 @@
 ---
 name: doc-changelog
-description: Changelog entries and release notes. Use when the user wants a CHANGELOG.md updated, release notes written, or the changes of a version summarized, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Changelog entries and release notes. Use when the user wants a CHANGELOG.md updated, release notes written, or the changes of a version summarized, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

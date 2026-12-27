@@ -1,6 +1,6 @@
 ---
 name: doc-tutorial
-description: Tutorial or getting-started lesson. Use when the user wants a learning path for a new user (first steps, build your first X, onboarding lesson), or wants a tutorial written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "Tutorial or getting-started lesson. Use when the user wants a learning path for a new user (first steps, build your first X, onboarding lesson), or wants a tutorial written, rewritten, or reviewed. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 

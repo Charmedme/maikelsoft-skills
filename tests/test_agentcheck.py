@@ -75,6 +75,15 @@ class AgentCheck(unittest.TestCase):
         self.assertEqual(run({"a.md": md}, runtime="managed"), set())
         self.assertIn(("AG-MODEL", "error"), run({"a.md": md.replace("model: claude-opus-5-5\n", "")}, runtime="managed"))
 
+    def test_yaml_scalars(self):
+        bad = GOOD.replace("description: Reviews code for security issues. Use when code changed.", 'description: "Reviews code ("security"). Use when code changed."')
+        self.assertIn(("AG-YAML", "error"), run({"a.md": bad}))
+        ok = GOOD.replace("description: Reviews code for security issues. Use when code changed.", 'description: "Reviews code (\\"security\\"). Use when code changed."')
+        self.assertNotIn(("AG-YAML", "error"), run({"a.md": ok}))
+        self.assertNotIn(("AG-YAML", "warning"), run({"a.md": ok}))
+        colon = GOOD.replace("Use when code changed.", "Use when: code changed.")
+        self.assertIn(("AG-YAML", "warning"), run({"a.md": colon}))
+
     def test_openclaw(self):
         r = run({"AGENTS.md": "# Agent\n## Memory\nx\n", "SOUL.md": "Tone."}, runtime="openclaw")
         self.assertEqual(r, set())

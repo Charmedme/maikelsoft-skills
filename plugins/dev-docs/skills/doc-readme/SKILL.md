@@ -1,6 +1,6 @@
 ---
 name: doc-readme
-description: README, the entry page of a repository or package. Use when the user wants a README written, rewritten, or reviewed, or asks what a project needs on its front page. Writes in plain language: ASD-STE100 for English, B1 for Dutch.
+description: "README, the entry page of a repository or package. Use when the user wants a README written, rewritten, or reviewed, or asks what a project needs on its front page. Writes in plain language: ASD-STE100 for English, B1 for Dutch."
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/doccheck.py *), Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/convert.py *)
 ---
 
