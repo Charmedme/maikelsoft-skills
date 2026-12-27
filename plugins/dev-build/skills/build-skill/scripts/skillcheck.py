@@ -22,25 +22,97 @@ LINK_RE = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 CAPS_RE = re.compile(r"\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT)\b")
 
 
-def parse_frontmatter(lines):
-    """Return (dict, end_line_index) or (None, 0). Flat key: value only; enough for the checks."""
+ESCAPES = {"0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n", "v": "\v", "f": "\f",
+           "r": "\r", "e": "\x1b", " ": " ", '"': '"', "/": "/", "\\": "\\", "N": "\x85", "_": "\xa0",
+           "L": "\u2028", "P": "\u2029"}
+HEX_LEN = {"x": 2, "u": 4, "U": 8}
+
+
+def read_scalar(raw):
+    """Read one YAML scalar as it stands after 'key:'. Return (value, problem); problem is None or a message.
+
+    A YAML parser refuses the whole frontmatter when one value is wrong, and then the skill does not load.
+    """
+    block = re.match(r"^[>|][+-]?(\s+|$)", raw)
+    if not raw or block:
+        return raw[block.end():] if block else "", None
+    q = raw[0]
+    if q in "\"'":
+        out, i = [], 1
+        while i < len(raw):
+            c = raw[i]
+            if q == '"' and c == "\\":
+                nxt = raw[i + 1:i + 2]
+                if nxt in HEX_LEN:
+                    digits = raw[i + 2:i + 2 + HEX_LEN[nxt]]
+                    if len(digits) != HEX_LEN[nxt] or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
+                        return "", f"bad escape '\\{nxt}{digits}' in a double-quoted value."
+                    out.append(chr(int(digits, 16)))
+                    i += 2 + HEX_LEN[nxt]
+                    continue
+                if nxt not in ESCAPES:
+                    return "", f"unknown escape '\\{nxt}' in a double-quoted value. Write a backslash as '\\\\'."
+                out.append(ESCAPES[nxt])
+                i += 2
+                continue
+            if c == q:
+                if q == "'" and raw[i + 1:i + 2] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                rest = raw[i + 1:].strip()
+                if rest and not rest.startswith("#"):
+                    hint = "Escape an inner quote as \\\"." if q == '"' else "Write an inner quote as ''."
+                    return "", f"text after the closing quote: '{rest[:30]}'. {hint}"
+                return "".join(out), None
+            out.append(c)
+            i += 1
+        return "", "the quoted value has no closing quote."
+    if raw[0] in "@`":
+        return "", f"a plain value cannot start with '{raw[0]}'. Put the value in double quotes."
+    if raw[0] in "[{":
+        return raw, None
+    if re.search(r":(\s|$)", raw):
+        return raw, "a plain value contains ': '. A strict YAML parser refuses it. Put the value in double quotes."
+    m = re.search(r"\s#", raw)
+    if m:
+        return raw[:m.start()].strip(), "' #' starts a comment, so YAML drops the rest of the value. Put the value in double quotes."
+    return raw, None
+
+
+def frontmatter_entries(lines):
+    """Return ({key: (line_number, raw_value)}, end_line_index), or (None, 0) when the block is not closed."""
     if not lines or lines[0].strip() != "---":
         return None, 0
-    data, key = {}, None
+    raw, key, nested = {}, None, set()
     for i in range(1, len(lines)):
         line = lines[i]
         if line.strip() == "---":
-            return data, i
+            return {k: v for k, v in raw.items() if k not in nested}, i
         m = re.match(r"^([A-Za-z_-][\w-]*):\s*(.*)$", line)
         if m:
             key = m.group(1)
-            val = m.group(2).strip()
-            if val in (">", ">-", "|", "|-", ""):
-                val = ""
-            data[key] = val.strip("\"'")
-        elif key and line.startswith((" ", "\t")):
-            data[key] = (data[key] + " " + line.strip()).strip()
+            raw[key] = (i + 1, m.group(2).strip())
+        elif key and line.startswith((" ", "\t")) and line.strip():
+            n, val = raw[key]
+            if key in nested or (not val and re.match(r"^\s+(-\s|[\w-]+:(\s|$))", line)):
+                nested.add(key)  # a nested map or list; its items are not checked
+                continue
+            raw[key] = (n, (val + " " + line.strip()).strip())
     return None, 0
+
+
+def parse_frontmatter(lines):
+    """Return (dict, end_line_index) or (None, 0). Flat key: value only; enough for the checks."""
+    raw, end = frontmatter_entries(lines)
+    if raw is None:
+        return None, 0
+    data = {k: read_scalar(v)[0] or (v if v[:1] not in "\"'" else "") for k, (_, v) in raw.items()}
+    for line in lines[1:end]:  # keys with a nested map or list
+        m = re.match(r"^([A-Za-z_-][\w-]*):\s*$", line)
+        if m:
+            data.setdefault(m.group(1), "")
+    return data, end
 
 
 def check(folder: pathlib.Path):
@@ -59,6 +131,14 @@ def check(folder: pathlib.Path):
     if fm is None:
         add(skill_md, 1, "error", "SK-FM", "Frontmatter is missing or not closed. Line 1 must be '---'.")
         fm, end = {}, 0
+    else:
+        for key, (n, raw) in frontmatter_entries(lines)[0].items():
+            problem = read_scalar(raw)[1]
+            if problem:
+                if problem.startswith(("' #'", "a plain value contains")):
+                    add(skill_md, n, "warning", "SK-YAML", f"'{key}': {problem}")
+                else:
+                    add(skill_md, n, "error", "SK-YAML", f"'{key}': {problem} The YAML parse fails, and the skill does not load.")
 
     name = fm.get("name", "")
     if not name:

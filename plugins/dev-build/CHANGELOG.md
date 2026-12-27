@@ -6,6 +6,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-26
+
+### Fixed
+
+- `skillcheck.py` gave no finding for a frontmatter value that YAML cannot read. An example is a double-quoted description with an inner `"` that has no backslash. Claude Code then does not load the skill. The new rule SK-YAML gives an error for an inner quote without an escape, a quote that is not closed, and an unknown escape.
+- SK-YAML gives a warning for a plain value with `: ` or ` #`. Claude Code reads such a value, but a strict YAML parser refuses it or cuts it.
+- The length check of SK-DESC reads the escapes first. Before, the check counted each backslash as a character.
+
 ## [1.4.2] - 2026-12-21
 
 ### Changed
