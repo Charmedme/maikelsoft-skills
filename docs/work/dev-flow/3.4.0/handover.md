@@ -46,6 +46,8 @@ Trunk mode uses the same command. Run its tests again after each change.
 
 The owner asked for an objective test. This design is a proposal. The owner did not approve it yet.
 
+Read `phase-2-proposal.md` first. It has the facts from the preparation, and it changes the order of the steps.
+
 1. Freeze the version. A later change starts the proof again with other stories.
 2. Use new stories: some from a project with fast tests, and some from a project with slow tests. Report the two groups apart.
 3. Run old and new in turns, with the same model, on a quiet machine. Old is `main` at `fcf141e`.
