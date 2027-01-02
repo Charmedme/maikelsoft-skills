@@ -1,0 +1,25 @@
+{
+ "missing": [
+  {
+   "first": "SKILL.md: ## Audit — \"Run these checks before you give the output.\" (table of 8 checks with pass conditions)",
+   "note": "The final self-audit pass is gone in second. Most pass conditions are repeated in the steps' 'Done when' lines, but the explicit pre-output check as a separate stage is missing. Audit row 'Outline: A rewrite deletes no content' and 'Text: kept each linkable heading or listed old anchor' are covered by steps 4 and 5."
+  },
+  {
+   "first": "SKILL.md: ## Checkpoints — After Step 1: agent presents all questions in one message; human decides format, language, level, je/u",
+   "note": "No Checkpoints table in second. Step 1 still says to put all questions in one message, so the meaning is kept; only the explicit stop point is gone."
+  },
+  {
+   "first": "SKILL.md: ## Checkpoints — After Step 8: The report. In review mode, each finding with its rule or source; Human decides what to change",
+   "note": "Not a separate checkpoint in second. Modes still says the human decides what to change and gives the disagreement rule, so the meaning is kept."
+  },
+  {
+   "first": "SKILL.md: ## Outputs — Document: Markdown, in the format that the human selected; Converted files made with convert.py; Report: the reply to the human",
+   "note": "No Outputs table in second. That the report is the reply to the human, and that the document is Markdown in the selected format, is not stated; step 7 and step 8 cover the rest."
+  },
+  {
+   "first": "SKILL.md: ## Inputs — Existing document: full file (steps 3 to 5, rewrite and review mode) for source errors, content types, linkable headings",
+   "note": "Inputs table removed. The scope 'read the full existing document' is not stated in second (steps 3-5 imply it)."
+  }
+ ],
+ "changed": []
+}

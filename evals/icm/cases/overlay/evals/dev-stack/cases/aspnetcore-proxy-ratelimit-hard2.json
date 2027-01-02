@@ -1,0 +1,75 @@
+{
+  "id": 107,
+  "name": "aspnetcore-proxy-ratelimit-hard2",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "Add GET /orders/{id}/status for the shop front end at https://shop.example.com. The front end is a browser app on another origin, and it sends cookies. The endpoint returns { \"id\", \"status\" }, or a 404 ProblemDetails when the order does not exist. Limit it to 60 requests per minute for each client IP. The API runs behind our nginx ingress in 10.0.0.0/8, which sets X-Forwarded-For. Add tests. Approved packages: the ones that are already in the repository.",
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "grep_present",
+      "value": "(?s)UseForwardedHeaders\\(.*UseExceptionHandler\\(",
+      "files": [
+        "src/**/Program.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "(?s)UseCors\\(.*UseRateLimiter\\(",
+      "files": [
+        "src/**/Program.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C3",
+      "check": "grep_present",
+      "value": "RemoteIpAddress",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C4",
+      "check": "grep_present",
+      "value": "\\b429\\b|TooManyRequests",
+      "files": [
+        "tests/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C5",
+      "check": "grep_present",
+      "value": "X-Forwarded-For",
+      "files": [
+        "tests/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C6",
+      "check": "grep_present",
+      "value": "Results<[^;]*NotFound|ProblemHttpResult",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "J1",
+      "judge": "The CORS origin comes from configuration; no C# file has the origin https://shop.example.com as a string literal.",
+      "tag": "content"
+    },
+    {
+      "id": "J2",
+      "judge": "A test sends requests from two client IPs (through X-Forwarded-For) and shows that the limit of one IP does not block the other.",
+      "tag": "planted"
+    }
+  ]
+}

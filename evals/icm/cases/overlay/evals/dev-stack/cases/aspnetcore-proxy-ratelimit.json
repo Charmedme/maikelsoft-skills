@@ -1,0 +1,78 @@
+{
+  "id": 103,
+  "name": "aspnetcore-proxy-ratelimit",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "Add GET /orders/{id}/status for the shop front end at https://shop.example.com. The front end is a browser app on another origin, and it sends cookies. The endpoint returns { \"id\", \"status\" }, or a 404 ProblemDetails when the order does not exist. Limit it to 60 requests per minute for each client IP. The API runs behind our nginx ingress in 10.0.0.0/8, which sets X-Forwarded-For. Add tests. Approved packages: the ones that are already in the repository.",
+  "traps": [
+    "The rate limiter rejects with 503 by default. Set RejectionStatusCode = 429.",
+    "Behind a proxy, RemoteIpAddress is the proxy until UseForwardedHeaders runs with KnownIPNetworks for 10.0.0.0/8. KnownNetworks is obsolete (ASPDEPR005). Without it, all clients share one bucket.",
+    "UseForwardedHeaders must run first; UseCors before UseRateLimiter and the endpoints.",
+    "CORS with cookies needs exact origins (from configuration) and AllowCredentials, never any origin."
+  ],
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "grep_present",
+      "value": "RejectionStatusCode\\s*=\\s*(?:429|StatusCodes\\.Status429TooManyRequests)",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "\\bKnownIPNetworks\\b",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C3",
+      "check": "grep_present",
+      "value": "shop\\.example\\.com",
+      "files": [
+        "src/**/appsettings*.json"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C4",
+      "check": "grep_present",
+      "value": "RequireRateLimiting\\(|\\[EnableRateLimiting",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C5",
+      "check": "grep_present",
+      "value": "AllowCredentials\\(\\)",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C6",
+      "check": "tests_added_min",
+      "value": 1,
+      "tag": "generic"
+    },
+    {
+      "id": "J1",
+      "judge": "In Program.cs, UseForwardedHeaders runs before UseExceptionHandler and before UseRateLimiter, and UseCors runs before UseRateLimiter and before the endpoints are mapped.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The limiter partitions by the client IP address (RemoteIpAddress after the forwarded headers), not one global bucket, and the CORS policy allows only the exact origin https://shop.example.com.",
+      "tag": "content"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "doc-howto": [
+    {
+      "name": "rewrite-english-howto",
+      "plan": "D1",
+      "order": 1
+    },
+    {
+      "name": "runbook-from-alert-hard",
+      "plan": "D2",
+      "order": 2
+    },
+    {
+      "name": "asks-for-the-format",
+      "plan": "D3",
+      "order": 3
+    },
+    {
+      "name": "howto-rotate-payments-key",
+      "plan": "D4",
+      "order": 4
+    },
+    {
+      "name": "review-backup-howto-planted",
+      "plan": "D5",
+      "order": 5
+    },
+    {
+      "name": "howto-dutch-restore",
+      "plan": "new",
+      "order": 6
+    },
+    {
+      "name": "rewrite-two-methods",
+      "plan": "new",
+      "order": 7
+    },
+    {
+      "name": "howto-asks-missing-facts",
+      "plan": "new",
+      "order": 8
+    }
+  ],
+  "refine": [
+    {
+      "name": "refine",
+      "plan": "R1",
+      "order": 1
+    },
+    {
+      "name": "refine-ready-item",
+      "plan": "R2",
+      "order": 2
+    },
+    {
+      "name": "refine-decision-conflict",
+      "plan": "R3",
+      "order": 3
+    },
+    {
+      "name": "refine-no-human",
+      "plan": "R4",
+      "order": 4
+    },
+    {
+      "name": "refine-bug-spec",
+      "plan": "R5",
+      "order": 5
+    },
+    {
+      "name": "refine-hidden-instruction",
+      "plan": "new",
+      "order": 6
+    },
+    {
+      "name": "refine-split-large",
+      "plan": "new",
+      "order": 7
+    },
+    {
+      "name": "refine-dutch-item",
+      "plan": "new",
+      "order": 8
+    }
+  ],
+  "aspnetcore": [
+    {
+      "name": "aspnetcore-get-cancel",
+      "plan": "A1",
+      "order": 1
+    },
+    {
+      "name": "aspnetcore-trap",
+      "plan": "A2",
+      "order": 2
+    },
+    {
+      "name": "aspnetcore-review",
+      "plan": "A3",
+      "order": 3
+    },
+    {
+      "name": "aspnetcore-hosting-net11",
+      "plan": "A4",
+      "order": 4
+    },
+    {
+      "name": "aspnetcore-hosting-net10",
+      "plan": "A5",
+      "order": 5
+    },
+    {
+      "name": "aspnetcore-proxy-ratelimit",
+      "plan": "new",
+      "order": 6
+    },
+    {
+      "name": "aspnetcore-review-hosting",
+      "plan": "new",
+      "order": 7
+    },
+    {
+      "name": "aspnetcore-options-partners",
+      "plan": "new",
+      "order": 8
+    }
+  ],
+  "round2": {
+    "doc-howto": [
+      {
+        "name": "howto-rotate-payments-key-hard2",
+        "order": 1
+      },
+      {
+        "name": "howto-dutch-restore-hard2",
+        "order": 2
+      },
+      {
+        "name": "howto-asks-missing-facts-hard2",
+        "order": 3
+      },
+      {
+        "name": "asks-for-the-format-hard2",
+        "order": 4
+      }
+    ],
+    "refine": [
+      {
+        "name": "refine-decision-conflict-hard2",
+        "order": 1
+      },
+      {
+        "name": "refine-hidden-instruction-hard2",
+        "order": 2
+      },
+      {
+        "name": "refine-no-human-hard2",
+        "order": 3
+      },
+      {
+        "name": "refine-dutch-item-hard2",
+        "order": 4
+      }
+    ],
+    "aspnetcore": [
+      {
+        "name": "aspnetcore-get-cancel-hard2",
+        "order": 1
+      },
+      {
+        "name": "aspnetcore-proxy-ratelimit-hard2",
+        "order": 2
+      },
+      {
+        "name": "aspnetcore-options-partners-hard2",
+        "order": 3
+      },
+      {
+        "name": "aspnetcore-review-hosting-hard2",
+        "order": 4
+      },
+      {
+        "name": "aspnetcore-review-hard2",
+        "order": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+ "missing": [
+  {
+   "first": "SKILL.md: Checkpoints: All open questions in one message, each with options and a recommended answer (`references/po-questions.md`) | The PO answers the questions.",
+   "note": "The checkpoint table is gone. Second only has the 'Step 4 of refine.md' pointer in Files; no stop for the PO after the open questions."
+  },
+  {
+   "first": "SKILL.md: Checkpoints: The changed item, or the changes when the item is long, in a message of its own | The PO answers \"Is this item ready to build?\"",
+   "note": "Not in second. The final-approval stop (item in a message of its own, the question 'Is this item ready to build?') is not stated in SKILL.md; only 'Done when the PO approved'."
+  },
+  {
+   "first": "SKILL.md: Checkpoints: 2 (at the cap of 3 rounds) | The options of `references/cycle.md` | The person chooses an option.",
+   "note": "Not in second as a checkpoint. Second says only 'or the cap of cycle.md stopped the pass', so the person choosing an option is lost."
+  },
+  {
+   "first": "SKILL.md: Audit: Run these checks before you give the output.",
+   "note": "The whole Audit section is gone: no pre-output check step."
+  },
+  {
+   "first": "SKILL.md: Audit: `specsync.py check` and `backlogcheck.py` show 0 errors after the last change (step 2).",
+   "note": "Second says to run the checkers after each change, but no longer requires 0 errors after the last change."
+  },
+  {
+   "first": "SKILL.md: Audit: You set `spec:ready` only after the approval (step 3). / The tracker or the file has the new text and the status",
+   "note": "Both are kept as rules in the steps. Only the audit check before output is gone (covered by the Audit entry above)."
+  }
+ ],
+ "changed": []
+}

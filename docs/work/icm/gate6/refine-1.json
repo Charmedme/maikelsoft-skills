@@ -1,0 +1,25 @@
+{
+ "missing": [],
+ "changed": [
+  {
+   "first": "SKILL.md: Run the checkers after each change: backlogcheck.py <file>; specsync.py check <file>",
+   "second": "SKILL.md: Audit: `specsync.py check` and `backlogcheck.py` show 0 errors after the last change (step 2).",
+   "note": "New check: the agent must verify 0 errors from both checkers before it gives output. First only says to run them."
+  },
+  {
+   "first": "SKILL.md: Done when the PO approved the item, or the cap of `references/cycle.md` stopped the pass.",
+   "second": "SKILL.md: Checkpoints: all open questions in one message, each with options and a recommended answer; changed item in a message of its own; PO answers \"Is this item ready to build?\"",
+   "note": "New explicit stops for the human in SKILL.md (question format with options and a recommended answer, separate message for the item, a fixed approval question, and a person's choice at the cap). Some may repeat refine.md, which is not in this folder; first does not state them."
+  },
+  {
+   "first": "SKILL.md: Keep the report below 200 words.",
+   "second": "SKILL.md: Audit: The report is below 200 words and ends with the `Next:` line (step 4).",
+   "note": "The word limit and Next: line become a pre-output audit check; the rule itself is the same."
+  },
+  {
+   "first": "SKILL.md: Set the status `spec:ready` only after the approval.",
+   "second": "SKILL.md: Audit: You set `spec:ready` only after the approval (step 3).",
+   "note": "Same rule, now also an audit gate before output."
+  }
+ ]
+}

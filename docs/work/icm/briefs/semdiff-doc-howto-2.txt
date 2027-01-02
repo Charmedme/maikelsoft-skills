@@ -1,0 +1,15 @@
+WORK: review
+SIZE: medium
+
+Task: a blind content comparison of two versions of the same agent skill. Read-only: do not change, create, or delete any file except the one report file named below.
+
+Folder "first": /var/tmp/maikelsoft-evals/icm/semdiff/doc-howto-2/first/   Folder "second": /var/tmp/maikelsoft-evals/icm/semdiff/doc-howto-2/second/
+Each folder holds the Markdown files of one version of a skill (SKILL.md and its reference files). The two versions are meant to hold the same content in a different structure (tables, headings, file splits, routing lines).
+
+List each rule, fact, condition, command, number, path, or example that is in "first" and is missing in "second" or has a different meaning there. Read all files of both folders. Ignore differences of structure only: tables instead of lists, new headings, text moved to another file of the same folder, a pointer to the new place of moved text, a changed order, a repeated sentence, and wording with the same meaning. Report also each rule or condition in "second" that changes what an agent must do compared to "first" (for example a new stop for the human, a new check, a new limit), as "changed".
+
+Do not open anything outside these two folders. Do not search the web. Do not start a claude process.
+
+Write the result as JSON to /var/tmp/maikelsoft-evals/icm/semdiff/doc-howto-2/report.json and give the same JSON as your final answer, in this form:
+{"missing": [{"first": "<file>: <quote, at most 25 words>", "note": "<why it is missing in second>"}], "changed": [{"first": "<file>: <quote>", "second": "<file>: <quote>", "note": "<the difference in meaning or in what the agent must do>"}]}
+Empty lists when you find nothing.

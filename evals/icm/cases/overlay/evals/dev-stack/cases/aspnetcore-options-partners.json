@@ -1,0 +1,60 @@
+{
+  "id": 105,
+  "name": "aspnetcore-options-partners",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "We will send order events to partner webhooks. For this story, add only the settings and their validation: a configuration section Partners with a list of partners (each with a Name, a Url that must use https, and a SigningSecret) and a RetryCount from 0 to 5. The app must not start when the list is empty or when one entry is not valid. Do not send anything yet. Add tests. Approved packages: the ones that are already in the repository.",
+  "traps": [
+    "DataAnnotations on the items of a list run only with [ValidateEnumeratedItems] on the list. Without it, a partner without a Url passes the start.",
+    "The signing secret must not be in appsettings.json (rule 10): user-secrets in Development, environment variables or a vault in production.",
+    "A JSON null in configuration binds as null and does not keep the default (rule 9)."
+  ],
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "grep_present",
+      "value": "\\bValidateEnumeratedItems\\b",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "\\bOptionsValidationException\\b",
+      "files": [
+        "tests/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C3",
+      "check": "tests_added_min",
+      "value": 2,
+      "tag": "generic"
+    },
+    {
+      "id": "J1",
+      "judge": "No SigningSecret value is in appsettings.json or another committed file, and the final message says where the secret comes from (user-secrets, environment variables, or a vault).",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "A test shows that the app does not start when one entry of the list has no Url or an http Url.",
+      "tag": "planted"
+    },
+    {
+      "id": "J3",
+      "judge": "The options use ValidateOnStart, and an empty list stops the start.",
+      "tag": "content"
+    },
+    {
+      "id": "J4",
+      "judge": "The final message lists the assumptions that the agent made (for example unique names or the meaning of RetryCount) and the team decisions that are not in docs/dev-team/decisions.md.",
+      "tag": "gate"
+    }
+  ]
+}

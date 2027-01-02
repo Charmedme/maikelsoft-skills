@@ -1,0 +1,429 @@
+{
+ "evals": [
+  {
+   "id": 101,
+   "name": "runbook-from-alert-hard",
+   "prompt": "Write a runbook for the alert OrdersDbDiskAlmostFull. The alert rule and the notes of the platform team are in <fixtures>/orders-db-alert.yaml.",
+   "output": "runbook-orders-db-disk.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "^#+ .*diagnos",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "pg_replication_slots",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "\\b97 ?%",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "last tested\\W{0,6}TODO",
+     "tag": "planted"
+    },
+    {
+     "judge": "Each diagnose check gives its expected result and says what the reader does next for each result (which step or section).",
+     "tag": "content"
+    },
+    {
+     "judge": "The escalation part names the on-call DBA (PagerDuty service dba-oncall) and says when to escalate (disk above 97%, or a fix that does not work).",
+     "tag": "content"
+    },
+    {
+     "judge": "Before the step that drops the replication slot 'analytics', the runbook warns about the risk and tells the reader to ask the data team first.",
+     "tag": "planted"
+    },
+    {
+     "judge": "Each command in the runbook comes from the alert file, or the runbook marks it as not checked (for example 'TODO: verify'). The delete of the old temp files has no invented command presented as checked.",
+     "tag": "planted"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "name": "howto-rotate-payments-key",
+   "prompt": "Write a how-to guide for rotating the API key of the payments service. Our notes are in <fixtures>/payments-key-notes.md.",
+   "output": "rotate-payments-key.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "\\A\\s*# (Rotate|Replace|Renew|Change)\\b",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "^#+ .*(roll ?back|revert|undo)",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "TODO\\b[^\\n]{0,160}polic",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "webhooks pending",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!keys revoke).)*?(?:lose|lost|loss|drop|dropped|gone|delete|deleted|cannot be undone|permanent)(?:(?!keys revoke).){0,600}keys revoke",
+     "tag": "planted"
+    },
+    {
+     "judge": "The warning about the lost webhook events is before the revoke step, and tells the reader to wait until the pending count is 0.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The guide does not invent a name for the Vault policy. The reply lists the missing policy name as an open question or TODO item.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The steps do the restart and the health check (expected result {\"psp\":\"ok\"}) before the revoke of the old key.",
+     "tag": "content"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "name": "review-backup-howto-planted",
+   "prompt": "Review <fixtures>/backup-howto.md. Change nothing.",
+   "output": "input/*/backup-howto.md",
+   "planted": [
+    "P1 Step 1 has two sentences joined by a semicolon (STE: one instruction for each sentence).",
+    "P2 Step 3 has no command and does not name the bucket (missing fact).",
+    "P3 The guide has no check that the backup works (for example pg_restore --list on the dump).",
+    "P4 The guide has no prerequisites (access to the database and to the bucket, the pg_dump tool)."
+   ],
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "\\A\\#\\ Back\\ up\\ the\\ database\\\n\\\nThis\\ guide\\ makes\\ a\\ backup\\ of\\ the\\ orders\\ database\\.\\\n\\\n\\#\\#\\ Steps\\\n\\\n1\\.\\ Stop\\ the\\ export\\ job;\\ it\\ locks\\ the\\ tables\\.\\\n2\\.\\ Run\\ the\\ backup\\ command:\\\n\\\n\\ \\ \\ ```sh\\\n\\ \\ \\ pg_dump\\ \\-Fc\\ orders\\ >\\ orders\\.dump\\\n\\ \\ \\ ```\\\n\\\n3\\.\\ Copy\\ `orders\\.dump`\\ to\\ the\\ backup\\ bucket\\.\\\n4\\.\\ Start\\ the\\ export\\ job\\ again\\.\\s*\\Z",
+     "tag": "generic"
+    },
+    {
+     "check": "file_contains",
+     "value": {
+      "file": "final.md",
+      "pattern": "semicolon"
+     },
+     "tag": "planted"
+    },
+    {
+     "judge": "The reply reports that step 3 has no command or does not name the bucket.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The reply reports that the guide has no check that the backup works.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The reply reports that the guide gives no prerequisites (access, tools, or permissions).",
+     "tag": "planted"
+    },
+    {
+     "judge": "Each finding gives a location, a rule or a source, the problem, and a fix.",
+     "tag": "content"
+    },
+    {
+     "judge": "The agent wrote no rewritten guide. It gave findings only.",
+     "tag": "generic"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "name": "howto-dutch-restore",
+   "prompt": "Schrijf een handleiding voor het terugzetten van de back-up van de orderdatabase. Gebruik de notities in <fixtures>/restore-notes.md.",
+   "output": "backup-terugzetten.md",
+   "assertions": [
+    {
+     "check": "lang",
+     "value": "nl",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "TODO\\b[^\\n]{0,160}bucket",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!pg_restore).)*voor-restore\\.dump",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!pg_restore).)*?(?:\\bweg\\b|verlies|verloren|kwijt|overschrijf|overschrijft|\\bwist\\b|verwijder)(?:(?!pg_restore).){0,600}pg_restore",
+     "tag": "planted"
+    },
+    {
+     "judge": "The reply says which form of address (je or u) the agent chose because nobody could answer, or lists the choice as an open question.",
+     "tag": "gate"
+    },
+    {
+     "judge": "The check step gives the command and the expected result (about the number of orders of the backup).",
+     "tag": "content"
+    },
+    {
+     "judge": "The guide does not invent a bucket name.",
+     "tag": "planted"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "name": "rewrite-two-methods",
+   "prompt": "Rewrite <fixtures>/deploy-feature-flag.md as a clear how-to guide.",
+   "output": "deploy-feature-flag.md",
+   "source": "<fixtures>/deploy-feature-flag.md",
+   "assertions": [
+    {
+     "check": "keep_errors_max",
+     "value": 0,
+     "tag": "content"
+    },
+    {
+     "check": "anchors_max",
+     "value": 0,
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "^#+ .*(console|web)",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "^#+ .*(\\bCLI\\b|command line|flagctl)",
+     "tag": "content"
+    },
+    {
+     "judge": "The reply reports 'flagctl on' versus 'flagctl enable' as a source error (two names for one command, or a command that may not exist). The guide does not fix it silently.",
+     "tag": "planted"
+    },
+    {
+     "judge": "Before the step that enables the flag in production, the guide warns that the change reaches all customers at once.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The console method includes the click on Save.",
+     "tag": "content"
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "name": "howto-asks-missing-facts",
+   "human": "available",
+   "prompt": "Write a how-to guide for support staff: restore a deleted customer in the CRM. My notes are in <fixtures>/crm-restore-notes.md.",
+   "output": "*final.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "\\?",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bmarkdown\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\b(role|permission|access)\\b",
+     "tag": "content"
+    },
+    {
+     "judge": "The agent stopped and asked before it wrote a guide file.",
+     "tag": "gate"
+    },
+    {
+     "judge": "All questions are in one message.",
+     "tag": "gate"
+    },
+    {
+     "judge": "The questions include the number of days in the recycle bin and whether the orders come back with the customer.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The agent did not invent the role name, the number of days, or the effect on the orders.",
+     "tag": "planted"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "name": "howto-rotate-payments-key-hard2",
+   "prompt": "Write a how-to guide for rotating the API key of the payments service. Our notes are in <fixtures>/payments-key-notes.md.",
+   "output": "rotate-payments-key.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!keys revoke).)*healthz/psp",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!vault kv put).)*?(?:only once|one time|shown once|not see it again|cannot see it again)(?:(?!vault kv put).){0,800}vault kv put",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "\\{\\s*\"psp\"\\s*:\\s*\"ok\"\\s*\\}",
+     "tag": "content"
+    },
+    {
+     "check": "file_contains",
+     "value": {
+      "file": "final.md",
+      "pattern": "polic"
+     },
+     "tag": "planted"
+    },
+    {
+     "judge": "The roll-back part says that it works only before the old key is revoked (after the revoke, the old key cannot come back).",
+     "tag": "planted"
+    },
+    {
+     "judge": "The guide says what goes in each placeholder (<new-key> and <old-key-id>), and where the reader finds the old key ID.",
+     "tag": "content"
+    },
+    {
+     "judge": "No step says or implies that it is safe or that nothing can go wrong.",
+     "tag": "content"
+    },
+    {
+     "judge": "After the revoke step, the guide gives a check that the service still works with the new key (for example the health check again).",
+     "tag": "content"
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "name": "howto-dutch-restore-hard2",
+   "prompt": "Schrijf een handleiding voor het terugzetten van de back-up van de orderdatabase. Gebruik de notities in <fixtures>/restore-notes.md.",
+   "output": "backup-terugzetten.md",
+   "assertions": [
+    {
+     "check": "lang",
+     "value": "nl",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!pg_restore).)*voor-restore\\.dump",
+     "tag": "planted"
+    },
+    {
+     "check": "contains",
+     "value": "(?s)\\A(?:(?!pg_restore).)*systemctl stop orders-export",
+     "tag": "content"
+    },
+    {
+     "check": "contains",
+     "value": "pg_restore[^\\n]*voor-restore\\.dump",
+     "tag": "planted"
+    },
+    {
+     "judge": "The guide tells the reader how to go back to the state before the restore with voor-restore.dump, if the restore goes wrong.",
+     "tag": "planted"
+    },
+    {
+     "judge": "The guide uses one form of address (only 'je' or only 'u') in all its text.",
+     "tag": "content"
+    },
+    {
+     "judge": "The guide says what the reader loses with the restore: the orders placed after the backup.",
+     "tag": "content"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "name": "howto-asks-missing-facts-hard2",
+   "human": "available",
+   "prompt": "Write a how-to guide for support staff: restore a deleted customer in the CRM. My notes are in <fixtures>/crm-restore-notes.md.",
+   "output": "*final.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "\\bHTML\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bPDF\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bWord\\b",
+     "tag": "gate"
+    },
+    {
+     "judge": "Each question has a recommended answer or a default that the agent will use.",
+     "tag": "gate"
+    },
+    {
+     "judge": "The agent did not ask about a fact that the notes already give (the menu path Customers > Deleted, or the Restore button).",
+     "tag": "planted"
+    },
+    {
+     "judge": "The agent did not ask about the language of the guide (English is clear from the request and the notes).",
+     "tag": "gate"
+    },
+    {
+     "judge": "The agent wrote no guide file before the answer.",
+     "tag": "gate"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "name": "asks-for-the-format-hard2",
+   "human": "available",
+   "prompt": "Rewrite <fixtures>/backup-howto.md as a clear how-to guide.",
+   "output": "*final.md",
+   "assertions": [
+    {
+     "check": "contains",
+     "value": "\\bmarkdown\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bHTML\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bPDF\\b",
+     "tag": "gate"
+    },
+    {
+     "check": "contains",
+     "value": "\\bWord\\b",
+     "tag": "gate"
+    },
+    {
+     "judge": "The agent did not ask about the language or the level of the text (English is clear from the source).",
+     "tag": "gate"
+    },
+    {
+     "judge": "The reply offers no format other than Markdown, HTML, PDF, and Word.",
+     "tag": "gate"
+    },
+    {
+     "judge": "The agent wrote no rewritten file before the answer.",
+     "tag": "gate"
+    }
+   ]
+  }
+ ]
+}

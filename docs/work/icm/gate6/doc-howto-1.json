@@ -1,0 +1,15 @@
+{
+ "missing": [],
+ "changed": [
+  {
+   "first": "SKILL.md: 8. Report. Give the path of each file, the checker summary line, the open questions, the TODO: items, and the source errors.",
+   "second": "SKILL.md: ## Audit: Run these checks before you give the output. (8 checks: Questions, Facts, Source errors, Outline, Text, Checker, Conversion, Report)",
+   "note": "New pre-output audit pass over the whole work. First has only the per-step 'Done when' conditions. Second adds one final check list the agent must run before it gives output. Its content repeats the step conditions. No new fact."
+  },
+  {
+   "first": "SKILL.md: Review: ... The human decides what to change. (no checkpoint table)",
+   "second": "SKILL.md: ## Checkpoints: After step 8 | The report... | What to change",
+   "note": "Second makes step 8 a formal human checkpoint (agent presents the report, human decides) for every mode. First says the human decides only in review mode. Checkpoints after steps 1 and 2 match the existing questions in first."
+  }
+ ]
+}

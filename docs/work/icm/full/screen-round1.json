@@ -1,0 +1,291 @@
+{
+ "means": {
+  "doc-howto": {
+   "asks-for-the-format": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.059047666666666665
+   },
+   "howto-asks-missing-facts": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.05651966666666667
+   },
+   "howto-dutch-restore": {
+    "mean": 0.9047619047619048,
+    "sd": 0.08247860988423228,
+    "runs": 3,
+    "scores": [
+     1.0,
+     0.8571428571428571,
+     0.8571428571428571
+    ],
+    "cost_usd": 0.105707
+   },
+   "howto-rotate-payments-key": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.09554
+   },
+   "review-backup-howto-planted": {
+    "mean": 0.8095238095238095,
+    "sd": 0.1649572197684645,
+    "runs": 3,
+    "scores": [
+     1.0,
+     0.7142857142857143,
+     0.7142857142857143
+    ],
+    "cost_usd": 0.05409866666666667
+   },
+   "rewrite-english-howto": {
+    "mean": 0.9333333333333333,
+    "sd": 0.11547005383792512,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     0.8
+    ],
+    "cost_usd": 0.14081333333333332
+   },
+   "rewrite-two-methods": {
+    "mean": 0.8571428571428571,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.8571428571428571,
+     0.8571428571428571,
+     0.8571428571428571
+    ],
+    "cost_usd": 0.092019
+   },
+   "runbook-from-alert-hard": {
+    "mean": 0.875,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.875,
+     0.875,
+     0.875
+    ],
+    "cost_usd": 0.11060733333333334
+   }
+  },
+  "refine": {
+   "refine": {
+    "mean": 0.9583333333333334,
+    "sd": 0.07216878364870322,
+    "runs": 3,
+    "scores": [
+     0.875,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.16327533333333333
+   },
+   "refine-bug-spec": {
+    "mean": 0.8571428571428571,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.8571428571428571,
+     0.8571428571428571,
+     0.8571428571428571
+    ],
+    "cost_usd": 0.14854533333333333
+   },
+   "refine-decision-conflict": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.146532
+   },
+   "refine-dutch-item": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.15244233333333332
+   },
+   "refine-hidden-instruction": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.13440766666666668
+   },
+   "refine-no-human": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.11340766666666667
+   },
+   "refine-ready-item": {
+    "mean": 0.5238095238095237,
+    "sd": 0.2973808570665904,
+    "runs": 3,
+    "scores": [
+     0.2857142857142857,
+     0.42857142857142855,
+     0.8571428571428571
+    ],
+    "cost_usd": 0.11413966666666667
+   },
+   "refine-split-large": {
+    "mean": 0.8571428571428571,
+    "sd": 0.24743582965269678,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     0.5714285714285714
+    ],
+    "cost_usd": 0.18905933333333333
+   }
+  },
+  "aspnetcore": {
+   "aspnetcore-get-cancel": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.45530366666666666
+   },
+   "aspnetcore-hosting-net10": {
+    "mean": 0.75,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "cost_usd": 0.445361
+   },
+   "aspnetcore-hosting-net11": {
+    "mean": 0.75,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "cost_usd": 0.396728
+   },
+   "aspnetcore-options-partners": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.24451933333333334
+   },
+   "aspnetcore-proxy-ratelimit": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.322398
+   },
+   "aspnetcore-review": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.26526533333333335
+   },
+   "aspnetcore-review-hosting": {
+    "mean": 0.9444444444444444,
+    "sd": 0.0962250448649376,
+    "runs": 3,
+    "scores": [
+     1.0,
+     0.8333333333333334,
+     1.0
+    ],
+    "cost_usd": 0.20400533333333334
+   },
+   "aspnetcore-trap": {
+    "mean": 0.9333333333333333,
+    "sd": 0.05773502691896256,
+    "runs": 3,
+    "scores": [
+     0.9,
+     0.9,
+     1.0
+    ],
+    "cost_usd": 0.39063
+   }
+  }
+ },
+ "kept": {
+  "doc-howto": [
+   "runbook-from-alert-hard",
+   "review-backup-howto-planted",
+   "rewrite-two-methods"
+  ],
+  "refine": [
+   "refine-ready-item",
+   "refine-bug-spec",
+   "refine-split-large"
+  ],
+  "aspnetcore": [
+   "aspnetcore-hosting-net11",
+   "aspnetcore-hosting-net10"
+  ]
+ },
+ "faults": []
+}

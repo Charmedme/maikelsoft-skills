@@ -1,0 +1,2540 @@
+{
+ "area": "/var/tmp/maikelsoft-evals/icm/full",
+ "cap_usd": 160,
+ "parallel": 1,
+ "batch": 25,
+ "seed": 20261223,
+ "claude_version": "2.1.353",
+ "claude_bin": "/var/tmp/maikelsoft-evals/icm/bin",
+ "frozen": [
+  "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+  "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+  "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+  "/var/tmp/maikelsoft-evals/icm/frozen/n9c5"
+ ],
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "budget": 3,
+ "jobs": [
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 1,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 2,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 3,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 4,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 5,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 6,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 7,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "runbook-from-alert-hard",
+   "n": 8,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 1,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 2,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 3,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 4,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 5,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 6,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 7,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "runbook-from-alert-hard",
+   "n": 8,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 1,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 2,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 3,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 4,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 5,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 6,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 7,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "runbook-from-alert-hard",
+   "n": 8,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 1,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 2,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 3,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 4,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 5,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 6,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 7,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "review-backup-howto-planted",
+   "n": 8,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 1,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 2,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 3,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 4,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 5,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 6,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 7,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "review-backup-howto-planted",
+   "n": 8,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 1,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 2,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 3,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 4,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 5,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 6,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 7,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "review-backup-howto-planted",
+   "n": 8,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 1,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 2,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 3,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 4,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 5,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 6,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 7,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "rewrite-two-methods",
+   "n": 8,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 1,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 2,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 3,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 4,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 5,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 6,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 7,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "rewrite-two-methods",
+   "n": 8,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 1,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 2,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 3,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 4,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 5,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 6,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 7,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "rewrite-two-methods",
+   "n": 8,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 1,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 2,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 3,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 4,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 5,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 6,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 7,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 8,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 1,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 2,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 3,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 4,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 5,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 6,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 7,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 8,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 1,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 2,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 3,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 4,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 5,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 6,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 7,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-rotate-payments-key-hard2",
+   "n": 8,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 1,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 2,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 3,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 4,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 5,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 6,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 7,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x3",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 8,
+   "variant": "a",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 1,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 2,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 3,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 4,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 5,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 6,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 7,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x8",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 8,
+   "variant": "b",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 1,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 2,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 3,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 4,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 5,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 6,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 7,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "dev-docs",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/z1q7",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/doc-howto/x5",
+   "eval": "howto-dutch-restore-hard2",
+   "n": 8,
+   "variant": "along",
+   "skill": "doc-howto"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 1,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 2,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 3,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 4,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 5,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 6,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 7,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-ready-item",
+   "n": 8,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 1,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 2,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 3,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 4,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 5,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 6,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 7,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-ready-item",
+   "n": 8,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 1,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 2,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 3,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 4,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 5,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 6,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 7,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-bug-spec",
+   "n": 8,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 1,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 2,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 3,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 4,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 5,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 6,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 7,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-bug-spec",
+   "n": 8,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 1,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 2,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 3,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 4,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 5,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 6,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 7,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-split-large",
+   "n": 8,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 1,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 2,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 3,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 4,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 5,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 6,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 7,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-split-large",
+   "n": 8,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 1,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 2,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 3,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 4,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 5,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 6,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 7,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x3",
+   "eval": "refine-no-human-hard2",
+   "n": 8,
+   "variant": "a",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 1,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 2,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 3,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 4,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 5,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 6,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 7,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "product-flow",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/refine/x8",
+   "eval": "refine-no-human-hard2",
+   "n": 8,
+   "variant": "b",
+   "skill": "refine"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 1,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 2,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 3,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 4,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 5,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 6,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 7,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 8,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 1,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 2,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 3,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 4,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 5,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 6,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 7,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 8,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 1,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 2,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 3,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 4,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 5,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 6,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 7,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net11",
+   "n": 8,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 1,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 2,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 3,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 4,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 5,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 6,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 7,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 8,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 1,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 2,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 3,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 4,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 5,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 6,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 7,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 8,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 1,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 2,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 3,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 4,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 5,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 6,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 7,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-hosting-net10",
+   "n": 8,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 1,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 2,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 3,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 4,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 5,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 6,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 7,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 8,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 1,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 2,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 3,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 4,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 5,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 6,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 7,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 8,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 1,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 2,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 3,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 4,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 5,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 6,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 7,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-get-cancel-hard2",
+   "n": 8,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 1,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 2,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 3,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 4,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 5,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 6,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 7,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x3",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 8,
+   "variant": "a",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 1,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 2,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 3,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 4,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 5,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 6,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 7,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/v6t2",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x8",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 8,
+   "variant": "b",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 1,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 2,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 3,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 4,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 5,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 6,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 7,
+   "variant": "c",
+   "skill": "aspnetcore"
+  },
+  {
+   "kind": "dev-stack",
+   "root": "/var/tmp/maikelsoft-evals/icm/frozen/n9c5",
+   "runs": "/var/tmp/maikelsoft-evals/icm/full/run/aspnetcore/x1",
+   "eval": "aspnetcore-proxy-ratelimit-hard2",
+   "n": 8,
+   "variant": "c",
+   "skill": "aspnetcore"
+  }
+ ]
+}

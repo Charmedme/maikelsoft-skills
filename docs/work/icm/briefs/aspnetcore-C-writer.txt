@@ -1,0 +1,24 @@
+WORK: impl
+SIZE: small
+
+Task: make one small change to an agent skill: selective section routing. Change nothing else.
+
+Skill folder: /home/maikel/projects/maikelsoft-skills-icm-c/plugins/dev-stack/skills/aspnetcore/
+This is a git worktree on branch icm/c. Do not commit, do not push, do not touch other files or folders.
+
+The change: today SKILL.md tells the agent which reference FILE to read, and when (the list under "References", and pointers such as "read references/decisions.md, section ..."). Change each such pointer so that it names the SECTION (heading) of the reference file that holds what the agent needs for that case, in addition to the file. Example form: "`references/hosting-di-options.md`, sections \"Options\" and \"Shutdown\": read when ...". Use the real headings of the reference files (read them). When a whole file is needed, say "full file". This is the "selective section routing" of the ICM conventions (Pattern 4 in /var/tmp/maikelsoft-evals/icm/pinned-icm/CONVENTIONS.md.txt; read only that pattern).
+
+Sources you may read, and nothing else: the skill folder above, the file /var/tmp/maikelsoft-evals/icm/pinned-icm/CONVENTIONS.md.txt (Pattern 4 only), /home/maikel/projects/maikelsoft-skills-icm-c/CLAUDE.md, /home/maikel/projects/maikelsoft-skills-icm-c/shared/language.md. Do not open anything under evals/, docs/work/, or another skill. Do not search the web. Do not start a claude process.
+
+Hard constraints:
+1. Change only SKILL.md. Do not change the frontmatter (byte-identical), the rules, the checks, or any other text than the routing pointers.
+2. No new fact or rule. The "read when" conditions stay as they are; you only add the section names.
+3. SKILL.md is close to its size limit (19,797 of 20,000 bytes). Keep the added text as short as you can. If it goes above 20,000 bytes, that is accepted for this experiment: report the size.
+4. Write in the language rules of the repository (ASD-STE100 English).
+
+Checks to run (from /home/maikel/projects/maikelsoft-skills-icm-c): python3 plugins/dev-build/skills/build-skill/scripts/skillcheck.py plugins/dev-stack/skills/aspnetcore ; python3 shared/doccheck.py --level standard plugins/dev-stack/skills/aspnetcore/SKILL.md (0 errors).
+If an edit is refused by a hook, stop and report the exact refusal text.
+
+Report: the diff (git diff), the byte count of SKILL.md, and the check output.
+--- Follow-up message sent to the same agent (verbatim) ---
+Thanks. One fix, as you suggested: in the hosting-di-options.md pointer, the condition "write a hosted service" needs the sections "ExecuteAsync runs in the background", "A failed background service stops the host", and "Shutdown" too. Add them (short), re-run skillcheck and doccheck, and report the new byte count. Change nothing else.

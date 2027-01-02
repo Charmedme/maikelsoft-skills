@@ -1,0 +1,25 @@
+{
+ "a_only": {
+  "End with the report of stack rule 8 (`references/stack-rules.md`): the same headings in the same order on each run.": "The C change: this pointer now names the section \"8. Report\" of references/stack-rules.md"
+ },
+ "b_only": {
+  "Read `references/stack-rules.md` (full file).": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "For a check with I/O at the start, add an `IAsyncValidateOptions<T>` validator (`references/hosting-di-options.md`, section \"Async options validation\").": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "For minimal APIs, use one small generic endpoint filter (`references/endpoints-errors.md`, section \"Validation with FluentValidation\").": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "Read `references/pipeline-wiring.md`, the section of that part, before you wire one of these parts: it has the code and the reasons.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "The full list is in `references/review-checklist.md` (full file).": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "Read the section of that part: \"Program.cs\", \"Feature endpoints and handler\", \"Typed client and health check\", \"Exception handler\", \"Background service\", or \"Worker service (no web)\".": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "Sections: \"Host builders\", \"DI lifetimes\", \"Options: bind and validate\", \"Async options validation\", \"Hosted services and BackgroundService\", \"ExecuteAsync runs in the background\", \"A failed background service stops the host\", \"Shutdown\", \"Packages in the shared framework\".": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/endpoints-errors.md`, sections \"Endpoint shape\", \"Request and response types\", \"Errors: the ProblemDetails setup\", \"Validation with AddValidation\", \"JSON settings\": read when you write an endpoint, a request or response type, error handling, validation, or JSON settings.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/http-resilience.md` (full file): read when the code calls another HTTP API.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/pipeline-wiring.md`, the section of the part (\"Health checks\", \"Kestrel behind a proxy\"): read when you wire a part of \"Cross-cutting wiring\" or health endpoints, or check Kestrel behind a proxy.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/net10.md` (full file): read when the project targets `net10.0`, `net9.0`, or `net8.0`.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/decisions.md`, section \"Defaults\", and the entry of the decision: read before you write new code, and when new code needs a decision.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/review-checklist.md` (full file): read when you review a change.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/sources.md` (full file): the primary sources and the date of each check.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/stack-rules.md` (full file): the common rules of each dev-stack skill.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)",
+  "- `references/language.md` (full file): the rules for text output.": "The C change: the same pointer of A with the section names of the reference added (selective section routing)"
+ },
+ "literals": {},
+ "files": {}
+}

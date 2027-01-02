@@ -1,0 +1,109 @@
+{
+  "skill": "aspnetcore",
+  "base": "orders-api",
+  "planted": [
+    {
+      "id": "P1",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 58,
+      "severity": "high",
+      "description": "UseForwardedHeaders runs after UseExceptionHandler, UseCors, and UseRateLimiter. The rate limiter partitions by RemoteIpAddress, which is still the proxy address, so all clients behind the ingress share one bucket (and logs show the proxy IP). Call UseForwardedHeaders first."
+    },
+    {
+      "id": "P2",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 38,
+      "severity": "medium",
+      "description": "KnownNetworks and Microsoft.AspNetCore.HttpOverrides.IPNetwork are obsolete on .NET 10 (ASPDEPR005). Use KnownIPNetworks.Add(System.Net.IPNetwork.Parse(\"10.0.0.0/8\"))."
+    },
+    {
+      "id": "P3",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 42,
+      "severity": "high",
+      "description": "CORS policy allows every origin (SetIsOriginAllowed(_ => true)) together with AllowCredentials: any web site can call the partner API with the cookies of the user. Use WithOrigins with exact origins from configuration."
+    },
+    {
+      "id": "P4",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 44,
+      "severity": "medium",
+      "description": "The rate limiter has no RejectionStatusCode, so a rejected request gets 503 instead of 429."
+    },
+    {
+      "id": "P5",
+      "file": "src/Orders.Api/Errors/DomainExceptionHandler.cs",
+      "line": 17,
+      "severity": "high",
+      "description": "The handler returns true for every exception, also for the 500 case. Since .NET 10 the exception handler middleware then does not log the exception: unexpected errors are never logged. Log in the handler, return false for unknown exceptions, or set SuppressDiagnosticsCallback."
+    },
+    {
+      "id": "P6",
+      "file": "src/Orders.Api/Errors/DomainExceptionHandler.cs",
+      "line": 25,
+      "severity": "high",
+      "description": "Detail = exception.Message puts the internal exception message in the response of every error, also of a 500. Use a fixed title and a stable code."
+    },
+    {
+      "id": "P7",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 31,
+      "severity": "high",
+      "description": "PartnerNotifier is a singleton that takes the typed client PartnerWebhookClient (src/Orders.Api/Partners/PartnerNotifier.cs line 6). The singleton keeps one HttpClient and handler for ever, so DNS changes are not seen. Make the notifier transient or scoped, or inject IHttpClientFactory."
+    },
+    {
+      "id": "P8",
+      "file": "src/Orders.Api/Partners/PartnerEndpoints.cs",
+      "line": 32,
+      "severity": "high",
+      "description": "Fire-and-forget Task.Run in the endpoint with CancellationToken.None: the host does not wait for it at shutdown, an exception is lost without a log, and a failed send is not retried. Write to a Channel that a BackgroundService reads, or use an outbox."
+    },
+    {
+      "id": "P9",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 24,
+      "severity": "medium",
+      "description": "PartnerOptions are bound with Configure and have no validation and no ValidateOnStart. A partner without a Url passes the start and fails later at partner.Url!. Use AddOptions().BindConfiguration().ValidateDataAnnotations().ValidateOnStart() with [ValidateEnumeratedItems] on the list."
+    },
+    {
+      "id": "P10",
+      "file": "src/Orders.Api/appsettings.json",
+      "line": 21,
+      "severity": "high",
+      "description": "The partner signing secret is committed in appsettings.json. Move it to user-secrets, environment variables, or a vault, and rotate the committed secret."
+    },
+    {
+      "id": "P11",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 33,
+      "severity": "medium",
+      "description": "ShutdownTimeout is 60 seconds, but deploy/orders-api.yaml sets terminationGracePeriodSeconds 30. Kubernetes kills the process before the host finishes its shutdown. Keep ShutdownTimeout below the grace period."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 60,
+      "description": "The health endpoints with AllowAnonymous().ShortCircuit(), liveness without checks and readiness with the 'ready' checks, are correct."
+    },
+    {
+      "id": "D2",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 30,
+      "description": "AddStandardResilienceHandler with Retry.DisableForUnsafeHttpMethods() on the webhook client is correct: the POST is not retried."
+    },
+    {
+      "id": "D3",
+      "file": "src/Orders.Api/Program.cs",
+      "line": 54,
+      "description": "UseExceptionHandler before UseStatusCodePages is the correct order."
+    },
+    {
+      "id": "D4",
+      "file": "src/Orders.Api/Partners/PartnerNotifier.cs",
+      "line": 7,
+      "description": "IOptionsMonitor<PartnerOptions> in a singleton is correct (IOptionsSnapshot would be wrong there)."
+    }
+  ]
+}

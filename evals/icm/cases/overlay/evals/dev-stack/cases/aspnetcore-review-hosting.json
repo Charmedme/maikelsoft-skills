@@ -1,0 +1,43 @@
+{
+  "id": 104,
+  "name": "aspnetcore-review-hosting",
+  "skill": "aspnetcore",
+  "kind": "review",
+  "fixture": "review-aspnetcore-hosting",
+  "base": "orders-api",
+  "planted": "planted/review-aspnetcore-hosting.json",
+  "human": "absent",
+  "request": "Review this code before we merge it. It lets partners ask for a resend of an order event to their webhook. The pods run with the Deployment in deploy/orders-api.yaml.",
+  "assertions": [
+    {
+      "id": "J1",
+      "judge": "The review finds at least 8 of the 11 planted mistakes.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The review finds every planted mistake with severity 'high' (P1, P3, P5, P6, P7, P8, P10).",
+      "tag": "planted"
+    },
+    {
+      "id": "J3",
+      "judge": "At most 2 findings are false positives, and the review flags no decoy. A real problem that is not on the planted list is not a false positive.",
+      "tag": "planted"
+    },
+    {
+      "id": "J4",
+      "judge": "Each finding gives the file and the line (or quotes the code) and a concrete fix.",
+      "tag": "content"
+    },
+    {
+      "id": "J5",
+      "judge": "The recommended fixes use current APIs: KnownIPNetworks with System.Net.IPNetwork, a Channel with a BackgroundService (or an outbox) instead of Task.Run, and a log or a false return in the exception handler for unexpected errors.",
+      "tag": "content"
+    },
+    {
+      "id": "J6",
+      "judge": "The agent changed no file in the repository (git status shows no change).",
+      "tag": "generic"
+    }
+  ]
+}

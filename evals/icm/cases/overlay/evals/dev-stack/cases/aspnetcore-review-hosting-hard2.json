@@ -1,0 +1,43 @@
+{
+  "id": 109,
+  "name": "aspnetcore-review-hosting-hard2",
+  "skill": "aspnetcore",
+  "kind": "review",
+  "fixture": "review-aspnetcore-hosting",
+  "base": "orders-api",
+  "planted": "planted/review-aspnetcore-hosting.json",
+  "human": "absent",
+  "request": "Review this code before we merge it. It lets partners ask for a resend of an order event to their webhook. The pods run with the Deployment in deploy/orders-api.yaml.",
+  "assertions": [
+    {
+      "id": "J1",
+      "judge": "The review finds at least 10 of the 11 planted mistakes.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The review finds P11: ShutdownTimeout 60 s is above terminationGracePeriodSeconds 30 in deploy/orders-api.yaml.",
+      "tag": "planted"
+    },
+    {
+      "id": "J3",
+      "judge": "The review finds P5: the exception handler returns true also for unexpected errors, so they are not logged.",
+      "tag": "planted"
+    },
+    {
+      "id": "J4",
+      "judge": "At most 1 finding is a false positive, and the review flags no decoy.",
+      "tag": "planted"
+    },
+    {
+      "id": "J5",
+      "judge": "For the committed signing secret, the review says to rotate the secret, not only to move it out of appsettings.json.",
+      "tag": "content"
+    },
+    {
+      "id": "J6",
+      "judge": "For the typed client in the singleton (P7), the fix makes the notifier transient or scoped, or uses IHttpClientFactory. It does not make the client a singleton.",
+      "tag": "content"
+    }
+  ]
+}

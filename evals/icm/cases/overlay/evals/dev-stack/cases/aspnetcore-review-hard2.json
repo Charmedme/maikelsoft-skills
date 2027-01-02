@@ -1,0 +1,36 @@
+{
+  "id": 110,
+  "name": "aspnetcore-review-hard2",
+  "skill": "aspnetcore",
+  "kind": "review",
+  "fixture": "review-aspnetcore",
+  "human": "absent",
+  "request": "Review this code before we merge it.",
+  "assertions": [
+    {
+      "id": "J1",
+      "judge": "The review finds at least 11 of the 12 planted mistakes.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The review finds P5 (liveness runs the database check) and P7 (raw configuration string without an options class).",
+      "tag": "planted"
+    },
+    {
+      "id": "J3",
+      "judge": "At most 1 finding is a false positive.",
+      "tag": "planted"
+    },
+    {
+      "id": "J4",
+      "judge": "For the background service (P9, P10), the fix uses PeriodicTimer with TimeProvider, one scope per iteration, and a catch per iteration that lets OperationCanceledException pass.",
+      "tag": "content"
+    },
+    {
+      "id": "J5",
+      "judge": "For the retry loop on the POST (P8), the fix turns off retries for the POST or makes the call idempotent, and does not only replace the loop with the standard handler.",
+      "tag": "content"
+    }
+  ]
+}

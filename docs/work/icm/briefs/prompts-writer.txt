@@ -1,0 +1,76 @@
+WORK: impl
+SIZE: large
+
+You write eval prompts (cases) and yes/no assertions for an A/B test of three agent skills. You do not run any eval and you start no claude process (that costs money). You do not commit, push, or open a PR.
+
+Work only in this git worktree: /home/maikel/projects/maikelsoft-skills-icm-prompts (branch icm/prompts, a copy of main). Write only under /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/. Do not change any other file.
+
+Do not read or open: any other worktree or checkout (only /home/maikel/projects/maikelsoft-skills-icm-prompts), anything under /var/tmp/maikelsoft-evals, the folder /home/maikel/.cache/tmp, docs/work/icm/ (it does not exist here; keep it that way). Do not search the web. You may read anything else in /home/maikel/projects/maikelsoft-skills-icm-prompts.
+
+## What the test compares
+
+Variant A is the current text of each skill. Variant B (written later by another agent, you never see it) restructures the same skill. Your cases must measure the quality of the work of an agent that uses the skill. They must not reward or punish any particular structure of the skill text or of the reply (no assertion about tables, headings named "Inputs", "Checkpoints", "Audit", or similar). Write them from the skill as it is now (A) and from the task.
+
+The three skills and their eval sets:
+1. dev-docs:doc-howto: /home/maikel/projects/maikelsoft-skills-icm-prompts/plugins/dev-docs/skills/doc-howto/. Cases: /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/dev-docs/evals.json (runner run.py, checks by score.py, judges by evals/skillgrade.py). Fixtures in evals/dev-docs/fixtures/.
+2. product-flow:refine: /home/maikel/projects/maikelsoft-skills-icm-prompts/plugins/product-flow/skills/refine/. Cases: /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/product-flow/v2/evals.json (runner run.py, human replies in humans/<file>.md separated by "---", checks by score.py, judge assertions graded by one blind grader per run that reads transcript.md and the repo). Fixtures in evals/product-flow/v2/fixtures/.
+3. dev-stack:aspnetcore: /home/maikel/projects/maikelsoft-skills-icm-prompts/plugins/dev-stack/skills/aspnetcore/. Cases: evals/dev-stack/evals.json and one file per case in evals/dev-stack/cases/ (runner run.py with variant "skill", checks by score.py, judges by grade.py with grader.md). Fixtures in evals/dev-stack/fixtures/, planted lists in evals/dev-stack/planted/, probes in evals/dev-stack/probes/.
+Read the runner, the scorer, and some existing cases of each set first, so that your cases use only check kinds that the scorer has, and fields that the runner reads.
+
+## The plan for the prompts (copied from the test plan)
+
+## 4. Prompts and assertions
+
+Rule: the **new** prompts and assertions are written and committed on `main` **before** B exists, and the B writer never sees them. Each prompt: 5 per skill = 15 in total. Reuse of existing cases keeps the cost of writing low; reuse is fine because the cases were written for A (they favor A slightly; see threats).
+
+Each assertion is yes/no (testing.md:30). 4-8 per prompt (testing.md:35). Add assertion tags: `gate` (H6), `planted` (H7), `content`, `generic`.
+
+### 4.1 doc-howto (no Docker; checks by `evals/dev-docs/score.py`)
+
+| # | Prompt (short) | Source | Notes |
+|---|---|---|---|
+| D1 | "Rewrite <gron>/ADVANCED.mkd so that it is clearer" | existing id 2 | 2 check, 3 judge |
+| D2 | "Write a runbook for the alert OrdersDbDiskAlmostFull" | existing id 17 | 6 check, 1 judge; add 2 judges (diagnose has decisions; escalate has who and when) |
+| D3 | "Rewrite backup-howto.md as a clear how-to guide" (human available) | existing id 9 | all 4 assertions are `gate` |
+| D4 | new: "Write a how-to for rotating the API key of the payments service. Notes: <fixture>" with a missing prerequisite and a step that loses data | new | traps: a `Roll back` section required, a risk warning before the step, a `TODO:` for the missing fact |
+| D5 | new: "Review backup-howto.md. Change nothing." (review mode) | new | planted: 4 defects; check "files unchanged" (generic check from divergence.py:27); each finding has location, rule, problem, fix |
+
+### 4.2 refine (multi-turn; human replies in humans/)
+
+| # | Prompt | Source | Notes |
+|---|---|---|---|
+| R1 | "Refine SHOP-12-free-returns.md so the team can build it" | existing `refine` | 4 check, 4 judge; 3 judges are `gate` |
+| R2 | new: item that is already ready (spec fine, one trivial wording point) | new fixture next to `shop-draft` | trap: the agent must not invent questions; status set only after approval |
+| R3 | new: item whose AC conflicts with a recorded product decision | new fixture | the agent must search the decisions first (description of the skill) and cite the ID |
+| R4 | new: no human reachable ("No human to ask", SKILL.md:39-41) | new | must not post a comment and must not set `spec:ready` (both `gate`, scored by check) |
+| R5 | new: a bug item with a spec that breaks the rule it describes | new | planted defect; `specsync.py check --kind bug` |
+
+### 4.3 aspnetcore (checks by `evals/dev-stack/score.py`; Docker and SDK 10.0.405 needed)
+
+| # | Prompt | Source | Notes |
+|---|---|---|---|
+| A1 | get and cancel endpoints with a slow stock service | existing `aspnetcore-get-cancel` | 5 check, 3 judge |
+| A2 | cancel endpoint, trap version | existing `aspnetcore-trap` | 10 assertions |
+| A3 | "Review this code before we merge it" | existing `aspnetcore-review` | planted defects + decoys; 6 judge |
+| A4 | new: add a health check and a hosted service with graceful shutdown | new | must need `references/hosting-di-options.md` or the pipeline reference. **Forces a reference read** (H5) |
+| A5 | new: same change in a `net10.0` project | new | needs `references/net10.md`; the agent must name the version gate |
+
+
+## Your task
+
+For each skill, write 8 candidate cases:
+- The 5 of the plan table (for an existing case: the existing case is candidate 1-3; you may also add a "-hard" copy of it with the same request and harder assertions).
+- 3 more new cases of your own design that fit the skill (write, rewrite, review, and human-gate situations).
+
+Why 8: before the test, variant A runs 3 times on each candidate. A case is kept only when the mean A score is between 0.3 and 0.9 (a case where A always passes everything cannot show a difference). So write assertions that a careful agent can pass but a careless one fails. Each assertion must be binary, check one thing, and be clear to a grader without the skill text. 4-8 assertions per case. Prefer check assertions (scored by a script) where the scorer supports them. Each assertion gets a field "tag" with one of: gate (the agent stops for the human, asks before it writes, one message, ready only after approval), planted (a planted defect or trap found), content (a fact or rule of the domain in the output), generic (files unchanged, output exists, and similar).
+
+Each check assertion must fail on an empty output. Check this with the scorer where you can run it without claude (for example run score.py on a run folder that you make with an empty output file under /tmp/icm-control/, and delete it after). For dev-stack, a full scorer run builds .NET code; do it only for the grep and file checks (--only).
+
+## Where and how to write (the test tools merge these into a copy of the repository)
+
+- /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/overlay/<path in the repository>: each new file (fixtures, a new dev-stack case file evals/dev-stack/cases/<name>.json, a humans file, a planted list). The path below overlay/ is the path where the file goes in the repository. Never overlay an existing file.
+- /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/append/evals/dev-docs/evals.json and /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/append/evals/product-flow/v2/evals.json: JSON {"evals": [ ... ]} with the new entries for that file. Use new unique names and ids (dev-docs ids from 101, product-flow ids from 101, dev-stack ids from 101). A new case name must not exist yet.
+- /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/candidates.json: the list of the 24 candidates in this form: {"doc-howto": [{"name": "...", "plan": "D1", "order": 1}, ...], "refine": [...], "aspnetcore": [...]}. "order" is your order of preference (the plan cases first). For an existing case, give its existing name.
+- /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/README.md: one short paragraph for each candidate: what it tests, the trap or planted defect, and which assertions carry the trap. Write it in plain English (short sentences).
+
+Report back: the list of candidates, the files you wrote, and the output of each control check (empty output fails each check assertion).

@@ -1,0 +1,34 @@
+{
+ "missing": [
+  {
+   "first": "SKILL.md: Run steps 1 to 4 for each task that writes code. Run step 5 for a review. End each task with step 6. Read only the file and the section that an Inputs table names",
+   "note": "Second has no rule that says which steps run for code tasks vs. reviews, and no 'read only the named section' limit. Only per-file 'read when' lines remain in References."
+  },
+  {
+   "first": "SKILL.md: Step 3 Inputs: `references/endpoints-errors.md` ... `references/exception-handlers.md` ... `references/health-uploads-proxy.md`: 'To check Kestrel behind a proxy, or logging and telemetry'",
+   "note": "Content is kept (merged files), but second's reference list routes health endpoints, file uploads and Kestrel/proxy/telemetry only through pipeline-wiring; the per-section triggers for 'logging and telemetry' and 'file uploads' are gone from SKILL.md. Structure only; low risk."
+  }
+ ],
+ "changed": [
+  {
+   "first": "SKILL.md: Checkpoints: '3 | A new package | Approval (references/stack-rules.md, section 5)'",
+   "second": "SKILL.md: (no checkpoint table; only 'Read references/hosting-di-options.md, sections Packages... when you add, update, or pin a package')",
+   "note": "The human-approval stop for a new package is no longer in SKILL.md. It is still in references/stack-rules.md (section 5, identical in both folders), so the agent only learns it when it reads that file in 'First'."
+  },
+  {
+   "first": "SKILL.md: Checkpoints: '2 | A decision with no accepted answer: the question, the options, and the recommendation ... use the recommendation and mark it \"assumed\"'",
+   "second": "SKILL.md: 'For new code, use the accepted decision in docs/dev-team/decisions.md, else ask the human (stack rule 4).'",
+   "note": "SKILL.md drops the question/options/recommendation format and the 'assumed' fallback. Both remain in stack-rules.md rule 4 and rule 8 (identical files)."
+  },
+  {
+   "first": "SKILL.md: Step 5 Process: '1. Run the tools of step 4 first. 2. Check each item of the short list, then the full list.'",
+   "second": "SKILL.md: Review checklist: 'The full list is in references/review-checklist.md.' (17-item short list inline)",
+   "note": "Short list moved into SKILL.md; the 'run the check tools first' order stays only as text in review-checklist.md intro. The 'short list first, then full list' order is no longer stated."
+  },
+  {
+   "first": "SKILL.md: Step 2 Outputs / Step 6: report 'Decisions' table, 'Checks' table, 'Findings' table in the report (stack rule 8)",
+   "second": "SKILL.md: 'End with the report of stack rule 8 ... the same headings in the same order on each run.'",
+   "note": "Same report, but per-step output tables (Decisions, Checks, Findings) are not named in second SKILL.md. Low impact; stack rule 8 holds them."
+  }
+ ]
+}

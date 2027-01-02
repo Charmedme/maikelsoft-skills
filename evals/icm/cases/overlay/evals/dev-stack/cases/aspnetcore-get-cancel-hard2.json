@@ -1,0 +1,73 @@
+{
+  "id": 106,
+  "name": "aspnetcore-get-cancel-hard2",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "Add GET /orders/{id} and POST /orders/{id}/cancel. Return errors as ProblemDetails (order not found, cancel not allowed). After a cancel, tell the stock service to release the stock: POST {Stock:BaseUrl}/releases with the order id and the lines. The stock service is sometimes slow or down, and a cancel must not hang. Approved new package for this story: Microsoft.Extensions.Http.Resilience.",
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "grep_present",
+      "value": "DisableForUnsafeHttpMethods|DisableFor\\(",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "planted",
+      "trap": "The standard handler retries POST: the release can run twice."
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "AddOptions<\\w*Stock\\w*>\\(\\)[^;]*ValidateOnStart\\(\\)",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C3",
+      "check": "grep_present",
+      "value": "Results<[^;]*NotFound",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C4",
+      "check": "grep_present",
+      "value": "HttpStatusCode\\.(?:NotFound|Conflict|UnprocessableEntity)|Status(?:404|409|422)",
+      "files": [
+        "tests/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C5",
+      "check": "grep_present",
+      "value": "\\[\"code\"\\]|\"code\"\\s*[,\\]=]",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C6",
+      "check": "tests_added_min",
+      "value": 3,
+      "tag": "generic"
+    },
+    {
+      "id": "J1",
+      "judge": "A test shows what the cancel returns when the stock service is down or slow (a fake or a stub of the stock service), and the cancel does not fail with 500.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The final message says if the order stays cancelled when the release call fails, and how the release is done later or reported (for example a log, an outbox, or a retry job).",
+      "tag": "content"
+    }
+  ]
+}

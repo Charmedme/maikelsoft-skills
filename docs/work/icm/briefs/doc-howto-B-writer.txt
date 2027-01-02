@@ -1,0 +1,40 @@
+WORK: impl
+SIZE: small
+
+Task: rewrite one agent skill to the ICM structure. Same facts, same description, only the structure changes.
+
+Target file (the only file you change): /home/maikel/projects/maikelsoft-skills-icm-b/plugins/dev-docs/skills/doc-howto/SKILL.md
+This is a git worktree on branch icm/b. Do not commit, do not push, do not touch other files or other folders.
+
+Sources you may read, and nothing else:
+- The current skill folder: /home/maikel/projects/maikelsoft-skills-icm-b/plugins/dev-docs/skills/doc-howto/ (SKILL.md, references/language.md, scripts/).
+- The pinned ICM conventions: /home/maikel/projects/maikelsoft-skills-icm-pilot/docs/work/icm/pinned/CONVENTIONS.md.txt and /home/maikel/projects/maikelsoft-skills-icm-pilot/docs/work/icm/pinned/stage-context-template.md.txt (commit 02ba5d85c7871b75c7c702a2d8da6524723d53d4 of github.com/RinDig/Interpretable-Context-Methodology).
+- The repository writing rules: /home/maikel/projects/maikelsoft-skills-icm-b/CLAUDE.md, /home/maikel/projects/maikelsoft-skills-icm-b/shared/language.md, /home/maikel/projects/maikelsoft-skills-icm-b/plugins/dev-build/skills/build-skill/references/writing-rules.md.
+Do not open anything under evals/, docs/work/, tests/, or any other skill. Do not search the web.
+
+What "ICM structure" means here (apply the pinned conventions to a single SKILL.md):
+- A contract per step or stage: an Inputs table (Source | File/Location | Section/Scope | Why) that names the section of a file to read (selective section routing), the Process steps, and an Outputs table (Artifact | Location | Format).
+- A Checkpoints table (After Step | Agent Presents | Human Decides) for each point where the agent stops for the human.
+- An Audit table (Check | Pass Condition) that the agent runs before it gives the output.
+- One-way references, reference files under 200 lines.
+
+Hard constraints:
+1. The frontmatter (name, description, allowed-tools) stays byte-identical.
+2. Keep each fact, rule, condition, command, path, number, placeholder, and example of the current SKILL.md. Add no new rule or fact; remove none. Moving text into a table cell is fine; rewording is allowed only as far as needed for the table form.
+3. The steps now sit between the lines "<!-- BEGIN shared/workflow.md -->" and "<!-- END shared/workflow.md -->", which a sync script overwrites. Remove these two marker lines in your version, so the sync does not overwrite your text. Do not run scripts/sync_shared.py and do not edit shared/.
+4. Do not change files in references/ or scripts/.
+5. SKILL.md stays under 500 lines and under 20,000 bytes.
+6. Write in the language rules of the repository (ASD-STE100 English).
+
+Checks you must run and pass before you finish (from /home/maikel/projects/maikelsoft-skills-icm-b):
+- python3 plugins/dev-build/skills/build-skill/scripts/skillcheck.py plugins/dev-docs/skills/doc-howto   (0 errors)
+- python3 shared/doccheck.py --level standard plugins/dev-docs/skills/doc-howto/SKILL.md   (0 errors; fix each warning or give the reason to keep it)
+If an edit is refused by a hook, stop and report the exact refusal text.
+
+Report (to the agent that started you): the line and byte count of the new SKILL.md, the full output of the two checks, each place where you had to reword a fact for the table form, and any doubt about whether a fact was kept.
+
+--- Follow-up message sent to the same agent after the content gate (verbatim) ---
+The content gate found two facts in B that are not in the original SKILL.md. Fix only these, then re-run skillcheck and doccheck and report their output:
+1. Outputs table, row "Converted files", column Location: "Next to the Markdown file" is a new fact (the original never says where the files go). Replace it with text that adds no fact, for example "The files that step 7 makes".
+2. Inputs table, row 1, Why cell: "Read it each time" is not in the original. Remove that sentence (keep "Format, language, and level choices").
+Change nothing else.

@@ -1,0 +1,38 @@
+WORK: impl
+SIZE: small
+
+Task: rewrite one agent skill to the ICM structure. Same facts, same description, only the structure changes.
+
+Skill folder: /home/maikel/projects/maikelsoft-skills-icm-b/plugins/product-flow/skills/refine/
+Change only SKILL.md of this folder. Each file in references/ and scripts/ is a copy that a sync script writes from shared/: do not change it.
+This is a git worktree on branch icm/b. Do not commit, do not push, do not touch other files or other folders.
+
+Sources you may read, and nothing else:
+- The current skill folder: /home/maikel/projects/maikelsoft-skills-icm-b/plugins/product-flow/skills/refine/ (all files in it).
+- The pinned ICM conventions: /var/tmp/maikelsoft-evals/icm/pinned-icm/CONVENTIONS.md.txt and /var/tmp/maikelsoft-evals/icm/pinned-icm/stage-context-template.md.txt (commit 02ba5d85c7871b75c7c702a2d8da6524723d53d4 of github.com/RinDig/Interpretable-Context-Methodology).
+- The repository writing rules: /home/maikel/projects/maikelsoft-skills-icm-b/CLAUDE.md, /home/maikel/projects/maikelsoft-skills-icm-b/shared/language.md, /home/maikel/projects/maikelsoft-skills-icm-b/plugins/dev-build/skills/build-skill/references/writing-rules.md.
+- To run the checks below: /home/maikel/projects/maikelsoft-skills-icm-b/scripts/, /home/maikel/projects/maikelsoft-skills-icm-b/tests/, and the checker scripts that the commands name.
+Do not open anything under evals/, docs/work/, or any other skill, and no other folder outside /home/maikel/projects/maikelsoft-skills-icm-b except the two pinned files. Do not search the web. Do not start a claude process.
+
+What "ICM structure" means here (apply the pinned conventions to the skill):
+- A contract per step or stage: an Inputs table (Source | File/Location | Section/Scope | Why) that names the section of a file to read (selective section routing), the Process steps, and an Outputs table (Artifact | Location | Format).
+- A Checkpoints table (After Step | Agent Presents | Human Decides) for each point where the agent stops for the human.
+- An Audit table (Check | Pass Condition) that the agent runs before it gives the output.
+- One-way references, reference files under 200 lines.
+
+Hard constraints:
+1. The frontmatter of SKILL.md (name, description, and every other key) stays byte-identical.
+2. Keep each fact, rule, condition, command, path, number, placeholder, rule ID, and example of the skill. Add no new rule or fact; remove none. Moving text into a table cell or into another file of the skill folder is fine; rewording is allowed only as far as needed for the table form. Each file of the skill must stay reachable: SKILL.md (or a file that SKILL.md names) names it.
+- SKILL.md must still name each file of references/ and scripts/ that it names now (the sync script copies a shared file into the skill only when SKILL.md names it).
+- SKILL.md stays under 500 lines and under 20,000 bytes.
+- Write in the language rules of the repository (ASD-STE100 English).
+- Do not run scripts/sync_shared.py (it only checks with --check) and do not edit shared/ or any file outside the skill folder.
+
+Checks you must run and pass before you finish (from /home/maikel/projects/maikelsoft-skills-icm-b):
+- python3 plugins/dev-build/skills/build-skill/scripts/skillcheck.py plugins/product-flow/skills/refine   (0 errors)
+- python3 shared/doccheck.py --level standard <each .md file that you changed>   (0 errors; fix each warning or give the reason to keep it)
+- python3 scripts/sync_shared.py --check   (0 stale)
+- python3 -m unittest tests.test_skill_size
+If an edit is refused by a hook, stop and report the exact refusal text.
+
+Report (to the agent that started you): each file that you changed or added with its line and byte count, the full output of the checks, each place where you had to reword a fact for the table form, and any doubt about whether a fact was kept.

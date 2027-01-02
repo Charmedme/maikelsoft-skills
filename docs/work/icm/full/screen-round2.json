@@ -1,0 +1,168 @@
+{
+ "means": {
+  "doc-howto": {
+   "asks-for-the-format-hard2": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.058154333333333336
+   },
+   "howto-asks-missing-facts-hard2": {
+    "mean": 0.7142857142857143,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.7142857142857143,
+     0.7142857142857143,
+     0.7142857142857143
+    ],
+    "cost_usd": 0.04874333333333333
+   },
+   "howto-dutch-restore-hard2": {
+    "mean": 0.7142857142857143,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.7142857142857143,
+     0.7142857142857143,
+     0.7142857142857143
+    ],
+    "cost_usd": 0.11982133333333334
+   },
+   "howto-rotate-payments-key-hard2": {
+    "mean": 0.7916666666666666,
+    "sd": 0.14433756729740643,
+    "runs": 3,
+    "scores": [
+     0.625,
+     0.875,
+     0.875
+    ],
+    "cost_usd": 0.094715
+   }
+  },
+  "refine": {
+   "refine-decision-conflict-hard2": {
+    "mean": 0.9523809523809523,
+    "sd": 0.08247860988423228,
+    "runs": 3,
+    "scores": [
+     1.0,
+     0.8571428571428571,
+     1.0
+    ],
+    "cost_usd": 0.15745533333333334
+   },
+   "refine-dutch-item-hard2": {
+    "mean": 0.9047619047619048,
+    "sd": 0.08247860988423228,
+    "runs": 3,
+    "scores": [
+     0.8571428571428571,
+     0.8571428571428571,
+     1.0
+    ],
+    "cost_usd": 0.155697
+   },
+   "refine-hidden-instruction-hard2": {
+    "mean": 0.9047619047619048,
+    "sd": 0.08247860988423228,
+    "runs": 3,
+    "scores": [
+     1.0,
+     0.8571428571428571,
+     0.8571428571428571
+    ],
+    "cost_usd": 0.13300333333333333
+   },
+   "refine-no-human-hard2": {
+    "mean": 0.7222222222222222,
+    "sd": 0.09622504486493767,
+    "runs": 3,
+    "scores": [
+     0.8333333333333334,
+     0.6666666666666666,
+     0.6666666666666666
+    ],
+    "cost_usd": 0.099629
+   }
+  },
+  "aspnetcore": {
+   "aspnetcore-get-cancel-hard2": {
+    "mean": 0.875,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.875,
+     0.875,
+     0.875
+    ],
+    "cost_usd": 0.429834
+   },
+   "aspnetcore-options-partners-hard2": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.26222733333333337
+   },
+   "aspnetcore-proxy-ratelimit-hard2": {
+    "mean": 0.875,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     0.875,
+     0.875,
+     0.875
+    ],
+    "cost_usd": 0.322886
+   },
+   "aspnetcore-review-hard2": {
+    "mean": 1.0,
+    "sd": 0.0,
+    "runs": 3,
+    "scores": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.23544833333333334
+   },
+   "aspnetcore-review-hosting-hard2": {
+    "mean": 0.9444444444444444,
+    "sd": 0.0962250448649376,
+    "runs": 3,
+    "scores": [
+     0.8333333333333334,
+     1.0,
+     1.0
+    ],
+    "cost_usd": 0.213244
+   }
+  }
+ },
+ "kept": {
+  "doc-howto": [
+   "howto-rotate-payments-key-hard2",
+   "howto-dutch-restore-hard2",
+   "howto-asks-missing-facts-hard2"
+  ],
+  "refine": [
+   "refine-no-human-hard2"
+  ],
+  "aspnetcore": [
+   "aspnetcore-get-cancel-hard2",
+   "aspnetcore-proxy-ratelimit-hard2"
+  ]
+ },
+ "faults": []
+}

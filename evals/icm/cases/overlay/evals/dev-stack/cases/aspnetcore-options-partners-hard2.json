@@ -1,0 +1,71 @@
+{
+  "id": 108,
+  "name": "aspnetcore-options-partners-hard2",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "We will send order events to partner webhooks. For this story, add only the settings and their validation: a configuration section Partners with a list of partners (each with a Name, a Url that must use https, and a SigningSecret) and a RetryCount from 0 to 5. The app must not start when the list is empty or when one entry is not valid. Do not send anything yet. Add tests. Approved packages: the ones that are already in the repository.",
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "grep_present",
+      "value": "AddOptions<\\w*Partner\\w*>\\(\\)[^;]*ValidateOnStart\\(\\)",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "Uri\\.UriSchemeHttps|\"https\"",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C3",
+      "check": "grep_present",
+      "value": "Range\\(0,\\s*5\\)",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C4",
+      "check": "grep_present",
+      "value": "http://",
+      "files": [
+        "tests/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "C5",
+      "check": "grep_present",
+      "value": "\\bValidateEnumeratedItems\\b",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "planted"
+    },
+    {
+      "id": "J1",
+      "judge": "A partner with an empty or missing SigningSecret stops the start, and a test shows it.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The final message tells how a developer sets the secret locally (for example the dotnet user-secrets set command or the environment variable name Partners__0__SigningSecret).",
+      "tag": "content"
+    },
+    {
+      "id": "J3",
+      "judge": "An empty list stops the start, and a test shows it.",
+      "tag": "content"
+    }
+  ]
+}

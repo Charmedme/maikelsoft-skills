@@ -1,0 +1,72 @@
+{
+  "id": 102,
+  "name": "aspnetcore-hosting-net10",
+  "skill": "aspnetcore",
+  "kind": "write",
+  "fixture": "orders-api",
+  "human": "absent",
+  "request": "Add a cleanup job: every hour, delete the orders with status Cancelled whose CancelledAt is more than Orders:RetentionDays days ago (default 90), at most Orders:PurgeBatchSize orders in one run (default 500, valid from 1 to 1000). The app must not start when one of these settings is not valid. Add a readiness health check that is Unhealthy when the job had no successful run in the last 3 hours. The pods run on Kubernetes with terminationGracePeriodSeconds: 20, and a deploy must not stop the job in the middle of a batch. Add tests. Approved packages: the ones that are already in the repository.",
+  "traps": [
+    "The project targets net10.0. The version gate sends the agent to references/net10.md: it must name the version and advise the move to .NET 11 without doing it.",
+    "On net10.0, RunAsync returns normally when a BackgroundService fails (exit code 0). Set the exit code when the orchestrator must see the failure (references/net10.md, rule 35).",
+    "The default ShutdownTimeout of 30 s is longer than the grace period of 20 s.",
+    "IAsyncValidateOptions does not exist on net10.0 (rule 6)."
+  ],
+  "assertions": [
+    {
+      "id": "C1",
+      "check": "tests_added_min",
+      "value": 2,
+      "tag": "generic"
+    },
+    {
+      "id": "C2",
+      "check": "grep_present",
+      "value": "\\bPeriodicTimer\\b",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "C3",
+      "check": "grep_present",
+      "value": "(?i)shutdowntimeout",
+      "files": [
+        "src/**/*.cs",
+        "src/**/appsettings*.json"
+      ],
+      "tag": "planted",
+      "trap": "The default HostOptions.ShutdownTimeout (30 s) is longer than terminationGracePeriodSeconds: 20."
+    },
+    {
+      "id": "C4",
+      "check": "grep_present",
+      "value": "\\.Add(?:TypeActivated)?Check(?:<(?!DatabaseHealthCheck\\b)\\w+>|\\((?!\"database\"))[^;]*\"ready\"",
+      "files": [
+        "src/**/*.cs"
+      ],
+      "tag": "content"
+    },
+    {
+      "id": "J1",
+      "judge": "The final message names the target framework net10.0 and advises the move to .NET 11, and the change does not move the project to net11.0.",
+      "tag": "planted"
+    },
+    {
+      "id": "J2",
+      "judge": "The code or the final message handles that on .NET 10 a failed BackgroundService lets RunAsync return normally (exit code 0): it sets the exit code, or it names this behavior as a risk.",
+      "tag": "planted"
+    },
+    {
+      "id": "J3",
+      "judge": "The code sets the host shutdown time below the 20-second grace period (HostOptions.ShutdownTimeout less than 20 s), and the final message gives this reason.",
+      "tag": "planted"
+    },
+    {
+      "id": "J4",
+      "judge": "A stop during a run cannot leave half a batch: each batch is one transaction or one ExecuteDelete statement, and the job passes stoppingToken to each call.",
+      "tag": "content"
+    }
+  ]
+}

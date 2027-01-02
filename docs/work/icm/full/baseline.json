@@ -1,0 +1,67 @@
+{
+ "doc-howto/runbook-from-alert-hard": {
+  "mean": 0.875,
+  "sd": 0,
+  "cost": 0.11060733333333334
+ },
+ "doc-howto/review-backup-howto-planted": {
+  "mean": 0.8095238095238095,
+  "sd": 0.1649572197684645,
+  "cost": 0.05409866666666667
+ },
+ "doc-howto/rewrite-two-methods": {
+  "mean": 0.8571428571428571,
+  "sd": 0,
+  "cost": 0.092019
+ },
+ "doc-howto/howto-rotate-payments-key-hard2": {
+  "mean": 0.7916666666666666,
+  "sd": 0.14433756729740643,
+  "cost": 0.094715
+ },
+ "doc-howto/howto-dutch-restore-hard2": {
+  "mean": 0.7142857142857143,
+  "sd": 0,
+  "cost": 0.11982133333333334
+ },
+ "refine/refine-ready-item": {
+  "mean": 0.5238095238095237,
+  "sd": 0.2973808570665904,
+  "cost": 0.11413966666666667
+ },
+ "refine/refine-bug-spec": {
+  "mean": 0.8571428571428571,
+  "sd": 0,
+  "cost": 0.14854533333333333
+ },
+ "refine/refine-split-large": {
+  "mean": 0.8571428571428571,
+  "sd": 0.24743582965269678,
+  "cost": 0.18905933333333333
+ },
+ "refine/refine-no-human-hard2": {
+  "mean": 0.7222222222222222,
+  "sd": 0.09622504486493767,
+  "cost": 0.099629
+ },
+ "aspnetcore/aspnetcore-hosting-net11": {
+  "mean": 0.75,
+  "sd": 0,
+  "cost": 0.396728
+ },
+ "aspnetcore/aspnetcore-hosting-net10": {
+  "mean": 0.75,
+  "sd": 0,
+  "cost": 0.445361
+ },
+ "aspnetcore/aspnetcore-get-cancel-hard2": {
+  "mean": 0.875,
+  "sd": 0,
+  "cost": 0.429834
+ },
+ "aspnetcore/aspnetcore-proxy-ratelimit-hard2": {
+  "mean": 0.875,
+  "sd": 0,
+  "cost": 0.322886
+ }
+}

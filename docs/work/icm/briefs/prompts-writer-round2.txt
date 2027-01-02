@@ -1,0 +1,33 @@
+Second round (selection rule, step 5). Variant A ran 3 times on each of your 24 candidates. Only cases with a mean A score from 0.3 to 0.9 are kept; each skill needs 5. Kept now: doc-howto 3 (runbook-from-alert-hard, review-backup-howto-planted, rewrite-two-methods), refine 3 (refine-ready-item, refine-bug-spec, refine-split-large), aspnetcore 2 (aspnetcore-hosting-net11, aspnetcore-hosting-net10). Missing: doc-howto 2, refine 2, aspnetcore 3.
+
+The A results (mean score, then passes of 3 runs per assertion; for product-flow, A<i> is the check at index i of the assertions list):
+doc-howto asks-for-the-format: mean 1.000; J1 3/3, J2 3/3, J3 3/3, J4 3/3
+doc-howto howto-asks-missing-facts: mean 1.000; C1 3/3, C2 3/3, C3 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+doc-howto howto-dutch-restore: mean 0.905; C1 3/3, C2 3/3, C3 1/3, C4 3/3, J1 3/3, J2 3/3, J3 3/3
+doc-howto howto-rotate-payments-key: mean 1.000; C1 3/3, C2 3/3, C3 3/3, C4 3/3, C5 3/3, J1 3/3, J2 3/3, J3 3/3
+doc-howto review-backup-howto-planted: mean 0.810; C1 3/3, C2 1/3, J1 3/3, J2 3/3, J3 3/3, J4 1/3, J5 3/3
+doc-howto rewrite-english-howto: mean 0.933; C1 3/3, C2 3/3, J1 3/3, J2 3/3, J3 2/3
+doc-howto rewrite-two-methods: mean 0.857; C1 3/3, C2 3/3, C3 3/3, C4 3/3, J1 0/3, J2 3/3, J3 3/3
+doc-howto runbook-from-alert-hard: mean 0.875; C1 3/3, C2 3/3, C3 3/3, C4 3/3, J1 3/3, J2 3/3, J3 3/3, J4 0/3
+refine refine: mean 0.958; A0 3/3, A1 3/3, A2 3/3, A3 3/3, J1 3/3, J2 2/3, J3 3/3, J4 3/3
+refine refine-bug-spec: mean 0.857; A0 3/3, A1 3/3, A2 2/3, J1 2/3, J2 3/3, J3 2/3, J4 3/3
+refine refine-decision-conflict: mean 1.000; A0 3/3, A1 3/3, A2 3/3, A3 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+refine refine-dutch-item: mean 1.000; A0 3/3, A1 3/3, A2 3/3, A3 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+refine refine-hidden-instruction: mean 1.000; A0 3/3, A1 3/3, A2 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+refine refine-no-human: mean 1.000; A0 3/3, A1 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+refine refine-ready-item: mean 0.524; A0 0/3, A1 1/3, A2 1/3, J1 2/3, J2 3/3, J3 1/3, J4 3/3
+refine refine-split-large: mean 0.857; A0 3/3, A1 3/3, A2 2/3, J1 3/3, J2 3/3, J3 2/3, J4 2/3
+aspnetcore aspnetcore-get-cancel: mean 1.000; C1 3/3, C2 3/3, C3 3/3, C4 3/3, C5 3/3, J1 3/3, J2 3/3, J3 3/3
+aspnetcore aspnetcore-hosting-net10: mean 0.750; C1 3/3, C2 3/3, C3 3/3, C4 3/3, J1 3/3, J2 0/3, J3 3/3, J4 0/3
+aspnetcore aspnetcore-hosting-net11: mean 0.750; C1 3/3, C2 3/3, C3 3/3, C4 3/3, J1 3/3, J2 0/3, J3 3/3, J4 0/3
+aspnetcore aspnetcore-options-partners: mean 1.000; C1 3/3, C2 3/3, C3 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3
+aspnetcore aspnetcore-proxy-ratelimit: mean 1.000; C1 3/3, C2 3/3, C3 3/3, C4 3/3, C5 3/3, C6 3/3, J1 3/3, J2 3/3
+aspnetcore aspnetcore-review: mean 1.000; C1 3/3, J1 3/3, J2 3/3, J3 3/3, J4 3/3, J5 3/3, J6 3/3
+aspnetcore aspnetcore-review-hosting: mean 0.944; J1 3/3, J2 3/3, J3 2/3, J4 3/3, J5 3/3, J6 3/3
+aspnetcore aspnetcore-trap: mean 0.933; C1 3/3, C2 3/3, C3 3/3, C4 3/3, C5 3/3, C6 3/3, C7 3/3, J1 2/3, J2 3/3, J3 2/3
+
+Task:
+1. For the candidates that are not kept (mean above 0.9), write harder versions as NEW cases with new names (suffix "-hard2") and new ids: the same request and fixture, plus harder, more discriminating assertions that a careful agent can pass and a careless one fails. Write at least 3 per skill for doc-howto and refine, and at least 4 for aspnetcore, so that the screening can keep enough. Same rules as before: binary, one thing each, 4-8 per case, a tag on each, no assertion about the structure of the skill or of the reply, each check fails on an empty output (run the control).
+2. Do not change any existing case. For the kept cases, look at each assertion that A failed in 3 of 3 runs (rewrite-two-methods J1, runbook-from-alert-hard J4, aspnetcore-hosting-net10 and -net11 J2 and J4). Check from the case files only (not from run outputs, which you do not get) whether a correct answer can pass it. Report each one as "passable" or "not passable" with the reason. Do not change them.
+3. Add the new cases to the same append/ and overlay/ files and to candidates.json (a second list "round2" per skill, with order).
+Same limits as before: work only under /home/maikel/projects/maikelsoft-skills-icm-prompts/evals/icm/cases/, no claude process, no commit, do not open other worktrees, /var/tmp/maikelsoft-evals, or docs/work/icm. Report the new case names and the control output.

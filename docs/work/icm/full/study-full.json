@@ -1,0 +1,85 @@
+{
+ "skills": {
+  "doc-howto": {
+   "kind": "dev-docs",
+   "pooled": "/var/tmp/maikelsoft-evals/icm/full/pooled/doc-howto",
+   "key": "/var/tmp/maikelsoft-evals/icm/keys/full-doc-howto.json",
+   "cases_from": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "cases": [
+    "runbook-from-alert-hard",
+    "review-backup-howto-planted",
+    "rewrite-two-methods",
+    "howto-rotate-payments-key-hard2",
+    "howto-dutch-restore-hard2"
+   ]
+  },
+  "refine": {
+   "kind": "product-flow",
+   "pooled": "/var/tmp/maikelsoft-evals/icm/full/pooled/refine",
+   "key": "/var/tmp/maikelsoft-evals/icm/keys/full-refine.json",
+   "cases_from": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "cases": [
+    "refine-ready-item",
+    "refine-bug-spec",
+    "refine-split-large",
+    "refine-no-human-hard2"
+   ]
+  },
+  "aspnetcore": {
+   "kind": "dev-stack",
+   "pooled": "/var/tmp/maikelsoft-evals/icm/full/pooled/aspnetcore",
+   "key": "/var/tmp/maikelsoft-evals/icm/keys/full-aspnetcore.json",
+   "cases_from": "/var/tmp/maikelsoft-evals/icm/frozen/f8k3",
+   "cases": [
+    "aspnetcore-hosting-net11",
+    "aspnetcore-hosting-net10",
+    "aspnetcore-get-cancel-hard2",
+    "aspnetcore-proxy-ratelimit-hard2"
+   ]
+  }
+ },
+ "primary": [
+  "a",
+  "b"
+ ],
+ "secondary": [
+  [
+   "a",
+   "along"
+  ],
+  [
+   "a",
+   "c"
+  ]
+ ],
+ "probe": {
+  "doc-howto-aa": "/var/tmp/maikelsoft-evals/icm/full/probe/doc-howto/probe-aa.json",
+  "doc-howto-planted": "/var/tmp/maikelsoft-evals/icm/full/probe/doc-howto/probe-planted.json",
+  "doc-howto-real": "/var/tmp/maikelsoft-evals/icm/full/probe/doc-howto/probe-real.json",
+  "refine-aa": "/var/tmp/maikelsoft-evals/icm/full/probe/refine/probe-aa.json",
+  "refine-planted": "/var/tmp/maikelsoft-evals/icm/full/probe/refine/probe-planted.json",
+  "refine-real": "/var/tmp/maikelsoft-evals/icm/full/probe/refine/probe-real.json",
+  "aspnetcore-aa": "/var/tmp/maikelsoft-evals/icm/full/probe/aspnetcore/probe-aa.json",
+  "aspnetcore-planted": "/var/tmp/maikelsoft-evals/icm/full/probe/aspnetcore/probe-planted.json",
+  "aspnetcore-real": "/var/tmp/maikelsoft-evals/icm/full/probe/aspnetcore/probe-real.json"
+ },
+ "low_baseline": [
+  "refine/refine-ready-item"
+ ],
+ "flagged": {
+  "doc-howto/rewrite-two-methods": [
+   "J1"
+  ],
+  "doc-howto/runbook-from-alert-hard": [
+   "J4"
+  ],
+  "aspnetcore/aspnetcore-hosting-net11": [
+   "J2",
+   "J4"
+  ],
+  "aspnetcore/aspnetcore-hosting-net10": [
+   "J2",
+   "J4"
+  ]
+ }
+}

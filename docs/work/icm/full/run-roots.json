@@ -1,0 +1,9 @@
+{
+ "note": "neutral run roots; the variant of each root is in the key, outside the pooled folder",
+ "roots": {
+  "a": "x3",
+  "b": "x8",
+  "along": "x5",
+  "c": "x1"
+ }
+}

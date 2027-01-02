@@ -1,0 +1,25 @@
+{
+ "missing": [],
+ "changed": [
+  {
+   "first": "SKILL.md: Existing code keeps its style. For new code, use the accepted decision in `docs/dev-team/decisions.md`, else ask the human (stack rule 4).",
+   "second": "SKILL.md: Checkpoints table: after step 2, present the question, options and recommendation; when nobody can answer, use the recommendation and mark it \"assumed\" (stack rule 4)",
+   "note": "Second makes the stop for the human an explicit checkpoint and adds a fallback (use the recommendation, mark it assumed). First only says ask the human. Stack-rules text is identical in both, so the fallback may already come from there."
+  },
+  {
+   "first": "SKILL.md: Read `references/hosting-di-options.md`, sections \"Packages in the shared framework\" and \"Package versions\", when you add, update, or pin a package.",
+   "second": "SKILL.md: Checkpoints table: after step 3, \"A new package\" -> Human decides: \"Approval (references/stack-rules.md, section 5)\"",
+   "note": "Second adds an explicit human approval stop for a new package in the SKILL flow. First SKILL.md has no such stop (only stack-rules section 5, which is the same file in both)."
+  },
+  {
+   "first": "SKILL.md: Run the tools in this order. Fix each error. ... (Check section, run after the rules)",
+   "second": "SKILL.md: Step 4: Check: \"Run the tools in this order before you give the output.\" Also: \"Run steps 1 to 4 for each task that writes code. Run step 5 for a review. End each task with step 6.\"",
+   "note": "Second makes the order of work explicit: steps 1-4 for each code task, review checklist only for a review, report at the end of each task. First does not say that the checks run before output or that the report ends every task. Also \"Read only the file and the section that an Inputs table names\" is a new limit on reading."
+  },
+  {
+   "first": "SKILL.md: ## Review checklist (17 items) ... Run the tools in this order (Check section)",
+   "second": "references/review-checklist.md: new \"Short list\" of the 17 items; SKILL.md step 5: \"Check each item of the short list, then the full list.\"",
+   "note": "The 17-item list moved from SKILL.md to review-checklist.md. In second a review must check the short list and then the full list; in first SKILL.md only pointed to the full list as extra. Item 5 now says \"rule 11 of SKILL.md\" (same meaning)."
+  }
+ ]
+}
