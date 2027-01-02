@@ -22,7 +22,9 @@ The two skill variants of the ICM test are patches in `docs/work/icm/arms/`. The
 
 No plugin has a higher version yet, and no part is on `main`. The planned versions are `dev-flow` 3.4.0, `dev-team` 1.3.0, and `dev-setup` 1.2.0.
 
-Two reviewers read the work. The second reviewer found 8 blocking faults in trunk mode. All have a fix and a test. That reviewer did not see the last 2 fixes. One fix cancels an approval after a later refusal. The other fix stops the push when an open log file has a conflict. A new agent must check these fixes before a release.
+Two reviewers read the work.
+
+The second reviewer found 8 blocking faults in trunk mode. All have a fix and a test. That reviewer did not see the last 2 fixes. One fix cancels an approval after a later refusal. The other fix stops the push when an open log file has a conflict. A new agent must check these fixes before a release.
 
 ## Phase 1: repair the check command
 
