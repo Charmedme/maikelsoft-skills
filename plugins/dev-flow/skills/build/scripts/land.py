@@ -108,29 +108,48 @@ def read_reviews(path):
         return {}
 
 
+def last_verdict(review):
+    """The last (word, commit) of a review file, or None."""
+    found = VERDICT.findall(review.read_text(encoding="utf-8", errors="replace")) if review.is_file() else []
+    return found[-1] if found else None
+
+
 def reviewed(root, local, files):
-    require_clean(root)
-    trunk_facts(root, local)
+    """Record the approval of each file. A refusal counts first: also with open changes, and also for an earlier commit."""
     _, _, tip = trunk_of(root, local)
-    key = diff_key(root, tip)
-    if key is None:
-        raise Refused("there is no change since the trunk to review")
     path = reviews_file(root)
     data = read_reviews(path)
-    if data.pop(key, None):  # a new answer replaces the earlier one, also when it refuses
-        path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    key = diff_key(root, tip)
+    refusals = data.setdefault("refused", {})  # {key: the files that refused it}
+    for review in files:
+        name, verdict = str(review.resolve()), last_verdict(review)
+        for refused in refusals.values():
+            if verdict and verdict[0] == "approved" and name in refused:
+                refused.remove(name)
+        if verdict and verdict[0] == "refused":
+            known = git(root, "rev-parse", "--verify", "--quiet", f"{verdict[1]}^{{commit}}") is not None
+            for bad in {key, diff_key(root, tip, verdict[1]) if known else None} - {None}:
+                data.pop(bad, None)
+                refusals[bad] = sorted({*refusals.get(bad, []), name})
+    data.pop(key, None)  # a new answer replaces the earlier one
+    path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    require_clean(root)
+    trunk_facts(root, local)
+    if key is None:
+        raise Refused("there is no change since the trunk to review")
     for review in files:
         if not review.is_file():
             raise Refused(f"the review file {review} does not exist")
-        verdicts = VERDICT.findall(review.read_text(encoding="utf-8"))
-        if not verdicts:
+        if not last_verdict(review):
             raise Refused(f'{review} has no line "Land: approved <commit>" of the reviewer')
-        word, commit = verdicts[-1]
+        word, commit = last_verdict(review)
         if word != "approved":
             raise Refused(f"{review} says refused. Fix the blocking findings, and let a new agent check the fix")
         if git(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}") is None or diff_key(root, tip, commit) != key:
             raise Refused(f"{review} approves {commit}, and HEAD has other changes. Let a new agent review them")
-    data[key] = {"files": [str(f) for f in files], "commit": must(root, "rev-parse", "HEAD")}
+    if refusals.get(key):
+        raise Refused(f"{', '.join(refusals[key])} refused these changes. Fix them, or let that reviewer approve in the same file")
+    data[key] = {"files": [str(f.resolve()) for f in files], "commit": must(root, "rev-parse", "HEAD")}
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
     print(f"land: the review of {data[key]['commit'][:9]} is recorded")
     return 0
@@ -197,8 +216,12 @@ def push(root, local, asked_full):
     key = diff_key(root, tip)
     if key is not None:
         require_checks(root, facts, tip, ref, asked_full)
-        if key not in read_reviews(reviews_file(root)):
+        review = read_reviews(reviews_file(root)).get(key)
+        if not review:
             raise Refused("no review of these changes is recorded. Let a new agent review them, then run land.py reviewed")
+        for file in review["files"]:
+            if (last_verdict(pathlib.Path(file)) or ("",))[0] != "approved":
+                raise Refused(f"the review file {file} does not say approved any more. Run land.py reviewed again")
     require_clean(root)
     if must(root, "rev-parse", "HEAD") != head:
         raise Refused("HEAD moved during the checks of land.py. Run push again")

@@ -26,7 +26,7 @@ A missing fact, a decision that `decisions.md` does not hold, or a needed packag
 2. Load the stack skill of each technology that you touch. Read its version gate first.
 3. Write the test of the core behavior first and see it fail. Then write the code.
 4. Keep the contracts of the package as they are. Follow `conventions.md` and the decisions. Never change, skip, or delete a locked test file, and never make a DSL check weaker. You can add methods to the DSL. When a locked test seems wrong, stop with `NEEDS_CONTEXT` and say why.
-5. During the work, run one test file. After your last change, run this command with a Bash timeout of 600000: `python3 scripts/checks.py --root . --base <Base of run.md> --out <run folder>/packages/NN-checks.md`. It fails only for a new fault. Fix each failed check and run them again. Do not send the output through `tail` or `grep`: that hides the exit code.
+5. During the work, run one test file. After your last change, run this command with a Bash timeout of 600000: `python3 scripts/checks.py --root . --base <Base of run.md> --out <run folder>/packages/NN-checks.md`. A .NET check fails only for a new fault. Fix each failed check and run them again. Do not send the output through `tail` or `grep`: that hides the exit code.
 6. Commit with a clear message. Write `packages/NN-report.md`.
 
 ## Fix (mode `fix`)

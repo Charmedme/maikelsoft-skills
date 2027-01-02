@@ -9,11 +9,13 @@ import shutil
 import tempfile
 
 from checks_base import execute, failed_tests
-from checks_dotnet import QUICK_FORMAT, members, relative, test_command, touched_projects
+from checks_dotnet import QUICK_FORMAT, home, members, relative, test_command
 
 TIMEOUT_SECONDS = {"build": 900, "test": 1800, "format": 600}
 DEFAULT_TIMEOUT = 900
 QUEUE_FACTOR = 3  # the wait in a queue counts in the time limit
+NO_SERVICE = re.compile(r"connection refused|failed to connect|docker is (?:either )?not running|name or service not known|"
+                        r"unable to connect|network-related", re.IGNORECASE)
 SHOWN = 20  # the new faults of one check in the report
 
 
@@ -36,8 +38,8 @@ def run(folder, name, command, prefix=(), limit=None):
 class Runner:
     """Runs the checks one by one, and compares a failure with the base commit."""
 
-    def __init__(self, root, base, changed, prefix):
-        self.root, self.base, self.changed, self.prefix = root, base, changed or [], prefix
+    def __init__(self, root, base, prefix, full=False):
+        self.root, self.base, self.prefix, self.full = root, base, prefix, full
         self.built = ""  # the output of the builds of this run
         self.broken = False  # a build of this run gave an error
 
@@ -52,7 +54,8 @@ class Runner:
     def is_built(self, check):
         """True when a build of this run made each test project of this check."""
         needed = members(check.target) & set(check.projects) if check.target.suffix in (".sln", ".slnx") else {check.target}
-        return bool(needed) and all(re.search(rf"^\s*{re.escape(p.stem)} -> ", self.built, re.MULTILINE) for p in needed)
+        stems = [p.stem for p in check.projects]
+        return bool(needed) and all(stems.count(p.stem) == 1 and re.search(rf"^\s*{re.escape(p.stem)} -> ", self.built, re.MULTILINE) for p in needed)
 
     def run(self, check):
         """Return (status, text for the report, output)."""
@@ -63,8 +66,7 @@ class Runner:
         if check.kind == "test" and self.broken:
             return "fail", "", "not run, because the build failed"
         if check.kind == "build" and self.base:
-            inside = members(check.target) if check.target.suffix in (".sln", ".slnx") else {check.target}
-            for project in touched_projects(self.changed, inside):
+            for project in check.compile:
                 if project.is_file():
                     os.utime(project)  # the compiler shows a warning only when it compiles the project again
         with tempfile.TemporaryDirectory(prefix="checks-results-") as results:
@@ -83,11 +85,19 @@ class Runner:
                     return "fail", "", output
                 new, old = self.base.tests(failed, check.projects, self.base_test(check), time_limit(check.name, self.prefix))
                 shown = [f"{t.split('|')[2]}: {text}" for t, text in new.items()]
-                return ("fail" if new else "pass"), note(shown, old, (), "failed test"), output
+                text = note(shown, old, (), "failed test")
+                if any(NO_SERVICE.search(message) for message in old.values()):
+                    text = text.replace("also on the base", "also on the base, and some cannot reach a service: start it to test them", 1)
+                return ("fail" if new else "pass"), text, output
         if code != 0 and check.kind == "build":
             return "fail", "", output
         if check.kind == "build":
-            groups = self.base.warnings(relative(check.target, self.root), output)
+            build = (lambda f: (home(f, f / relative(check.target, self.root)), check.command)) if self.full else None
+            groups = self.base.warnings(relative(check.target, self.root), output, build, time_limit("build", self.prefix))
+            again = {m for f in groups[0] for m in re.findall(rf"{re.escape(f.text)} \[([^\]\n:]+proj)", output)}
+            for name in again:
+                if os.path.isfile(name):
+                    os.utime(name)  # the next build must show the new warning again
         else:
             quick = lambda files: [*QUICK_FORMAT, *files]  # noqa: E731
             groups = self.base.format_faults(output, quick, time_limit("format", self.prefix))

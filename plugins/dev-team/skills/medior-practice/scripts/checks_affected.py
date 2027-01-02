@@ -153,21 +153,34 @@ def read_projects(root):
     return projects, ""
 
 
+def users(projects, start):
+    """The projects of start, and each project that refers to one of them, also through other projects."""
+    hit = set(start) & projects.keys()
+    while more := {p for p, (references, _, _) in projects.items() if references & hit} - hit:
+        hit |= more
+    return hit
+
+
 def affected_tests(root, changed, globs, tests_for=()):
     """Return (test projects that the change can break, reason). None as projects: run all tests."""
+    return affected(root, changed, globs, tests_for)[:2]
+
+
+def affected(root, changed, globs, tests_for=()):
+    """Return (test projects, reason, each project that the change can break). The last one is None when not clear."""
     files = [p for p in changed if not (p.is_relative_to(root) and ignored(p.relative_to(root).as_posix(), globs))]
     if not files:
-        return [], "no changed file that a test reads"
+        return [], "no changed file that a test reads", set()
     projects, reason = read_projects(root)
     if projects is None:
-        return None, reason
+        return None, reason, None
     hit = set()
     for path in files:
         shown = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
         if any(fnmatch.fnmatch(path.name.lower(), g.lower()) for g in SHARED_BUILD):
-            return None, f"{shown} is a shared build file"
+            return None, f"{shown} is a shared build file", None
         if path.is_dir():
-            return None, f"{shown} is a submodule or a folder"
+            return None, f"{shown} is a submodule or a folder", None
         # The default items of a project hold each folder below it, also the folder of another project.
         found = {p for p, (_, links, _) in projects.items() if path.is_relative_to(p.parent)
                  or any(path.is_relative_to(link) for link in links)}
@@ -175,19 +188,15 @@ def affected_tests(root, changed, globs, tests_for=()):
             if ignored(shown, [glob]):
                 named = {p for p in projects if p.stem in names and projects[p][2]}
                 if {p.stem for p in named} != set(names):
-                    return None, f"delivery.md names a test project for {glob} that does not exist"
+                    return None, f"delivery.md names a test project for {glob} that does not exist", None
                 found |= named
-        if not found and path.suffix.lower() == ".md":
+        if not found and (path.suffix.lower() == ".md" or path.name == ".gitignore"):
             continue  # a text outside each project: the full run at the end also covers a test that reads it
         if not found:
-            return None, f"{shown} is outside each project"
+            return None, f"{shown} is outside each project", None
         hit |= found
-    grew = True
-    while grew:
-        more = {p for p, (references, _, _) in projects.items() if references & hit} - hit
-        hit |= more
-        grew = bool(more)
+    hit = users(projects, hit)
     tests = sorted(p for p in hit if projects[p][2])
     if tests and len(tests) == sum(1 for facts in projects.values() if facts[2]):
-        return None, "the change can break each test project"
-    return tests, f"{len(files)} changed files, {len(tests)} test projects"
+        return None, "the change can break each test project", hit
+    return tests, f"{len(files)} changed files, {len(tests)} test projects", hit

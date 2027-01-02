@@ -66,6 +66,7 @@ class AffectedTests(ChecksCase):
         self.put("docs/work/shop-1/log.md", "x")
         self.assertEqual(self.affected()[0], [])
         self.put("README.md", "y")
+        self.put(".gitignore", "*.tmp")
         self.put(".claude/rules/delivery.md", "## Build\n- No test reads: `*.md`\n")
         self.assertEqual(self.affected()[0], [])
 
@@ -244,6 +245,7 @@ class ReuseTests(ChecksCase):
             self.assertEqual(code, 1)
             self.assertIn("test Shop.slnx", calls)
             self.assertIn("broken", output)
+            self.assertEqual(output.splitlines()[-1], "RESULT: FAIL: test")
 
     def test_an_old_pass_does_not_count(self):
         self.main()

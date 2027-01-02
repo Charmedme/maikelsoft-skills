@@ -54,7 +54,9 @@ Look for the set-up first: a test project, a compose file, or a start script. Is
 
 ## Lock a test file
 
-Write the test file of one rule, and run it. It must fail for the right reason, for example 404 because the endpoint does not exist yet. A test that passes before the change tests nothing new. Change it, or tell the human that the behaviour exists already. Then approve and lock it:
+Write the test file of one rule, and run it. It must fail for the right reason, for example 404 because the endpoint does not exist yet. A test that passes before the change tests nothing new. Change it, or tell the human that the behaviour exists already.
+
+Run `checks.py --root . --only format` and repair the format now: after the lock, a repair needs an unlock. Then approve and lock the file:
 
 - **High risk** (a risk of `tiers.md`, or `riskcheck.py` gives `raise: yes`): show the human the test file and the scenarios that it checks. Ask: "Does this test say what rule R<n> means?" Lock after the yes.
 - **Else:** the approval of the list of scenarios at the plan gate covers the lock. Write `--by "<who> (plan gate)"`.

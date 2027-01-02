@@ -53,9 +53,9 @@ elif args[0] == "test":
         tests = "".join(f'<UnitTest id="{{i}}"><TestMethod codeBase="{{folder}}/bin/{{folder.name}}.dll" className="N.{{k}}" name="{{t}}" /></UnitTest>'
                         for i, (k, t, m) in enumerate(failed))
         (results / f"{{folder.name}}.trx").write_text(f'<TestRun xmlns="http://x"><Results>{{rows}}</Results><TestDefinitions>{{tests}}</TestDefinitions></TestRun>')
-        if failed:
-            code = 1
-            print(f"Failed!  - Failed:     {{len(failed)}}, Passed:     1, Skipped: 0, Total: 2, Duration: 1 s - {{folder.name}}.dll (net11.0)")
+        code = code or int(bool(failed))
+        if not (here / "no-host").exists():
+            print(f"{{'Failed' if failed else 'Passed'}}!  - Failed:     {{len(failed)}}, Passed:     1, Skipped: 0, Total: 2, Duration: 1 s - {{folder.name}}.dll (net11.0)")
 sys.exit(code)
 '''
 
@@ -139,6 +139,59 @@ class OldFaults(BaseCase):
         self.put("tests/Mail.Tests/T.cs", "class Mails void Sends fail:null reference\n")
         self.assertEqual(self.main("--base", "HEAD")[0], 1)
 
+    def test_the_full_run_builds_the_base_to_compare_the_warnings(self):
+        self.put("src/Mail/Old.cs", "// warn:old one\n// warn:old two\n// warn:old two\n")
+        code, calls, output = self.main("--base", "HEAD", "--full", "--only", "build")
+        self.assertEqual((code, calls), (1, ["build Shop.slnx --nologo"] * 2))
+        self.assertIn("1 new warning(s); 2 old warning(s)", output)
+        self.assertEqual(len(self.main("--base", "HEAD", "--full", "--only", "build")[1]), 1)
+
+    def test_the_build_compiles_the_projects_of_a_new_warning_again(self):
+        old = 1_000_000_000
+        projects = {name: self.root / f"src/{name}/{name}.csproj" for name in ("Core", "Shop", "Mail")}
+
+        def compiled(*args):
+            for path in projects.values():
+                os.utime(path, (old, old))
+            self.main("--base", "HEAD", "--only", "build", *args)
+            return sorted(name for name, path in projects.items() if path.stat().st_mtime > old)
+        self.put("src/Core/A.cs", "class A2;")
+        self.assertEqual(compiled(), ["Core"])
+        self.assertEqual(compiled("--full"), ["Core", "Shop"])
+
+    def test_a_test_project_without_a_result_is_not_clear(self):
+        self.main("--start")
+        fake = self.base / "tools" / "dotnet"
+        fake.write_text(fake.read_text().replace("if not (here / \"no-host\").exists():", "if folder.name != 'Core.Tests':"))
+        self.put("src/Mail/M.cs", "class M2;")
+        code, _, output = self.main("--full", "--only", "test")
+        self.assertEqual(code, 1, output)
+
+    def test_an_old_test_that_cannot_reach_a_service_is_named(self):
+        self.put("tests/Mail.Tests/T.cs", "class Mails void Sends fail:Connection refused\n")
+        self.commit()
+        self.put("src/Mail/M.cs", "class M2;")
+        self.assertIn("some cannot reach a service", self.main("--base", "HEAD")[2])
+
+    def test_a_moved_file_keeps_its_old_faults(self):
+        self.main("--start")
+        self.git("mv", "src/Mail/Old.cs", "src/Mail/Moved.cs")
+        self.git("mv", "src/Mail/Tab.cs", "src/Mail/Tab2.cs")
+        code, _, output = self.main()
+        self.assertEqual(code, 0, output)
+        self.git("commit", "-qm", "moved")
+        self.git("switch", "-q", "-c", "next")
+        self.assertEqual(self.main("--base", "HEAD~1", "--only", "format")[0], 0)
+
+    def test_a_worktree_of_the_person_stays(self):
+        other = self.base / "other"
+        self.git("worktree", "add", "-q", str(other), "-b", "other")
+        other.rename(self.base / "away")
+        self.put("src/Mail/M.cs", "class M2;")
+        self.main("--base", "HEAD")
+        (self.base / "away").rename(other)
+        self.assertEqual(subprocess.run(["git", "-C", str(other), "status"], capture_output=True).returncode, 0)
+
     def test_a_new_test_does_not_run_on_the_base(self):
         self.put("tests/Mail.Tests/New.cs", "class Brand void Fresh fail:red\n")
         self.put("tests/Mail.Tests/T.cs", "")
@@ -173,16 +226,16 @@ class OldFaults(BaseCase):
         self.put("src/Mail/M.cs", "class M2;")
         code, calls, output = self.main("--start")
         self.assertEqual((code, calls), (0, []))
-        self.assertIn("changes already", output)
+        self.assertIn("changes since the base already", output)
 
     def test_start_does_not_trust_a_build_of_old_output(self):
         self.put(".gitignore", "obj/\n")
         self.commit()
         self.put("src/Mail/obj/Debug/Mail.dll", "x")
-        self.main("--start")
+        self.assertIn("build Shop.slnx --nologo --no-incremental", self.main("--start")[1])
         self.put("src/Mail/M.cs", "class M2;")
         self.main()
-        self.assertIn("2 warning(s) on lines that did not change, not compared", self.report())
+        self.assertIn("2 old warning(s), also on the base", self.report())
 
     def test_the_files_of_a_failed_snapshot_test_do_not_change_the_result(self):
         self.main("--start")
@@ -190,6 +243,8 @@ class OldFaults(BaseCase):
         self.main()
         self.put("tests/Core.Tests/A.received.txt", "x")
         self.assertEqual(self.main()[1], [])
+        self.git("add", "-A")  # a file that git tracks is a part of the change
+        self.assertNotEqual(self.main()[1], [])
 
 
 class FindBase(ChecksCase):
@@ -211,17 +266,16 @@ class FindBase(ChecksCase):
         self.git("switch", "-q", "main")
         self.assertIsNone(checks_base.find_base(self.root)[0])  # work on the trunk itself: not known
 
-    def test_the_newest_of_the_remote_trunk_and_the_start(self):
+    def test_a_late_start_does_not_hide_a_commit(self):
+        fork = self.head()
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self.assertEqual(checks_base.find_base(self.root)[1], "origin/main")
-        self.put("a.txt", "1")
+        self.put("src/Mail/M.cs", "class M2;")
         self.commit()
-        checks_base.record_start(self.root, None)
-        self.assertEqual(checks_base.find_base(self.root), (self.head(), "checks.py --start"))
-        self.put("a.txt", "2")
-        self.commit()
-        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self.assertEqual(checks_base.find_base(self.root), (self.head(), "origin/main"))
+        code, calls, output = self.main("--start")
+        self.assertEqual((code, calls), (0, []))
+        self.assertIn("changes since the base already", output)
+        self.assertEqual(checks_base.find_base(self.root), (fork, "origin/main"))
+        self.assertIn("test tests/Mail.Tests/Mail.Tests.csproj", self.main()[1])
 
     def test_a_second_start_on_a_work_branch_keeps_the_base(self):
         first = self.head()
@@ -253,15 +307,17 @@ class Solutions(ChecksCase):
 
     def test_the_nearest_solution_that_holds_the_changed_projects(self):
         self.put("src/Mail/M.cs", "class M2;")
-        self.assertIn("build src/Mail/Mail.slnx --nologo", self.main("--base", "HEAD")[1])
+        self.assertIn("build src/App/App.sln --nologo", self.main("--base", "HEAD")[1])  # Mail and its tests, near and small
         self.put("src/Core/A.cs", "class A2;")
         self.assertIn("build src/Shop.slnx --nologo", self.main("--base", "HEAD")[1])
 
     def test_the_full_run_also_tests_a_project_outside_the_solution(self):
+        self.put("tests/More.Tests/More.Tests.csproj", TEST_PROJECT.format(reference("../../src/Mail/Mail.csproj")))
+        self.commit()
         self.put("src/Mail/M.cs", "class M2;")
         calls = self.main("--base", "HEAD", "--full")[1]
-        self.assertIn("test src/Mail/Mail.slnx", calls)
-        self.assertIn("test tests/Mail.Tests/Mail.Tests.csproj", calls)
+        self.assertIn("test src/App/App.sln", calls)
+        self.assertIn("test tests/More.Tests/More.Tests.csproj", calls)
 
     def test_a_project_outside_each_solution(self):
         self.put("tools/T/T.csproj", PROJECT.format(""))
@@ -276,11 +332,34 @@ class Solutions(ChecksCase):
         self.assertIn("src/Shop.slnx", "".join(str(c.args[0]) for c in error.write.call_args_list))
         self.assertEqual(self.main("--start", "--solution", "src/Shop.slnx")[0], 0)
 
-    def test_a_change_outside_each_project_has_no_net_check(self):
+    def receipts(self):
+        return checks.Receipts(self.root).data
+
+    def test_a_change_outside_each_project_is_no_proof(self):
         self.put("web/app.ts", "1")
         code, calls, output = self.main("--base", "HEAD")
-        self.assertEqual((code, calls), (0, []))
+        self.assertEqual((code, calls, self.receipts()), (0, [], {}))
         self.assertIn("no .NET check", output)
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            self.main("--base", "HEAD", "--full")
+        self.put("src/Mail/M.cs", "class M2;")
+        code, calls, output = self.main("--base", "HEAD")
+        self.assertIn("test src/App/App.sln", calls)
+        self.assertIn("Not run: 2 test projects in other solutions", output)
+        self.assertEqual(self.receipts(), {})
+        self.put(".claude/rules/delivery.md", "## Build\n- Tests for `web/**`: `Core.Tests`\n")
+        self.assertIn("test tests/Core.Tests/Core.Tests.csproj", self.main("--base", "HEAD")[1])
+        self.assertEqual(len(self.receipts()), 1)
+
+    def test_a_deleted_project_builds_its_solution(self):
+        (self.root / "src/Mail/Mail.csproj").unlink()
+        self.assertTrue([c for c in self.main("--base", "HEAD")[1] if c.startswith("build")])
+
+    def test_the_solution_also_holds_the_projects_that_use_the_change(self):
+        self.put("src/Core/Core.slnx", '<Solution><Project Path="Core.csproj" /></Solution>')
+        self.commit()
+        self.put("src/Core/A.cs", "class A2;")
+        self.assertEqual([c for c in self.main("--base", "HEAD")[1] if c.startswith("build")], ["build src/Shop.slnx --nologo"])
 
     def test_the_folder_with_global_json_runs_the_command(self):
         self.put("src/global.json", '{"test": {"runner": "Microsoft.Testing.Platform"}}')
@@ -298,7 +377,7 @@ class Output(unittest.TestCase):
                 "    at N.One.Same() in /r/T.cs:3\nfailed Rows (1) (1s 002ms)\n  row 1\n  from /r/A.Tests/bin/A.Tests.dll (net10.0|x64)\n"
                 "    at N.One.Rows(Int32 x) in /r/T.cs:3\n\nTest run summary: Failed!\n  total: 5\n  failed: 2\n")
         found = checks_base.failed_tests(text, pathlib.Path("/no/such"), "/r")
-        self.assertEqual(found, {"A.Tests|N.One.Same|Same": "Assert.AreEqual failed. Expected:<#>.", "A.Tests|N.One.Rows|Rows (1)": "row #"})
+        self.assertEqual(found, {"A.Tests|N.One.Same|Same": "Assert.AreEqual failed. Expected:<1>.", "A.Tests|N.One.Rows|Rows (1)": "row 1"})
         self.assertIsNone(checks_base.failed_tests(text.replace("failed: 2", "failed: 3"), pathlib.Path("/no/such"), "/r"))
 
     def test_the_forms_of_a_fault(self):
@@ -309,6 +388,21 @@ class Output(unittest.TestCase):
         self.assertEqual([(f.file, f.line, f.code, f.level) for f in faults], [
             ("a/X.cs", 3, "CS0168", "warning"), ("a/P.csproj", 0, "NU1903", "warning"), ("CSC", 0, "CS1030", "warning"),
             ("MSBUILD", 0, "MSB1009", "error")])
+        faults = checks_base.read_faults("/r/a (b)/X.cs(3,5): warning CS1: x\nCSC : warning : no code\n/home/u/p.targets(5,5): warning MSB3277: y\n",
+                                         pathlib.Path("/r"), pathlib.Path("/r"))
+        self.assertEqual([(f.file, f.line, f.code) for f in faults], [("a (b)/X.cs", 3, "CS1"), ("CSC", 0, ""), ("../home/u/p.targets", 5, "MSB3277")])
+        self.assertFalse(checks_base.Lines(pathlib.Path("/r"), "HEAD").has(faults[2]))
+
+    def test_the_values_of_a_message_count(self):
+        one, two, long = "Differ\nExpected: 5\nActual: 7", "Differ\nExpected: 5\nActual: 0", "Differ\n" + "x\n" * 20
+        self.assertNotEqual(checks_base.plain(one, "/r"), checks_base.plain(two, "/r"))
+        self.assertEqual(checks_base.plain(long, "/r"), "Differ")
+        self.assertEqual(checks_base.plain("no /r/a.txt on 127.0.0.1:41234", "/r"), checks_base.plain("no /b/a.txt on 127.0.0.1:51234", "/b"))
+
+    def test_a_test_host_that_cannot_start_is_not_clear(self):
+        text = "Test run for /r/A.dll (x)\nFailed!  - Failed:     1, Passed:     1, x\n"
+        for more in ("Testhost process for source(s) '/r/B.dll' exited with error: x", "Test Run Aborted.", "Test run for /r/B.dll (x)"):
+            self.assertIsNone(checks_base.failed_tests(text + more, pathlib.Path("/no/such"), "/r"))
 
     @unittest.skipIf(os.name == "nt", "a shell script")
     def test_a_time_limit_also_stops_the_child_processes(self):

@@ -1,8 +1,8 @@
 """The commit where a change starts, and the faults that were there before the change. checks.py uses this module.
 
 A check fails only for a new fault. A fault is old when the base commit has it too:
-- A warning of the build: compare with the build of `checks.py --start`. Without it, only a warning on a changed
-  line is new, and the report counts the other ones.
+- A warning of the build: compare with the build of `checks.py --start`. Without it, the full run builds the base one
+  time. The quick run then counts only a warning on a changed line as new, and it reports how many it did not compare.
 - A failed test: compare with the tests of `checks.py --start`, or run that test on the base commit one time, in
   a temporary worktree. The test is old only when its message is the same too.
 - A format fault: run the quick format check on the base version of the file.
@@ -20,17 +20,19 @@ import tempfile
 import time
 import xml.etree.ElementTree as ElementTree
 
-from checks_affected import git
+from checks_affected import git, ignored
 
 FACTS = ".claude/rules/delivery.md"
-FAULT = re.compile(r"^[ \t]*(?P<file>[^\s(:][^(\n]*?)?(?:\((?P<line>\d+)[\d,]*\))?[ \t]*: (?P<level>warning|error)"
-                   r"(?: (?P<code>[A-Za-z][\w-]*))?: (?P<text>.*?)(?: \[(?P<project>[^\]\n]+)\])?[ \t]*$", re.MULTILINE)
+SNAPSHOTS = ["*.received.*"]  # a failed snapshot test writes these files
+FAULT = re.compile(r"^[ \t]*(?P<file>[^\s(:][^\n]*?)?(?:\((?P<line>\d+)[\d,]*\))?[ \t]*: (?P<level>warning|error)"
+                   r"(?: (?P<code>[A-Za-z][\w-]*))? ?: (?P<text>.*?)(?: \[(?P<project>[^\]\n]+)\])?[ \t]*$", re.MULTILINE)
 WHITESPACE_CODES = {"WHITESPACE", "ENDOFLINE", "FINALNEWLINE", "CHARSET"}  # the codes of `dotnet format whitespace`
 VSTEST_FAILED = re.compile(r"^\s*Failed!\s+- Failed:\s+(\d+),", re.MULTILINE)
 PLATFORM_FAILED = re.compile(r"^\s+failed: (\d+)\s*$", re.MULTILINE)
 PLATFORM_TEST = re.compile(r"^failed (.+) \((?:\d+(?:\.\d+)?(?:ms|s|m|h|d) ?)+\)\n((?:(?!failed ).*\n?)*)", re.MULTILINE)
 TEST_RUN = re.compile(r"^\s*(?:Test run for|Running tests from) (.+?)\.(?:dll|exe)\b", re.MULTILINE)
-NOT_CLEAR = re.compile(r"run was aborted|test host process (?:crashed|exited)|: error (?!TESTERROR)|^\s+error: [1-9]",
+VSTEST_RESULT = re.compile(r"^\s*(?:Passed|Failed|Skipped)!\s+- Failed:|^\s*No test (?:is available|matches)", re.MULTILINE)
+NOT_CLEAR = re.compile(r"run (?:was )?aborted|test ?host process .*(?:crashed|exited)|: error (?!TESTERROR)|^\s+error: [1-9]",
                        re.IGNORECASE | re.MULTILINE)
 Fault = collections.namedtuple("Fault", "file line code text level")
 
@@ -124,22 +126,15 @@ def find_base(root, given=None):
         return (fork(commit) or commit if commit else None), given
     path = root / FACTS
     remote, name, ref = trunk_of(root, settings(path.read_text(encoding="utf-8", errors="ignore") if path.is_file() else ""))
-    found = []
-    for branch in dict.fromkeys((ref, f"refs/remotes/{remote}/master")):
+    current = (git(root, "symbolic-ref", "--short", "-q", "HEAD") or "").strip()
+    local = [f"refs/heads/{b}" for b in dict.fromkeys((name, "main", "master")) if b != current]
+    for branch in (ref, f"refs/remotes/{remote}/master", *local):
         if commit_of(root, branch) and fork(branch):
-            found.append((fork(branch), branch.removeprefix("refs/remotes/")))
-            break
-    start = read_json(git_path(root, "checks-start.json")).get("commit")
+            return fork(branch), branch.removeprefix("refs/remotes/").removeprefix("refs/heads/")
+    start = read_json(git_path(root, "checks-start.json")).get("commit")  # work on the trunk itself, without a remote
     if start and commit_of(root, start) and older(root, start, "HEAD"):
-        found.append((start, "checks.py --start"))
-    if not found:
-        current = (git(root, "symbolic-ref", "--short", "-q", "HEAD") or "").strip()
-        found = [(fork(b), b) for b in ("main", "master") if b != current and commit_of(root, f"refs/heads/{b}") and fork(b)][:1]
-    best = found[0] if found else (None, "")
-    for other in found[1:]:
-        if older(root, best[0], other[0]):
-            best = other  # the newest one: it has the fewest changes of other work
-    return best
+        return start, "checks.py --start"
+    return None, ""
 
 
 def record_start(root, solution):
@@ -179,18 +174,30 @@ def count(faults):
     return collections.Counter((f.file, f.code, f.text) for f in faults)
 
 
+def leftovers(root):
+    """The files of failed snapshot tests that git does not track, from the top folder."""
+    top = top_of(root)
+    names = (git(top, "ls-files", "--others", "--exclude-standard", "-z") or "").split("\0")
+    return {name for name in names if name and ignored(name, SNAPSHOTS)}
+
+
 class Lines:
     """The lines of each file that the change added or changed."""
 
     def __init__(self, top, base):
         self.top, self.base, self.known = top, base, {}
+        rows = (git(top, "diff", "--name-status", "--find-renames", "--diff-filter=R", "-z", base, "--") or "").split("\0")
+        self.old_name = {new: old for _, old, new in zip(rows[::3], rows[1::3], rows[2::3])}
 
     def has(self, fault):
         """True when the fault is on a changed line, or in a new file."""
+        if fault.file.startswith("..") or os.path.isabs(fault.file):
+            return False  # a file of a package or of the SDK
         if fault.file not in self.known:
-            old = git(self.top, "cat-file", "-e", f"{self.base}:{fault.file}") is not None
-            diff = git(self.top, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
-                       self.base, "--", fault.file) if old else None
+            earlier = self.old_name.get(fault.file, fault.file)
+            old = git(self.top, "cat-file", "-e", f"{self.base}:{earlier}") is not None
+            diff = git(self.top, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--find-renames",
+                       self.base, "--", *{earlier, fault.file}) if old else None
             ranges = [(int(a), int(n or 1)) for a, n in re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff or "", re.MULTILINE)]
             self.known[fault.file] = {n for a, size in ranges for n in range(a, a + size)} if old else None
         lines = self.known[fault.file]
@@ -208,7 +215,7 @@ def split(faults, before, lines):
     for key, group in groups.items():
         group.sort(key=lambda f: not lines.has(f))
         if before is not None:
-            extra = max(0, len(group) - before[key])
+            extra = max(0, len(group) - before[(lines.old_name.get(key[0], key[0]), *key[1:])])
             new += group[:extra]
             old += group[extra:]
         else:
@@ -218,9 +225,11 @@ def split(faults, before, lines):
 
 
 def plain(text, top):
-    """The first line of a message without paths and numbers, to compare two runs."""
-    line = next((row.strip() for row in text.splitlines() if row.strip()), "")
-    return re.sub(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|\d+", "#", line.replace(str(top), "<top>"))
+    """A message without paths, IDs, times, and ports, to compare two runs. Only the first line of a long message,
+    because a snapshot test shows the complete text."""
+    rows = [row.strip() for row in text.splitlines() if row.strip()]
+    return re.sub(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|\d{4}-\d\d-\d\d[T ][\d:.]+|(?<=:)\d{4,5}\b", "#",
+                  "\n".join(rows if len(rows) <= 10 else rows[:1]).replace(str(top), "<top>"))
 
 
 def failed_tests(output, results, top):
@@ -245,13 +254,15 @@ def failed_tests(output, results, top):
             if result.get("outcome") in ("Failed", "Error", "Timeout", "Aborted"):
                 where = methods.get(result.get("testId"), "|")
                 found.append((f"{where}|{result.get('testName')}", plain(result.findtext(f".//{space}Message") or "", top)))
+    if "Test run for" in output and len(VSTEST_RESULT.findall(output)) < output.count("Test run for"):
+        return None  # a test project gave no result
     expected = sum(int(n) for n in VSTEST_FAILED.findall(output))
     if not found:
         for name, block in PLATFORM_TEST.findall(output):
             stem = re.search(r"^\s+from .*?([^\\/]+)\.(?:dll|exe)\b", block, re.MULTILINE)
             method = re.split(r"[ (]", name)[0].split(".")[-1]
             where = re.search(rf"^\s+at ([\w.+`]+)\.{re.escape(method)}\(", block, re.MULTILINE)
-            found.append((f"{stem[1] if stem else ''}|{where[1] if where else ''}.{method}|{name}", plain(block, top)))
+            found.append((f"{stem[1] if stem else ''}|{where[1] if where else ''}.{method}|{name}", plain(re.split(r"^\s+(?:from|at) ", block, flags=re.MULTILINE)[0], top)))
         expected = sum(int(n) for n in PLATFORM_FAILED.findall(output))
     return dict(found) if found and len(found) == expected else None
 
@@ -287,7 +298,6 @@ class Base:
         if self.parent:
             git(self.top, "worktree", "remove", "--force", "--force", str(self.parent / "tree"))
             shutil.rmtree(self.parent, ignore_errors=True)
-            git(self.top, "worktree", "prune")
             self.parent = None
 
     def __enter__(self):
@@ -296,9 +306,16 @@ class Base:
     def __exit__(self, *_):
         self.close()
 
-    def warnings(self, target, output):
-        """(new, old, not compared) warnings in the output of a build of this target."""
+    def warnings(self, target, output, command=None, timeout=None):
+        """(new, old, not compared) warnings in the output of a build of this target. command(base folder) gives the
+        folder and the command to build the base, when the warnings there are not known."""
         faults = [f for f in read_faults(output, self.top, self.root) if f.level == "warning"]
+        if faults and target not in self.data["warnings"] and command and self.folder() and (self.folder() / target).exists():
+            print(f"  build the base commit {self.commit[:9]} one time, to compare the warnings", flush=True)
+            folder, words = command(self.folder())
+            code, text = execute([*self.prefix, *words], folder, timeout)
+            if code == 0:
+                self.record(target, build=text, top=self.parent / "tree", root=self.folder())
         known = self.data["warnings"].get(target)
         before = None if known is None else collections.Counter({tuple(row[:3]): row[3] for row in known})
         return split(faults, before, self.lines)
@@ -308,7 +325,8 @@ class Base:
         faults = read_faults(output, self.top, self.root)
         simple = [f for f in faults if f.code in WHITESPACE_CODES]
         before = collections.Counter()
-        files = sorted({f.file for f in simple if git(self.top, "cat-file", "-e", f"{self.commit}:{f.file}") is not None})
+        files = sorted({self.lines.old_name.get(f.file, f.file) for f in simple})
+        files = [name for name in files if git(self.top, "cat-file", "-e", f"{self.commit}:{name}") is not None]
         folder = self.folder() if files else None
         if folder:
             names = [os.path.relpath(self.top / name, self.root).replace(os.sep, "/") for name in files]
@@ -354,10 +372,10 @@ class Base:
         return bool(names) and all(git(self.top, "grep", "--quiet", "--word-regexp", "--fixed-strings", "-e", name, self.commit,
                                        "--", "*.cs", "*.fs", "*.vb") is not None for name in names)
 
-    def record(self, target, build=None, tests=None, results=None):
+    def record(self, target, build=None, tests=None, results=None, top=None, root=None):
         """Keep the warnings and the failed tests of a run on the files of the base commit."""
         if build is not None:
-            warnings = [f for f in read_faults(build, self.top, self.root) if f.level == "warning"]
+            warnings = [f for f in read_faults(build, top or self.top, root or self.root) if f.level == "warning"]
             self.data["warnings"][target] = [[*key, number] for key, number in count(warnings).items()]
         if tests is not None:
             code, output = tests

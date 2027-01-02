@@ -53,7 +53,7 @@ Read the plan against the package and the design. Give one feedback. `PLAN_APPRO
 Follow the Google code review guide: approve when the change makes the code health better, also when it is not perfect.
 
 - Two verdicts. Story: each acceptance criterion with `path:line` evidence of the code and the test. Code: conventions, readability, logic, tests of the core behavior, security, and current APIs.
-- Run the checks yourself first (`checks.py --base <Base>`), then judge.
+- Run the checks yourself first (`checks.py --base <Base>`, with a Bash timeout of 600000), then judge.
 - Label each comment with Conventional Comments: `issue (blocking)`, `issue`, `suggestion`, `nitpick`, `praise`.
 - Blocking only for correctness, security, an unmet criterion, a broken check, or a break of an accepted decision.
 - A nitpick is only on a line that the change adds or changes. It never changes the status or starts a fix pass by itself. Do not report a nitpick for a tool that ran in this review, or for a generated file.
@@ -75,7 +75,7 @@ python3 <this skill folder>/scripts/speclock.py approve --item <key> --by "<name
 
 A rule that G1 marked high risk needs the yes of the human first. Write the section "Locks to approve" in `core-report.md`: each rule, its test file, and the scenarios that it checks. Then stop with `NEEDS_HUMAN`. The team lead starts you again with the answers. Then lock these files.
 
-After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. During the work, run one test file. After your last change, run `checks.py` with `--base <Base of run.md>` and a Bash timeout of 600000, and keep its output. It fails only for a new fault. Do not send it through `tail` or `grep`: that hides the exit code.
+After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. During the work, run one test file. After your last change, run `checks.py` with `--base <Base of run.md>` and a Bash timeout of 600000, and keep its output. A .NET check fails only for a new fault. Do not send it through `tail` or `grep`: that hides the exit code.
 
 Commit each finished part.
 

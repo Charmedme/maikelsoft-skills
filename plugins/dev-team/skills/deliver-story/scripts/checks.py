@@ -2,7 +2,7 @@
 """Check a change: the build, the tests, the format, and the locked tests. Write one checks file.
 
     python3 checks.py --root . --out <file>          # quick: what the change can break. Use it during the work
-    python3 checks.py --root . --out <file> --full   # all tests and the full format check. Use it at the end
+    python3 checks.py --root . --out <file> --full   # all tests, and all format rules for the changed files. Use it at the end
     python3 checks.py --root . --start               # one time, before the first change: the base and its old faults
     python3 checks.py --list                         # show the checks that apply, run nothing
 
@@ -25,9 +25,12 @@ Checks (each runs only when the repository has the tool):
              analyzer. Without the section, the output file says that the parity with the pipeline
              is not known.
 
-The base is the newest one of these: the commit where the branch left the trunk, and the commit of --start. Only a new
-fault makes a check fail: a warning, a failed test, or a format fault that the base does not have (checks_base.py).
-The report counts the old ones. Without a base, all checks run and each fault counts. An error of the build always counts.
+The base is the commit where the branch left the trunk. For work on the trunk without a remote, it is the commit of
+--start. Only a new fault makes a .NET check fail: a warning, a failed test, or a format fault that the base does not
+have (checks_base.py). The report counts the old ones. Without a base, all checks run and each fault counts. An error of
+the build always counts. The other checks (npm, tsc, ci-N) have no comparison.
+The quick build compiles only the changed projects again. A new warning in a project that uses them can stay hidden when
+the agent built it before. The full build compiles these projects too.
 
 The quick tests follow the project references of .NET from each changed file (also uncommitted and new files). They are
 all tests when the script cannot be sure: a changed file outside each project, a shared build file, a submodule, or a
@@ -46,6 +49,7 @@ Output file: a Markdown table with one row per check (pass, fail, or skipped), t
 and the last lines of the output of each failed check. The run time is in the file, so a
 later reader can compare it with the time of the last change.
 The full output of a failed check is in the git folder of the worktree (checks-logs/). The report names it.
+The last line of the output is RESULT: pass, or RESULT: FAIL with the names of the checks.
 Exit code: 1 when a check fails or its tool is missing, 2 for a wrong option, else 0. Do not send the output through another
 command such as tail: then the shell gives the exit code of that command.
 
@@ -67,7 +71,7 @@ import tempfile
 import time
 
 from checks_affected import changed_files, git, ignored
-from checks_base import Base, failed_tests, find_base, git_path, read_json, record_start, write_json
+from checks_base import Base, failed_tests, find_base, git_path, leftovers, read_json, record_start, top_of, write_json
 from checks_dotnet import PROJECT_FILES, Check, NoChoice, dotnet_checks, find, members, relative
 from checks_run import Runner, run
 
@@ -76,7 +80,6 @@ START_TEST_SECONDS = 120  # --start runs the suite only when it is this quick
 PASS_HOURS = 24
 # Work files of the flows. No build and no test reads them.
 NO_TEST_READS = ["docs/work/**", ".dev-team/**", ".dev-flow/**", "docs/dev-team/**"]
-SNAPSHOTS = ["*.received.*"]  # a failed snapshot test writes these files
 
 
 CI_SECTION = re.compile(r"^##[ \t]+CI checks[ \t]*$(.*?)(?=^##[ \t]|\Z)", re.IGNORECASE | re.MULTILINE | re.DOTALL)
@@ -157,8 +160,8 @@ def file_state(root, skip):
         return None  # a separate repository in this folder: git does not list its files
     if re.search(r"^[12u] \S+ S.(M.|.U)", modules, re.MULTILINE):
         return None  # edits inside a submodule are not in the list
-    rows = [row for row in listing.split("\0") if row and row.split("\t", 1)[1] not in skip]
-    return [row for row in rows if not ignored(row.split("\t", 1)[1], SNAPSHOTS)]
+    skip = skip | leftovers(root)
+    return [row for row in listing.split("\0") if row and row.split("\t", 1)[1] not in skip]
 
 
 def pass_key(state, place, name, command, globs, base=""):
@@ -270,30 +273,32 @@ def write_report(out, root, results, ci_declared=True, scope=""):
 
 def start(root, prefix, solution):
     """Record HEAD as the base, build it, and keep its warnings and its failed tests."""
-    commit = record_start(root, relative(solution, root) if solution else None)
-    if commit is None:
+    if record_start(root, relative(solution, root) if solution else None) is None:
         print("checks.py: --start needs a git repository with a commit", file=sys.stderr)
         return 2
-    print(f"start: the base of this item is {commit[:9]}", flush=True)
-    dirty = [p for p in changed_files(root, commit) or [] if not (p.is_relative_to(root) and ignored(relative(p, root), NO_TEST_READS + SNAPSHOTS))]
+    commit, how = find_base(root)
+    print(f"start: the base of this item is {commit[:9]} ({how})", flush=True)
+    skip = leftovers(root)
+    dirty = [p for p in changed_files(root, commit) or [] if relative(p, top_of(root)) not in skip
+             and not (p.is_relative_to(root) and ignored(relative(p, root), NO_TEST_READS))]
     if dirty:
-        print("start: there are changes already, so the old faults are not recorded. The checks still find the new ones")
+        print("start: there are changes since the base already, so this run records no old faults. The full run builds the base when it must")
         return 0
-    checks, _ = dotnet_checks(root, None, None, True, chosen=solution)
+    checks, _, _ = dotnet_checks(root, None, None, True, chosen=solution)
     with Base(root, commit, prefix) as base:
         for check in checks:
             inside = members(check.target) if check.target.suffix in (".sln", ".slnx") else {check.target}
             if check.kind == "build":
                 clean = not (base.top / "artifacts" / "obj").exists() and not any(next(p.parent.glob("obj/**/*.dll"), None) for p in inside)
-                code, output = run(check.folder, "build", [w for w in check.command if w != "-warnaserror"], prefix)
+                words = [w for w in check.command if w != "-warnaserror"] + ([] if clean else ["--no-incremental"])
+                code, output = run(check.folder, "build", words, prefix)  # old output would hide warnings
                 print(f"build: {'pass' if code == 0 else 'fail'}", flush=True)
                 if code != 0:
                     print(short(root, "start-build", output))
                     return 1
-                if clean:  # a build of old output does not show each warning
-                    base.record(relative(check.target, root), build=output)
+                base.record(relative(check.target, root), build=output)
             elif check.kind == "test":
-                runner = Runner(root, None, None, prefix)
+                runner = Runner(root, None, prefix)
                 with tempfile.TemporaryDirectory(prefix="checks-results-") as results:
                     options = runner.test_options(check, check.folder, results)
                     code, output = run(check.folder, "test", [*check.command, *options, "--no-build"], prefix, START_TEST_SECONDS)
@@ -313,7 +318,7 @@ def main(argv=None):
     parser.add_argument("--out", type=pathlib.Path, default=None, help="default: <root>/checks.md")
     parser.add_argument("--only", default="", help="comma-separated check names")
     parser.add_argument("--list", action="store_true")
-    parser.add_argument("--full", action="store_true", help="all tests and the full format check, for the end of an item")
+    parser.add_argument("--full", action="store_true", help="all tests, and all format rules for the changed files, for the end of an item")
     parser.add_argument("--start", action="store_true", help="before the first change: record the base and its old faults")
     parser.add_argument("--base", help="the commit to compare with, for example origin/main. Default: the script finds it")
     parser.add_argument("--solution", type=pathlib.Path, help="the solution to build, when the script cannot choose")
@@ -338,8 +343,9 @@ def main(argv=None):
         if changed is not None:
             hint = read_json(git_path(root, "checks-start.json")).get("solution")
             fallback = root / hint if hint and (root / hint).is_file() else None
-            changed = [p for p in changed if p != out and not ignored(p.name, SNAPSHOTS)]
-        dotnet, scope = dotnet_checks(root, base, changed, full, globs, tests_for, solution, fallback)
+            extra = leftovers(root)
+            changed = [p for p in changed if p != out and relative(p, top_of(root)) not in extra]
+        dotnet, scope, complete = dotnet_checks(root, base, changed, full, globs, tests_for, solution, fallback)
     except NoChoice as error:
         parser.error(str(error))
     checks = [*dotnet, *plan(root)]
@@ -372,11 +378,13 @@ def main(argv=None):
     passes = Passes(root)
     first = file_state(root, skip)
     with Base(root, base, prefix) if base else contextlib.nullcontext() as compare:
-        runner = Runner(root, compare, changed, prefix)
+        runner = Runner(root, compare, prefix, full)
         for check in checks:
             state = file_state(root, skip)
-            keys = [pass_key(state, place, check.name, check.command, globs, b) for b in ("", base)] if state is not None else []
-            earlier = next((passes.data[k] for k in keys if k in passes.data), None)
+            # A quick build compiles less, so its pass does not count for a full run.
+            kinds = [f"{'full' if full else 'quick'} {check.name}", f"full {check.name}", f"quick {check.name}"] if check.kind == "build" else [check.name]
+            keys = [pass_key(state, place, k, check.command, globs, b) for k in kinds for b in ("", base)] if state is not None else []
+            earlier = next((passes.data[k] for k in keys[:4 if len(kinds) > 1 else 2] if k in passes.data), None)
             if earlier is not None and not args.fresh:
                 results.append((*check[:2], "pass", "", None, earlier.get("note", "")))
                 print(f"{check.name}: pass (same files as an earlier pass)", flush=True)
@@ -398,12 +406,15 @@ def main(argv=None):
     if scope:
         print(f"Scope: {scope}")
     print(f"Wrote {out}")
+    failed = [r[0] for r in results if r[2] == "fail"]
+    # The last line gives the result, also when an agent reads only the end of the output.
+    print(f"RESULT: {'FAIL: ' + ', '.join(failed) if failed else 'pass' if results else 'no check applies'}", flush=True)
     receipts = Receipts(root)
-    if any(r[2] == "fail" for r in results):
+    if failed:
         if first is not None:
             receipts.drop(content_key(first))
         return 1
-    if not wanted and has_checks and place == "." and first is not None and file_state(root, skip) == first:
+    if not wanted and has_checks and complete and place == "." and first is not None and file_state(root, skip) == first:
         value = {"full": full or not base, "fresh": all(r[4] is not None for r in results), "base": base}
         old = receipts.data.get(content_key(first), {})
         if (value["full"], value["fresh"]) >= (old.get("full", False), old.get("fresh", False)):

@@ -156,6 +156,39 @@ class LandTests(unittest.TestCase):
         self.assertEqual(self.approve("refused")[0], 1)
         self.refused("no review")
 
+    def test_a_refusal_in_the_recorded_file_stops_the_push(self):
+        self.ready()
+        with self.review.open("a") as file:
+            file.write(f"Land: refused {self.run_git(self.root, 'rev-parse', 'HEAD')}\n")
+        self.refused("does not say approved any more")
+
+    def test_a_refusal_counts_also_with_an_open_change(self):
+        self.ready()
+        self.put("src/A/A.cs", "class Open;\n")
+        self.assertEqual(self.approve("refused")[0], 1)
+        self.run_git(self.root, "checkout", "-q", "--", ".")
+        self.refused("no review")
+
+    def test_a_refusal_of_an_earlier_commit_cancels_its_approval(self):
+        self.ready()
+        first = self.run_git(self.root, "rev-parse", "HEAD")
+        self.task("src/A/A.cs", "class Other;\n")
+        self.assertEqual(self.approve("refused", first)[0], 1)
+        self.run_git(self.root, "reset", "-q", "--hard", first)
+        self.refused("no review")
+
+    def test_another_approval_does_not_hide_a_refusal(self):
+        self.ready()
+        security, head = self.base / "security.md", self.run_git(self.root, "rev-parse", "HEAD")
+        security.write_text(f"Land: refused {head}\n")
+        self.assertEqual(self.land("reviewed", "--file", str(security))[0], 1)
+        code, output = self.approve()
+        self.assertEqual(code, 1)
+        self.assertIn("security.md refused these changes", output)
+        security.write_text(f"Land: refused {head}\nLand: approved {head}\n")
+        self.assertEqual(self.land("reviewed", "--file", str(self.review), "--file", str(security))[0], 0)
+        self.assertEqual(self.land("push")[0], 0)
+
     def test_a_conflict_in_an_open_log_is_not_hidden(self):
         self.put("docs/work/item/log.md", "start\n")
         self.commit("log")

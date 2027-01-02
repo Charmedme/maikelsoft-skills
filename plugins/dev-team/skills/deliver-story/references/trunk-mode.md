@@ -50,7 +50,7 @@ Read `Gate` in "## Code workflow":
 
 After the last task:
 
-1. Run `checks.py --fresh --base <the commit before the first task>` for the full suite, in a new worktree of the trunk. This also finds a file that nobody committed.
+1. Run `checks.py --fresh --base <the commit before the first task>` in a new worktree of the trunk. Set the Bash timeout to 600000. It runs all tests of the changed solutions. This also finds a file that nobody committed.
 2. Do the held-back tests, the mutation check, and the docs step of the flow. A change goes to the trunk as a new task.
 3. Commit the work folder, and run `land.py push` one more time. A commit with only work files needs no check and no review.
 4. Give the final report. Name the commits on the trunk. Say how to undo them: a new commit that reverts, and the steps for data. The report does not ask for a pull request.
