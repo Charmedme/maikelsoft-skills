@@ -10,7 +10,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - Trunk mode, for a project with `Flow: trunk` in `.claude/rules/delivery.md`. The plan splits the item into SMART tasks. Each task goes to the trunk after its checks and its review. `land.py` refuses a push without a passed check and a review of the same content. Without the setting, nothing changes.
 - `checks.py`: one command for the build, the tests, the format, and the locked tests.
-  - By default it is quick: it runs only the .NET test projects that the change can break. `--full` runs all tests, one time at the end.
+  - By default it is quick: it runs only the .NET test projects that the change can break. `--full` runs all tests, one time at the end, and one test project at a time.
   - It finds the base commit itself. It builds the nearest solution that holds the changed projects.
   - Only a new fault makes it fail. `--start` records the warnings and the failed tests from before the change.
   - A pass counts again for 24 hours when no file changed. `--fresh` runs all checks.

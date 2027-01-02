@@ -12,6 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _checks_helpers import PROJECT, TEST_PROJECT, ChecksCase, checks, checks_affected, reference  # noqa: E402
+import checks_dotnet  # noqa: E402
 import checks_run  # noqa: E402
 
 
@@ -202,14 +203,20 @@ class AffectedTests(ChecksCase):
     def test_the_full_run_checks_the_solution_and_the_format_of_the_changed_files(self):
         self.put("src/Mail/M.cs", "class M2;")
         self.assertEqual(self.main("--full", "--base", "HEAD")[1], [
-            "build Shop.slnx --nologo", "test Shop.slnx", "format Shop.slnx --no-restore --verify-no-changes --include src/Mail/M.cs"])
+            "build Shop.slnx --nologo", "test Shop.slnx -m:1", "format Shop.slnx --no-restore --verify-no-changes --include src/Mail/M.cs"])
 
     def test_testing_platform_uses_named_options(self):
         self.put("global.json", '{"test": {"runner": "Microsoft.Testing.Platform"}}')
         self.commit()
-        self.assertIn("test --solution Shop.slnx", self.main()[1])
+        self.assertIn("test --solution Shop.slnx --max-parallel-test-modules 1", self.main()[1])
         self.put("src/Mail/M.cs", "class M2;")
         self.assertIn("test --project tests/Mail.Tests/Mail.Tests.csproj", self.main("--base", "HEAD")[1])
+
+    def test_each_test_project_of_a_solution_gets_its_own_time(self):
+        runner = checks.Runner(self.root, None, ())
+        check = checks_dotnet.Check("test", [], "", "test", self.root / "Shop.slnx")
+        self.assertEqual(runner.limit(check), 3 * 1800)
+        self.assertEqual(runner.limit(check._replace(target=self.root / "tests/Mail.Tests/Mail.Tests.csproj")), 1800)
 
     def test_a_wrong_base_is_an_error(self):
         with self.assertRaises(SystemExit) as stop, contextlib.redirect_stderr(io.StringIO()):
@@ -243,7 +250,7 @@ class ReuseTests(ChecksCase):
         for _ in range(2):
             code, calls, output = self.main()
             self.assertEqual(code, 1)
-            self.assertIn("test Shop.slnx", calls)
+            self.assertIn("test Shop.slnx -m:1", calls)
             self.assertIn("broken", output)
             self.assertEqual(output.splitlines()[-1], "RESULT: FAIL: test")
 
@@ -306,7 +313,7 @@ class ReuseTests(ChecksCase):
     def test_another_command_or_a_file_that_changes_during_the_run(self):
         self.main()
         (self.root / "Shop.slnx").rename(self.root / "Other.slnx")
-        self.assertIn("test Other.slnx", self.main()[1])
+        self.assertIn("test Other.slnx -m:1", self.main()[1])
         state = checks.file_state(self.root, set())
         self.assertNotEqual(checks.pass_key(state, ".", "test", ["a"], []), checks.pass_key(state, ".", "test", ["b"], []))
         fake = self.base / "tools" / "dotnet"
@@ -316,7 +323,7 @@ class ReuseTests(ChecksCase):
         self.main("--only", "test")
         fake.write_text(good)
         self.put("src/Mail/M.cs", "class Before;")
-        self.assertEqual(self.main("--only", "test")[1], ["test Other.slnx"])
+        self.assertEqual(self.main("--only", "test")[1], ["test Other.slnx -m:1"])
 
     def test_the_index_of_the_person_does_not_change(self):
         self.put("src/Mail/New.cs", "class N;")
@@ -376,7 +383,7 @@ class LockAndQueueTests(ChecksCase):
         queue.write_text(f'#!/bin/sh\necho queued >> "{self.calls}"\n"$@"\n')
         self.put(".claude/rules/delivery.md", f"## Build\n- Run checks with: `sh {queue}`\n")
         code, calls, _ = self.main("--only", "test")
-        self.assertEqual((code, calls), (0, ["queued", "test Shop.slnx"]))
+        self.assertEqual((code, calls), (0, ["queued", "test Shop.slnx -m:1"]))
         (self.base / "fail-test").touch()
         self.assertEqual(self.main("--only", "test", "--fresh")[0], 1)
 

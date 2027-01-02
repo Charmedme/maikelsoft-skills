@@ -53,4 +53,6 @@ All have a fix. A test covers each fix, except for a path of Windows.
 
 ## Decision
 
+After the review, one more change: `--full` runs the test projects one by one, and the time limit counts for each test project. All at the same time, the databases and browsers of a large project used all the memory of a machine with 8 GB. We tried the options on 3 small real test projects, with VSTest and with Microsoft.Testing.Platform. Small and fast test projects take longer this way.
+
 The check only reports a new style warning (a StyleCop or IDE rule), when the project itself only warns about it. The owner chose this on 2027-01-02. On the story, 15 such warnings are in the new test files. Other new warnings still fail the check.

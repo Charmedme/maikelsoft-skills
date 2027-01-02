@@ -9,7 +9,7 @@ import shutil
 import tempfile
 
 from checks_base import execute, failed_tests
-from checks_dotnet import QUICK_FORMAT, home, members, relative, test_command
+from checks_dotnet import QUICK_FORMAT, home, is_test, members, relative, test_command
 
 TIMEOUT_SECONDS = {"build": 900, "test": 1800, "format": 600}
 DEFAULT_TIMEOUT = 900
@@ -59,6 +59,12 @@ class Runner:
         stems = [p.stem for p in check.projects]
         return bool(needed) and all(stems.count(p.stem) == 1 and re.search(rf"^\s*{re.escape(p.stem)} -> ", self.built, re.MULTILINE) for p in needed)
 
+    def limit(self, check):
+        """The time limit. A solution runs its test projects one by one, so each test project gets the time of one."""
+        solution = check.kind == "test" and check.target.suffix in (".sln", ".slnx")
+        count = sum(is_test(p) for p in members(check.target) if p.is_file()) if solution else 1
+        return time_limit(check.name, self.prefix) * max(count, 1)
+
     def run(self, check):
         """Return (status, text for the report, output)."""
         folder = check.folder or self.root
@@ -75,7 +81,7 @@ class Runner:
             extra = []
             if check.kind == "test":
                 extra = self.test_options(check, folder, results) + (["--no-build"] if self.is_built(check) else [])
-            code, output = run(folder, check.name, [*check.command, *extra], self.prefix)
+            code, output = run(folder, check.name, [*check.command, *extra], self.prefix, self.limit(check))
             if check.kind == "build":
                 self.built += output + "\n" if code == 0 else ""
                 self.broken = self.broken or code != 0

@@ -117,10 +117,11 @@ def testing_platform(folder):
 
 
 def test_command(folder, target):
-    name = relative(target, folder)
+    """One test project at a time. Each can start its own database and browser, and together they can use all the memory."""
+    name, solution = relative(target, folder), target.suffix in (".sln", ".slnx")
     if not testing_platform(folder):
-        return ["dotnet", "test", name]
-    return ["dotnet", "test", "--solution" if target.suffix in (".sln", ".slnx") else "--project", name]
+        return ["dotnet", "test", name, *(["-m:1"] if solution else [])]
+    return ["dotnet", "test", *(["--solution", name, "--max-parallel-test-modules", "1"] if solution else ["--project", name])]
 
 
 def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None, fallback=None):

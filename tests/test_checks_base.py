@@ -81,7 +81,7 @@ class OldFaults(BaseCase):
     def test_start_keeps_the_old_faults_and_the_next_run_passes(self):
         code, calls, output = self.main("--start")
         self.assertEqual(code, 0, output)
-        self.assertEqual(calls, ["build Shop.slnx --nologo", "test Shop.slnx --no-build"])
+        self.assertEqual(calls, ["build Shop.slnx --nologo", "test Shop.slnx -m:1 --no-build"])
         self.assertIn("1 tests fail before the change", output)
         self.put("src/Mail/M.cs", "class M2;")
         code, calls, output = self.main()
@@ -351,7 +351,7 @@ class Solutions(ChecksCase):
         self.commit()
         self.put("src/Mail/M.cs", "class M2;")
         calls = self.main("--base", "HEAD", "--full")[1]
-        self.assertIn("test src/App/App.sln", calls)
+        self.assertIn("test src/App/App.sln -m:1", calls)
         self.assertIn("test tests/More.Tests/More.Tests.csproj", calls)
 
     def test_a_project_outside_each_solution(self):
@@ -379,7 +379,7 @@ class Solutions(ChecksCase):
             self.main("--base", "HEAD", "--full")
         self.put("src/Mail/M.cs", "class M2;")
         code, calls, output = self.main("--base", "HEAD")
-        self.assertIn("test src/App/App.sln", calls)
+        self.assertIn("test src/App/App.sln -m:1", calls)
         self.assertIn("2 test projects in other solutions did not run", output)
         self.assertEqual(output.splitlines()[-1], "RESULT: pass, but not complete")
         self.assertEqual(self.receipts(), {})
@@ -392,7 +392,7 @@ class Solutions(ChecksCase):
         self.assertEqual(self.main("--base", "HEAD")[0], 0)
         with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
             self.main("--base", "HEAD", "--full")
-        self.assertIn("test src/Shop.slnx", self.main("--base", "HEAD", "--full", "--solution", "src/Shop.slnx")[1])
+        self.assertIn("test src/Shop.slnx -m:1", self.main("--base", "HEAD", "--full", "--solution", "src/Shop.slnx")[1])
 
     def test_a_target_without_tests_gets_no_test_check(self):
         self.put("tools/T/T.csproj", PROJECT.format(""))
@@ -423,7 +423,7 @@ class Solutions(ChecksCase):
         self.put("src/Core/A.cs", "class A2;")
         for mode in ((), ("--fresh",)):
             _, calls, output = self.main("--base", "HEAD", *mode)
-            self.assertTrue([c for c in calls if c.startswith("test src/Shop.slnx")], calls)
+            self.assertTrue([c for c in calls if c.startswith("test src/Shop.slnx -m:1")], calls)
             self.assertEqual(output.splitlines()[-1], "RESULT: pass")
         self.put("tests/Out.Specs/Out.Specs.csproj", PROJECT.format(""))  # in no solution
         output = self.main("--base", "HEAD", "--full")[2]
