@@ -177,6 +177,8 @@ def affected_tests(root, changed, globs, tests_for=()):
                 if {p.stem for p in named} != set(names):
                     return None, f"delivery.md names a test project for {glob} that does not exist"
                 found |= named
+        if not found and path.suffix.lower() == ".md":
+            continue  # a text outside each project: the full run at the end also covers a test that reads it
         if not found:
             return None, f"{shown} is outside each project"
         hit |= found

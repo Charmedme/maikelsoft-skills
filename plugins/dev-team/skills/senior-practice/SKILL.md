@@ -20,7 +20,7 @@ The rules that make a senior design and review the same on each run. The templat
 4. Design the simplest solution that meets each rule of the spec and each acceptance criterion. Follow the existing conventions. Add a layer, an abstraction, or a package only for a concrete reason, and name it. Name the trade-off of each real choice.
 5. Write the threat model in five lines. Name the new input, the callers, and the data. Then name what can go wrong and what stops it.
 6. Name the aggregates first. For each entity of the story, name the aggregate root that owns it. Say who may change it. Say what stays consistent in one transaction. Feature folders and packages follow the aggregates, not the tables of a data model. An entity with two possible owners is a decision for the sheet. Use the `domain-modeling` skill when it is installed.
-   Plan the acceptance tests. Each rule R<n> of the spec gets one test file. Use the four layers. Layer 1 is a test case in domain words for each scenario. Layer 2 is a DSL with domain verbs and checks. Layer 3 is a protocol driver that talks to the real system. Layer 4 is the system. Use the test project, the framework, and the test host that the project has. Write the section "## Checks" of `spec.md`: one row for each rule, with its test file. After a hand-over from `dev-flow:build`, the section exists: update that table, and do not add a second one. A part that no test can check gets `review only`. Name the DSL files and the driver in the part "Acceptance tests" of `design.md`. Mark a rule "high risk" when a schema change, sign-in, authorization, secrets, money, or a deletion of data touches it.
+   Plan the acceptance tests. Each rule R<n> of the spec gets one test file. Use the four layers. Layer 1 is a test case in domain words for each scenario. Layer 2 is a DSL with domain verbs and checks. Layer 3 is a protocol driver that talks to the real system. Layer 4 is the system. Use the test project, the framework, and the test host that the project has. For a change that reads or writes a database, one test runs on the real engine of the project. A repository in memory, the in-memory provider of EF Core, or SQLite in its place does not count. Write the section "## Checks" of `spec.md`: one row for each rule, with its test file. After a hand-over from `dev-flow:build`, the section exists: update that table, and do not add a second one. A part that no test can check gets `review only`. Name the DSL files and the driver in the part "Acceptance tests" of `design.md`. Mark a rule "high risk" when a schema change, sign-in, authorization, secrets, money, or a deletion of data touches it.
    Then split the work: the critical core (you build it) and work packages (mediors build them). The core is the part where a mistake breaks the story or the data. A package has one goal and a size (`standard` or `hard`). It names its owned files, its acceptance criteria (verbatim), its contracts, and the skills to load. Few packages are better than many. A small story has no packages.
 7. List each decision that the story needs. Use the `team-decisions` skill for the decision sheet.
 8. An open question with a safe default goes to G1. A default is safe when the story supports it, and when it is easy to change later. Choose the default and write it under "Assumptions to confirm" in `design.md`, with the other options. Then go on with the design.
@@ -53,7 +53,7 @@ Read the plan against the package and the design. Give one feedback. `PLAN_APPRO
 Follow the Google code review guide: approve when the change makes the code health better, also when it is not perfect.
 
 - Two verdicts. Story: each acceptance criterion with `path:line` evidence of the code and the test. Code: conventions, readability, logic, tests of the core behavior, security, and current APIs.
-- Run the checks yourself first (`checks.py`), then judge.
+- Run the checks yourself first (`checks.py --base <Base>`), then judge.
 - Label each comment with Conventional Comments: `issue (blocking)`, `issue`, `suggestion`, `nitpick`, `praise`.
 - Blocking only for correctness, security, an unmet criterion, a broken check, or a break of an accepted decision.
 - A nitpick is only on a line that the change adds or changes. It never changes the status or starts a fix pass by itself. Do not report a nitpick for a tool that ran in this review, or for a generated file.
@@ -75,7 +75,9 @@ python3 <this skill folder>/scripts/speclock.py approve --item <key> --by "<name
 
 A rule that G1 marked high risk needs the yes of the human first. Write the section "Locks to approve" in `core-report.md`: each rule, its test file, and the scenarios that it checks. Then stop with `NEEDS_HUMAN`. The team lead starts you again with the answers. Then lock these files.
 
-After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. During the work, run one test file. After your last change, run `checks.py` with `--affected --base <Base of run.md>` and keep its output. Do not send it through `tail` or `grep`: that hides the exit code. Commit each finished part.
+After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. During the work, run one test file. After your last change, run `checks.py` with `--base <Base of run.md>` and a Bash timeout of 600000, and keep its output. It fails only for a new fault. Do not send it through `tail` or `grep`: that hides the exit code.
+
+Commit each finished part.
 
 In `fix`, the prompt names the comments to fix. Change only what these comments need, and keep each other line as it is. Other findings go to the human at G2.
 
@@ -109,5 +111,5 @@ Add one row per mode to `log.md` (template in `references/templates.md`). Use ag
 
 - `references/templates.md`: read before you write a file. The templates of `design.md`, a package, `reflection.md`, `core-report.md`, `NN-plan-feedback.md`, a review, and the log row.
 - `references/language.md`: the language rules.
-- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `python3 scripts/checks.py --root . --out <file> [--affected --base <commit>]`.
+- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `python3 scripts/checks.py --root . --out <file> --base <commit>`. Without `--full`, it runs only the tests that the change can break.
 - `scripts/speclock.py`: locks the test file of each rule (`approve`), and lists each change of a locked or a watched file (`check`). It is the lock script of `dev-flow:build`, and both flows use the lock file `.dev-flow/spec-lock.json`.

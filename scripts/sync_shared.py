@@ -23,8 +23,8 @@ Each skill whose SKILL.md names one of these files also gets it (a .py file in s
     shared/riskcheck.py          shared/review-template.md shared/speclock.py
     shared/refine.md             shared/behaviour-spec.md  shared/mutate.py
     shared/heldback.py           shared/stackcheck.py      shared/stack-rules.md
-    shared/checks.py (with shared/checks_affected.py, which it imports)
-    shared/land.py (with checks.py, checks_affected.py, and riskcheck.py)
+    shared/checks.py (with the modules checks_*.py, which it imports)
+    shared/land.py (with checks.py, its modules, and riskcheck.py)
     shared/trunk-mode.md
 A SKILL.md names a file when the file name is in the text, with no letter, digit, "_", or "-"
 just before it. So "backlog-context.md" does not name "context.md".
@@ -64,7 +64,8 @@ NAMED_COPIES = [SHARED / name for name in (
     "refine.md", "behaviour-spec.md", "heldback.py", "stackcheck.py", "stack-rules.md",
     "checks.py", "land.py", "trunk-mode.md")]
 # A shared script that another shared script imports: it goes where that script goes.
-COMPANIONS = {"checks.py": ["checks_affected.py"], "land.py": ["checks.py", "checks_affected.py", "riskcheck.py"]}
+CHECKS = ["checks_affected.py", "checks_base.py", "checks_dotnet.py", "checks_run.py"]
+COMPANIONS = {"checks.py": CHECKS, "land.py": ["checks.py", *CHECKS, "riskcheck.py"]}
 # Shared folders for each skill that names the folder in its SKILL.md.
 NAMED_FOLDERS = [SHARED / "proto-shell"]
 BLOCK = re.compile(r"(<!-- BEGIN shared/workflow\.md -->\n).*?(<!-- END shared/workflow\.md -->)", re.DOTALL)

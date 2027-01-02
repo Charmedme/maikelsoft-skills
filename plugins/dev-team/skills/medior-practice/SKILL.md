@@ -14,7 +14,7 @@ The rules that make a medior plan and build the same on each run. The templates 
 2. Read the code that the package touches and the tests near it.
 3. Restate the goal in one sentence. Quote each acceptance criterion verbatim.
 4. List the files that you change or add. Each one is an owned file of the package, or it has a reason.
-5. List the tests, core critical behavior first. Each criterion has at least one test. Name each test as it will be in the code. A rule of the spec already has a locked test file (section "## Checks" of `spec.md`): your code makes it pass.
+5. List the tests, core critical behavior first. Each criterion has at least one test. Name each test as it will be in the code. For a change that reads or writes a database, one test runs on the real engine of the project. A repository in memory, the in-memory provider of EF Core, or SQLite in its place does not count. A rule of the spec already has a locked test file (section "## Checks" of `spec.md`): your code makes it pass.
 6. List the risks and the deviations from the design, each with the reason.
 7. Run the self-check. Write `packages/NN-plan.md` with `Status: PLAN_READY`.
 
@@ -26,7 +26,7 @@ A missing fact, a decision that `decisions.md` does not hold, or a needed packag
 2. Load the stack skill of each technology that you touch. Read its version gate first.
 3. Write the test of the core behavior first and see it fail. Then write the code.
 4. Keep the contracts of the package as they are. Follow `conventions.md` and the decisions. Never change, skip, or delete a locked test file, and never make a DSL check weaker. You can add methods to the DSL. When a locked test seems wrong, stop with `NEEDS_CONTEXT` and say why.
-5. During the work, run one test file. After your last change, run `python3 scripts/checks.py --root . --affected --base <Base of run.md> --out <run folder>/packages/NN-checks.md`. Fix each failed check and run them again. Do not send the output through `tail` or `grep`: that hides the exit code.
+5. During the work, run one test file. After your last change, run this command with a Bash timeout of 600000: `python3 scripts/checks.py --root . --base <Base of run.md> --out <run folder>/packages/NN-checks.md`. It fails only for a new fault. Fix each failed check and run them again. Do not send the output through `tail` or `grep`: that hides the exit code.
 6. Commit with a clear message. Write `packages/NN-report.md`.
 
 ## Fix (mode `fix`)
@@ -56,4 +56,4 @@ Add one row per mode to `log.md` (template in `references/templates.md`). Use ag
 
 - `references/templates.md`: read before you write a file. The templates of `NN-plan.md`, `NN-report.md`, and the log row.
 - `references/language.md`: the language rules.
-- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `--affected` runs only the tests that the change can break. The lead runs the full suite at the end.
+- `scripts/checks.py`: runs the build, test, format, and lint checks that apply, with only the tests that the change can break. The lead runs the full suite at the end.

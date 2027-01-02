@@ -1,0 +1,112 @@
+"""Run one check of checks.py, and compare a failure with the base commit.
+
+Python 3.12 or later, standard library only.
+"""
+import os
+import pathlib
+import re
+import shutil
+import tempfile
+
+from checks_base import execute, failed_tests
+from checks_dotnet import QUICK_FORMAT, members, relative, test_command, touched_projects
+
+TIMEOUT_SECONDS = {"build": 900, "test": 1800, "format": 600}
+DEFAULT_TIMEOUT = 900
+QUEUE_FACTOR = 3  # the wait in a queue counts in the time limit
+SHOWN = 20  # the new faults of one check in the report
+
+
+def time_limit(name, prefix=()):
+    return TIMEOUT_SECONDS.get(name.split("-")[0], DEFAULT_TIMEOUT) * (QUEUE_FACTOR if prefix else 1)
+
+
+def run(folder, name, command, prefix=(), limit=None):
+    """Run one check. Return (exit code, output). The exit code is None when the check did not end."""
+    limit = limit or time_limit(name, prefix)
+    if shutil.which(command[0]) is None and not (folder / command[0]).exists():
+        return None, f"{command[0]} is not installed, so this check did not run"
+    try:
+        code, output = execute([*prefix, *command], folder, limit)
+    except OSError as error:
+        return None, f"cannot start: {error}"
+    return code, output if code is not None else f"{output}\ntimeout after {limit} s".strip()
+
+
+class Runner:
+    """Runs the checks one by one, and compares a failure with the base commit."""
+
+    def __init__(self, root, base, changed, prefix):
+        self.root, self.base, self.changed, self.prefix = root, base, changed or [], prefix
+        self.built = ""  # the output of the builds of this run
+        self.broken = False  # a build of this run gave an error
+
+    def test_options(self, check, folder, results, tests=()):
+        """The options that a test command gets, and that the report does not show."""
+        if "--project" in check.command or "--solution" in check.command:
+            return []  # Microsoft.Testing.Platform: read the failures from the text
+        names = sorted({t.split("|")[1] for t in tests})
+        some = ["--filter", "|".join(f"FullyQualifiedName~{n}" for n in names)]
+        return ["--logger", "trx", "--results-directory", str(results), *(some if 0 < len(names) <= 50 else [])]
+
+    def is_built(self, check):
+        """True when a build of this run made each test project of this check."""
+        needed = members(check.target) & set(check.projects) if check.target.suffix in (".sln", ".slnx") else {check.target}
+        return bool(needed) and all(re.search(rf"^\s*{re.escape(p.stem)} -> ", self.built, re.MULTILINE) for p in needed)
+
+    def run(self, check):
+        """Return (status, text for the report, output)."""
+        folder = check.folder or self.root
+        if not check.kind:
+            code, output = run(folder, check.name, check.command, self.prefix)
+            return ("pass" if code == 0 else "fail"), "", output
+        if check.kind == "test" and self.broken:
+            return "fail", "", "not run, because the build failed"
+        if check.kind == "build" and self.base:
+            inside = members(check.target) if check.target.suffix in (".sln", ".slnx") else {check.target}
+            for project in touched_projects(self.changed, inside):
+                if project.is_file():
+                    os.utime(project)  # the compiler shows a warning only when it compiles the project again
+        with tempfile.TemporaryDirectory(prefix="checks-results-") as results:
+            extra = []
+            if check.kind == "test":
+                extra = self.test_options(check, folder, results) + (["--no-build"] if self.is_built(check) else [])
+            code, output = run(folder, check.name, [*check.command, *extra], self.prefix)
+            if check.kind == "build":
+                self.built += output + "\n" if code == 0 else ""
+                self.broken = self.broken or code != 0
+            if not self.base or code is None or (code == 0 and check.kind != "build"):
+                return ("pass" if code == 0 else "fail"), "", output
+            if check.kind == "test":
+                failed = failed_tests(output, pathlib.Path(results), self.base.top)
+                if failed is None:
+                    return "fail", "", output
+                new, old = self.base.tests(failed, check.projects, self.base_test(check), time_limit(check.name, self.prefix))
+                shown = [f"{t.split('|')[2]}: {text}" for t, text in new.items()]
+                return ("fail" if new else "pass"), note(shown, old, (), "failed test"), output
+        if code != 0 and check.kind == "build":
+            return "fail", "", output
+        if check.kind == "build":
+            groups = self.base.warnings(relative(check.target, self.root), output)
+        else:
+            quick = lambda files: [*QUICK_FORMAT, *files]  # noqa: E731
+            groups = self.base.format_faults(output, quick, time_limit("format", self.prefix))
+            if not any(groups):
+                return "fail", "", output
+        shown = [f"{f.file}({f.line}): {f.level} {f.code}: {f.text}" for f in groups[0]]
+        return ("fail" if groups[0] else "pass"), note(shown, *groups[1:], "warning" if check.kind == "build" else "fault"), output
+
+    def base_test(self, check):
+        def command(project, tests, results):
+            folder = self.base.folder() / (check.folder or self.root).relative_to(self.root)
+            words = test_command(folder, project)
+            return folder, words + self.test_options(check._replace(command=words), folder, results, tests)
+        return command
+
+
+def note(new, old, unclear, word):
+    """The lines of the report about new and old faults. The first line is for the table."""
+    parts = [f"{len(new)} new {word}(s)"] if new else []
+    parts += [f"{len(old)} old {word}(s), also on the base"] if old else []
+    parts += [f"{len(unclear)} {word}(s) on lines that did not change, not compared"] if unclear else []
+    return "\n".join(["; ".join(parts), *new[:SHOWN], *([f"... and {len(new) - SHOWN} more"] if len(new) > SHOWN else [])])

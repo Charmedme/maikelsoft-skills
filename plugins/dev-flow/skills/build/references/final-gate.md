@@ -17,7 +17,7 @@ The human gets one report and decides. Open findings stop the gate.
 
 **Testing**
 - Locked tests: <n> files, <n> tests, all pass. `speclock.py check`: 0 changes.
-- Full suite: <passed>/<total>. Failures before the change: <n>.
+- Full check (`checks.py --full`): <pass or fail>. Old failures, also on the base: <n>.
 - Held-back tests: <passed>/<total>, or "not for this size".
 - Mutation check: <n> survived, each with its answer or question.
 

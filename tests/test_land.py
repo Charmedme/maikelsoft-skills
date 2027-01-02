@@ -71,7 +71,7 @@ class LandTests(unittest.TestCase):
         return self.land("reviewed", "--file", str(self.review))
 
     def affected(self):
-        return self.check("--affected", "--base", "origin/main")
+        return self.check("--base", "origin/main")
 
     def land(self, *args):
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
@@ -328,14 +328,15 @@ class LandTests(unittest.TestCase):
         self.affected()
         self.approve()
         self.refused("a push deploys")
-        self.check()
+        self.check("--full", "--only", "build")
+        self.check("--full")
         self.refused("--fresh")
         self.check("--fresh")
         self.assertEqual(self.land("push")[0], 0)
 
     def test_a_full_run_stays_after_a_smaller_run(self):
         self.task("src/A/LoginController.cs", "class LoginController;\n")
-        self.check()
+        self.check("--full")
         self.affected()
         self.approve()
         self.assertEqual(self.land("push")[0], 0)
@@ -383,7 +384,7 @@ class LandTests(unittest.TestCase):
         self.affected()
         self.approve()
         self.refused("full checks are necessary (riskcheck.py")
-        self.assertEqual(self.check(), 0)
+        self.assertEqual(self.check("--full"), 0)
         self.assertEqual(self.land("push")[0], 0)
 
     def test_a_push_that_deploys_needs_the_full_checks(self):
@@ -391,14 +392,14 @@ class LandTests(unittest.TestCase):
         self.commit("settings")
         self.run_git(self.root, "push", "-q", "origin", "HEAD:main")
         self.task("src/B/B.cs", "class B3;\n")
-        self.check("--affected", "--base", "HEAD")
+        self.check("--base", "HEAD")
         self.approve()
         self.refused("a push deploys")
 
     def test_a_base_that_is_not_on_the_trunk_is_refused(self):
         self.task()
         self.task("src/B/B.cs", "class B2;\n")
-        self.check("--affected", "--base", "HEAD~1")
+        self.check("--base", "HEAD~1")
         self.approve()
         self.refused("not on the trunk")
 
@@ -427,7 +428,7 @@ class LandTests(unittest.TestCase):
         for name in ("All.slnx", "src/A/A.csproj", "src/B/B.csproj", "tests/A.Tests/A.Tests.csproj", "tests/B.Tests/B.Tests.csproj"):
             (self.root / name).unlink()
         self.commit()
-        self.check()
+        self.check("--full")
         self.approve()
         self.refused("no passed run", "--full")
 
@@ -437,7 +438,7 @@ class LandTests(unittest.TestCase):
         self.commit("settings")
         self.run_git(self.root, "push", "-q", "company", "HEAD:develop")
         self.task()
-        self.check("--affected", "--base", "company/develop")
+        self.check("--base", "company/develop")
         self.approve()
         before = self.trunk()
         self.assertEqual(self.land("push")[0], 0)

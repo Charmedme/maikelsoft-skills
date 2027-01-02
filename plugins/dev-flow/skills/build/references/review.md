@@ -19,7 +19,7 @@ Give each reviewer:
 - `review.md` with the findings of the earlier rounds and their status,
 - the WATCH lines of `speclock.py check`, so it checks that no DSL check got weaker,
 - `REVIEW.md` of the base (`git show "<base>:REVIEW.md"`), when it exists,
-- these questions: Does each change stay inside its rule? Does each part of `spec.md` have its code and its check? Does the change follow the project guide and the code around it? Is there input without a check, an error without a handler, data that a change can lose, or a query in a loop?
+- these questions: Does each change stay inside its rule? Does each part of `spec.md` have its code and its check? Does the change follow the project guide and the code around it? Is there input without a check, an error without a handler, data that a change can lose, or a query in a loop? Does a new query or a new constraint have a test on the real database engine, or a proof in `run.md`?
 
 Fix each blocking finding with a test first. Write each finding in `review.md`. Stop at the cap of the size, and give the options of `cycle.md`.
 

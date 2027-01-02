@@ -12,7 +12,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- `checks.py` moves to the shared files, and dev-flow uses it too. The senior and the mediors run it with `--affected`: only the .NET test projects that the change can break. G2 runs all checks with `--fresh`.
+- `checks.py` moves to the shared files, and dev-flow uses it too. By default it runs only the .NET test projects that the change can break. G2 runs all checks with `--fresh`.
+- `checks.py` fails only for a new fault. The lead runs `--start` one time before the work, and that records the old ones. It finds the nearest solution that holds the changed projects.
+- A change that reads or writes a database needs at least one test on the real database engine.
 - A pass of `checks.py` counts again for 24 hours when no file changed. The report shows the seconds of each check.
 - `checks.py` checks the locked tests. It uses `--solution` and `--project` when `global.json` selects Microsoft.Testing.Platform.
 - A project can name a queue command for the checks in `.claude/rules/delivery.md` ("Run checks with").

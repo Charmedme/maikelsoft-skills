@@ -10,6 +10,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "plugins" / "dev-team" / "shared"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "shared"))
 import checks  # noqa: E402
 import decisioncheck  # noqa: E402
 import runcheck  # noqa: E402
@@ -463,9 +464,11 @@ class Checks(unittest.TestCase):
             write(root / "src/Api/Api.csproj", "<Project />\n")
             write(root / "web/package.json", "{}")
             write(root / "package.json", json.dumps({"scripts": {"build": "ng build", "lint": "eslint ."}}))
-            names = [c[0] for c in checks.plan(root)]
-            self.assertEqual(names, ["build", "test", "format", "npm-build", "npm-lint"])
-            self.assertIn("Shop.slnx", checks.plan(root)[0][1])
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(checks.main(["--root", str(root), "--list"]), 0)
+            rows = [line.split("\t") for line in output.getvalue().splitlines() if "\t" in line]
+            self.assertEqual([r[0] for r in rows], ["build", "test", "format", "npm-build", "npm-lint"])
+            self.assertIn("Shop.slnx", rows[0][1])
 
     def test_no_tools_writes_a_skipped_row(self):
         with tempfile.TemporaryDirectory() as tmp:

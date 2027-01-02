@@ -13,8 +13,8 @@ commit must have the same changes as HEAD:
 
 "push" gets the newest trunk, and pushes when each rule is true:
     1. The section "## Code workflow" of .claude/rules/delivery.md on the trunk says "Flow: trunk".
-    2. checks.py passed for these files, on top of the newest trunk. With --affected, its base is on the trunk.
-    3. The full checks passed (no --affected) when one of these is true: --full, "Push deploys: yes", or a reason
+    2. checks.py passed for these files, on top of the newest trunk. The base that it compared with is on the trunk.
+    3. The full checks passed (--full) when one of these is true: --full, "Push deploys: yes", or a reason
        of riskcheck.py for a security review or a migration. A change of delivery.md also needs --fresh.
     4. A review of these changes is recorded. A rebase that does not change the diff keeps the review.
 Commits that change only docs/work/ need no check and no review.
@@ -36,10 +36,10 @@ import sys
 
 from checks import Receipts, content_key, file_state
 from checks_affected import git, ignored
+from checks_base import FACTS, settings, trunk_of
 
 # The logs and reports of the flows. All other files need the review, also the lock file of the tests.
 WORK_FILES = ["docs/work/**", ".dev-team/**"]
-FACTS = ".claude/rules/delivery.md"
 VERDICT = re.compile(r"^Land: (approved|refused) ([0-9a-f]{7,64})[ \t]*$", re.MULTILINE)
 MOVED = re.compile(r"fetch first|non-fast-forward|cannot lock ref|incorrect old value|stale info")
 FULL_REASONS = re.compile(r"^(raise: yes|reason: (migration|auth|anonymous|ci-workflow))", re.MULTILINE)
@@ -49,34 +49,11 @@ class Refused(Exception):
     """A rule is not true. The text tells what to do."""
 
 
-def settings(text):
-    """The lines "- Name: value" of the section "## Code workflow", with names in lower case."""
-    found = {}
-    section = re.search(r"^##[ \t]+Code workflow[ \t]*$(.*?)(?=^##[ \t]|\Z)", text, re.IGNORECASE | re.MULTILINE | re.DOTALL)
-    for line in (section.group(1).splitlines() if section else []):
-        name, separator, value = line.strip().lstrip("-* ").partition(":")
-        if separator:
-            found[name.strip().lower()] = value.strip().strip("`")
-    process = re.search(r"^##[ \t]+Process[ \t]*$(.*?)(?=^##[ \t]|\Z)", text, re.IGNORECASE | re.MULTILINE | re.DOTALL)
-    found["autonomous"] = bool(process and re.search(r"\bautonomous\b", process.group(1), re.IGNORECASE))
-    return found
-
-
 def must(root, *args):
     output = git(root, *args)
     if output is None:
         raise Refused(f"git {' '.join(args)} failed")
     return output.strip()
-
-
-def trunk_of(root, facts):
-    """Return (remote, trunk name, the remote branch as git names it)."""
-    remote = facts.get("remote") or "origin"
-    name = facts.get("trunk")
-    if not name:
-        head = git(root, "symbolic-ref", "--short", f"refs/remotes/{remote}/HEAD")
-        name = head.strip().split("/", 1)[1] if head else "main"
-    return remote, name, f"refs/remotes/{remote}/{name}"
 
 
 def require_clean(root):
@@ -178,7 +155,7 @@ def needs_full(root, facts, tip, ref, asked):
 
 def require_checks(root, facts, tip, ref, asked_full):
     """Refuse when checks.py did not pass for the files of HEAD, or ran too few tests."""
-    again = f"Run checks.py --affected --base {ref.removeprefix('refs/remotes/')}"
+    again = f"Run checks.py --base {ref.removeprefix('refs/remotes/')}"
     state = file_state(root, set())
     if state is None:
         raise Refused("git hides changes: a file with skip-worktree or assume-unchanged, an edit in a submodule, or "
@@ -188,10 +165,10 @@ def require_checks(root, facts, tip, ref, asked_full):
         raise Refused(f"no passed run of checks.py for these files. {again}")
     full = needs_full(root, facts, tip, ref, asked_full)
     if full and not receipt["full"]:
-        raise Refused(f"the full checks are necessary ({full}). Run checks.py without --affected")
+        raise Refused(f"the full checks are necessary ({full}). Run checks.py --full")
     if must(root, "diff", "--name-only", f"{tip}...HEAD", "--", f":/{FACTS}") and not (receipt["full"] and receipt["fresh"]):
-        raise Refused(f"the task changes {FACTS}, which can turn checks off. Run checks.py --fresh without --affected")
-    if not receipt["full"] and git(root, "merge-base", "--is-ancestor", receipt["base"], tip) is None:
+        raise Refused(f"the task changes {FACTS}, which can turn checks off. Run checks.py --fresh")
+    if receipt["base"] and git(root, "merge-base", "--is-ancestor", receipt["base"], tip) is None:
         raise Refused(f"the checks compared with a commit that is not on the trunk. {again}")
 
 

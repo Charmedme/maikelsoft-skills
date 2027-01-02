@@ -7,77 +7,12 @@ import os
 import pathlib
 import subprocess
 import sys
-import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "shared"))
-import checks  # noqa: E402
-
-TEST_PROJECT = '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="MSTest" />{}</ItemGroup></Project>'
-PROJECT = '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>{}</ItemGroup></Project>'
-
-
-def reference(path):
-    return f'<ProjectReference Include="{path}" />'
-
-
-@unittest.skipIf(os.name == "nt", "the fake dotnet is a shell script")
-class ChecksCase(unittest.TestCase):
-    """A repository Core <- Shop <- Shop.Tests, Core <- Core.Tests, and a separate Mail <- Mail.Tests."""
-
-    def setUp(self):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        base = pathlib.Path(folder.name).resolve()
-        self.root, self.calls = base / "repo", base / "calls.txt"
-        self.root.mkdir()
-        tools = base / "tools"
-        tools.mkdir()
-        fake = tools / "dotnet"
-        fake.write_text(f'#!/bin/sh\necho "$@" >> "{self.calls}"\n[ -e "{base}/fail-$1" ] && echo broken && exit 1\nexit 0\n')
-        fake.chmod(0o755)
-        self.base = base
-        environment = mock.patch.dict(os.environ, {"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"})
-        environment.start()
-        self.addCleanup(environment.stop)
-        self.put("Shop.slnx", "<Solution />")
-        self.put("src/Core/Core.csproj", PROJECT.format(""))
-        self.put("src/Core/A.cs", "class A;")
-        self.put("src/Shop/Shop.csproj", PROJECT.format(reference(r"..\Core\Core.csproj")))
-        self.put("src/Shop/B.cs", "class B;")
-        self.put("src/Mail/Mail.csproj", PROJECT.format(""))
-        self.put("src/Mail/M.cs", "class M;")
-        self.put("tests/Core.Tests/Core.Tests.csproj", TEST_PROJECT.format(reference("../../src/Core/Core.csproj")))
-        self.put("tests/Shop.Tests/Shop.Tests.csproj", TEST_PROJECT.format(reference("../../src/Shop/Shop.csproj")))
-        self.put("tests/Mail.Tests/Mail.Tests.csproj", TEST_PROJECT.format(reference("../../src/Mail/Mail.csproj")))
-        self.put("README.md", "x")
-        self.git("init", "-q")
-        self.commit()
-
-    def put(self, name, text):
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-
-    def git(self, *args):
-        subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.com",
-                        "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
-
-    def commit(self):
-        self.git("add", "-A")
-        self.git("commit", "-qm", "x")
-
-    def affected(self):
-        _, globs, tests_for = checks.build_facts(self.root)
-        tests, reason = checks.affected_tests(self.root, checks.changed_files(self.root, "HEAD"), globs, tests_for)
-        return (None if tests is None else [p.stem for p in tests]), reason
-
-    def main(self, *args):
-        self.calls.write_text("")
-        with contextlib.redirect_stdout(io.StringIO()) as output:
-            code = checks.main(["--root", str(self.root), "--out", str(self.root / "checks.md"), *args])
-        return code, self.calls.read_text().splitlines(), output.getvalue()
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _checks_helpers import PROJECT, TEST_PROJECT, ChecksCase, checks, checks_affected, reference  # noqa: E402
+import checks_run  # noqa: E402
 
 
 class AffectedTests(ChecksCase):
@@ -110,7 +45,7 @@ class AffectedTests(ChecksCase):
         self.assertEqual(self.affected()[0], ["Mail.Tests"])
 
     def test_unsure_cases_run_all_tests(self):
-        for name in ("Directory.Build.props", "src/Directory.Packages.props", "global.json", "README.md", "seed/data.json"):
+        for name in ("Directory.Build.props", "src/Directory.Packages.props", "global.json", "seed/data.json"):
             with self.subTest(name):
                 self.put(name, "changed")
                 self.assertIsNone(self.affected()[0])
@@ -245,7 +180,7 @@ class AffectedTests(ChecksCase):
         self.commit()
         self.put("src/Mail/M.cs", "class M2;")
         changed = checks.changed_files(self.root / "src", "HEAD")
-        self.assertIsNone(checks.affected_tests(self.root / "src", changed, [])[0])
+        self.assertIsNone(checks_affected.affected_tests(self.root / "src", changed, [])[0])
 
     def test_an_sdk_element_and_a_new_project_count(self):
         self.put("tests/New/New.csproj", '<Project><Sdk Name="MSTest.Sdk" /><ItemGroup>'
@@ -254,28 +189,31 @@ class AffectedTests(ChecksCase):
         self.assertEqual(self.affected()[0], ["Mail.Tests", "New"])
 
     def test_a_folder_as_a_change_runs_all_tests(self):
-        self.assertIsNone(checks.affected_tests(self.root, [self.root / "src/Mail"], [])[0])
+        self.assertIsNone(checks_affected.affected_tests(self.root, [self.root / "src/Mail"], [])[0])
 
     def test_the_command_runs_only_the_affected_tests(self):
         self.put("src/Mail/M.cs", "class M2;")
-        code, calls, _ = self.main("--affected", "--base", "HEAD")
+        code, calls, _ = self.main("--base", "HEAD")
         self.assertEqual(code, 0)
-        self.assertEqual(calls, ["build Shop.slnx -warnaserror --nologo", "test tests/Mail.Tests/Mail.Tests.csproj",
-                                 "format Shop.slnx --verify-no-changes --include src/Mail/M.cs"])
+        self.assertEqual(calls, ["build Shop.slnx --nologo", "test tests/Mail.Tests/Mail.Tests.csproj",
+                                 "format whitespace . --folder --verify-no-changes --include src/Mail/M.cs"])
+
+    def test_the_full_run_checks_the_solution_and_the_format_of_the_changed_files(self):
+        self.put("src/Mail/M.cs", "class M2;")
+        self.assertEqual(self.main("--full", "--base", "HEAD")[1], [
+            "build Shop.slnx --nologo", "test Shop.slnx", "format Shop.slnx --no-restore --verify-no-changes --include src/Mail/M.cs"])
 
     def test_testing_platform_uses_named_options(self):
         self.put("global.json", '{"test": {"runner": "Microsoft.Testing.Platform"}}')
         self.commit()
         self.assertIn("test --solution Shop.slnx", self.main()[1])
         self.put("src/Mail/M.cs", "class M2;")
-        self.assertIn("test --project tests/Mail.Tests/Mail.Tests.csproj", self.main("--affected", "--base", "HEAD")[1])
+        self.assertIn("test --project tests/Mail.Tests/Mail.Tests.csproj", self.main("--base", "HEAD")[1])
 
     def test_a_wrong_base_is_an_error(self):
         with self.assertRaises(SystemExit) as stop, contextlib.redirect_stderr(io.StringIO()):
-            self.main("--affected", "--base", "no-such-commit")
+            self.main("--base", "no-such-commit")
         self.assertEqual(stop.exception.code, 2)
-        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-            self.main("--affected")
 
 
 class ReuseTests(ChecksCase):
@@ -319,8 +257,6 @@ class ReuseTests(ChecksCase):
         self.assertEqual(self.main()[1], ["tool run x"])
 
     def test_a_pass_of_another_folder_does_not_count(self):
-        for name in ("a", "b"):
-            self.put(f"{name}/{name}.csproj", PROJECT.format(""))
         self.put("a/x.csproj", PROJECT.format(""))
         self.put("b/x.csproj", PROJECT.format(""))
         self.commit()
@@ -328,7 +264,7 @@ class ReuseTests(ChecksCase):
             checks.main(["--root", str(self.root / "a"), "--only", "test", "--out", str(self.base / "a.md")])
             self.calls.write_text("")
             checks.main(["--root", str(self.root / "b"), "--only", "test", "--out", str(self.base / "b.md")])
-        self.assertEqual(self.calls.read_text().splitlines(), ["test"])
+        self.assertRegex(self.calls.read_text(), r"\Atest x\.csproj [^\n]*\n\Z")
 
     def test_edits_in_a_submodule_are_not_reused(self):
         other = self.base / "other"
@@ -410,7 +346,7 @@ class LockAndQueueTests(ChecksCase):
         self.assertEqual(self.main("--only", "test")[0], 0)
 
     def test_the_time_limit_is_longer_with_a_queue(self):
-        with mock.patch.object(checks.subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)):
+        with mock.patch.object(checks_run, "execute", return_value=(None, "")):
             self.assertIn("timeout after 1800 s", checks.run(self.root, "test-Mail.Tests", ["dotnet"])[1])
             self.assertIn("timeout after 5400 s", checks.run(self.root, "test", ["dotnet"], ["sh"])[1])
 

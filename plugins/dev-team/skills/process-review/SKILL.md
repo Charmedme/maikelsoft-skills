@@ -42,7 +42,7 @@ Write a row to `log.md` for each step. Your own rows use the status `DONE`, unle
 
 ```sh
 python3 scripts/riskcheck.py --root . --base <Base> --out <file> [--since <file>]   # the risk check
-python3 scripts/checks.py --root . --out <work folder>/follow-ups/NN-checks.md
+python3 scripts/checks.py --root . --full --base <Base> --out <work folder>/follow-ups/NN-checks.md   # Bash timeout 600000
 python3 scripts/runcheck.py <work folder>
 python3 scripts/decisioncheck.py --root . --changed <compare point> --rules <dev-stack skill folders>/*/rules.json
 ```

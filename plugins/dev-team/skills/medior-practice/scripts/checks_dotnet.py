@@ -1,0 +1,165 @@
+"""Plan the .NET checks of a change: the solution, the test projects, and the files. checks.py uses this module.
+
+The solution is the one that holds the changed projects. When more than one does, the nearest one wins.
+Python 3.12 or later, standard library only.
+"""
+import collections
+import fnmatch
+import os
+import pathlib
+import re
+
+from checks_affected import SHARED_BUILD, affected_tests, ignored
+
+SKIP_DIRS = {".git", "bin", "obj", "node_modules", "dist", ".angular", "TestResults", "coverage"}
+PROJECT_FILES = ["*.csproj", "*.fsproj", "*.vbproj"]
+QUICK_FORMAT = ["dotnet", "format", "whitespace", ".", "--folder", "--verify-no-changes", "--include"]
+# kind: build, test, or format for a check that is compared with the base commit, else empty.
+# target: the solution or the project. projects: the test projects that a test check can run.
+# folder: the folder of the command. None: the root folder.
+Check = collections.namedtuple("Check", "name command reason kind target projects folder", defaults=("", None, (), None))
+
+
+class NoChoice(Exception):
+    """There is more than one solution, and nothing says which one to use."""
+
+
+def find(root, patterns, max_depth=4):
+    """Return the files below root that match one of the glob patterns, skipping build folders."""
+    hits = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel = pathlib.Path(dirpath).relative_to(root)
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+        if len(rel.parts) >= max_depth:
+            dirnames[:] = []
+        for name in filenames:
+            if any(pathlib.PurePath(name).match(p) for p in patterns):
+                hits.append(pathlib.Path(dirpath) / name)
+    return sorted(hits)
+
+
+def members(solution):
+    """The projects in a .sln or .slnx file."""
+    text = solution.read_text(encoding="utf-8-sig", errors="ignore")
+    pattern = r'<Project\b[^>]*?\bPath="([^"]+)"' if solution.suffix == ".slnx" else r'^Project\("[^"]*"\)\s*=\s*"[^"]*",\s*"([^"]+proj)"'
+    return {pathlib.Path(os.path.normpath(solution.parent / name.replace("\\", "/"))) for name in re.findall(pattern, text, re.MULTILINE)}
+
+
+def touched_projects(changed, projects):
+    """The projects that hold a changed file. A shared build file touches each project below its folder."""
+    found = set()
+    for path in changed:
+        above = [p for p in projects if path.is_relative_to(p.parent)]
+        if above:
+            nearest = max(len(p.parent.parts) for p in above)
+            found |= {p for p in above if len(p.parent.parts) == nearest}
+        elif any(fnmatch.fnmatch(path.name.lower(), g.lower()) for g in SHARED_BUILD):
+            found |= {p for p in projects if p.is_relative_to(path.parent)}
+    return found
+
+
+def choose(root, solutions, projects, touched, chosen=None):
+    """The solutions to check. A changed project that is in no solution is checked by itself."""
+    if chosen:
+        return [chosen]
+    if len(solutions) == 1:
+        return solutions
+    if touched:
+        content, rest, result = {s: members(s) for s in solutions}, set(touched), []
+        while rest:
+            def rank(solution):
+                hit = content[solution] & rest
+                near = min((len(pathlib.Path(os.path.commonpath([solution.parent, p.parent])).parts) for p in hit), default=0)
+                return len(hit), all(p.is_relative_to(solution.parent) for p in hit), near, -len(content[solution]), str(solution)
+            best = max(solutions, key=rank, default=None)
+            if best is None or not content[best] & rest:
+                return result + sorted(rest)
+            result.append(best)
+            rest -= content[best]
+        return result
+    top = [s for s in solutions if s.parent == root]
+    if len(top) == 1:
+        return top
+    if solutions:
+        raise NoChoice("there is more than one solution. Add --solution with one of these: "
+                       + ", ".join(s.relative_to(root).as_posix() for s in solutions))
+    return projects
+
+
+def home(root, target):
+    """The folder to start dotnet in: the nearest one with a global.json, because that file selects the SDK."""
+    for folder in target.parents:
+        if folder == root or (folder / "global.json").is_file():
+            return folder
+    return root
+
+
+def relative(path, folder):
+    return os.path.relpath(path, folder).replace(os.sep, "/")
+
+
+def testing_platform(folder):
+    """True when global.json selects Microsoft.Testing.Platform: dotnet test then needs --project or --solution."""
+    for place in (folder, *folder.parents):
+        path = place / "global.json"
+        if path.is_file():
+            return bool(re.search(r'"runner"\s*:\s*"Microsoft\.Testing\.Platform"', path.read_text(encoding="utf-8-sig", errors="ignore")))
+    return False
+
+
+def test_command(folder, target):
+    name = relative(target, folder)
+    if not testing_platform(folder):
+        return ["dotnet", "test", name]
+    return ["dotnet", "test", "--solution" if target.suffix in (".sln", ".slnx") else "--project", name]
+
+
+def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None, fallback=None):
+    """Return (checks, scope). changed: the changed files, or None when the base commit is not known."""
+    solutions, projects = find(root, ["*.sln", "*.slnx"], 6), find(root, PROJECT_FILES, 8)
+    if not solutions and not projects:
+        return [], ""
+    relevant = [p for p in changed or [] if not (p.is_relative_to(root) and ignored(p.relative_to(root).as_posix(), globs))]
+    touched = touched_projects(relevant, projects)
+    if base:
+        tests, reason = affected_tests(root, changed, globs, tests_for)
+    else:
+        tests, reason = None, "no base commit is known. Give --base <commit>"
+    if tests == [] and not touched and not full:
+        return [], reason
+    try:
+        targets = choose(root, solutions, projects, touched, chosen or (fallback if len(solutions) > 1 and not touched else None))
+    except NoChoice:
+        if not base:
+            raise
+        return [], "no .NET check: no changed file is in a .NET project. Add --solution to check a solution"
+    inside = {t: members(t) if t.suffix in (".sln", ".slnx") else {t} for t in targets}
+    sources = [p for p in relevant if p.suffix == ".cs" and p.is_file() and p.is_relative_to(root)]
+    checks = []
+
+    def add(kind, target, command, reason, among=None):
+        """command(folder) gives the command for that folder."""
+        folder = home(root, target)
+        name = kind if len(targets) == 1 and target in targets and among is None else f"{kind}-{target.stem}"
+        checks.append(Check(name, command(folder), reason, kind, target, among or projects, folder))
+
+    for target in targets:
+        add("build", target, lambda f: ["dotnet", "build", relative(target, f), "--nologo", *([] if base else ["-warnaserror"])], ".NET project")
+    if full or tests is None:
+        outside = [p for p in tests or [] if len(solutions) != 1 and not any(p in group for group in inside.values())]
+        for target in [*targets, *outside]:
+            add("test", target, lambda f: test_command(f, target), ".NET project")
+    else:
+        for project in tests:
+            add("test", project, lambda f: test_command(f, project), "affected", [project])
+    if not base:
+        for target in targets:
+            add("format", target, lambda f: ["dotnet", "format", relative(target, f), "--verify-no-changes"], ".NET project")
+    elif sources and full:
+        for target in targets:
+            add("format", target, lambda f: ["dotnet", "format", relative(target, f), "--no-restore", "--verify-no-changes",
+                                             "--include", *(relative(p, f) for p in sources)], "changed files")
+    elif sources:
+        checks.append(Check("format", [*QUICK_FORMAT, *(relative(p, root) for p in sources)], "changed files", "format"))
+    scope = reason if tests is not None else f"all tests: {reason}"
+    return checks, f"the full suite. Affected: {scope}" if full and base else scope

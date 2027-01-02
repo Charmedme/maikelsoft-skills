@@ -32,6 +32,8 @@ Each step adds a row to `log.md` (agent `main` for your own steps). Before each 
 
    For a new run, add the team body of `run.md` below the header, from the template. After a hand-over, replace the body of the solo run with the team body, so that `run.md` has one `#` heading. Keep the PO decisions of the solo body in a section "## PO decisions". Create the branch with the branch rules of the project guide, else `feat/<item>` (a bug: `fix/<item>`), from the current commit. Write the branch and the base commit in `run.md`.
 
+   Then run `checks.py --root . --start --solution <the solution of the app>` one time, with a Bash timeout of 600000. It records the old faults. The checks of each agent then report only new ones.
+
    Write the path of the work folder to `.dev-team/active-run`, and add `.dev-team/` to the file that `git rev-parse --git-path info/exclude` names. When the work folder is in another branch or worktree, stop. Ask the human to bring it over. Commit the work folder on the branch at G1 and at G2, so that it moves with the branch.
 2. **Spec.** After a hand-over, `spec.md` exists. Load the `dev-team:story-intake` skill with the Skill tool, and do its steps. After a hand-over, it adds the item section to `spec.md`. Else it reads the ticket and writes `spec.md` with `specsync.py copy`. A spec in draft stops the run. A story or a bug without a Behaviour spec also stops the run. The refine pass of `dev-flow:build` comes first (`Next: /build <item>`). A chore or a task needs no Behaviour spec. When the item links a UX design (a "Design:" line), copy `ux-design.md` and the mockups into the work folder. A mock-up (a `Mock-up:` line in `spec.md`) is a design source too. An item with UI work and neither a design nor a mock-up is a product question (`references/po-questions.md`).
 3. **Design.** Start `dev-team:senior` with `mode: design` and the work folder. The senior writes `design.md` and the packages. It also writes the section "## Checks" of `spec.md`: one test file for each rule. After a hand-over, the section exists, and the senior updates it. On `NEEDS_HUMAN`, sort the questions of `design.md` with the rule of `references/po-questions.md`. Send the product questions to the product owner as that file says. Ask the human the technical questions in one message. Write the answers into `design.md` (section Answers). Then start the senior again with `mode: design`. A design part that waits for the PO stays open: G1 shows it.
@@ -62,7 +64,7 @@ These commands run the risk check and the three checks:
 
 ```sh
 python3 scripts/riskcheck.py --root . --base <Base> --out <file> [--since <file>]   # the risk check, not one of the three
-python3 scripts/checks.py --root . --fresh --out <work folder>/g2-checks.md
+python3 scripts/checks.py --root . --fresh --base <Base> --out <work folder>/g2-checks.md   # Bash timeout 600000
 python3 scripts/runcheck.py <work folder>
 python3 scripts/decisioncheck.py --root . --changed <compare point> --rules <dev-stack skill folders>/*/rules.json
 ```

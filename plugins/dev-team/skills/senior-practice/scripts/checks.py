@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Find the build, test, format, and lint tools of a repository, run them, and write one checks file.
+"""Check a change: the build, the tests, the format, and the locked tests. Write one checks file.
 
-    python3 checks.py                         # the current folder, write checks.md
-    python3 checks.py --root <repo> --out <file>
-    python3 checks.py --only build,test       # run some checks only
-    python3 checks.py --list                  # show the checks that apply, run nothing
-    python3 checks.py --affected --base <ref> # only the test projects that the change since <ref> can break
-    python3 checks.py --fresh                 # do not count an earlier pass again
+    python3 checks.py --root . --out <file>          # quick: what the change can break. Use it during the work
+    python3 checks.py --root . --out <file> --full   # all tests and the full format check. Use it at the end
+    python3 checks.py --root . --start               # one time, before the first change: the base and its old faults
+    python3 checks.py --list                         # show the checks that apply, run nothing
+
+Other options: --base <ref> (the commit to compare with), --solution <file> (when the script cannot choose), --only
+build,test (some checks only), and --fresh (--full, and no earlier pass counts). Set the timeout of the Bash tool to
+600000: the first build of a large solution takes more than 2 minutes.
 
 Checks (each runs only when the repository has the tool):
     locks    the locked test files of .dev-flow/spec-lock.json did not change
-    build    dotnet build -warnaserror (a .sln, .slnx, or .csproj file)
-    test     dotnet test
-    format   dotnet format --verify-no-changes
+    build    dotnet build of the nearest solution that holds the changed projects
+    test     dotnet test, quick: the test projects that the change can break
+    format   dotnet format of the changed files, quick: white space only
     npm      npm run build, npm test, npm run lint (scripts in package.json that exist)
     tsc      npx tsc --noEmit (a tsconfig.json file)
     docker   hadolint (a Dockerfile, when hadolint is installed)
@@ -23,10 +25,13 @@ Checks (each runs only when the repository has the tool):
              analyzer. Without the section, the output file says that the parity with the pipeline
              is not known.
 
---affected follows the project references of .NET from each changed file (also uncommitted and new
-files) to the test projects. It runs all tests when it cannot be sure: a changed file outside each
-project, a shared build file, a submodule, or a reference with a variable. The format check reads the changed C#
-files only. The other checks do not change. The full suite must still run at the end of an item.
+The base is the newest one of these: the commit where the branch left the trunk, and the commit of --start. Only a new
+fault makes a check fail: a warning, a failed test, or a format fault that the base does not have (checks_base.py).
+The report counts the old ones. Without a base, all checks run and each fault counts. An error of the build always counts.
+
+The quick tests follow the project references of .NET from each changed file (also uncommitted and new files). They are
+all tests when the script cannot be sure: a changed file outside each project, a shared build file, a submodule, or a
+reference with a variable. The full run must still come at the end of an item.
 
 A pass counts again when the files and the command are the same as in that pass, for 24 hours. A
 failure never counts again. A file that git ignores is not part of the comparison. The passes are in
@@ -47,6 +52,7 @@ command such as tail: then the shell gives the exit code of that command.
 Python 3.12 or later, standard library only.
 """
 import argparse
+import contextlib
 import datetime
 import hashlib
 import json
@@ -55,46 +61,22 @@ import pathlib
 import re
 import shlex
 import shutil
-import subprocess
+import signal
 import sys
 import tempfile
 import time
 
-from checks_affected import affected_tests, changed_files, git, ignored
+from checks_affected import changed_files, git, ignored
+from checks_base import Base, failed_tests, find_base, git_path, read_json, record_start, write_json
+from checks_dotnet import PROJECT_FILES, Check, NoChoice, dotnet_checks, find, members, relative
+from checks_run import Runner, run
 
-SKIP_DIRS = {".git", "bin", "obj", "node_modules", "dist", ".angular", "TestResults", "coverage"}
 TAIL_LINES = 15
-TIMEOUT_SECONDS = {"build": 900, "test": 1800, "format": 600}
-DEFAULT_TIMEOUT = 900
-QUEUE_FACTOR = 3  # the wait in a queue counts in the time limit
+START_TEST_SECONDS = 120  # --start runs the suite only when it is this quick
 PASS_HOURS = 24
 # Work files of the flows. No build and no test reads them.
 NO_TEST_READS = ["docs/work/**", ".dev-team/**", ".dev-flow/**", "docs/dev-team/**"]
-
-
-def find(root, patterns, max_depth=4):
-    """Return the files below root that match one of the glob patterns, skipping build folders."""
-    hits = []
-    for dirpath, dirnames, filenames in os.walk(root):
-        rel = pathlib.Path(dirpath).relative_to(root)
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
-        if len(rel.parts) >= max_depth:
-            dirnames[:] = []
-        for name in filenames:
-            if any(pathlib.PurePath(name).match(p) for p in patterns):
-                hits.append(pathlib.Path(dirpath) / name)
-    return sorted(hits)
-
-
-def dotnet_target(root):
-    """Return the solution or project file to build, or None. One solution at the top wins."""
-    top = sorted(list(root.glob("*.slnx")) + list(root.glob("*.sln")))
-    if len(top) == 1:
-        return top[0]
-    if top:
-        return None  # more than one solution: let the human choose
-    projects = find(root, ["*.csproj"])
-    return projects[0] if len(projects) == 1 else None
+SNAPSHOTS = ["*.received.*"]  # a failed snapshot test writes these files
 
 
 CI_SECTION = re.compile(r"^##[ \t]+CI checks[ \t]*$(.*?)(?=^##[ \t]|\Z)", re.IGNORECASE | re.MULTILINE | re.DOTALL)
@@ -130,44 +112,6 @@ def build_facts(root):
             elif source and quoted:
                 tests_for.append((source.group(1), quoted))
     return prefix, globs, tests_for
-
-
-def testing_platform(root):
-    """True when global.json selects Microsoft.Testing.Platform: dotnet test then needs --project or --solution."""
-    path = root / "global.json"
-    if not path.is_file():
-        return False
-    return bool(re.search(r'"runner"\s*:\s*"Microsoft\.Testing\.Platform"', path.read_text(encoding="utf-8-sig", errors="ignore")))
-
-
-def test_command(root, target):
-    if target is None:
-        return ["dotnet", "test"]
-    name = str(target.relative_to(root))
-    if not testing_platform(root):
-        return ["dotnet", "test", name]
-    return ["dotnet", "test", "--solution" if target.suffix in (".sln", ".slnx") else "--project", name]
-
-
-def narrow(root, checks, base, globs, tests_for=(), out=None):
-    """Replace the .NET test and format checks by checks of the change. Return (checks, reason)."""
-    changed = changed_files(root, base)
-    if changed is None:
-        print(f"checks.py: git cannot compare with the base {base!r}", file=sys.stderr)
-        raise SystemExit(2)
-    changed = [p for p in changed if p != out]  # the report of an earlier run
-    tests, reason = affected_tests(root, changed, globs, tests_for)
-    result = []
-    for name, command, why in checks:
-        if name == "test" and tests is not None:
-            result += [(f"test-{p.stem}", test_command(root, p), "affected") for p in tests]
-        elif name == "format" and tests is not None:
-            sources = [p.relative_to(root).as_posix() for p in changed if p.suffix == ".cs" and p.is_file() and p.is_relative_to(root)]
-            if sources:
-                result.append((name, [*command, "--include", *sources], "changed files"))
-        else:
-            result.append((name, command, why))
-    return result, reason if tests is not None else f"all tests: {reason}"
 
 
 def lock_changes(root):
@@ -213,13 +157,15 @@ def file_state(root, skip):
         return None  # a separate repository in this folder: git does not list its files
     if re.search(r"^[12u] \S+ S.(M.|.U)", modules, re.MULTILINE):
         return None  # edits inside a submodule are not in the list
-    return [row for row in listing.split("\0") if row and row.split("\t", 1)[1] not in skip]
+    rows = [row for row in listing.split("\0") if row and row.split("\t", 1)[1] not in skip]
+    return [row for row in rows if not ignored(row.split("\t", 1)[1], SNAPSHOTS)]
 
 
-def pass_key(state, place, name, command, globs):
-    """The fingerprint of one check. A command of the project can read each file, so it gets the full list."""
+def pass_key(state, place, name, command, globs, base=""):
+    """The fingerprint of one check. A command of the project can read each file, so it gets the full list.
+    A pass with old faults counts only for the base that has these faults."""
     rows = state if name.startswith("ci-") else [r for r in state if not ignored(r.split("\t", 1)[1], globs)]
-    data = json.dumps([place, name, command, rows])
+    data = json.dumps([place, name, command, rows, base])
     return hashlib.sha256(data.encode("utf-8", "surrogateescape")).hexdigest()
 
 
@@ -235,17 +181,12 @@ class Passes:
     name = "checks-passes.json"
 
     def __init__(self, root):
-        path = git(root, "rev-parse", "--path-format=absolute", "--git-path", self.name)
-        self.path = pathlib.Path(path.rstrip("\n")) if path else None
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8")) if self.path else {}
-        except (OSError, ValueError):
-            data = {}
+        self.path = git_path(root, self.name)
         limit = time.time() - PASS_HOURS * 3600
-        self.data = {k: v for k, v in data.items() if (v["time"] if isinstance(v, dict) else v) > limit}
+        self.data = {k: v for k, v in read_json(self.path).items() if isinstance(v, dict) and v.get("time", 0) > limit}
 
     def add(self, key, value=None):
-        self.data[key] = time.time() if value is None else dict(value, time=time.time())
+        self.data[key] = dict(value or {}, time=time.time())
         self.save()
 
     def drop(self, key):
@@ -253,10 +194,7 @@ class Passes:
             self.save()
 
     def save(self):
-        if self.path:
-            temporary = self.path.with_suffix(f".{os.getpid()}.tmp")
-            temporary.write_text(json.dumps(self.data), encoding="utf-8")
-            os.replace(temporary, self.path)
+        write_json(self.path, self.data)
 
 
 class Receipts(Passes):
@@ -266,15 +204,8 @@ class Receipts(Passes):
 
 
 def plan(root):
-    """Return the list of (name, command, reason) for the checks that apply to this repository."""
+    """The checks that do not depend on the change, as a list of Check."""
     checks = []
-    has_dotnet = bool(find(root, ["*.csproj", "*.sln", "*.slnx"]))
-    if has_dotnet:
-        target = dotnet_target(root)
-        arg = [str(target.relative_to(root))] if target else []
-        checks.append(("build", ["dotnet", "build", *arg, "-warnaserror", "--nologo"], ".NET project"))
-        checks.append(("test", test_command(root, target), ".NET project"))
-        checks.append(("format", ["dotnet", "format", *arg, "--verify-no-changes"], ".NET project"))
     package_json = root / "package.json"
     if package_json.is_file():
         try:
@@ -284,78 +215,96 @@ def plan(root):
         for script in ("build", "test", "lint"):
             if script in scripts:
                 cmd = ["npm", "run", script] if script != "test" else ["npm", "test", "--", "--watch=false"]
-                checks.append((f"npm-{script}", cmd, "package.json script"))
+                checks.append(Check(f"npm-{script}", cmd, "package.json script"))
         if (root / "tsconfig.json").is_file():
-            checks.append(("tsc", ["npx", "--no-install", "tsc", "--noEmit"], "tsconfig.json"))
+            checks.append(Check("tsc", ["npx", "--no-install", "tsc", "--noEmit"], "tsconfig.json"))
     dockerfiles = find(root, ["Dockerfile", "*.Dockerfile"])
     if dockerfiles and shutil.which("hadolint"):
-        checks.append(("docker", ["hadolint", *[str(p.relative_to(root)) for p in dockerfiles]], "Dockerfile"))
+        checks.append(Check("docker", ["hadolint", *[str(p.relative_to(root)) for p in dockerfiles]], "Dockerfile"))
     manifests = [p for p in find(root, ["*.yaml", "*.yml"]) if "kind:" in p.read_text(encoding="utf-8", errors="ignore")
                  and "apiVersion:" in p.read_text(encoding="utf-8", errors="ignore")]
     if manifests and shutil.which("kubeconform"):
-        checks.append(("k8s", ["kubeconform", "-strict", "-summary", *[str(p.relative_to(root)) for p in manifests]],
-                       "Kubernetes manifests"))
+        checks.append(Check("k8s", ["kubeconform", "-strict", "-summary", *[str(p.relative_to(root)) for p in manifests]],
+                            "Kubernetes manifests"))
     for number, command in enumerate(ci_commands(root) or [], start=1):
-        checks.append((f"ci-{number}", command, 'section "CI checks" of conventions.md'))
+        checks.append(Check(f"ci-{number}", command, 'section "CI checks" of conventions.md'))
     return checks
 
 
-def run(root, name, command, prefix=()):
-    """Run one check. Return (status, output)."""
-    timeout = TIMEOUT_SECONDS.get(name.split("-")[0], DEFAULT_TIMEOUT) * (QUEUE_FACTOR if prefix else 1)
-    if shutil.which(command[0]) is None and not (root / command[0]).exists():
-        return "fail", f"{command[0]} is not installed, so this check did not run"
-    env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", MSBUILDDISABLENODEREUSE="1", CI="true")
-    try:
-        proc = subprocess.run([*prefix, *command], cwd=root, capture_output=True, text=True, timeout=timeout, env=env)
-    except OSError as error:
-        return "fail", f"cannot start: {error}"
-    except subprocess.TimeoutExpired:
-        return "fail", f"timeout after {timeout} s"
-    return ("pass" if proc.returncode == 0 else "fail"), (proc.stdout + proc.stderr).strip()
-
-
-def short(root, name, output):
+def short(root, name, output, shown=TAIL_LINES):
     """The last lines of the output. The full output of a failure goes to a log in the git folder."""
     lines = output.splitlines()
-    if len(lines) <= TAIL_LINES:
+    if len(lines) <= shown:
         return output
     folder = git(root, "rev-parse", "--path-format=absolute", "--git-path", "checks-logs")
-    note = f"({len(lines) - TAIL_LINES} earlier lines are not shown)"
+    note = f"({len(lines) - shown} earlier lines are not shown)"
     if folder:
         log = pathlib.Path(folder.rstrip("\n")) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', name)}.log"
         log.parent.mkdir(exist_ok=True)
         log.write_text(output + "\n", encoding="utf-8")
         note = f"Full output: {log}"
-    return "\n".join([note, *lines[-TAIL_LINES:]])
+    return "\n".join([note, *lines[len(lines) - shown:]])
 
 
 def write_report(out, root, results, ci_declared=True, scope=""):
+    """results: rows of (name, command, status, tail, seconds, text about old and new faults)."""
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    lines = [
-        "# Checks",
-        "",
-        f"Run at {now} by `checks.py` in `{root}`.",
-        "",
-    ]
+    lines = ["# Checks", "", f"Run at {now} by `checks.py` in `{root}`.", ""]
     if scope:
         lines += [f"Scope: {scope}.", ""]
-    lines += [
-        "| Check | Result | Seconds | Command |",
-        "|-------|--------|---------|---------|",
-    ]
-    for name, command, status, _, seconds in results:
+    lines += ["| Check | Result | Seconds | Command |", "|-------|--------|---------|---------|"]
+    for name, command, status, _, seconds, text in results:
         shown = "same files as an earlier pass" if seconds is None else str(round(seconds))
-        lines.append(f"| {name} | {status} | {shown} | `{' '.join(command)}` |")
+        first = text.split("\n", 1)[0]
+        lines.append(f"| {name} | {status}{f' ({first})' if first else ''} | {shown} | `{' '.join(command)}` |")
     if not results:
-        lines.append("| - | skipped | 0 | No build, test, or lint tool found. |")
+        lines.append("| - | skipped | 0 | No check applies. |")
     if not ci_declared:
         lines += ["", "CI parity: not known. `docs/dev-team/conventions.md` has no section `## CI checks`. "
                   "The pipeline can run checks that this file does not."]
-    for name, _, status, tail, _ in results:
+    for name, _, status, tail, _, _ in results:
         if status != "pass" and tail:
             lines += ["", f"## {name}: {status}", "", "```", tail, "```"]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def start(root, prefix, solution):
+    """Record HEAD as the base, build it, and keep its warnings and its failed tests."""
+    commit = record_start(root, relative(solution, root) if solution else None)
+    if commit is None:
+        print("checks.py: --start needs a git repository with a commit", file=sys.stderr)
+        return 2
+    print(f"start: the base of this item is {commit[:9]}", flush=True)
+    dirty = [p for p in changed_files(root, commit) or [] if not (p.is_relative_to(root) and ignored(relative(p, root), NO_TEST_READS + SNAPSHOTS))]
+    if dirty:
+        print("start: there are changes already, so the old faults are not recorded. The checks still find the new ones")
+        return 0
+    checks, _ = dotnet_checks(root, None, None, True, chosen=solution)
+    with Base(root, commit, prefix) as base:
+        for check in checks:
+            inside = members(check.target) if check.target.suffix in (".sln", ".slnx") else {check.target}
+            if check.kind == "build":
+                clean = not (base.top / "artifacts" / "obj").exists() and not any(next(p.parent.glob("obj/**/*.dll"), None) for p in inside)
+                code, output = run(check.folder, "build", [w for w in check.command if w != "-warnaserror"], prefix)
+                print(f"build: {'pass' if code == 0 else 'fail'}", flush=True)
+                if code != 0:
+                    print(short(root, "start-build", output))
+                    return 1
+                if clean:  # a build of old output does not show each warning
+                    base.record(relative(check.target, root), build=output)
+            elif check.kind == "test":
+                runner = Runner(root, None, None, prefix)
+                with tempfile.TemporaryDirectory(prefix="checks-results-") as results:
+                    options = runner.test_options(check, check.folder, results)
+                    code, output = run(check.folder, "test", [*check.command, *options, "--no-build"], prefix, START_TEST_SECONDS)
+                    if code is None:
+                        print(f"test: not done after {START_TEST_SECONDS} s. A test that fails later runs on the base by itself")
+                        continue
+                    base.record(None, tests=(code, output), results=pathlib.Path(results))
+                    clear = code == 0 or failed_tests(output, pathlib.Path(results), base.top) is not None
+                print(f"test: {len([t for t in base.data['tests'].values() if t])} tests fail before the change" if clear
+                      else "test: the result is not clear. A test that fails later runs on the base by itself", flush=True)
+    return 0
 
 
 def main(argv=None):
@@ -364,34 +313,55 @@ def main(argv=None):
     parser.add_argument("--out", type=pathlib.Path, default=None, help="default: <root>/checks.md")
     parser.add_argument("--only", default="", help="comma-separated check names")
     parser.add_argument("--list", action="store_true")
-    parser.add_argument("--affected", action="store_true", help="only the tests that the change can break")
-    parser.add_argument("--base", help="with --affected: the commit to compare with, for example origin/main")
-    parser.add_argument("--fresh", action="store_true", help="do not count an earlier pass again")
+    parser.add_argument("--full", action="store_true", help="all tests and the full format check, for the end of an item")
+    parser.add_argument("--start", action="store_true", help="before the first change: record the base and its old faults")
+    parser.add_argument("--base", help="the commit to compare with, for example origin/main. Default: the script finds it")
+    parser.add_argument("--solution", type=pathlib.Path, help="the solution to build, when the script cannot choose")
+    parser.add_argument("--fresh", action="store_true", help="--full, and do not count an earlier pass again")
     args = parser.parse_args(argv)
-    if args.affected != bool(args.base):
-        parser.error("--affected and --base go together")
-    root = args.root.resolve()
+    signal.signal(signal.SIGTERM, stopped)
+    root, full = args.root.resolve(), args.full or args.fresh
     out = (args.out or (root / "checks.md")).resolve()
     prefix, globs, tests_for = build_facts(root)
-    checks, scope = plan(root), ""
+    globs = NO_TEST_READS if full else globs  # a setting of the project cannot make the full run smaller
+    solution = args.solution and (args.solution if args.solution.is_absolute() else root / args.solution).resolve()
+    if solution and not (solution.is_file() and solution.is_relative_to(root)):
+        parser.error(f"--solution: {args.solution} is not a file in {root}")
+    base, how = find_base(root, args.base)
+    changed = changed_files(root, base) if base else None
+    if args.base and changed is None:
+        parser.error(f"git cannot compare with the base {args.base!r}")
+    fallback = None
+    try:
+        if args.start:
+            return start(root, prefix, solution)
+        if changed is not None:
+            hint = read_json(git_path(root, "checks-start.json")).get("solution")
+            fallback = root / hint if hint and (root / hint).is_file() else None
+            changed = [p for p in changed if p != out and not ignored(p.name, SNAPSHOTS)]
+        dotnet, scope = dotnet_checks(root, base, changed, full, globs, tests_for, solution, fallback)
+    except NoChoice as error:
+        parser.error(str(error))
+    checks = [*dotnet, *plan(root)]
+    if base:
+        scope = f"compared with {how} ({base[:9]}). {scope}".removesuffix(" ")
+    has_dotnet = bool(find(root, [*PROJECT_FILES, "*.sln", "*.slnx"], 8))
+    has_checks = bool(checks or has_dotnet)
     wanted = {w.strip() for w in args.only.split(",") if w.strip()}
-    known = {"locks"} | {c[0] for c in checks} | {c[0].split("-")[0] for c in checks}
+    known = {"locks"} | {c.name for c in checks} | {c.name.split("-")[0] for c in checks} | ({"build", "test", "format"} if has_dotnet else set())
     if wanted - known:
         parser.error(f"--only: no check with the name {', '.join(sorted(wanted - known))}")
-    if args.affected:
-        checks, scope = narrow(root, checks, args.base, globs, tests_for, out)
     if wanted:
-        checks = [c for c in checks if c[0] in wanted or c[0].split("-")[0] in wanted]
+        checks = [c for c in checks if c.name in wanted or c.name.split("-")[0] in wanted]
     if args.list:
-        for name, command, reason in checks:
-            print(f"{name}\t{' '.join(command)}\t({reason})")
-        if scope:
-            print(f"scope: {scope}")
+        for check in checks:
+            print(f"{check.name}\t{' '.join(check.command)}\t({check.reason})")
+        print(f"scope: {scope}")
         return 0
     results = []
     bad = lock_changes(root) if not wanted or "locks" in wanted else None
     if bad is not None:
-        results.append(("locks", ["speclock", "check"], "fail" if bad else "pass", "\n".join(bad), 0))
+        results.append(("locks", ["speclock", "check"], "fail" if bad else "pass", "\n".join(bad), 0, ""))
         print(f"locks: {results[-1][2]}")
     top = git(root, "rev-parse", "--show-toplevel")
     skip, place = set(), ""
@@ -401,25 +371,29 @@ def main(argv=None):
         skip.add(out.relative_to(pathlib.Path(top.rstrip("\n")).resolve()).as_posix())
     passes = Passes(root)
     first = file_state(root, skip)
-    for name, command, _ in checks:
-        state = file_state(root, skip)
-        key = pass_key(state, place, name, command, globs) if state is not None else None
-        if key and not args.fresh and key in passes.data:
-            results.append((name, command, "pass", "", None))
-            print(f"{name}: pass (same files as an earlier pass)")
-            continue
-        start = time.monotonic()
-        status, output = run(root, name, command, prefix)
-        seconds = time.monotonic() - start
-        tail = short(root, name, output) if status == "fail" else ""
-        results.append((name, command, status, tail, seconds))
-        print(f"{name}: {status} ({round(seconds)} s)")
-        if status == "pass" and key and file_state(root, skip) == state:
-            passes.add(key)
-        elif status == "fail":
-            print(tail)
-            if key:
-                passes.drop(key)
+    with Base(root, base, prefix) if base else contextlib.nullcontext() as compare:
+        runner = Runner(root, compare, changed, prefix)
+        for check in checks:
+            state = file_state(root, skip)
+            keys = [pass_key(state, place, check.name, check.command, globs, b) for b in ("", base)] if state is not None else []
+            earlier = next((passes.data[k] for k in keys if k in passes.data), None)
+            if earlier is not None and not args.fresh:
+                results.append((*check[:2], "pass", "", None, earlier.get("note", "")))
+                print(f"{check.name}: pass (same files as an earlier pass)", flush=True)
+                continue
+            began = time.monotonic()
+            status, text, output = runner.run(check)
+            seconds = time.monotonic() - began
+            # The list of new faults is enough. The end of the output also has the old ones.
+            tail = "\n".join(filter(None, [text, short(root, check.name, output, 0 if text else TAIL_LINES)])) if status == "fail" else ""
+            results.append((*check[:2], status, tail, seconds, text))
+            print(f"{check.name}: {status} ({round(seconds)} s){' ' + text.splitlines()[0] if text and not tail else ''}", flush=True)
+            if status == "fail":
+                print(tail, flush=True)
+                for key in keys:
+                    passes.drop(key)
+            elif keys and file_state(root, skip) == state:
+                passes.add(keys[1] if text else keys[0], {"note": text})
     write_report(out, root, results, ci_declared=ci_commands(root) is not None, scope=scope)
     if scope:
         print(f"Scope: {scope}")
@@ -429,14 +403,19 @@ def main(argv=None):
         if first is not None:
             receipts.drop(content_key(first))
         return 1
-    if not wanted and known != {"locks"} and place == "." and first is not None and file_state(root, skip) == first:
-        full = not args.affected or scope.startswith("all tests")
-        base = None if full else (git(root, "rev-parse", f"{args.base}^{{commit}}") or "").strip()
-        fresh = all(r[4] is not None for r in results)
+    if not wanted and has_checks and place == "." and first is not None and file_state(root, skip) == first:
+        value = {"full": full or not base, "fresh": all(r[4] is not None for r in results), "base": base}
         old = receipts.data.get(content_key(first), {})
-        if (full, fresh) >= (old.get("full", False), old.get("fresh", False)):
-            receipts.add(content_key(first), {"full": full, "fresh": fresh, "base": base})
+        if (value["full"], value["fresh"]) >= (old.get("full", False), old.get("fresh", False)):
+            receipts.add(content_key(first), value)
     return 0
+
+
+def stopped(*_):
+    """The Bash tool stops a command after 2 minutes, unless the agent sets its timeout."""
+    print("checks.py: stopped before the end. Run the same command again with a longer timeout of the Bash tool (600000). "
+          "The checks that passed count again", flush=True)
+    raise SystemExit(1)
 
 
 if __name__ == "__main__":

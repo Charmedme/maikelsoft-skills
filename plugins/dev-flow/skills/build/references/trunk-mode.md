@@ -29,7 +29,7 @@ A small item with one behaviour is one task. Do not split it more.
 1. **Start.** Get the newest trunk: `git fetch`, then `git rebase <remote>/<trunk>`. Work on a local branch. Do not push that branch.
 2. **Tests.** Write and lock the test files of the rules of this task only. A test of a later task still fails, so it does not go to the trunk.
 3. **Build.** Run one test file during the work.
-4. **Check.** Commit. Then run `checks.py --root . --out <work folder>/checks.md --affected --base <remote>/<trunk>`. Leave out `--affected --base` when the task touches security, money, or stored data, or when a push deploys.
+4. **Check.** Commit. Then run the quick check with a Bash timeout of 600000. The command is `checks.py --root . --out <work folder>/checks.md --base <remote>/<trunk>`. Add `--full` when the task touches security, money, or stored data, or when a push deploys.
 5. **Review.** A new agent reviews `git diff <remote>/<trunk>...HEAD`. When `riskcheck.py --root . --base <remote>/<trunk> --default-branch <remote>/<trunk>` says `raise: yes`, the security review comes here too. Fix the blocking findings. Commit the fix, and run step 4 again. Then a new agent reads the fix diff only. Each reviewer ends its review file with the line `Land: approved <commit>`. The commit is the `HEAD` that it read. When a blocking finding is open, the line is `Land: refused <commit>`. Ask for this line in the prompt. Do not write or change it yourself.
 6. **Land.** Run `land.py reviewed --file <review file>`. Add a second `--file` for the security review. Then run `land.py push`. Add `--full` for a task that touches money or stored data. The files in `docs/work/` can have changes without a commit.
 
@@ -50,7 +50,7 @@ Read `Gate` in "## Code workflow":
 
 After the last task:
 
-1. Run `checks.py --fresh` for the full suite, in a new worktree of the trunk. This also finds a file that nobody committed.
+1. Run `checks.py --fresh --base <the commit before the first task>` for the full suite, in a new worktree of the trunk. This also finds a file that nobody committed.
 2. Do the held-back tests, the mutation check, and the docs step of the flow. A change goes to the trunk as a new task.
 3. Commit the work folder, and run `land.py push` one more time. A commit with only work files needs no check and no review.
 4. Give the final report. Name the commits on the trunk. Say how to undo them: a new commit that reverts, and the steps for data. The report does not ask for a pull request.

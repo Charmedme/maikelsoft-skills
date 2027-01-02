@@ -48,6 +48,10 @@ Find the place first: the project guide, or an acceptance folder that exists.
 
 Look for a test project at each layer, also a browser test project (for example Playwright) in another language than the app. Use it before you ask for a new test package. Else make one folder in the test project, for example `tests/<Project>.Tests/Acceptance/` with `Specs/`, `Dsl/`, and `Drivers/`. Use the test framework, the assertion library, and the test host that the project has. Do not add a package for this. The test name says the scenario in domain words.
 
+**Real database.** A change that reads or writes a database needs at least one test on the real engine, for example PostgreSQL in a container. These do not count: a repository in memory, the in-memory provider of EF Core, or SQLite in place of the engine. They accept a query or a time with an offset that the real engine refuses.
+
+Look for the set-up first: a test project, a compose file, or a start script. Is there no set-up, and is a package for it not approved? Then start the application on the real engine. Run each new query and each new constraint one time. Write the commands and the results in `run.md`, and name the missing test in the report.
+
 ## Lock a test file
 
 Write the test file of one rule, and run it. It must fail for the right reason, for example 404 because the endpoint does not exist yet. A test that passes before the change tests nothing new. Change it, or tell the human that the behaviour exists already. Then approve and lock it:
