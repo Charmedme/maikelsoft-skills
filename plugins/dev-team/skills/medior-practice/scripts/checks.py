@@ -27,7 +27,8 @@ Checks (each runs only when the repository has the tool):
 
 The base is the commit where the branch left the trunk. For work on the trunk without a remote, it is the commit of
 --start. Only a new fault makes a .NET check fail: a warning, a failed test, or a format fault that the base does not
-have (checks_base.py). The report counts the old ones. Without a base, all checks run and each fault counts. An error of
+have (checks_base.py). The report counts the old ones. A new style warning (SA, SX, and IDE rules) is only reported, unless
+the project makes it an error. Without a base, all checks run and each fault counts. An error of
 the build always counts. The other checks (npm, tsc, ci-N) have no comparison.
 The quick build compiles only the changed projects again. A new warning in a project that uses them can stay hidden when
 the agent built it before. The full build compiles these projects too.
@@ -257,7 +258,9 @@ def write_report(out, root, results, ci_declared=True, scope=""):
     if not ci_declared:
         lines += ["", "CI parity: not known. `docs/dev-team/conventions.md` has no section `## CI checks`. "
                   "The pipeline can run checks that this file does not."]
-    for name, _, status, tail, _, _ in results:
+    for name, _, status, tail, _, text in results:
+        if status == "pass" and "\n" in text:
+            lines += ["", f"## {name}: only reported", "", "```", text, "```"]
         if status != "pass" and tail:
             lines += ["", f"## {name}: {status}", "", "```", tail, "```"]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")

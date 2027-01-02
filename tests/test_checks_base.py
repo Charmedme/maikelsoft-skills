@@ -25,10 +25,10 @@ code = 0
 if args[0] == "build":
     for path in files:
         for number, line in enumerate(path.read_text().splitlines(), 1):
-            for kind, level in (("warn:", "warning"), ("err:", "error")):
+            for kind, level in (("warn:", "warning"), ("err:", "error"), ("style:", "warning")):
                 if kind in line:
                     project = next((c for d in path.parents for c in d.glob("*.csproj")), here / "x.csproj")
-                    print(f"{{path}}({{number}},1): {{level}} CA1: {{line.split(kind)[1]}} [{{project}}::TargetFramework=net11.0]")
+                    print(f"{{path}}({{number}},1): {{level}} {{"SA1000" if kind == "style:" else "CA1"}}: {{line.split(kind)[1]}} [{{project}}::TargetFramework=net11.0]")
                     code = code or int(level == "error")
     for project in here.rglob("*.csproj"):
         print(f"  {{project.stem}} -> {{project.parent}}/bin/{{project.stem}}.dll")
@@ -111,6 +111,15 @@ class OldFaults(BaseCase):
         self.assertIn("New.cs(1)", self.main("--base", "HEAD")[2])
         self.put(".gitignore", "New.cs\n")  # a file that the build makes
         self.assertEqual(self.main("--base", "HEAD")[0], 0)
+
+    def test_a_new_style_warning_is_only_reported(self):
+        self.put("src/Mail/M.cs", "// style:a space\n")
+        code, _, output = self.main("--base", "HEAD", "--only", "build")
+        self.assertEqual(code, 0, output)
+        self.assertIn("1 new style warning(s), only reported", output)
+        self.assertIn("src/Mail/M.cs(1): warning SA1000: a space", self.report())
+        self.put("src/Mail/M.cs", "// style:a space\n// warn:null\n")
+        self.assertEqual(self.main("--base", "HEAD", "--only", "build")[0], 1)
 
     def test_an_error_of_the_build_always_fails_and_the_tests_do_not_run(self):
         self.put("src/Mail/M.cs", "// err:x\n")

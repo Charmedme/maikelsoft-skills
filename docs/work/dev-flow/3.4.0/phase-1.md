@@ -51,6 +51,6 @@ Two independent agents read the work, and neither one wrote it.
 
 All have a fix. A test covers each fix, except for a path of Windows.
 
-## Open choice
+## Decision
 
-The check also fails for a new style warning, such as a StyleCop rule about spaces, when the project only warns about it. On the story, 15 such warnings are in the new test files. The owner decides if such a warning fails the check, or only shows in the report.
+The check only reports a new style warning (a StyleCop or IDE rule), when the project itself only warns about it. The owner chose this on 2027-01-02. On the story, 15 such warnings are in the new test files. Other new warnings still fail the check.

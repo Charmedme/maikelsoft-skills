@@ -16,6 +16,7 @@ DEFAULT_TIMEOUT = 900
 QUEUE_FACTOR = 3  # the wait in a queue counts in the time limit
 NO_SERVICE = re.compile(r"connection refused|failed to connect|docker is (?:either )?not running|name or service not known|"
                         r"unable to connect|network-related", re.IGNORECASE)
+STYLE = re.compile(r"(?:SA|SX|IDE)\d+")  # StyleCop and the code style rules of .NET
 SHOWN = 20  # the new faults of one check in the report
 
 
@@ -106,8 +107,10 @@ class Runner:
             groups = self.base.format_faults(output, quick, time_limit("format", self.prefix))
             if not any(groups):
                 return "fail", "", output
-        shown = [f"{f.file}({f.line}): {f.level} {f.code}: {f.text}" for f in groups[0]]
-        return ("fail" if groups[0] else "pass"), note(shown, *groups[1:], "warning" if check.kind == "build" else "fault"), output
+        # A style rule that the project sets to a warning does not fail the check. As an error, it does.
+        rows = [(f.level == "warning" and bool(STYLE.fullmatch(f.code)), f"{f.file}({f.line}): {f.level} {f.code}: {f.text}") for f in groups[0]]
+        new, style = [text for light, text in rows if not light], [text for light, text in rows if light]
+        return ("fail" if new else "pass"), note(new, *groups[1:], "warning" if check.kind == "build" else "fault", style), output
 
     def base_test(self, check):
         def command(project, tests, results):
@@ -117,9 +120,11 @@ class Runner:
         return command
 
 
-def note(new, old, unclear, word):
+def note(new, old, unclear, word, style=()):
     """The lines of the report about new and old faults. The first line is for the table."""
     parts = [f"{len(new)} new {word}(s)"] if new else []
     parts += [f"{len(old)} old {word}(s), also on the base"] if old else []
     parts += [f"{len(unclear)} {word}(s) on lines that did not change, not compared"] if unclear else []
-    return "\n".join(["; ".join(parts), *new[:SHOWN], *([f"... and {len(new) - SHOWN} more"] if len(new) > SHOWN else [])])
+    parts += [f"{len(style)} new style warning(s), only reported"] if style else []
+    shown = [*new, *style]
+    return "\n".join(["; ".join(parts), *shown[:SHOWN], *([f"... and {len(shown) - SHOWN} more"] if len(shown) > SHOWN else [])])
