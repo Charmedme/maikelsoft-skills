@@ -10,7 +10,7 @@ import os
 import pathlib
 import re
 
-from checks_affected import SHARED_BUILD, affected, ignored, read_project, read_projects, users
+from checks_affected import SHARED_BUILD, affected, elements, has_tests, ignored, read_project, read_projects, users
 
 SKIP_DIRS = {".git", "bin", "obj", "node_modules", "dist", ".angular", "TestResults", "coverage"}
 PROJECT_FILES = ["*.csproj", "*.fsproj", "*.vbproj"]
@@ -134,7 +134,7 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
         tests, reason = None, "no base commit is known. Give --base <commit>"
     if tests == [] and not touched and not full:
         return [], reason, ""
-    graph = read_projects(root)[0]
+    graph, unclear = read_projects(root)
     if hit is None and touched and graph is not None:
         hit = users(graph, touched)
     # A deleted project also counts: the solution that names it must still build.
@@ -163,8 +163,8 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
         add("build", target, lambda f: ["dotnet", "build", relative(target, f), "--nologo", *([] if base else ["-warnaserror"])],
             ".NET project", compile=sorted(again & inside[target]))
     if full or tests is None:
-        # Microsoft.Testing.Platform fails for a target without a test project.
-        holds = [t for t in targets if not inside[t] or any(is_test(p, graph) for p in inside[t])]
+        # Microsoft.Testing.Platform fails for a target without a test project. A solution is left out only when that is sure.
+        holds = [t for t in targets if any(is_test(p, graph) for p in inside[t]) or (t not in inside[t] and (graph is None or not inside[t]))]
         for target in [*holds, *(p for p in outside if p not in left and p not in targets)]:
             add("test", target, lambda f: test_command(f, target), ".NET project")
     else:
@@ -182,4 +182,9 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
     scope = reason if tests is not None else f"all tests of {', '.join(t.name for t in targets)}: {reason}"
     gap = (f"{len(left)} test projects in other solutions did not run. Name the test projects of that file in {FACTS}: "
            "\"- Tests for `<glob>`: `<test project>`\"") if left else ""
+    held = set().union(*(group for target, group in inside.items() if target not in group))
+    unsure = [p for p in projects if graph is None and p not in held and not is_test(p) and has_tests(elements(p) or []) is None]
+    if unsure and not gap:
+        gap = (f"{unclear}, so it is not known if these projects hold tests: {', '.join(p.stem for p in unsure[:5])}. "
+               "Repair that reference, or write IsTestProject (true or false) in each project file")
     return checks, f"the full suite. Affected: {scope}" if full and base else scope, gap

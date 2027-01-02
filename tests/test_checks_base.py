@@ -400,6 +400,29 @@ class Solutions(ChecksCase):
         self.put("web/app.ts", "1")
         self.assertIn("test specs/Mail.Specs/Mail.Specs.csproj", self.main("--base", "HEAD", "--full")[1])
 
+    def test_an_unclear_reference_never_hides_a_test_project(self):
+        for name in ("src/App/App.sln", "src/Mail/Mail.slnx"):
+            (self.root / name).unlink()
+        for name in ("Core", "Shop", "Mail"):
+            (self.root / f"tests/{name}.Tests/{name}.Tests.csproj").unlink()
+        self.put("src/Shop/Shop.csproj", PROJECT.format(reference("$(Here)../Core/Core.csproj")))
+        self.put("tests/Directory.Build.props", '<Project><ItemGroup><PackageReference Include="MSTest" /></ItemGroup></Project>')
+        self.put("tests/In.Specs/In.Specs.csproj", PROJECT.format(""))
+        self.put("src/Shop.slnx", '<Solution><Project Path="Shop/Shop.csproj" /><Project Path="Core/Core.csproj" />'
+                 '<Project Path="Mail/Mail.csproj" /><Project Path="../tests/In.Specs/In.Specs.csproj" /></Solution>')
+        self.commit()
+        self.put("src/Core/A.cs", "class A2;")
+        for mode in ((), ("--fresh",)):
+            _, calls, output = self.main("--base", "HEAD", *mode)
+            self.assertTrue([c for c in calls if c.startswith("test src/Shop.slnx")], calls)
+            self.assertEqual(output.splitlines()[-1], "RESULT: pass")
+        self.put("tests/Out.Specs/Out.Specs.csproj", PROJECT.format(""))  # in no solution
+        output = self.main("--base", "HEAD", "--full")[2]
+        self.assertIn("not known if these projects hold tests: Out.Specs", output)
+        self.assertEqual(output.splitlines()[-1], "RESULT: pass, but not complete")
+        self.put("tests/Out.Specs/Out.Specs.csproj", "<Project><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup></Project>")
+        self.assertIn("test tests/Out.Specs/Out.Specs.csproj", self.main("--base", "HEAD", "--full")[1])
+
     def test_a_deleted_project_builds_its_solution(self):
         (self.root / "src/Mail/Mail.csproj").unlink()
         self.assertTrue([c for c in self.main("--base", "HEAD")[1] if c.startswith("build")])

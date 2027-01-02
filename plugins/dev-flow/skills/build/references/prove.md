@@ -4,7 +4,7 @@ After the last rule, prove that the change does what the spec says, and only tha
 
 ## Steps
 
-1. **Full suite.** Run `checks.py --root . --out <work folder>/checks.md --full`, with a Bash timeout of 600000. It compares each failure with the base. Each new failure is a finding of this build. The report counts the old failures, and it names the log with the full output.
+1. **Full suite.** Run `checks.py --root . --out <work folder>/checks.md --full`, with a Bash timeout of 600000. It compares each failure with the base. Each new failure is a finding of this build. The report counts the old failures, and it names the log with the full output. When the result says "not complete", do what its reason says, or give the reason in the final report.
 2. **Lock.** Run `speclock.py check`. It must show 0 changes of a locked file. Give each WATCH line to the code reviewer.
 3. **Held-back tests.** Large, or medium with a risk. Run them in a new folder of the test project, with the command that runs that folder:
 

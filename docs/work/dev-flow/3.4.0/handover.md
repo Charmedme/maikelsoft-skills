@@ -10,7 +10,7 @@ The quality of the flow is good, but its speed is not. The owner wants a final v
 
 | Part | Files | State |
 |------|-------|-------|
-| One check command | `shared/checks.py`, `shared/checks_affected.py`, `tests/test_checks.py` | Works, but slower in practice. Needs phase 1 |
+| One check command | `shared/checks.py`, `shared/checks_*.py`, `tests/test_checks.py`, `tests/test_checks_base.py` | Phase 1 is done. Read `phase-1.md` |
 | Trunk mode | `shared/land.py`, `shared/trunk-mode.md`, `tests/test_land.py` | Built. No agent used it on a real story yet |
 | Questions in `/setup` | `plugins/dev-setup/skills/setup/references/` | Built. Not tried in a real project |
 | Approved brief | `docs/work/dev-flow/3.4.0/brief.md` | Approved on 2026-12-28 |
@@ -24,9 +24,11 @@ No plugin has a higher version yet, and no part is on `main`. The planned versio
 
 Two reviewers read the work.
 
-The second reviewer found 8 blocking faults in trunk mode. All have a fix and a test. That reviewer did not see the last 2 fixes. One fix cancels an approval after a later refusal. The other fix stops the push when an open log file has a conflict. A new agent must check these fixes before a release.
+The second reviewer found 8 blocking faults in trunk mode. All have a fix and a test. A new agent checked the last 2 fixes in phase 1. The fix for a conflict in an open log file was correct. The fix that cancels an approval had 3 gaps, and they have a fix and a test now.
 
-## Phase 1: repair the check command
+## Phase 1: repair the check command (done 2027-01-02)
+
+The result is in `phase-1.md`. These were the points:
 
 1. Find the solution. Use the nearest solution that contains the changed projects, also when the repository has more than one. The evidence is in `speed-test.md`.
 2. Report only new failures. Compare with a baseline of the base commit for warnings, tests, and format.
@@ -99,7 +101,7 @@ Show the stories and the cost to the owner before the start.
 
 1. Install Python 3.12 or later, .NET SDK 10 and 11, Docker, Node, the GitHub CLI, and Claude Code. Sign in to GitHub and Claude.
 2. Clone the repository and check out `work/skills-next`.
-3. Run `python3 -m unittest discover -s tests`. Without the Chromium browser of Playwright, 8 UX tests do not pass: 7 errors and 1 failure. All other tests must pass.
+3. Run `python3 -m unittest discover -s tests`. Without the Chromium browser of Playwright, 8 UX tests do not pass: 7 errors and 1 failure. All other tests must pass. The dashboard project needs .NET SDK 10. The suite looks for it in `~/.dotnet` first.
 4. Run `python3 scripts/sync_shared.py --check`.
 5. Run `python3 evals/delivery/suite.py setup dashboard`. Then run `python3 evals/delivery/suite.py verify dash-product-code dash-audit-range`. Both stories must be valid.
 
