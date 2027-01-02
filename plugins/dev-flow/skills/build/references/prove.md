@@ -4,7 +4,7 @@ After the last rule, prove that the change does what the spec says, and only tha
 
 ## Steps
 
-1. **Full suite.** Run the full test suite. Compare the failures with the list of `run.md` from before the change. Each new failure is a finding of this build.
+1. **Full suite.** Run the full test suite with `checks.py --root . --out <work folder>/checks.md --fresh`. The report names the log with the full output of a failure. Compare the failures with the list of `run.md` from before the change. Each new failure is a finding of this build.
 2. **Lock.** Run `speclock.py check`. It must show 0 changes of a locked file. Give each WATCH line to the code reviewer.
 3. **Held-back tests.** Large, or medium with a risk. Run them in a new folder of the test project, with the command that runs that folder:
 

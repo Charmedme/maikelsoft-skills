@@ -22,6 +22,9 @@ Ask the role and the scope each time. Ask a fact only when it is missing. Give e
 | 5 | The language of the backlog and the docs, and Dutch "je" or "u"? | The language of the README. |
 | 6 | The design tool and the command that runs the app? | Only when the project has UI code. The run command from the project files. |
 | 7 | The review limits: the problems that stop a merge, and the paths of high risk? | The defaults of `review-template.md`, with the paths of authentication, migrations, and CI. |
+| 8 | The code workflow: small tasks straight to the trunk, or a pull request for each item? | Pull request, when the default branch has protection or more than one team works on it. Else ask, and recommend the trunk for a person or a small team with a fast build. |
+| 9 | Only for the trunk: is the local build and test run enough, or must CI also run on each push? | Local. A private repository on GitHub pays for the minutes of CI. CI can still run when an image or a release is made. |
+| 10 | Only for the trunk, and only when the CI files do not show it: does a push to the trunk deploy or publish? | The answer that the CI files suggest. |
 
 Only a person who knows the steps can choose them, so do not ask about the route. The route takes the defaults of the role. `/setup route` changes it later.
 
@@ -36,6 +39,8 @@ Do not ask for these. Read them and say what you found.
 | Stack, build and test commands | The project files (`*.sln`, `*.csproj`, `package.json`, `pyproject.toml`) and the README. |
 | Language | The README and the existing docs. |
 | CI system | `.github/workflows/`, `azure-pipelines.yml`, `.gitlab-ci.yml`. |
+| Files that no test reads, and tests for files outside each project | The folders of the last 50 commits (`git log -50 --name-only --format=`). Propose "No test reads" for design files, images, and notes. Propose "Tests for" for a web client or scripts that one test project covers. Show the proposal: a wrong line skips a test. |
+| Visibility of the repository | `gh repo view --json visibility`, when `gh` is there. |
 | Earlier answers | `.claude/rules/delivery.md`, `REVIEW.md`, `CLAUDE.md`. |
 
 ## Route
@@ -66,7 +71,7 @@ When a command of this table is not installed, give its plugin: "Install product
 |--------|------|--------------------------|
 | ux-design | The skill `ux-design:ux-setup` | `## Design` |
 | product-flow | The questions 3 to 5 | `## Tracker`, `## Backlog` |
-| dev-flow, dev-team | The questions 3 and 7 | `## Tracker`, `## Review` |
+| dev-flow, dev-team | The questions 3, 7, 8, 9, and 10 | `## Tracker`, `## Review`, `## Code workflow` |
 
 Ask each question only one time. When a plugin is not installed, skip its section.
 

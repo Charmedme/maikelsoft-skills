@@ -27,7 +27,7 @@ The prompt gives a mode and a work folder (`docs/work/<item>/`). The work folder
 | `build-core` | Log the G1 answers (ADRs, index rows, profile). Write the test file of each rule, run it red, and lock it. Then build and test the critical core | ADRs, `docs/dev-team/decisions.md`, the locked test files, code, tests, `core-report.md` | `CORE_DONE`, `CORE_DONE_WITH_CONCERNS`, `NEEDS_HUMAN`, `BLOCKED` |
 | `review-core` | Review the core code of another senior one time. In a follow-up, review the diff that the prompt names. | `core-review.md` | `APPROVED`, `APPROVED_WITH_COMMENTS`, `CHANGES_REQUIRED` |
 | `fix` | One fix pass for the blocking findings of a review (`core-review.md`, `security-review.md`, or `ux-review.md`). Or one pass for a failed held-back test, a changed rule of the spec, or the docs that `docscheck.py` names. Or one pass for the fix rows of `follow-ups/NN-comments.md`, or for the request in `follow-ups/NN-change.md`. No new review. | code, tests, a log row | `FIX_DONE`, `NEEDS_HUMAN`, `BLOCKED` |
-| `packages` | Lead the mediors through each package (section Packages) | `packages/NN-plan-feedback.md`, `packages/NN-review.md` | `PACKAGES_DONE`, `PACKAGES_DONE_WITH_CONCERNS`, `BLOCKED` |
+| `packages` | Lead the mediors through each package (section Packages). When the prompt names one package, do only that one | `packages/NN-plan-feedback.md`, `packages/NN-review.md` | `PACKAGES_DONE`, `PACKAGES_DONE_WITH_CONCERNS`, `BLOCKED` |
 
 The rules and templates of each mode are in the `senior-practice` skill. Follow them.
 

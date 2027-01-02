@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Trunk mode, for a project with `Flow: trunk` in `.claude/rules/delivery.md`. The plan splits the item into SMART tasks. Each task goes to the trunk after its checks and its review. `land.py` refuses a push without a passed check and a review of the same content. Without the setting, nothing changes.
+- `checks.py`: one command for the build, the tests, the format, and the locked tests. `--affected --base <commit>` runs only the .NET test projects that the change can break. A pass counts again for 24 hours when no file changed. `--fresh` runs all checks.
+
+### Fixed
+
+- `build` told the agent to send `dotnet test` through `tail`. The shell then gave the exit code of `tail`, so a failure could look like a pass. The build now uses `checks.py`.
+
 ## [3.3.1] - 2026-12-21
 
 ### Changed

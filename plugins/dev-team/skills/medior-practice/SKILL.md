@@ -26,7 +26,7 @@ A missing fact, a decision that `decisions.md` does not hold, or a needed packag
 2. Load the stack skill of each technology that you touch. Read its version gate first.
 3. Write the test of the core behavior first and see it fail. Then write the code.
 4. Keep the contracts of the package as they are. Follow `conventions.md` and the decisions. Never change, skip, or delete a locked test file, and never make a DSL check weaker. You can add methods to the DSL. When a locked test seems wrong, stop with `NEEDS_CONTEXT` and say why.
-5. Run the checks after your last change: `python3 scripts/checks.py --root . --out <run folder>/packages/NN-checks.md`. Fix each failed check and run them again.
+5. During the work, run one test file. After your last change, run `python3 scripts/checks.py --root . --affected --base <Base of run.md> --out <run folder>/packages/NN-checks.md`. Fix each failed check and run them again. Do not send the output through `tail` or `grep`: that hides the exit code.
 6. Commit with a clear message. Write `packages/NN-report.md`.
 
 ## Fix (mode `fix`)
@@ -56,4 +56,4 @@ Add one row per mode to `log.md` (template in `references/templates.md`). Use ag
 
 - `references/templates.md`: read before you write a file. The templates of `NN-plan.md`, `NN-report.md`, and the log row.
 - `references/language.md`: the language rules.
-- `scripts/checks.py`: runs the build, test, format, and lint checks that apply.
+- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `--affected` runs only the tests that the change can break. The lead runs the full suite at the end.

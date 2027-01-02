@@ -8,7 +8,7 @@ The human gets one report and decides. Open findings stop the gate.
 2. **Open findings.** Read `review.md`. A blocking finding, or a security finding of Critical or High, that is still open stops the gate. Give the options of `cycle.md`. Do not give the report as done.
 3. **Report.** Use the template below. Keep it below 250 words. Copy each number from the output of a command.
 4. **Learn from a miss.** A miss is a finding that a review, a held-back test, or a mutation found after the scenario loop. It is also a cap that the run reached, or a correction of the human. Give one proposal for the most important miss. It is a line in `CLAUDE.md`, a change of a skill, or a new check. Give the exact text. Do not make the change: the human decides.
-5. **Next.** End with the `Next:` line of `context.md`. Usually: `Next: open the pull request, then /review-comments when it has comments.`
+5. **Next.** End with the `Next:` line of `context.md`. Usually: `Next: open the pull request, then /review-comments when it has comments.` In trunk mode, the commits are on the trunk already: give the next item, or "nothing to do".
 
 ## Template of the report
 

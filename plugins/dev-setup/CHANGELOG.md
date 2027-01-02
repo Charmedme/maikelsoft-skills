@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- `/setup` asks for the code workflow: small tasks straight to the trunk, or pull requests. It also asks if CI must run on each push, and if a push deploys. It writes the section `## Code workflow`.
+- `/setup` proposes which files no test reads, and which tests belong to files outside each project. `checks.py` of dev-flow reads these lines.
+
 ## [1.1.1] - 2026-12-21
 
 ### Changed

@@ -6,6 +6,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Trunk mode: the lead lands each task with `land.py`, and G2 is a report. A new agent checks the diff of each fix. An item with a security, money, or data risk lands only after the security review.
+
+### Changed
+
+- `checks.py` moves to the shared files, and dev-flow uses it too. The senior and the mediors run it with `--affected`: only the .NET test projects that the change can break. G2 runs all checks with `--fresh`.
+- A pass of `checks.py` counts again for 24 hours when no file changed. The report shows the seconds of each check.
+- `checks.py` checks the locked tests. It uses `--solution` and `--project` when `global.json` selects Microsoft.Testing.Platform.
+- A project can name a queue command for the checks in `.claude/rules/delivery.md` ("Run checks with").
+
 ## [1.2.1] - 2026-12-21
 
 ### Changed

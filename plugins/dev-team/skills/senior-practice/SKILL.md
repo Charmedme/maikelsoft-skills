@@ -67,7 +67,7 @@ Follow the Google code review guide: approve when the change makes the code heal
 
 ## Build (modes `build-core` and `fix`)
 
-In `build-core`, write the test file of each rule of "## Checks" first, also of the rules that a package builds. Run each one: it must fail for the right reason, for example 404 because the endpoint does not exist yet. A test that passes before the change tests nothing new: change it, or stop with `NEEDS_HUMAN`. Commit the test files. Then lock each one:
+In `build-core`, write the test file of each rule of "## Checks" first, also of the rules that a package builds. (Trunk mode: only of the tasks that the prompt names, because a test that fails cannot go to the trunk.) Run each one: it must fail for the right reason, for example 404 because the endpoint does not exist yet. A test that passes before the change tests nothing new: change it, or stop with `NEEDS_HUMAN`. Commit the test files. Then lock each one:
 
 ```sh
 python3 <this skill folder>/scripts/speclock.py approve --item <key> --by "<name> (G1)" --rule R<n> <test file> --watch <DSL files>
@@ -75,7 +75,7 @@ python3 <this skill folder>/scripts/speclock.py approve --item <key> --by "<name
 
 A rule that G1 marked high risk needs the yes of the human first. Write the section "Locks to approve" in `core-report.md`: each rule, its test file, and the scenarios that it checks. Then stop with `NEEDS_HUMAN`. The team lead starts you again with the answers. Then lock these files.
 
-After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. Run `checks.py` after your last change and keep its output. Commit each finished part.
+After the locks, write the test of the core behavior, then the code. Follow the stack skills and the decisions. During the work, run one test file. After your last change, run `checks.py` with `--affected --base <Base of run.md>` and keep its output. Do not send it through `tail` or `grep`: that hides the exit code. Commit each finished part.
 
 In `fix`, the prompt names the comments to fix. Change only what these comments need, and keep each other line as it is. Other findings go to the human at G2.
 
@@ -109,5 +109,5 @@ Add one row per mode to `log.md` (template in `references/templates.md`). Use ag
 
 - `references/templates.md`: read before you write a file. The templates of `design.md`, a package, `reflection.md`, `core-report.md`, `NN-plan-feedback.md`, a review, and the log row.
 - `references/language.md`: the language rules.
-- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `python3 scripts/checks.py --root . --out <file>`.
+- `scripts/checks.py`: runs the build, test, format, and lint checks that apply. `python3 scripts/checks.py --root . --out <file> [--affected --base <commit>]`.
 - `scripts/speclock.py`: locks the test file of each rule (`approve`), and lists each change of a locked or a watched file (`check`). It is the lock script of `dev-flow:build`, and both flows use the lock file `.dev-flow/spec-lock.json`.

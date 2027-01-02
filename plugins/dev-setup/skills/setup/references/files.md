@@ -42,13 +42,22 @@ The facts of this project for the delivery flow. /setup writes this file. Change
 ## Build
 - Build: <dotnet build>
 - Test: <dotnet test>
+- Run checks with: `<only when the machine has a queue script: sh /path/queue.sh>`
+- No test reads: `<artifacts/**>`, `<*.png>`
+- Tests for `<src/web/**>`: `<Web.Tests>`
+
+## Code workflow
+- Flow: <trunk | pull request>
+- Trunk: <main>
+- Gate: <local | ci>
+- Push deploys: <no | yes, to ...>
 
 ## Review
 - Limits: REVIEW.md
 - CI check: <.github/workflows/speclock.yml | azure-pipelines-speclock.yml | none>
 ```
 
-ux-design writes `## Design` in the same file.
+ux-design writes `## Design` in the same file. Leave out each line of `## Build` that the project does not need. Without `## Code workflow`, the project uses pull requests.
 
 ## REVIEW.md
 
@@ -88,6 +97,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 .dev-flow/speclock.py check
 ```
+
+With `Flow: trunk` and `Gate: ci`, use `on: [pull_request, push]`. With `Flow: trunk` and `Gate: local`, leave this file out: `checks.py` does the same check before each push.
 
 Azure Pipelines, `azure-pipelines-speclock.yml`:
 
