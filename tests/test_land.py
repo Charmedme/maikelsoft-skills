@@ -185,6 +185,9 @@ class LandTests(unittest.TestCase):
         code, output = self.approve()
         self.assertEqual(code, 1)
         self.assertIn("security.md refused these changes", output)
+        security.write_text(f"Land: refused {head}\nLand: approved {self.run_git(self.root, 'rev-parse', 'main')}\n")
+        self.assertEqual(self.land("reviewed", "--file", str(security))[0], 1)
+        self.assertEqual(self.approve()[0], 1)  # an approval of another commit does not count for this one
         security.write_text(f"Land: refused {head}\nLand: approved {head}\n")
         self.assertEqual(self.land("reviewed", "--file", str(self.review), "--file", str(security))[0], 0)
         self.assertEqual(self.land("push")[0], 0)

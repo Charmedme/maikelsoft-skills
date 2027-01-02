@@ -49,7 +49,7 @@ def members(solution):
 
 def touched_projects(changed, projects):
     """The projects that hold a changed file. A shared build file touches each project below its folder."""
-    found = {p for p in changed if any(p.match(g) for g in PROJECT_FILES)}  # also a deleted project: its solution must build
+    found = set()
     for path in changed:
         above = [p for p in projects if path.is_relative_to(p.parent)]
         if above:
@@ -60,8 +60,8 @@ def touched_projects(changed, projects):
     return found
 
 
-def is_test(project):
-    facts = read_project(project)
+def is_test(project, graph=None):
+    facts = (graph or {}).get(project) or read_project(project)  # the graph also knows the packages of a props file
     return facts[2] if facts else bool(re.search(r"Tests?$", project.stem))
 
 
@@ -121,11 +121,11 @@ def test_command(folder, target):
 
 
 def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None, fallback=None):
-    """Return (checks, scope, complete). changed: the changed files, or None when the base commit is not known.
-    complete is False when a check that can be necessary is left out: then the run is no proof for land.py."""
+    """Return (checks, scope, gap). changed: the changed files, or None when the base commit is not known.
+    gap tells which check that can be necessary is left out: then the run is no proof for land.py."""
     solutions, projects = find(root, ["*.sln", "*.slnx"], 6), find(root, PROJECT_FILES, 8)
     if not solutions and not projects:
-        return [], "", True
+        return [], "", ""
     relevant = [p for p in changed or [] if not (p.is_relative_to(root) and ignored(p.relative_to(root).as_posix(), globs))]
     touched, hit = touched_projects(relevant, projects), None
     if base:
@@ -133,18 +133,21 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
     else:
         tests, reason = None, "no base commit is known. Give --base <commit>"
     if tests == [] and not touched and not full:
-        return [], reason, True
-    if hit is None and touched and (graph := read_projects(root)[0]) is not None:
+        return [], reason, ""
+    graph = read_projects(root)[0]
+    if hit is None and touched and graph is not None:
         hit = users(graph, touched)
-    needed = touched | {p for p in hit or () if p.is_relative_to(root)}
+    # A deleted project also counts: the solution that names it must still build.
+    gone = {p for p in relevant if any(p.match(g) for g in PROJECT_FILES)}
+    needed = {p for p in touched | gone | (hit or set()) if p.is_relative_to(root)}
     try:
         targets = choose(root, solutions, projects, needed, chosen or (fallback if not needed else None))
     except NoChoice:
-        if not base or (full and tests != []):
+        if not base or full:
             raise
-        return [], f"no .NET check: {reason}" + (". Add --solution to check a solution" if tests != [] else ""), tests == []
+        return [], f"no .NET check: {reason}", "" if tests == [] else "a changed file is outside each project. Add --solution to check a solution"
     inside = {t: members(t) if t.suffix in (".sln", ".slnx") else {t} for t in targets}
-    outside = [p for p in (projects if tests is None else tests) if is_test(p) and not any(p in group for group in inside.values())]
+    outside = [p for p in (projects if tests is None else tests) if is_test(p, graph) and not any(p in group for group in inside.values())]
     left = outside if tests is None and len(solutions) > 1 else []  # the other solutions: too many to run, and maybe necessary
     sources = [p for p in relevant if p.suffix == ".cs" and p.is_file() and p.is_relative_to(root)]
     checks = []
@@ -160,7 +163,9 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
         add("build", target, lambda f: ["dotnet", "build", relative(target, f), "--nologo", *([] if base else ["-warnaserror"])],
             ".NET project", compile=sorted(again & inside[target]))
     if full or tests is None:
-        for target in [*targets, *(p for p in outside if p not in left and p not in targets)]:
+        # Microsoft.Testing.Platform fails for a target without a test project.
+        holds = [t for t in targets if not inside[t] or any(is_test(p, graph) for p in inside[t])]
+        for target in [*holds, *(p for p in outside if p not in left and p not in targets)]:
             add("test", target, lambda f: test_command(f, target), ".NET project")
     else:
         for project in tests:
@@ -175,7 +180,6 @@ def dotnet_checks(root, base, changed, full, globs=(), tests_for=(), chosen=None
     elif sources:
         checks.append(Check("format", [*QUICK_FORMAT, *(relative(p, root) for p in sources)], "changed files", "format"))
     scope = reason if tests is not None else f"all tests of {', '.join(t.name for t in targets)}: {reason}"
-    if left:
-        scope += (f". Not run: {len(left)} test projects in other solutions. When one of them reads that file, name it in {FACTS}: "
-                  "\"- Tests for `<glob>`: `<test project>`\"")
-    return checks, f"the full suite. Affected: {scope}" if full and base else scope, not left
+    gap = (f"{len(left)} test projects in other solutions did not run. Name the test projects of that file in {FACTS}: "
+           "\"- Tests for `<glob>`: `<test project>`\"") if left else ""
+    return checks, f"the full suite. Affected: {scope}" if full and base else scope, gap

@@ -259,8 +259,8 @@ class ReuseTests(ChecksCase):
         self.assertEqual(self.main()[1], ["tool run x"])
 
     def test_a_pass_of_another_folder_does_not_count(self):
-        self.put("a/x.csproj", PROJECT.format(""))
-        self.put("b/x.csproj", PROJECT.format(""))
+        self.put("a/x.csproj", TEST_PROJECT.format(""))
+        self.put("b/x.csproj", TEST_PROJECT.format(""))
         self.commit()
         with contextlib.redirect_stdout(io.StringIO()):
             checks.main(["--root", str(self.root / "a"), "--only", "test", "--out", str(self.base / "a.md")])

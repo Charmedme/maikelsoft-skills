@@ -4,11 +4,14 @@ The graph comes from the project files that git knows: project references, linke
 links, and test packages. When something is not clear, the answer is "run all tests".
 Python 3.12 or later, standard library only.
 """
+import contextlib
 import fnmatch
 import os
 import pathlib
 import re
+import shutil
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ElementTree
 
 SHARED_BUILD = ["Directory.*.props", "Directory.*.targets", "global.json", "nuget.config", "*.sln", "*.slnx",
@@ -31,6 +34,22 @@ def git(root, *args, env=None):
     except FileNotFoundError:
         return None
     return proc.stdout if proc.returncode == 0 else None
+
+
+@contextlib.contextmanager
+def all_staged(root):
+    """An environment where the index of git also has each edit and each new file, or None. The real index stays as it is."""
+    index, top = git(root, "rev-parse", "--path-format=absolute", "--git-path", "index"), git(root, "rev-parse", "--show-toplevel")
+    if index is None or top is None:
+        yield None
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        copy, source = pathlib.Path(folder) / "index", pathlib.Path(index.rstrip("\n"))
+        if source.is_file():
+            shutil.copyfile(source, copy)
+            shutil.copystat(source, copy)  # git compares this time with the files to find a quick edit
+        env = dict(os.environ, GIT_INDEX_FILE=str(copy))
+        yield env if git(top.rstrip("\n"), "add", "--all", env=env) is not None else None
 
 
 def changed_files(root, base):

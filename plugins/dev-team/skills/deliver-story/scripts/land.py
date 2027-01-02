@@ -123,12 +123,12 @@ def reviewed(root, local, files):
     refusals = data.setdefault("refused", {})  # {key: the files that refused it}
     for review in files:
         name, verdict = str(review.resolve()), last_verdict(review)
-        for refused in refusals.values():
-            if verdict and verdict[0] == "approved" and name in refused:
-                refused.remove(name)
+        known = verdict and git(root, "rev-parse", "--verify", "--quiet", f"{verdict[1]}^{{commit}}") is not None
+        its_key = diff_key(root, tip, verdict[1]) if known else None
+        if known and verdict[0] == "approved" and name in refusals.get(its_key, []):
+            refusals[its_key].remove(name)  # only for the changes that the reviewer approves now
         if verdict and verdict[0] == "refused":
-            known = git(root, "rev-parse", "--verify", "--quiet", f"{verdict[1]}^{{commit}}") is not None
-            for bad in {key, diff_key(root, tip, verdict[1]) if known else None} - {None}:
+            for bad in {key, its_key} - {None}:
                 data.pop(bad, None)
                 refusals[bad] = sorted({*refusals.get(bad, []), name})
     data.pop(key, None)  # a new answer replaces the earlier one
@@ -181,7 +181,7 @@ def require_checks(root, facts, tip, ref, asked_full):
                       "another repository in this folder")
     receipt = Receipts(root).data.get(content_key(state))
     if not receipt:
-        raise Refused(f"no passed run of checks.py for these files. {again}")
+        raise Refused(f"no passed run of checks.py for these files, or the run was not complete. {again}")
     full = needs_full(root, facts, tip, ref, asked_full)
     if full and not receipt["full"]:
         raise Refused(f"the full checks are necessary ({full}). Run checks.py --full")

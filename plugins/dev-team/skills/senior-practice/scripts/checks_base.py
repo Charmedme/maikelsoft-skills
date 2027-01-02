@@ -20,7 +20,7 @@ import tempfile
 import time
 import xml.etree.ElementTree as ElementTree
 
-from checks_affected import git, ignored
+from checks_affected import all_staged, git, ignored
 
 FACTS = ".claude/rules/delivery.md"
 SNAPSHOTS = ["*.received.*"]  # a failed snapshot test writes these files
@@ -164,7 +164,8 @@ def read_faults(output, top, cwd):
     for match in FAULT.finditer(output):
         name = (match["file"] or "").strip()
         full = os.path.normpath(os.path.join(cwd, name.replace("\\", "/"))) if re.search(r"[\\/.]", name) else name
-        shown = os.path.relpath(full, top).replace(os.sep, "/") if os.path.isabs(full) else full
+        inside = os.path.isabs(full) and pathlib.Path(full).is_relative_to(top)  # a path outside stays complete
+        shown = os.path.relpath(full, top).replace(os.sep, "/") if inside else full
         text = match["text"].replace(f"{top}{os.sep}", "")
         seen.setdefault((match[0].strip()), Fault(shown, int(match["line"] or 0), match["code"] or "", text, match["level"]))
     return list(seen.values())
@@ -184,22 +185,28 @@ def leftovers(root):
 class Lines:
     """The lines of each file that the change added or changed."""
 
+    OPTIONS = ("--unified=0", "--no-color", "--no-ext-diff", "--no-textconv")
+
+    @staticmethod
+    def ranges(diff):
+        found = re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff or "", re.MULTILINE)
+        return {n for start, size in found for n in range(int(start), int(start) + int(size or 1))}
+
     def __init__(self, top, base):
         self.top, self.base, self.known = top, base, {}
-        rows = (git(top, "diff", "--name-status", "--find-renames", "--diff-filter=R", "-z", base, "--") or "").split("\0")
-        self.old_name = {new: old for _, old, new in zip(rows[::3], rows[1::3], rows[2::3])}
+        with all_staged(top) as env:
+            rows = (git(top, "diff", "--cached", "--name-status", "--find-renames", "--diff-filter=R", "-z", base, "--", env=env) or "").split("\0")
+            self.old_name = {new: old for _, old, new in zip(rows[::3], rows[1::3], rows[2::3])}
+            for new, old in self.old_name.items():
+                self.known[new] = self.ranges(git(top, "diff", "--cached", *self.OPTIONS, "--find-renames", base, "--", old, new, env=env))
 
     def has(self, fault):
         """True when the fault is on a changed line, or in a new file."""
         if fault.file.startswith("..") or os.path.isabs(fault.file):
             return False  # a file of a package or of the SDK
         if fault.file not in self.known:
-            earlier = self.old_name.get(fault.file, fault.file)
-            old = git(self.top, "cat-file", "-e", f"{self.base}:{earlier}") is not None
-            diff = git(self.top, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv", "--find-renames",
-                       self.base, "--", *{earlier, fault.file}) if old else None
-            ranges = [(int(a), int(n or 1)) for a, n in re.findall(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff or "", re.MULTILINE)]
-            self.known[fault.file] = {n for a, size in ranges for n in range(a, a + size)} if old else None
+            old = git(self.top, "cat-file", "-e", f"{self.base}:{fault.file}") is not None
+            self.known[fault.file] = self.ranges(git(self.top, "diff", *self.OPTIONS, "--no-renames", self.base, "--", fault.file)) if old else None
         lines = self.known[fault.file]
         if lines is None:  # not on the base: a new file, and not a file that the build makes
             return (self.top / fault.file).is_file() and git(self.top, "check-ignore", "--quiet", "--", fault.file) is None
@@ -228,8 +235,9 @@ def plain(text, top):
     """A message without paths, IDs, times, and ports, to compare two runs. Only the first line of a long message,
     because a snapshot test shows the complete text."""
     rows = [row.strip() for row in text.splitlines() if row.strip()]
-    return re.sub(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|\d{4}-\d\d-\d\d[T ][\d:.]+|(?<=:)\d{4,5}\b", "#",
-                  "\n".join(rows if len(rows) <= 10 else rows[:1]).replace(str(top), "<top>"))
+    shown = "\n".join(rows if len(rows) <= 10 else rows[:1]).replace(str(top), "<top>")
+    shown = re.sub(r"((?:localhost|\d+\.\d+\.\d+\.\d+|\[[\da-f:]+\]|://[\w.-]+):)\d+\b", r"\1#", shown)
+    return re.sub(r"[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|\d{4}-\d\d-\d\d[T ][\d:.]+", "#", shown)
 
 
 def failed_tests(output, results, top):
@@ -268,11 +276,11 @@ def failed_tests(output, results, top):
 
 
 class Base:
-    """The faults of the base commit. Each worktree of the repository shares them (checks-baseline.json)."""
+    """The faults of the base commit. Each worktree of the repository shares them (checks-old-faults.json)."""
 
     def __init__(self, root, commit, prefix=()):
         self.root, self.commit, self.prefix = root, commit, list(prefix)
-        self.top, self.path = top_of(root), git_path(root, "checks-baseline.json", shared=True)
+        self.top, self.path = top_of(root), git_path(root, "checks-old-faults.json", shared=True)
         self.lines, self.parent = Lines(self.top, commit), None
         self.data = {"warnings": {}, "tests": {}, "suites": []} | read_json(self.path).get(commit, {})
 
@@ -308,14 +316,20 @@ class Base:
 
     def warnings(self, target, output, command=None, timeout=None):
         """(new, old, not compared) warnings in the output of a build of this target. command(base folder) gives the
-        folder and the command to build the base, when the warnings there are not known."""
+        folder and the command to build the base, when the warnings there are not known. problem tells why that failed."""
+        self.problem = ""
         faults = [f for f in read_faults(output, self.top, self.root) if f.level == "warning"]
-        if faults and target not in self.data["warnings"] and command and self.folder() and (self.folder() / target).exists():
+        if faults and target not in self.data["warnings"] and command and not (self.folder() and (self.folder() / target).exists()):
+            self.problem = f"{target} is not on the base commit, so nothing compared its warnings"
+        elif faults and target not in self.data["warnings"] and command:
             print(f"  build the base commit {self.commit[:9]} one time, to compare the warnings", flush=True)
             folder, words = command(self.folder())
             code, text = execute([*self.prefix, *words], folder, timeout)
             if code == 0:
                 self.record(target, build=text, top=self.parent / "tree", root=self.folder())
+            else:
+                last = next((row for row in text.splitlines() if ": error" in row), "it did not end")
+                self.problem = f"the base commit does not build in a clean folder, so nothing compared the warnings of {target}: {last.strip()}"
         known = self.data["warnings"].get(target)
         before = None if known is None else collections.Counter({tuple(row[:3]): row[3] for row in known})
         return split(faults, before, self.lines)

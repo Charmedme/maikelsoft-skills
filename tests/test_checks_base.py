@@ -27,7 +27,8 @@ if args[0] == "build":
         for number, line in enumerate(path.read_text().splitlines(), 1):
             for kind, level in (("warn:", "warning"), ("err:", "error")):
                 if kind in line:
-                    print(f"{{path}}({{number}},1): {{level}} CA1: {{line.split(kind)[1]}} [{{here}}/x.csproj]")
+                    project = next((c for d in path.parents for c in d.glob("*.csproj")), here / "x.csproj")
+                    print(f"{{path}}({{number}},1): {{level}} CA1: {{line.split(kind)[1]}} [{{project}}::TargetFramework=net11.0]")
                     code = code or int(level == "error")
     for project in here.rglob("*.csproj"):
         print(f"  {{project.stem}} -> {{project.parent}}/bin/{{project.stem}}.dll")
@@ -146,6 +147,27 @@ class OldFaults(BaseCase):
         self.assertIn("1 new warning(s); 2 old warning(s)", output)
         self.assertEqual(len(self.main("--base", "HEAD", "--full", "--only", "build")[1]), 1)
 
+    def test_a_base_that_does_not_build_gives_no_proof(self):
+        self.put("src/Mail/Bad.cs", "// err:broken\n")
+        self.commit()
+        self.put("src/Mail/Bad.cs", "")
+        for _ in range(2):  # the second run tries again
+            code, _, output = self.main("--base", "HEAD", "--full", "--only", "build")
+            self.assertIn("the base commit does not build in a clean folder", output)
+            self.assertEqual((code, output.splitlines()[-1]), (0, "RESULT: pass, but not complete"))
+        self.main("--base", "HEAD", "--full")
+        self.assertEqual(checks.Receipts(self.root).data, {})
+
+    def test_the_project_of_a_new_warning_compiles_again_in_the_next_run(self):
+        old, shop = 1_000_000_000, self.root / "src/Shop/Shop.csproj"
+        self.put("src/Mail/M.cs", "class M2;")
+        self.put("src/Shop/New.cs", "// warn:new\n")
+        runner = checks.Runner(self.root, checks_base.Base(self.root, checks_base.commit_of(self.root, "HEAD")), ())
+        check = checks.Check("build", ["dotnet", "build"], "", "build", self.root / "Shop.slnx", (), self.root)
+        os.utime(shop, (old, old))
+        self.assertEqual(runner.run(check)[0], "fail")
+        self.assertGreater(shop.stat().st_mtime, old)
+
     def test_the_build_compiles_the_projects_of_a_new_warning_again(self):
         old = 1_000_000_000
         projects = {name: self.root / f"src/{name}/{name}.csproj" for name in ("Core", "Shop", "Mail")}
@@ -179,6 +201,10 @@ class OldFaults(BaseCase):
         self.git("mv", "src/Mail/Tab.cs", "src/Mail/Tab2.cs")
         code, _, output = self.main()
         self.assertEqual(code, 0, output)
+        self.git("reset", "-q")  # a move without git
+        code, _, output = self.main("--fresh")
+        self.assertEqual(code, 0, output)
+        self.git("add", "-A")
         self.git("commit", "-qm", "moved")
         self.git("switch", "-q", "-c", "next")
         self.assertEqual(self.main("--base", "HEAD~1", "--only", "format")[0], 0)
@@ -345,11 +371,34 @@ class Solutions(ChecksCase):
         self.put("src/Mail/M.cs", "class M2;")
         code, calls, output = self.main("--base", "HEAD")
         self.assertIn("test src/App/App.sln", calls)
-        self.assertIn("Not run: 2 test projects in other solutions", output)
+        self.assertIn("2 test projects in other solutions did not run", output)
+        self.assertEqual(output.splitlines()[-1], "RESULT: pass, but not complete")
         self.assertEqual(self.receipts(), {})
         self.put(".claude/rules/delivery.md", "## Build\n- Tests for `web/**`: `Core.Tests`\n")
         self.assertIn("test tests/Core.Tests/Core.Tests.csproj", self.main("--base", "HEAD")[1])
         self.assertEqual(len(self.receipts()), 1)
+
+    def test_the_full_run_of_a_text_asks_for_a_solution(self):
+        self.put("docs/readme.md", "x")
+        self.assertEqual(self.main("--base", "HEAD")[0], 0)
+        with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+            self.main("--base", "HEAD", "--full")
+        self.assertIn("test src/Shop.slnx", self.main("--base", "HEAD", "--full", "--solution", "src/Shop.slnx")[1])
+
+    def test_a_target_without_tests_gets_no_test_check(self):
+        self.put("tools/T/T.csproj", PROJECT.format(""))
+        self.commit()
+        self.put("tools/T/T.cs", "class T;")
+        self.assertEqual([c for c in self.main("--base", "HEAD", "--full")[1] if c.startswith("test")], [])
+
+    def test_a_test_project_of_a_props_file_runs(self):
+        for name in ("src/App/App.sln", "src/Mail/Mail.slnx"):
+            (self.root / name).unlink()
+        self.put("specs/Directory.Build.props", '<Project><ItemGroup><PackageReference Include="MSTest" /></ItemGroup></Project>')
+        self.put("specs/Mail.Specs/Mail.Specs.csproj", PROJECT.format(reference("../../src/Mail/Mail.csproj")))
+        self.commit()
+        self.put("web/app.ts", "1")
+        self.assertIn("test specs/Mail.Specs/Mail.Specs.csproj", self.main("--base", "HEAD", "--full")[1])
 
     def test_a_deleted_project_builds_its_solution(self):
         (self.root / "src/Mail/Mail.csproj").unlink()
@@ -390,13 +439,14 @@ class Output(unittest.TestCase):
             ("MSBUILD", 0, "MSB1009", "error")])
         faults = checks_base.read_faults("/r/a (b)/X.cs(3,5): warning CS1: x\nCSC : warning : no code\n/home/u/p.targets(5,5): warning MSB3277: y\n",
                                          pathlib.Path("/r"), pathlib.Path("/r"))
-        self.assertEqual([(f.file, f.line, f.code) for f in faults], [("a (b)/X.cs", 3, "CS1"), ("CSC", 0, ""), ("../home/u/p.targets", 5, "MSB3277")])
+        self.assertEqual([(f.file, f.line, f.code) for f in faults], [("a (b)/X.cs", 3, "CS1"), ("CSC", 0, ""), ("/home/u/p.targets", 5, "MSB3277")])
         self.assertFalse(checks_base.Lines(pathlib.Path("/r"), "HEAD").has(faults[2]))
 
     def test_the_values_of_a_message_count(self):
         one, two, long = "Differ\nExpected: 5\nActual: 7", "Differ\nExpected: 5\nActual: 0", "Differ\n" + "x\n" * 20
         self.assertNotEqual(checks_base.plain(one, "/r"), checks_base.plain(two, "/r"))
         self.assertEqual(checks_base.plain(long, "/r"), "Differ")
+        self.assertNotEqual(checks_base.plain('{"total":1500}', "/r"), checks_base.plain('{"total":9900}', "/r"))
         self.assertEqual(checks_base.plain("no /r/a.txt on 127.0.0.1:41234", "/r"), checks_base.plain("no /b/a.txt on 127.0.0.1:51234", "/b"))
 
     def test_a_test_host_that_cannot_start_is_not_clear(self):

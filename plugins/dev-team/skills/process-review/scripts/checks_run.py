@@ -42,6 +42,7 @@ class Runner:
         self.root, self.base, self.prefix, self.full = root, base, prefix, full
         self.built = ""  # the output of the builds of this run
         self.broken = False  # a build of this run gave an error
+        self.gaps = []  # what this run could not compare
 
     def test_options(self, check, folder, results, tests=()):
         """The options that a test command gets, and that the report does not show."""
@@ -94,7 +95,9 @@ class Runner:
         if check.kind == "build":
             build = (lambda f: (home(f, f / relative(check.target, self.root)), check.command)) if self.full else None
             groups = self.base.warnings(relative(check.target, self.root), output, build, time_limit("build", self.prefix))
-            again = {m for f in groups[0] for m in re.findall(rf"{re.escape(f.text)} \[([^\]\n:]+proj)", output)}
+            if groups[2] and self.base.problem:
+                self.gaps.append(self.base.problem)
+            again = {m for f in groups[0] for m in re.findall(rf"{re.escape(f.text)} \[([^\]\n]+?proj)(?:::[^\]\n]*)?\]", output)}
             for name in again:
                 if os.path.isfile(name):
                     os.utime(name)  # the next build must show the new warning again

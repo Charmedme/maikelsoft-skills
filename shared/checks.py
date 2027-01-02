@@ -49,7 +49,8 @@ Output file: a Markdown table with one row per check (pass, fail, or skipped), t
 and the last lines of the output of each failed check. The run time is in the file, so a
 later reader can compare it with the time of the last change.
 The full output of a failed check is in the git folder of the worktree (checks-logs/). The report names it.
-The last line of the output is RESULT: pass, or RESULT: FAIL with the names of the checks.
+The last line of the output is RESULT: pass, or RESULT: FAIL with the names of the checks. "Not complete" means that a
+check that can be necessary did not run. The line before it gives the reason.
 Exit code: 1 when a check fails or its tool is missing, 2 for a wrong option, else 0. Do not send the output through another
 command such as tail: then the shell gives the exit code of that command.
 
@@ -70,7 +71,7 @@ import sys
 import tempfile
 import time
 
-from checks_affected import changed_files, git, ignored
+from checks_affected import all_staged, changed_files, git, ignored
 from checks_base import Base, failed_tests, find_base, git_path, leftovers, read_json, record_start, top_of, write_json
 from checks_dotnet import PROJECT_FILES, Check, NoChoice, dotnet_checks, find, members, relative
 from checks_run import Runner, run
@@ -134,18 +135,9 @@ def lock_changes(root):
 
 def file_state(root, skip):
     """The list "mode, content hash, path" of each file that git does not ignore, or None without git."""
-    index = git(root, "rev-parse", "--path-format=absolute", "--git-path", "index")
-    if index is None:
-        return None
-    with tempfile.TemporaryDirectory() as folder:
-        copy = pathlib.Path(folder) / "index"
-        source = pathlib.Path(index.rstrip("\n"))
-        if source.is_file():
-            shutil.copyfile(source, copy)
-            shutil.copystat(source, copy)  # git compares this time with the files to find a quick edit
-        env = dict(os.environ, GIT_INDEX_FILE=str(copy))
-        top = git(root, "rev-parse", "--show-toplevel")
-        if top is None or git(top.rstrip("\n"), "add", "--all", env=env) is None:
+    top = git(root, "rev-parse", "--show-toplevel")
+    with all_staged(root) as env:
+        if env is None or top is None:
             return None
         listing = git(top.rstrip("\n"), "ls-files", "--stage", "-z", env=env)
         modules = git(top.rstrip("\n"), "--no-optional-locks", "status", "--porcelain=v2", "--ignore-submodules=none")
@@ -345,7 +337,7 @@ def main(argv=None):
             fallback = root / hint if hint and (root / hint).is_file() else None
             extra = leftovers(root)
             changed = [p for p in changed if p != out and relative(p, top_of(root)) not in extra]
-        dotnet, scope, complete = dotnet_checks(root, base, changed, full, globs, tests_for, solution, fallback)
+        dotnet, scope, gap = dotnet_checks(root, base, changed, full, globs, tests_for, solution, fallback)
     except NoChoice as error:
         parser.error(str(error))
     checks = [*dotnet, *plan(root)]
@@ -401,20 +393,24 @@ def main(argv=None):
                 for key in keys:
                     passes.drop(key)
             elif keys and file_state(root, skip) == state:
-                passes.add(keys[1] if text else keys[0], {"note": text})
-    write_report(out, root, results, ci_declared=ci_commands(root) is not None, scope=scope)
+                if not runner.gaps:  # a run that could not compare must try again
+                    passes.add(keys[1] if text else keys[0], {"note": text})
+    gaps = [*([gap] if gap else []), *runner.gaps]
+    write_report(out, root, results, ci_declared=ci_commands(root) is not None, scope=". ".join([scope, *(f"NOT COMPLETE: {g}" for g in gaps)]))
     if scope:
         print(f"Scope: {scope}")
     print(f"Wrote {out}")
     failed = [r[0] for r in results if r[2] == "fail"]
     # The last line gives the result, also when an agent reads only the end of the output.
-    print(f"RESULT: {'FAIL: ' + ', '.join(failed) if failed else 'pass' if results else 'no check applies'}", flush=True)
+    for reason in gaps:
+        print(f"NOT COMPLETE, and no proof for land.py: {reason}")
+    print(f"RESULT: {'FAIL: ' + ', '.join(failed) if failed else 'pass, but not complete' if gaps else 'pass' if results else 'no check applies'}", flush=True)
     receipts = Receipts(root)
     if failed:
         if first is not None:
             receipts.drop(content_key(first))
         return 1
-    if not wanted and has_checks and complete and place == "." and first is not None and file_state(root, skip) == first:
+    if not wanted and has_checks and not gaps and place == "." and first is not None and file_state(root, skip) == first:
         value = {"full": full or not base, "fresh": all(r[4] is not None for r in results), "base": base}
         old = receipts.data.get(content_key(first), {})
         if (value["full"], value["fresh"]) >= (old.get("full", False), old.get("fresh", False)):
