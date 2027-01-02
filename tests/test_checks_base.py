@@ -420,8 +420,10 @@ class Solutions(ChecksCase):
         output = self.main("--base", "HEAD", "--full")[2]
         self.assertIn("not known if these projects hold tests: Out.Specs", output)
         self.assertEqual(output.splitlines()[-1], "RESULT: pass, but not complete")
-        self.put("tests/Out.Specs/Out.Specs.csproj", "<Project><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup></Project>")
-        self.assertIn("test tests/Out.Specs/Out.Specs.csproj", self.main("--base", "HEAD", "--full")[1])
+        for text in ("<Project><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup></Project>",
+                     TEST_PROJECT.format(reference("$(Here)../../src/Core/Core.csproj"))):
+            self.put("tests/Out.Specs/Out.Specs.csproj", text)
+            self.assertIn("test tests/Out.Specs/Out.Specs.csproj", self.main("--base", "HEAD", "--full")[1])
 
     def test_a_deleted_project_builds_its_solution(self):
         (self.root / "src/Mail/Mail.csproj").unlink()

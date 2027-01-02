@@ -47,6 +47,7 @@ Two independent agents read the work, and neither one wrote it.
 
 1. The first one found 5 blocking faults in the check command and 3 gaps in `land.py`. The fix for a conflict in an open log file was correct.
 2. The second one checked these fixes. It found 2 blocking faults in rare cases of the full run, and 8 smaller issues.
+3. In two more rounds, it found 2 blocking faults for a project reference that the script cannot follow. It tried the last fix itself.
 
 All have a fix. A test covers each fix, except for a path of Windows.
 

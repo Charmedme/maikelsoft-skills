@@ -62,7 +62,10 @@ def touched_projects(changed, projects):
 
 def is_test(project, graph=None):
     facts = (graph or {}).get(project) or read_project(project)  # the graph also knows the packages of a props file
-    return facts[2] if facts else bool(re.search(r"Tests?$", project.stem))
+    if facts:
+        return facts[2]
+    marked = has_tests(elements(project) or [])  # a project with a reference that is not clear still names its packages
+    return bool(re.search(r"Tests?$", project.stem)) if marked is None else marked
 
 
 def choose(root, solutions, projects, needed, chosen=None):
